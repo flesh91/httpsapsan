@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>HttpSapsan</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="app.css">
+<script src="shim.js"></script>
+<script src="protobuf.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+
+<div id="login" class="login" hidden>
+  <select id="lang-login" class="input lang-sel" data-t-label="langHead"></select>
+  <div class="login-card">
+    <div class="logo"><img src="favicon.png" alt="" class="brand-logo brand-dark" width="36" height="36"><img src="logo-light.png" alt="" class="brand-logo brand-light" width="59" height="36"><span class="logo-a">Http</span><span class="logo-b">Sapsan</span></div>
+    <h1 data-t="loginTitle">Desktop mode</h1>
+    <p data-t="loginText">Enter the 6-digit code from HttpSapsan on the phone (Settings → Desktop mode).</p>
+    <input id="code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="16" spellcheck="false" placeholder="000000" data-t-label="codeLabel">
+    <div id="login-err" class="login-err" role="alert"></div>
+    <button id="login-btn" class="btn primary" type="button" data-t="signIn">Sign in</button>
+  </div>
+</div>
+
+<div id="shell" class="shell" hidden>
+  <header class="hdr">
+    <div class="logo"><img src="favicon.png" alt="" class="brand-logo brand-dark" width="30" height="30"><img src="logo-light.png" alt="" class="brand-logo brand-light" width="49" height="30"><span class="logo-a">Http</span><span class="logo-b">Sapsan</span></div>
+    <div id="conn" class="conn"><span class="dot"></span><span id="conn-text"></span><span id="conn-count" class="conn-count"></span></div>
+    <div class="grow"></div>
+    <button id="new-req-btn" class="btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-t="newRequest">New request</span>
+    </button>
+    <div class="menu-wrap">
+      <button id="har-btn" class="btn" type="button" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>
+        <span data-t="exportBtn">Export</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div id="har-menu" class="menu" role="menu" hidden>
+        <div class="menu-h">HAR</div>
+        <button id="har-all" type="button" role="menuitem"></button>
+        <button id="har-filtered" type="button" role="menuitem"></button>
+        <div class="menu-sep"></div>
+        <div class="menu-h">Postman</div>
+        <button id="pm-all" type="button" role="menuitem"></button>
+        <button id="pm-filtered" type="button" role="menuitem"></button>
+      </div>
+    </div>
+    <button id="theme-btn" class="btn icon" type="button">
+      <svg id="ico-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.2h2"/></svg>
+      <svg id="ico-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      <svg id="ico-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg id="ico-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg id="ico-warm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12.5 3c.5 4 5 5.5 5 10.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.5 2.2-4.7.3 1.7 1 2.6 2 2.9C10.5 8.5 10.7 5.5 12.5 3z"/></svg>
+    </button>
+    <button id="logout-btn" class="btn icon ghost" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>
+    </button>
+  </header>
+
+  <main class="main">
+    <nav id="rail" class="rail">
+      <button type="button" data-view="traffic" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5"/></svg><span data-t="navTraffic">Traffic</span></button>
+      <button type="button" data-view="held" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M10 9.5v5M14 9.5v5"/></svg><span data-t="heldHead">Held</span><i id="held-n" class="n" hidden></i><i id="held-on" class="on" hidden></i></button>
+      <button type="button" data-view="colls" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="navColls">Collections</span></button>
+      <button id="mk-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13M14 4.5l3.5 3.5L14 11.5M20 16H7M10 12.5L6.5 16l3.5 3.5"/></svg><span data-t="mkBtn">Mocks</span><i id="mk-on-dot" class="on" hidden></i></button>
+      <button type="button" data-view="drafts" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span data-t="navDrafts">Drafts</span><i id="draft-n" class="n calm" hidden></i></button>
+    </nav>
+
+    <aside id="panel" class="panel">
+      <section id="v-traffic" class="pv">
+        <div class="pv-top">
+          <div id="traffic-seg" class="seg wide">
+            <button type="button" data-part="list" aria-pressed="true" data-t="segRequests">Requests</button>
+            <button type="button" data-part="apps" aria-pressed="false" data-t="treeTitle">Apps</button>
+          </div>
+        </div>
+        <div id="list-pane" class="list-pane">
+          <div class="filters">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" class="input" type="search" spellcheck="false" autocomplete="off" data-t-ph="searchPh">
+        </label>
+            <div class="frow">
+              <button id="reset-filters" class="fbtn" type="button" data-t="typeAll">All</button>
+              <button id="type-btn" class="fbtn" type="button" aria-haspopup="menu" aria-pressed="false"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button id="method-btn" class="fbtn" type="button" aria-haspopup="menu" aria-pressed="false"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button id="status-btn" class="fbtn" type="button" aria-haspopup="menu" aria-pressed="false"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <button id="scope" class="scope" type="button" hidden><span id="scope-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <button id="held-bar" class="held-bar" type="button" hidden><span class="dot"></span><span id="held-bar-t"></span><span class="grow"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="list-box">
+            <div id="scroller" class="scroller" tabindex="0" data-t-label="segRequests">
+              <div id="spacer" class="spacer"></div>
+              <div id="win" class="win"></div>
+            </div>
+            <div id="list-empty" class="list-empty" hidden>
+              <div id="list-empty-t" class="t"></div>
+              <div id="list-empty-s"></div>
+              <button id="list-empty-btn" class="btn" type="button" data-t="resetFilters" hidden>Reset filters</button>
+            </div>
+            <button id="new-above" class="new-above" type="button" hidden></button>
+          </div>
+          <div class="pv-f">
+            <span id="count" class="count"></span>
+            <span class="grow"></span>
+          <button id="clear-btn" class="btn sm icon ghost" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+          </button>
+          </div>
+        </div>
+        <div id="tree-pane" class="tree-pane" hidden>
+          <div class="pv-search">
+            <input id="tree-q" class="input" type="search" spellcheck="false" autocomplete="off" data-t-ph="treeSearch">
+        <button id="tree-collapse" class="btn sm icon ghost" type="button" aria-expanded="false">
+          <svg id="ico-fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11l5-5 5 5"/><path d="M7 18l5-5 5 5"/></svg>
+          <svg id="ico-unfold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 6l5 5 5-5"/><path d="M7 13l5 5 5-5"/></svg>
+        </button>
+          </div>
+          <div id="tree-scroller" class="tree-scroller" tabindex="0" role="tree" data-t-label="treeTitle">
+            <div id="tree-spacer" class="spacer"></div>
+            <div id="tree-win" class="win"></div>
+          </div>
+          <div id="tree-empty" class="tree-empty" hidden></div>
+        </div>
+      </section>
+
+      <section id="held" class="pv held" hidden>
+        <div class="held-h">
+          <label id="held-t" class="held-t" for="held-sw"></label>
+          <button id="held-notify" class="btn sm ghost" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+            <span data-t="notifyBtn">Notifications</span>
+          </button>
+          <button id="held-rules" class="btn sm ghost" type="button" aria-haspopup="menu" data-t="rulesBtn">Rules</button>
+          <input id="held-sw" class="sw" type="checkbox" role="switch">
+        </div>
+        <div id="held-list" class="held-list" role="list"></div>
+        <div id="held-more" class="held-more" hidden>
+          <button id="held-all" class="btn" type="button" data-t="forwardAll">Forward all</button>
+          <span id="held-keys" class="held-keys"></span>
+        </div>
+        <div id="held-empty" class="pv-empty"></div>
+      </section>
+
+      <section id="v-colls" class="pv" hidden>
+        <div class="pv-top">
+          <span class="pv-title" data-t="navColls">Collections</span>
+          <span class="grow"></span>
+          <button id="co-new" class="btn sm icon ghost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="co-import" class="btn sm" type="button" data-t="coImport">Import</button>
+        </div>
+        <div id="co-search" class="pv-search"><input id="co-q" class="input" type="search" spellcheck="false" autocomplete="off" data-t-ph="coSearch"></div>
+        <div id="co-list" class="co-list" tabindex="0" role="tree" data-t-label="navColls"></div>
+        <div id="co-empty" class="pv-empty" hidden></div>
+      </section>
+
+      <section id="v-drafts" class="pv" hidden>
+        <div class="pv-top"><span class="pv-title" data-t="navDrafts">Drafts</span></div>
+        <div id="dr-list" class="dr-list" role="list"></div>
+        <div id="dr-empty" class="pv-empty" hidden></div>
+      </section>
+    </aside>
+    <div id="splitter" class="splitter" role="separator" aria-orientation="vertical" tabindex="0"></div>
+
+    <section id="work" class="work">
+      <div id="dtabs-bar" class="dtabs-bar">
+        <div id="dtabs" class="dtabs" role="tablist"></div>
+        <button id="dtab-add" class="btn sm icon ghost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div id="w-empty" class="det-empty">
+        <div class="t" data-t="selectHint">Select a request to see its details</div>
+        <div><span class="kbd">↑</span> <span class="kbd">↓</span> <span data-t="keysSelect">select</span> · <span class="kbd">Enter</span> <span data-t="keysOpen">open</span> · <span class="kbd">/</span> <span data-t="keysSearch">search</span></div>
+      </div>
+      <div id="w-main" class="w-main" hidden>
+        <div id="w-top" class="w-top"></div>
+        <div id="w-split" class="w-split">
+          <section id="w-req" class="wp">
+            <nav id="req-tabs" class="tabs" role="tablist">
+              <span class="tabs-l" data-t="tabRequest">Request</span>
+              <button class="tab" type="button" role="tab" data-rt="params"><span data-t="tabParams">Parameters</span><span class="n"></span></button>
+              <button class="tab" type="button" role="tab" data-rt="headers"><span data-t="headers">Headers</span><span class="n"></span></button>
+              <button class="tab" type="button" role="tab" data-rt="cookies"><span data-t="cookies">Cookies</span><span class="n"></span></button>
+              <button class="tab" type="button" role="tab" data-rt="body"><span data-t="body">Body</span><span class="n"></span></button>
+            </nav>
+            <div id="req-body" class="req-body" role="tabpanel"></div>
+          </section>
+          <div id="w-splitter" class="w-splitter" role="separator" tabindex="0"></div>
+          <section id="w-resp" class="wp">
+            <nav id="det-tabs" class="tabs" role="tablist">
+              <span class="tabs-l" data-t="tabResponse">Response</span>
+              <button class="tab" type="button" role="tab" data-tab="ws"><span data-t="tabFrames">Frames</span><span class="n"></span></button>
+              <button class="tab" type="button" role="tab" data-tab="body"><span data-t="body">Body</span></button>
+              <button class="tab" type="button" role="tab" data-tab="headers"><span data-t="headers">Headers</span><span class="n"></span></button>
+              <button class="tab" type="button" role="tab" data-tab="details"><span data-t="paneDetails">Details</span></button>
+              <span class="grow"></span>
+              <span id="resp-sum" class="resp-sum"></span>
+            </nav>
+            <div id="det-body" class="det-body" role="tabpanel"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <span id="foot-host"></span>
+    <span class="keys"><span class="kbd">↑</span> <span class="kbd">↓</span> <span data-t="keysSelect">select</span></span>
+    <span class="keys"><span class="kbd">Enter</span> <span data-t="keysOpen">open</span></span>
+    <span class="keys"><span id="foot-send" class="kbd"></span> <span data-t="keysSend">send</span></span>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="hcard" class="hcard" role="region" hidden></div>
+<span id="hcard-say" class="offscreen" role="status"></span>
+<div id="pop" class="menu pop" role="menu" hidden></div>
+
+<dialog id="cf-dlg" class="dlg" aria-labelledby="cf-title" aria-describedby="cf-text">
+  <div id="cf-title" class="dlg-h"></div>
+  <div class="dlg-b"><div id="cf-text" class="dlg-text"></div></div>
+  <div class="dlg-f">
+    <button id="cf-cancel" class="btn" type="button" data-t="cancel">Cancel</button>
+    <button id="cf-ok" class="btn danger" type="button"></button>
+  </div>
+</dialog>
+
+<dialog id="pm-dlg" class="dlg" aria-labelledby="pm-title">
+  <div id="pm-title" class="dlg-h" data-t="postmanTitle">Export to Postman</div>
+  <div class="dlg-b">
+    <div id="pm-what" class="dlg-what"></div>
+    <label class="fld"><span data-t="postmanName">Collection name</span>
+      <input id="pm-name" class="input" type="text" maxlength="120" spellcheck="false" autocomplete="off"></label>
+    <label class="check"><input id="pm-per" type="checkbox"><span data-t="postmanPerEp">One request per endpoint</span></label>
+    <div class="dlg-hint" data-t="postmanPerEpHint"></div>
+  </div>
+  <div class="dlg-f">
+    <button id="pm-cancel" class="btn ghost" type="button" data-t="cancel">Cancel</button>
+    <button id="pm-ok" class="btn primary" type="button" data-t="exportAction">Export</button>
+  </div>
+</dialog>
+
+<dialog id="co-dlg" class="dlg" aria-labelledby="co-title">
+  <div id="co-title" class="dlg-h"></div>
+  <div id="co-form" class="dlg-b"></div>
+  <div class="dlg-f">
+    <button id="co-cancel" class="btn ghost" type="button" data-t="cancel">Cancel</button>
+    <button id="co-ok" class="btn primary" type="button"></button>
+  </div>
+</dialog>
+
+<dialog id="mk-dlg" class="dlg mk-dlg" aria-labelledby="mk-title">
+  <div class="mk-h">
+    <span id="mk-title" class="mk-title"></span>
+    <span id="mk-state" class="mk-state"></span>
+    <span class="grow"></span>
+    <label id="mk-on-wrap" class="check mk-on"><input id="mk-on" type="checkbox"><span id="mk-on-l"></span></label>
+    <button id="mk-more" class="btn sm icon ghost" type="button" aria-haspopup="menu">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+    </button>
+    <button id="mk-x" class="btn sm icon ghost" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="mk-main">
+    <div class="mk-side">
+      <div class="mk-side-h">
+        <button id="mk-new" class="btn sm" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="mk-new-l"></span>
+        </button>
+      </div>
+      <div id="mk-list" class="mk-list" role="list"></div>
+      <div class="mk-side-f"><div id="mk-order"></div><div id="mk-note"></div></div>
+    </div>
+    <div id="mk-ed" class="mk-ed"></div>
+  </div>
+</dialog>
+
+<template id="i-copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></template>
+<template id="i-term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></template>
+<template id="i-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></template>
+<template id="i-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></template>
+<template id="i-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></template>
+<template id="i-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></template>
+<template id="i-replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7"/><path d="M4 4v4.7h4.7"/></svg></template>
+<template id="i-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></template>
+<template id="i-clone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/><path d="M14 11v6M11 14h6"/></svg></template>
+<template id="i-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13a.7.7 0 0 0 1.07.6l10.2-6.5a.7.7 0 0 0 0-1.2L9.07 4.9A.7.7 0 0 0 8 5.5z" fill="currentColor"/></svg></template>
+<template id="i-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4"/><path d="M15 16l-2 2 2 2M4 18h5"/></svg></template>
+<template id="i-more"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></template>
+<template id="i-trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></template>
+<template id="i-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></template>
+<template id="i-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></template>
+<template id="i-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></template>
+
+
+</body>
+</html>
