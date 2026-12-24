@@ -761,7 +761,11 @@ class StringsDe extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Nicht in öffentlichen Netzwerken aktivieren: Die Seite nutzt einfaches HTTP.';
+      'Die Verbindung ist verschlüsselt. Der Browser warnt einmal, dass er das Zertifikat des Telefons nicht kennt: Öffnen Sie die Seite trotzdem.';
+
+  @override
+  String get desktopFingerprint =>
+      'Um sicherzugehen, dass niemand dazwischen ist, vergleichen Sie den SHA-256-Fingerabdruck des Zertifikats im Browser mit diesem:';
 
   @override
   String get desktopSecurity =>
@@ -2625,6 +2629,16 @@ class StringsDe extends Strings {
   @override
   String collAlreadyIn(String name) {
     return '„$name“ enthält diese Anfrage bereits';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '„$name“ enthält alle diese Anfragen bereits';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'ohne vollständigen Body: $n';
   }
 
   @override

@@ -5,7 +5,7 @@
   <a href="#see-every-request"><img src="screenshots/button-features.png" height="52" alt="Features"></a>
 </p>
 
-<p align="center"><b>Free and open source. No account. No ads.</b><br><a href="README.uk.md">Українською</a></p>
+<p align="center"><b>Free and open source. No account. No ads.</b><br><a href="https://flesh91.github.io/httpsapsan/">Try it in your browser</a> · <a href="README.ua.md">Українською</a></p>
 
 Usually, to see what an Android app sends, you need a computer, a proxy, and both on the same Wi-Fi. HttpSapsan needs only the phone. It captures the traffic of the apps you pick, decrypts HTTPS where the app allows it, and lets you repeat, change or hold a request, or mock the response, right there. When the screen gets too small, open the same capture in a browser on your computer.
 
@@ -97,13 +97,14 @@ Turn on desktop mode and open the address from the phone in any browser. Over Wi
 
 - The live list on the left, the request and its response on the right, one above the other or side by side.
 - Every request opens in a tab, ready to change and send. The original stays as it was.
-- Collections kept on the phone: a folder for each host with its routes, in the Postman format, with import and export.
-- A tree of apps, hosts and endpoints, mocks and held requests.
+- Collections kept on the phone: a folder for each host with its routes, in the Postman format, with import and export. A whole host is saved at once: hold it in Hosts, or right-click it in the tree.
+- A tree of apps, hosts and endpoints, and mocks.
+- Holding requests is switched on and off here too, and a held request comes up as a card with its countdown.
 - Export to HAR and to a Postman collection, for all requests or only the selected ones.
 - Over USB or over Wi-Fi. Sign-in is by a code shown on the phone.
 
 > [!NOTE]
-> Over Wi-Fi the page is not encrypted. Use it only on a network you trust, or connect over USB.
+> Over Wi-Fi the page is encrypted (HTTPS) with a certificate made on your phone, so the browser warns once. The phone shows the certificate's fingerprint: compare it with the one in the browser to be sure nobody is in between.
 
 ## Start in three steps
 

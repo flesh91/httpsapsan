@@ -169,7 +169,7 @@ void main() {
       for (final tab in ['overview', 'traffic', 'hosts', 'analytics']) {
         await tester.tap(find.byKey(ValueKey('nav-$tab')));
         await _slide(tester);
-        sizes[tab] = tester.getRect(find.descendant(of: find.byType(BrandTitle), matching: find.byType(RichText))).width;
+        sizes[tab] = tester.getRect(find.descendant(of: find.byType(BrandTitle), matching: find.byType(RichText)).first).width;
         // The desktop mode's line is on the Overview alone.
         expect(find.byKey(const ValueKey('desktop-bar')).hitTestable(), tab == 'overview' ? findsOneWidget : findsNothing);
         if (tab == 'overview') {
@@ -709,7 +709,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(key: ValueKey(look), theme: lookTheme(look), home: Scaffold(appBar: AppBar(title: const BrandTitle()))));
       await tester.pump();
       expect(find.descendant(of: find.byType(BrandTitle), matching: find.byType(ColorFiltered)), look == Look.warm ? findsOneWidget : findsNothing);
-      final name = tester.widget<Text>(find.descendant(of: find.byType(BrandTitle), matching: find.byType(Text)));
+      final name = tester.widget<Text>(find.descendant(of: find.byType(BrandTitle), matching: find.byType(Text)).first);
       final sapsan = (name.textSpan! as TextSpan).children!.last as TextSpan;
       expect(sapsan.style!.color, look == Look.warm ? lookTheme(look).colorScheme.primary : brandBlue);
       // The floating window has the same head.

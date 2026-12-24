@@ -180,15 +180,15 @@ final _shop = [
   _item('r2', 'f2', 'POST', '{{base}}/users/:id', 'New user'),
 ];
 
-FlowSummary _flow({String protocol = 'HTTP/2', String method = 'GET'}) => FlowSummary(
-      id: 7,
+FlowSummary _flow({int id = 7, String protocol = 'HTTP/2', String method = 'GET', String host = 'api.shop.example', String path = '/v2/cart'}) => FlowSummary(
+      id: id,
       startedMs: DateTime.now().millisecondsSinceEpoch,
       protocol: protocol,
       scheme: 'https',
       method: method,
-      host: 'api.shop.example',
+      host: host,
       port: 443,
-      path: '/v2/cart',
+      path: path,
       status: 200,
       requestSize: 0,
       responseSize: 14,
@@ -761,5 +761,64 @@ void main() {
         await unmount(tester);
       }
     });
+  });
+
+  testWidgets('a long press on a host keeps its latest request of every endpoint, in a collection named after it', (tester) async {
+    capture.debugSetFlows([
+      _flow(id: 1, path: '/v2/items?page=1'),
+      _flow(id: 2, method: 'POST', path: '/v2/items'),
+      _flow(id: 3, path: '/v2/items?page=2'),
+      _flow(id: 4, protocol: 'WebSocket', path: '/live'),
+      _flow(id: 5, host: 'other.example', path: '/x'),
+      _flow(id: 6, path: '/v2/cart'),
+      _flow(id: 8, host: 'pinned.example', protocol: 'TLS tunnel', method: '', path: ''),
+    ]);
+    addTearDown(() => capture.debugSetFlows([]));
+    tester.view.physicalSize = const Size(412, 1400) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    // The home screen is never still, so there is nothing to settle.
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    Future<void> press(Finder f) async {
+      await tester.tap(f);
+      await settle();
+    }
+
+    Future<void> hold(String host) async {
+      await tester.longPress(find.text(host).first);
+      await settle();
+    }
+
+    await tester.pumpWidget(_app(const HomeScreen()));
+    await settle();
+    await press(_key('nav-hosts'));
+
+    await hold('api.shop.example');
+    expect(find.text(t.endpointsN(3)), findsOneWidget);
+    await press(_key('host-action-collection'));
+    await press(_key('collection-choose-new'));
+    expect(tester.widget<TextField>(_key('collection-name')).controller!.text, 'api.shop.example');
+    _core.added = const CollectionAdded(added: 3, same: 0, withoutBody: 1);
+    await press(_key('collection-name-done'));
+    expect(_core.calls, ['create api.shop.example', 'add new [3, 2, 6]']);
+    expect(find.text('${t.collSavedTo('api.shop.example')} · ${t.requestsN(3)} · ${t.collNoBodyN(1)}'), findsOneWidget);
+    // Into one that has them all: nothing new. (The fake's new one has the key of the row above it.)
+    _core.changed([_info('c1', 'Shop', _shop)]);
+    _core.added = const CollectionAdded(added: 0, same: 3, withoutBody: 0);
+    await hold('api.shop.example');
+    await press(_key('host-action-collection'));
+    await press(_key('collection-choose-c1'));
+    await settle();
+    expect(find.text(t.collAllIn('Shop')), findsOneWidget);
+    // Nothing to keep of a tunnel: a long press there is a tap, as before.
+    await hold('pinned.example');
+    expect(_key('host-action-collection'), findsNothing);
+    expect(find.byType(HostFlowsScreen), findsOneWidget);
+    await unmount(tester);
   });
 }

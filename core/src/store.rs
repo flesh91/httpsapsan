@@ -166,6 +166,9 @@ struct Inner {
     save_run: u64,
     unsaved: HashSet<i64>,
     gone: Vec<i64>,
+    /// A batch is taken and may not be in the file yet.
+    #[cfg(test)]
+    writing: bool,
     save_wake: Arc<Condvar>,
 }
 
@@ -488,6 +491,11 @@ impl FlowStore {
     pub(crate) fn wait_unsaved(&self, run: u64) -> Option<bool> {
         let mut inner = self.inner.lock();
         let wake = inner.save_wake.clone();
+        // The batch taken before is written, or back among the unsaved.
+        #[cfg(test)]
+        {
+            inner.writing = false;
+        }
         loop {
             if !inner.saving || inner.save_run != run {
                 return None;
@@ -527,13 +535,17 @@ impl FlowStore {
             rows.push(Row { detail: rec.detail.clone(), bodies });
             inner.unsaved.remove(&id);
         }
+        #[cfg(test)]
+        {
+            inner.writing = !gone.is_empty() || !rows.is_empty();
+        }
         Some(Unsaved { gone, rows, more })
     }
 
     #[cfg(test)]
     pub(crate) fn save_pending(&self) -> bool {
         let inner = self.inner.lock();
-        !inner.unsaved.is_empty() || !inner.gone.is_empty()
+        inner.writing || !inner.unsaved.is_empty() || !inner.gone.is_empty()
     }
 
     /// A batch that could not be written waits for the next try.

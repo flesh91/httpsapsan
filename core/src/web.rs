@@ -4,6 +4,9 @@
 //! hotspot, tethering or a VPN). It runs on its own, with or without capture; the Android host
 //! keeps the process alive with a notification while it does.
 //!
+//! Over Wi-Fi the page is HTTPS only, with the certificate of desktop_tls.rs; plain HTTP there
+//! gets a redirect and nothing else. Over USB it is plain HTTP: it does not leave the cable.
+//!
 //! Captured traffic holds passwords and tokens, so nothing but the page itself is served without
 //! a session: a browser gets one by entering the 6-digit code HttpSapsan shows on the phone.
 //! Five wrong codes change the code and lock logins for a while (longer each time), and no code
@@ -29,6 +32,8 @@ use once_cell::sync::Lazy;
 use parking_lot::Mutex;
 use rand::Rng;
 use serde_json::{json, Value};
+use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::net::TcpStream;
 use tokio::sync::{watch, Semaphore};
 
 use crate::api::model::{
@@ -36,6 +41,7 @@ use crate::api::model::{
     HeldDetail, HeldItem, HoldInfo, InterceptRule, InterceptTrace, PathMatchKind, RuleAction, SyntheticResponse,
 };
 use crate::collections::{Error as CollectionError, Variable};
+use crate::desktop_tls::DesktopTls;
 use crate::engine::ENGINE;
 use crate::intercept::{auto_action_name, decided_by_name, outcome_name, Decision};
 use crate::postman_request::{SavedHeader, SavedRequest};
@@ -76,6 +82,8 @@ const MAX_CONNECTIONS: usize = 64;
 /// How long a client may take to send a request's headers; a kept-alive connection that sends
 /// no new request for this long is closed too.
 const HEADER_TIMEOUT: Duration = Duration::from_secs(20);
+/// For the TLS handshake, its first byte included.
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(20);
 /// How long a login may take to send its body.
 const LOGIN_BODY_TIMEOUT: Duration = Duration::from_secs(10);
 /// Longest wait of `GET /api/intercept/wait`; under [HEADER_TIMEOUT], so the connection lives on.
@@ -86,6 +94,8 @@ struct Running {
     generation: u64,
     port: u16,
     lan: bool,
+    /// Over Wi-Fi: what the page is served with.
+    tls: Option<Arc<DesktopTls>>,
     auto_off: bool,
     /// Ends the server: its listener, open connections and the idle watch. Dropping it does too.
     stop: watch::Sender<bool>,
@@ -243,8 +253,8 @@ fn peer_ok(wifi: Option<WifiNet>, peer: IpAddr) -> bool {
 
 /// Accepts connections on `ip:port` until the listener is dropped or the server stops; over
 /// Wi-Fi (`wifi`) only from its subnet. The connections belong to the server: they end when it
-/// stops, not when the address changes.
-fn listen(ip: IpAddr, port: u16, wifi: Option<WifiNet>, server_stop: &watch::Sender<bool>) -> Result<Listener> {
+/// stops, not when the address changes. With `tls` they are HTTPS.
+fn listen(ip: IpAddr, port: u16, wifi: Option<WifiNet>, tls: Option<Arc<DesktopTls>>, server_stop: &watch::Sender<bool>) -> Result<Listener> {
     let listener = bind(ip, port)?;
     let (tx, mut rx) = watch::channel(false);
     let mut server_rx = server_stop.subscribe();
@@ -269,15 +279,11 @@ fn listen(ip: IpAddr, port: u16, wifi: Option<WifiNet>, server_stop: &watch::Sen
                     let Ok(permit) = CONNECTIONS.clone().try_acquire_owned() else { continue };
                     let _ = stream.set_nodelay(true);
                     let mut stop = server_rx.clone();
+                    let tls = tls.clone();
                     tokio::spawn(async move {
                         let _permit = permit;
-                        let conn = hyper::server::conn::http1::Builder::new()
-                            .timer(TokioTimer::new())
-                            .header_read_timeout(HEADER_TIMEOUT)
-                            .serve_connection(TokioIo::new(stream), service_fn(handle));
-                        tokio::pin!(conn);
                         tokio::select! {
-                            _ = conn.as_mut() => {}
+                            _ = serve(stream, tls) => {}
                             // Stopping the mode closes open connections too.
                             _ = stop.changed() => {}
                         }
@@ -289,6 +295,55 @@ fn listen(ip: IpAddr, port: u16, wifi: Option<WifiNet>, server_stop: &watch::Sen
     Ok(Listener { ip, wifi, _stop: tx })
 }
 
+/// One connection, to its end. With `tls` only HTTPS reaches the page: a browser that was given
+/// the address without "https://" is sent there, before it sends anything worth hiding.
+async fn serve(stream: TcpStream, tls: Option<Arc<DesktopTls>>) {
+    let Some(tls) = tls else {
+        return serve_http(stream, |r| handle(r, "http")).await;
+    };
+    // A TLS connection starts with a handshake record.
+    let mut first = [0u8; 1];
+    match tokio::time::timeout(HANDSHAKE_TIMEOUT, stream.peek(&mut first)).await {
+        Ok(Ok(1)) if first[0] == 0x16 => {
+            if let Ok(Ok(secure)) = tokio::time::timeout(HANDSHAKE_TIMEOUT, tls.acceptor.accept(stream)).await {
+                serve_http(secure, |r| handle(r, "https")).await;
+            }
+        }
+        Ok(Ok(1)) => serve_http(stream, to_https).await,
+        _ => {}
+    }
+}
+
+async fn serve_http<S, F, R>(stream: S, answer: F)
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+    F: Fn(Request<Incoming>) -> R,
+    R: std::future::Future<Output = Result<Resp, std::convert::Infallible>>,
+{
+    let _ = hyper::server::conn::http1::Builder::new()
+        .timer(TokioTimer::new())
+        .header_read_timeout(HEADER_TIMEOUT)
+        .serve_connection(TokioIo::new(stream), service_fn(answer))
+        .await;
+}
+
+/// The answer to plain HTTP over Wi-Fi: the same address with "https://".
+async fn to_https(req: Request<Incoming>) -> Result<Resp, std::convert::Infallible> {
+    let host = req.headers().get(header::HOST).and_then(|h| h.to_str().ok()).unwrap_or("");
+    let path = req.uri().path_and_query().map_or("/", |p| p.as_str());
+    let to = HeaderValue::from_str(&format!("https://{host}{path}"));
+    let mut r = match to {
+        Ok(to) if host_ok(&req) && req.method() == Method::GET && path.starts_with('/') => {
+            let mut r = empty(StatusCode::TEMPORARY_REDIRECT);
+            r.headers_mut().insert(header::LOCATION, to);
+            r
+        }
+        _ => empty(StatusCode::FORBIDDEN),
+    };
+    r.headers_mut().insert(header::CONNECTION, HeaderValue::from_static("close"));
+    Ok(r)
+}
+
 /// Starts the server (stopping a running one first) with a fresh code and no sessions. Over
 /// Wi-Fi without a Wi-Fi address it starts waiting and listens once the host reports one.
 pub fn start(port: u16, lan: bool, auto_off: bool) -> Result<DesktopInfo> {
@@ -298,15 +353,21 @@ pub fn start(port: u16, lan: bool, auto_off: bool) -> Result<DesktopInfo> {
     }
     let wifi = *WIFI.lock();
     *AUTH.lock() = Auth::new();
+    let tls = if lan {
+        let dir = ENGINE.data_dir.read().as_ref().map(|d| d.join("desktop"));
+        Some(Arc::new(DesktopTls::load_or_create(dir.as_deref())?))
+    } else {
+        None
+    };
     let (stop, _) = watch::channel(false);
     let listener = match listen_ip(lan, wifi) {
-        Some(ip) => Some(listen(ip, port, wifi.filter(|_| lan), &stop)?),
+        Some(ip) => Some(listen(ip, port, wifi.filter(|_| lan), tls.clone(), &stop)?),
         None => None,
     };
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     touch();
     watch_idle(generation, stop.subscribe());
-    *server = Some(Running { generation, port, lan, auto_off, stop, listener, error: None });
+    *server = Some(Running { generation, port, lan, tls, auto_off, stop, listener, error: None });
     drop(server);
     Ok(info().expect("just started"))
 }
@@ -342,7 +403,7 @@ pub fn set_wifi(wifi: Option<WifiNet>) {
     running.listener = None;
     running.error = None;
     if let Some(w) = wifi {
-        match listen(IpAddr::V4(w.ip), running.port, Some(w), &running.stop) {
+        match listen(IpAddr::V4(w.ip), running.port, Some(w), running.tls.clone(), &running.stop) {
             Ok(l) => running.listener = Some(l),
             Err(e) => running.error = Some(format!("{e:#}")),
         }
@@ -421,6 +482,7 @@ pub fn info() -> Option<DesktopInfo> {
         port: running.port as i32,
         lan: running.lan,
         address: running.listener.as_ref().map(|l| l.ip.to_string()),
+        fingerprint: running.tls.as_ref().map(|t| t.fingerprint.clone()),
         waiting_wifi: running.lan && running.listener.is_none() && running.error.is_none(),
         error: running.error.clone(),
         auto_off: running.auto_off,
@@ -512,10 +574,10 @@ fn host_ok(req: &Request<Incoming>) -> bool {
 }
 
 /// A state-changing request from another origin is refused (the cookie is SameSite=Strict too).
-fn origin_ok(req: &Request<Incoming>) -> bool {
+fn origin_ok(req: &Request<Incoming>, scheme: &str) -> bool {
     let Some(origin) = req.headers().get(header::ORIGIN).and_then(|h| h.to_str().ok()) else { return true };
     let host = req.headers().get(header::HOST).and_then(|h| h.to_str().ok()).unwrap_or("");
-    origin == format!("http://{host}")
+    origin == format!("{scheme}://{host}")
 }
 
 fn session_of(req: &Request<Incoming>) -> Option<String> {
@@ -552,7 +614,8 @@ fn query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
     })
 }
 
-async fn handle(req: Request<Incoming>) -> Result<Resp, std::convert::Infallible> {
+/// `scheme` is what the page was opened with: "https" over Wi-Fi, "http" over USB.
+async fn handle(req: Request<Incoming>, scheme: &'static str) -> Result<Resp, std::convert::Infallible> {
     if !host_ok(&req) {
         return Ok(empty(StatusCode::FORBIDDEN));
     }
@@ -567,10 +630,10 @@ async fn handle(req: Request<Incoming>) -> Result<Resp, std::convert::Infallible
         (Method::GET, "/logo-light.png") => respond(StatusCode::OK, "image/png", LOGO_LIGHT_PNG),
         (Method::GET, "/protobuf.js") => respond(StatusCode::OK, "text/javascript; charset=utf-8", PROTOBUF_JS),
         (Method::POST, "/api/login") => {
-            if !origin_ok(&req) {
+            if !origin_ok(&req, scheme) {
                 empty(StatusCode::FORBIDDEN)
             } else {
-                login(req).await
+                login(req, scheme).await
             }
         }
         (Method::POST, "/api/logout") => {
@@ -613,7 +676,7 @@ async fn handle(req: Request<Incoming>) -> Result<Resp, std::convert::Infallible
                 } else {
                     content_type.starts_with("application/json")
                 };
-                if !origin_ok(&req) || !type_ok {
+                if !origin_ok(&req, scheme) || !type_ok {
                     empty(StatusCode::FORBIDDEN)
                 } else if method == Method::PUT {
                     touch();
@@ -677,7 +740,7 @@ fn attempt(auth: &mut Auth, code: &str, now: Instant) -> Attempt {
     Attempt::Wrong { attempts_left: auth.attempts_left, rotated }
 }
 
-async fn login(req: Request<Incoming>) -> Resp {
+async fn login(req: Request<Incoming>, scheme: &str) -> Resp {
     // Early, so a locked server does not even wait for the body; checked again with the code.
     if let Some(secs) = locked_for(&AUTH.lock(), Instant::now()) {
         return json_resp(StatusCode::TOO_MANY_REQUESTS, &json!({ "retryAfter": secs }));
@@ -697,9 +760,11 @@ async fn login(req: Request<Incoming>) -> Resp {
         Attempt::Ok { session, token } => {
             touch();
             let mut r = json_resp(StatusCode::OK, &json!({ "token": token }));
+            // Never sent over plain HTTP once it came over HTTPS.
+            let secure = if scheme == "https" { "; Secure" } else { "" };
             r.headers_mut().insert(
                 header::SET_COOKIE,
-                HeaderValue::from_str(&format!("{SESSION_COOKIE}={session}; HttpOnly; SameSite=Strict; Path=/")).unwrap(),
+                HeaderValue::from_str(&format!("{SESSION_COOKIE}={session}; HttpOnly; SameSite=Strict; Path=/{secure}")).unwrap(),
             );
             r
         }
@@ -787,7 +852,7 @@ fn api_get(path: &str, query: &str) -> Resp {
             );
             r
         }
-        // Intercept, read only: the state, the rules (changed on the phone only in this version)
+        // Intercept: the state, the rules (changed on the phone only in this version)
         // and the held requests. Polling these makes the page count as watching.
         ["intercept"] => {
             ENGINE.intercept.heartbeat("web");
@@ -887,6 +952,21 @@ async fn api_post(path: String, req: Request<Incoming>) -> Resp {
         ["intercept", "release-all"] => {
             let n = ENGINE.intercept.release_all(false, DecidedBy::Web);
             return json_resp(StatusCode::OK, &json!({ "released": n }));
+        }
+        // The switch, as on the phone's screen: off lets every held request go unchanged. The rules
+        // stay the phone's. The phone's app reads the new state when the generation moves.
+        ["intercept", "enabled"] => {
+            let body = match Limited::new(req.into_body(), MAX_POST_BYTES).collect().await {
+                Ok(b) => b.to_bytes(),
+                Err(_) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
+            };
+            let on = serde_json::from_slice::<Value>(&body).ok().and_then(|v| v.get("enabled")?.as_bool());
+            let Some(on) = on else {
+                return json_resp(StatusCode::BAD_REQUEST, &json!({ "error": "bad request" }));
+            };
+            ENGINE.intercept.heartbeat("web");
+            ENGINE.intercept.set_enabled(on);
+            return json_resp(StatusCode::OK, &json!({ "enabled": ENGINE.intercept.enabled() }));
         }
         ["intercept", hid, action] => {
             let (hid, action) = (hid.to_string(), action.to_string());
@@ -1356,7 +1436,7 @@ fn intercept_state_json() -> Value {
             "maxHeldBytes": s.max_held_bytes,
         },
         "rules": s.rules.iter().map(rule_json).collect::<Vec<_>>(),
-        // Rules and the switch change on the phone only in this version.
+        // Rules change on the phone only in this version.
         "rulesReadOnly": true,
         "quicBlocked": ENGINE.block_quic(),
         "capturing": crate::api::is_capturing(),
@@ -1991,6 +2071,7 @@ mod tests {
             port: 8899,
             lan: true,
             address: Some("192.168.1.23".into()),
+            fingerprint: None,
             waiting_wifi: false,
             error: None,
             auto_off: true,
@@ -2090,6 +2171,104 @@ mod tests {
         assert!(info().is_none() && status_line().is_empty());
     }
 
+    /// Takes any certificate and keeps it, as a browser does once its warning was accepted.
+    #[derive(Debug)]
+    struct KeepCert(Mutex<Option<Vec<u8>>>);
+
+    impl rustls::client::danger::ServerCertVerifier for KeepCert {
+        fn verify_server_cert(
+            &self,
+            cert: &rustls::pki_types::CertificateDer<'_>,
+            _: &[rustls::pki_types::CertificateDer<'_>],
+            _: &rustls::pki_types::ServerName<'_>,
+            _: &[u8],
+            _: rustls::pki_types::UnixTime,
+        ) -> Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
+            *self.0.lock() = Some(cert.to_vec());
+            Ok(rustls::client::danger::ServerCertVerified::assertion())
+        }
+        fn verify_tls12_signature(
+            &self,
+            m: &[u8],
+            c: &rustls::pki_types::CertificateDer<'_>,
+            d: &rustls::DigitallySignedStruct,
+        ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+            rustls::crypto::verify_tls12_signature(m, c, d, &rustls::crypto::ring::default_provider().signature_verification_algorithms)
+        }
+        fn verify_tls13_signature(
+            &self,
+            m: &[u8],
+            c: &rustls::pki_types::CertificateDer<'_>,
+            d: &rustls::DigitallySignedStruct,
+        ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+            rustls::crypto::verify_tls13_signature(m, c, d, &rustls::crypto::ring::default_provider().signature_verification_algorithms)
+        }
+        fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
+            rustls::crypto::ring::default_provider().signature_verification_algorithms.supported_schemes()
+        }
+    }
+
+    /// `raw` sent over TLS: the whole answer in lowercase, and the certificate it came with.
+    fn over_tls(port: u16, raw: &str) -> (String, Vec<u8>) {
+        let keep = Arc::new(KeepCert(Mutex::new(None)));
+        let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .dangerous()
+            .with_custom_certificate_verifier(keep.clone())
+            .with_no_client_auth();
+        let name = rustls::pki_types::ServerName::from(IpAddr::V4(Ipv4Addr::LOCALHOST));
+        let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        tcp.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        let mut s = rustls::StreamOwned::new(rustls::ClientConnection::new(Arc::new(config), name).unwrap(), tcp);
+        s.write_all(raw.as_bytes()).unwrap();
+        let mut got = Vec::new();
+        let _ = s.read_to_end(&mut got);
+        let cert = keep.0.lock().clone().expect("a certificate");
+        (String::from_utf8_lossy(&got).to_ascii_lowercase(), cert)
+    }
+
+    #[test]
+    fn over_wifi_the_page_is_https_only() {
+        let _serial = SERVER_TESTS.lock();
+        let port = free_port();
+        set_wifi(Some(WifiNet { ip: Ipv4Addr::LOCALHOST, prefix: 8 }));
+        let d = start(port, true, true).unwrap();
+        let login = |origin: &str| {
+            let body = format!(r#"{{"code":"{}"}}"#, d.code);
+            format!(
+                "POST /api/login HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: {origin}\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
+                body.len()
+            )
+        };
+
+        let (page, cert) = over_tls(port, &format!("GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n"));
+        assert!(page.starts_with("http/1.1 200"), "{page}");
+        let sha: String = ring::digest::digest(&ring::digest::SHA256, &cert).as_ref().iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(d.fingerprint.as_deref(), Some(sha.as_str()), "the phone shows the certificate the browser gets");
+
+        let (foreign, _) = over_tls(port, &login(&format!("http://127.0.0.1:{port}")));
+        assert!(foreign.starts_with("http/1.1 403"), "{foreign}");
+        let (signed_in, _) = over_tls(port, &login(&format!("https://127.0.0.1:{port}")));
+        assert!(signed_in.starts_with("http/1.1 200"), "{signed_in}");
+        assert!(signed_in.contains("; secure"), "the cookie stays off plain HTTP");
+
+        // Plain HTTP: the way to HTTPS for the page, nothing for the rest.
+        let (status, head, _) = call(port, "GET", "/?a=1", None, "");
+        assert_eq!(status, 307);
+        assert!(head.contains(&format!("location: https://127.0.0.1:{port}/?a=1")), "{head}");
+        assert_eq!(call(port, "POST", "/api/login", None, &format!(r#"{{"code":"{}"}}"#, d.code)).0, 403);
+        let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        write!(s, "GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").unwrap();
+        assert_eq!(super::tests::status(&mut s), 403);
+
+        // Over USB nothing changes: plain HTTP, no certificate.
+        assert_eq!(start(port, false, true).unwrap().fingerprint, None);
+        assert_eq!(call(port, "GET", "/", None, "").0, 200);
+        stop();
+        set_wifi(None);
+    }
+
     /// One request on its own connection: status, headers (lowercase names) and body.
     fn call(port: u16, method: &str, path: &str, auth: Option<(&str, &str)>, body: &str) -> (u16, String, Value) {
         let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
@@ -2183,6 +2362,22 @@ mod tests {
         assert_eq!(call(port, "POST", "/api/intercept/12345/nope", auth, "{}").0, 404);
         let (status, _, v) = call(port, "POST", "/api/intercept/release-all", auth, "");
         assert_eq!((status, v["released"].as_u64()), (200, Some(0)));
+
+        // The switch: a session, our own page and a real boolean; the rules stay as they were.
+        assert_eq!(call(port, "POST", "/api/intercept/enabled", None, r#"{"enabled":true}"#).0, 401);
+        assert_eq!(call_raw(port, "POST", "/api/intercept/enabled", auth, "text/plain", br#"{"enabled":true}"#).0, 403);
+        for bad in ["", "{}", "[true]", r#"{"enabled":1}"#, r#"{"enabled":"true"}"#] {
+            assert_eq!(call(port, "POST", "/api/intercept/enabled", auth, bad).0, 400, "{bad}");
+        }
+        assert!(!ENGINE.intercept.enabled());
+        for on in [true, false] {
+            let before = ENGINE.intercept.generation();
+            let (status, _, v) = call(port, "POST", "/api/intercept/enabled", auth, &format!(r#"{{"enabled":{on}}}"#));
+            assert_eq!((status, v["enabled"].as_bool()), (200, Some(on)));
+            assert_eq!(ENGINE.intercept.enabled(), on);
+            assert!(ENGINE.intercept.generation() > before, "the phone and the other pages hear of it");
+            assert_eq!(ENGINE.intercept.settings().rules.len(), 1);
+        }
         let (status, _, v) = call(port, "GET", "/api/changes?since=0", auth, "");
         assert_eq!(status, 200);
         assert!(v["heldCount"].is_u64() && v["heldGeneration"].is_u64());

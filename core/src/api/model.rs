@@ -115,6 +115,9 @@ pub struct DesktopInfo {
     pub lan: bool,
     /// The address listened on; None while Wi-Fi mode waits for Wi-Fi or could not listen.
     pub address: Option<String>,
+    /// Wi-Fi mode: SHA-256 of the certificate the page is served with, 64 lowercase hex digits,
+    /// to compare with what the browser shows. None over USB, where the page is plain HTTP.
+    pub fingerprint: Option<String>,
     /// Wi-Fi mode while the phone has no Wi-Fi: nothing listens until it joins one.
     pub waiting_wifi: bool,
     /// Listening on the new Wi-Fi address failed (the port is taken there).

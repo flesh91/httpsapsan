@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show Int64List;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsieve/capture.dart';
 import 'package:netsieve/intercept.dart';
@@ -7,6 +8,7 @@ import 'package:netsieve/l10n.dart';
 import 'package:netsieve/main.dart';
 import 'package:netsieve/screens/home.dart';
 import 'package:netsieve/screens/intercept.dart';
+import 'package:netsieve/src/rust/api.dart' show FlowBatch;
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
@@ -22,6 +24,9 @@ class _Core implements RustLibApi {
   @override
   Future<void> crateApiInterceptSetSettings({required InterceptSettings settings}) async => set.add(settings);
 
+  /// What the web page set after the phone, if it did.
+  bool? web;
+
   @override
   void crateApiInterceptHeartbeat() => heartbeats++;
 
@@ -32,11 +37,11 @@ class _Core implements RustLibApi {
   }
 
   @override
-  Future<InterceptState> crateApiInterceptList() async => const InterceptState(
-        enabled: true,
+  Future<InterceptState> crateApiInterceptList() async => InterceptState(
+        enabled: web ?? (set.isNotEmpty && set.last.enabled),
         generation: 1,
         serverNowMs: 0,
-        held: [],
+        held: const [],
         observed: true,
         phoneObserving: true,
         webObserving: false,
@@ -72,6 +77,7 @@ void main() {
     );
     setLanguage('en');
     _core.set.clear();
+    _core.web = null;
     _core.heartbeats = 0;
     _core.releases = 0;
     capture.debugSaveSettings = () async {};
@@ -238,6 +244,43 @@ void main() {
     await off(tester);
     expect(_core.set.last.enabled, isFalse);
     expect(find.byKey(const ValueKey('intercept-shield')), findsNothing);
+  });
+
+  testWidgets('switched from the web page, the phone follows: the switch, the heartbeat, the notifications', (tester) async {
+    final holds = <Object?>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('netsieve/host'), (call) async {
+      if (call.method == 'setHoldNotifications') holds.add(call.arguments);
+      return null;
+    });
+    var generation = 500;
+    Future<void> batch() async {
+      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: ++generation));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    capture.running = true;
+    await tester.pumpWidget(_app(const InterceptScreen()));
+    bool shown() => tester.widget<SwitchListTile>(find.byKey(const ValueKey('intercept-switch'))).value;
+    expect(shown(), isFalse);
+    _core.web = true;
+    await batch();
+    expect(shown(), isTrue);
+    expect(capture.heartbeatRunning, isTrue);
+    expect(holds, isNotEmpty);
+    // A rule saved now keeps what the page set.
+    await capture.saveInterceptRule(_rule);
+    expect(_core.set.last.enabled, isTrue);
+    _core.web = false;
+    await batch();
+    expect(shown(), isFalse);
+    expect(capture.heartbeatRunning, isFalse);
+    // The phone's own tap is not undone by a state read before it.
+    _core.web = null;
+    await capture.setInterceptEnabled(true);
+    await tester.pump();
+    expect(shown(), isTrue);
+    await off(tester);
   });
 
   testWidgets('Stop turns intercept off in the core and stops the heartbeat', (tester) async {

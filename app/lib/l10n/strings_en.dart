@@ -758,7 +758,11 @@ class StringsEn extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Do not turn it on in public networks: the page is plain HTTP.';
+      'The connection is encrypted. The browser will warn once that it does not know the phone\'s certificate: go on to the page.';
+
+  @override
+  String get desktopFingerprint =>
+      'To make sure nobody is in between, compare the certificate\'s SHA-256 fingerprint in the browser with this one:';
 
   @override
   String get desktopSecurity =>
@@ -2614,6 +2618,16 @@ class StringsEn extends Strings {
   @override
   String collAlreadyIn(String name) {
     return '“$name” already has this request';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '“$name” already has all these requests';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'without a full body: $n';
   }
 
   @override

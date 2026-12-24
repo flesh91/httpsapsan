@@ -761,7 +761,11 @@ class StringsEs extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'No lo active en redes públicas: la página usa HTTP sin cifrar.';
+      'La conexión está cifrada. El navegador avisará una vez de que no conoce el certificado del teléfono: continúe a la página.';
+
+  @override
+  String get desktopFingerprint =>
+      'Para asegurarse de que nadie está en medio, compare la huella SHA-256 del certificado en el navegador con esta:';
 
   @override
   String get desktopSecurity =>
@@ -2624,6 +2628,16 @@ class StringsEs extends Strings {
   @override
   String collAlreadyIn(String name) {
     return '«$name» ya tiene esta solicitud';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '«$name» ya tiene todas estas solicitudes';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'sin cuerpo completo: $n';
   }
 
   @override

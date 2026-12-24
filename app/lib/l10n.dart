@@ -394,6 +394,7 @@ class T {
   String get desktopWifiTitle => _s.desktopWifiTitle;
   String get desktopWifiStep => _s.desktopWifiStep;
   String get desktopWifiNote => _s.desktopWifiNote;
+  String get desktopFingerprint => _s.desktopFingerprint;
   String get desktopSecurity => _s.desktopSecurity;
   String desktopBar(String code, int port) => _s.desktopBar(code, port);
   String get desktopBarWaiting => _s.desktopBarWaiting;
@@ -966,6 +967,8 @@ class T {
   String collSavedTo(String name) => _s.collSavedTo(name);
   String collSavedNoBody(String name) => _s.collSavedNoBody(name);
   String collAlreadyIn(String name) => _s.collAlreadyIn(name);
+  String collAllIn(String name) => _s.collAllIn(name);
+  String collNoBodyN(int n) => _s.collNoBodyN(n);
   String get collFlowGone => _s.collFlowGone;
   String get collFiles => _s.collFiles;
   String get collSaved => _s.collSaved;

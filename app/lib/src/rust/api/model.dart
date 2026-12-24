@@ -498,6 +498,10 @@ class DesktopInfo {
   /// The address listened on; None while Wi-Fi mode waits for Wi-Fi or could not listen.
   final String? address;
 
+  /// Wi-Fi mode: SHA-256 of the certificate the page is served with, 64 lowercase hex digits,
+  /// to compare with what the browser shows. None over USB, where the page is plain HTTP.
+  final String? fingerprint;
+
   /// Wi-Fi mode while the phone has no Wi-Fi: nothing listens until it joins one.
   final bool waitingWifi;
 
@@ -517,6 +521,7 @@ class DesktopInfo {
     required this.port,
     required this.lan,
     this.address,
+    this.fingerprint,
     required this.waitingWifi,
     this.error,
     required this.autoOff,
@@ -531,6 +536,7 @@ class DesktopInfo {
       port.hashCode ^
       lan.hashCode ^
       address.hashCode ^
+      fingerprint.hashCode ^
       waitingWifi.hashCode ^
       error.hashCode ^
       autoOff.hashCode ^
@@ -547,6 +553,7 @@ class DesktopInfo {
           port == other.port &&
           lan == other.lan &&
           address == other.address &&
+          fingerprint == other.fingerprint &&
           waitingWifi == other.waitingWifi &&
           error == other.error &&
           autoOff == other.autoOff &&

@@ -384,7 +384,8 @@
       icTimer: 'Timer {s} s, then: {a}',
       icQuic: 'QUIC is blocked while intercept is on, so apps fall back to TCP.',
       icNoQuic: 'QUIC is not blocked: requests over HTTP/3 pass without a hold.',
-      icReadOnly: 'Rules and the switch change on the phone.',
+      icReadOnly: 'Rules change on the phone.',
+      icSwitch: 'Intercept',
       releasedN: 'Forwarded: {n}',
       heldDone: 'Done',
       heldInvalid: 'The phone refused the change: {e}',
@@ -1010,7 +1011,8 @@
       icTimer: 'Таймер {s} с, потім: {a}',
       icQuic: 'QUIC заблоковано, поки режим утримання ввімкнений: застосунки переходять на TCP.',
       icNoQuic: 'QUIC не заблоковано: запити через HTTP/3 проходять без утримання.',
-      icReadOnly: 'Правила й перемикач змінюються на телефоні.',
+      icReadOnly: 'Правила змінюються на телефоні.',
+      icSwitch: 'Режим утримання',
       releasedN: 'Пропущено: {n}',
       heldDone: 'Готово',
       heldInvalid: 'Телефон не прийняв зміну: {e}',
@@ -1635,7 +1637,8 @@
       icTimer: 'Temporizador {s} s, luego: {a}',
       icQuic: 'QUIC está bloqueado mientras la intercepción está activada, así que las apps vuelven a TCP.',
       icNoQuic: 'QUIC no está bloqueado: las peticiones por HTTP/3 pasan sin retención.',
-      icReadOnly: 'Las reglas y el interruptor se cambian en el teléfono.',
+      icReadOnly: 'Las reglas se cambian en el teléfono.',
+      icSwitch: 'Intercepción',
       releasedN: 'Dejadas pasar: {n}',
       heldDone: 'Hecho',
       heldInvalid: 'El teléfono no aceptó el cambio: {e}',
@@ -2259,7 +2262,8 @@
       icTimer: 'Temporizador {s} s, depois: {a}',
       icQuic: 'O QUIC fica bloqueado enquanto a interceptação está ligada, e os apps voltam ao TCP.',
       icNoQuic: 'O QUIC não está bloqueado: requisições por HTTP/3 passam sem retenção.',
-      icReadOnly: 'As regras e o botão mudam no celular.',
+      icReadOnly: 'As regras mudam no celular.',
+      icSwitch: 'Interceptação',
       releasedN: 'Liberadas: {n}',
       heldDone: 'Pronto',
       heldInvalid: 'O celular recusou a mudança: {e}',
@@ -2883,7 +2887,8 @@
       icTimer: 'Timer {s} s, dann: {a}',
       icQuic: 'QUIC ist gesperrt, solange Abfangen an ist; Apps weichen auf TCP aus.',
       icNoQuic: 'QUIC ist nicht gesperrt: Anfragen über HTTP/3 gehen ohne Anhalten durch.',
-      icReadOnly: 'Regeln und Schalter werden am Telefon geändert.',
+      icReadOnly: 'Regeln werden am Telefon geändert.',
+      icSwitch: 'Abfangen',
       releasedN: 'Weitergeleitet: {n}',
       heldDone: 'Erledigt',
       heldInvalid: 'Das Telefon hat die Änderung abgelehnt: {e}',
@@ -3507,7 +3512,8 @@
       icTimer: 'Minuteur {s} s, puis : {a}',
       icQuic: 'QUIC est bloqué tant que l\'interception est activée : les apps repassent en TCP.',
       icNoQuic: 'QUIC n\'est pas bloqué : les requêtes en HTTP/3 passent sans être retenues.',
-      icReadOnly: 'Les règles et l\'interrupteur se modifient sur le téléphone.',
+      icReadOnly: 'Les règles se modifient sur le téléphone.',
+      icSwitch: 'Interception',
       releasedN: 'Laissées passer : {n}',
       heldDone: 'Fait',
       heldInvalid: 'Le téléphone a refusé la modification : {e}',
@@ -4131,7 +4137,8 @@
       icTimer: 'Zamanlayıcı {s} sn, sonra: {a}',
       icQuic: 'Bekletme modu açıkken QUIC engellenir, uygulamalar TCP\'ye geçer.',
       icNoQuic: 'QUIC engellenmedi: HTTP/3 üzerinden gelen istekler bekletilmeden geçer.',
-      icReadOnly: 'Kurallar ve anahtar telefonda değiştirilir.',
+      icReadOnly: 'Kurallar telefonda değiştirilir.',
+      icSwitch: 'Bekletme',
       releasedN: 'Geçirildi: {n}',
       heldDone: 'Tamam',
       heldInvalid: 'Telefon değişikliği kabul etmedi: {e}',
@@ -4755,7 +4762,8 @@
       icTimer: 'Timer {s} dtk, lalu: {a}',
       icQuic: 'QUIC diblokir selama intersepsi aktif, jadi aplikasi beralih ke TCP.',
       icNoQuic: 'QUIC tidak diblokir: permintaan lewat HTTP/3 lolos tanpa ditahan.',
-      icReadOnly: 'Aturan dan sakelar diubah di ponsel.',
+      icReadOnly: 'Aturan diubah di ponsel.',
+      icSwitch: 'Intersepsi',
       releasedN: 'Diteruskan: {n}',
       heldDone: 'Selesai',
       heldInvalid: 'Ponsel menolak perubahan: {e}',
@@ -5379,7 +5387,8 @@
       icTimer: 'Minutnik {s} s, potem: {a}',
       icQuic: 'QUIC jest zablokowany, gdy tryb wstrzymywania jest włączony, więc aplikacje przechodzą na TCP.',
       icNoQuic: 'QUIC nie jest zablokowany: żądania przez HTTP/3 przechodzą bez wstrzymania.',
-      icReadOnly: 'Reguły i przełącznik zmienia się na telefonie.',
+      icReadOnly: 'Reguły zmienia się na telefonie.',
+      icSwitch: 'Wstrzymywanie',
       releasedN: 'Przepuszczone: {n}',
       heldDone: 'Gotowe',
       heldInvalid: 'Telefon odrzucił zmianę: {e}',
@@ -6003,7 +6012,8 @@
       icTimer: 'Таймер {s} с, затем: {a}',
       icQuic: 'QUIC заблокирован, пока режим удержания включён: приложения переходят на TCP.',
       icNoQuic: 'QUIC не заблокирован: запросы по HTTP/3 проходят без удержания.',
-      icReadOnly: 'Правила и переключатель меняются на телефоне.',
+      icReadOnly: 'Правила меняются на телефоне.',
+      icSwitch: 'Режим удержания',
       releasedN: 'Пропущено: {n}',
       heldDone: 'Готово',
       heldInvalid: 'Телефон не принял изменение: {e}',
@@ -6547,8 +6557,8 @@
     reqTabs: Array.from(document.querySelectorAll('#req-tabs .tab')), reqBody: $('req-body'),
     tabs: Array.from(document.querySelectorAll('#det-tabs .tab')), detBody: $('det-body'), respSum: $('resp-sum'),
     langLogin: $('lang-login'), footHost: $('foot-host'), footSend: $('foot-send'),
-    held: $('held'), heldT: $('held-t'), heldKeys: $('held-keys'), heldN: $('held-n'), heldOn: $('held-on'), heldBar: $('held-bar'), heldBarT: $('held-bar-t'),
-    heldNotify: $('held-notify'), heldRules: $('held-rules'), heldAll: $('held-all'), heldList: $('held-list'), heldEmpty: $('held-empty'),
+    held: $('held'), heldT: $('held-t'), heldSw: $('held-sw'), heldKeys: $('held-keys'), heldMore: $('held-more'), heldN: $('held-n'), heldOn: $('held-on'), heldBar: $('held-bar'), heldBarT: $('held-bar-t'),
+    heldNotify: $('held-notify'), heldRules: $('held-rules'), heldAll: $('held-all'), heldList: $('held-list'), heldEmpty: $('held-empty'), hcard: $('hcard'), hcardSay: $('hcard-say'),
     vColls: $('v-colls'), coNew: $('co-new'), coImport: $('co-import'), coSearch: $('co-search'), coQ: $('co-q'), coList: $('co-list'), coEmpty: $('co-empty'),
     coDlg: $('co-dlg'), coTitle: $('co-title'), coForm: $('co-form'), coOk: $('co-ok'), coCancel: $('co-cancel'),
     vDrafts: $('v-drafts'), draftN: $('draft-n'), drList: $('dr-list'), drEmpty: $('dr-empty'),
@@ -7181,6 +7191,7 @@
     setPart(false);
     setView('traffic');
   }
+  let started = false; // this page was signed in once already
   function showLogin() {
     if (!els.login.hidden) return;
     wipeSession();
@@ -7211,6 +7222,9 @@
         try { j = await res.json(); } catch { /* no body */ }
         sessionToken = typeof j.token === 'string' ? j.token : '';
         sessionStorage.setItem('hs.token', sessionToken);
+        // The phone was restarted, maybe with a newer app: the page it serves now, not the one
+        // this tab has had since before.
+        if (started) { location.reload(); return; }
         els.login.hidden = true;
         start();
         return;
@@ -7248,6 +7262,7 @@
   });
 
   function start() {
+    started = true;
     st.authed = true;
     els.login.hidden = true;
     st.conn = 'connecting';
@@ -7487,8 +7502,8 @@
   }
   function hideToast() { els.toast.hidden = true; }
 
-  // The Clipboard API needs a secure context, and the phone is usually reached over plain
-  // http on the local network, so fall back to a hidden textarea.
+  // The Clipboard API may be refused (no permission, an older browser), so fall back to a
+  // hidden textarea.
   async function copyText(text) {
     let ok = false;
     if (navigator.clipboard && window.isSecureContext) {
@@ -10126,6 +10141,7 @@
     clearTimeout(jsonTimer);
     const d = activeDraft();
     renderDraftTabs(true);
+    renderHeldCard();
     els.wEmpty.hidden = !!d;
     els.wMain.hidden = !d;
     cmp.ui = null;
@@ -11196,7 +11212,7 @@
   // ---------- Intercept ----------
   //
   // Requests the phone holds until someone decides: forward, forward with changes, drop. The
-  // rules and the switch live on the phone (shown here read only). The page follows the held
+  // rules live on the phone (shown here read only); the switch works from both. The page follows the held
   // list with a long poll (GET /api/intercept/wait), and that poll is also how the phone knows
   // someone is watching: nobody watching, nothing is held. The phone's clock rules the
   // countdowns: serverNowMs gives the offset to this computer's clock.
@@ -11208,7 +11224,9 @@
   const IC_REASONS = ['no_observer', 'queue_full', 'app_host_full', 'bytes_full', 'body_too_large', 'body_unbounded', 'body_slow', 'excluded'];
   const ic = {
     enabled: false, gen: null, offset: 0, held: [], rules: [], timeoutS: 8, auto: 'forward', quic: false,
-    running: false, ctl: null, unavailable: false, seen: false, clock: 0, busy: new Set(),
+    running: false, ctl: null, unavailable: false, seen: false, clock: 0, busy: new Set(), hushed: new Set(),
+    // What the switch was just set to, until the phone answers.
+    switching: null,
   };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const icNow = () => Date.now() + ic.offset;
@@ -11232,6 +11250,7 @@
       app: x.app && typeof x.app === 'object' ? x.app : null,
       deadlineMs: Number.isFinite(x.deadlineMs) ? x.deadlineMs : 0,
       auto: autoOf(x.autoAction),
+      createdMs: Number.isFinite(x.createdMs) ? x.createdMs : 0,
     };
   }
   function appLabel(a) { return a ? vis(String(a.label || a.package || 'uid ' + a.uid)) : t('noApp'); }
@@ -11343,8 +11362,9 @@
   function icReset() {
     if (ic.ctl) ic.ctl.abort();
     clearInterval(ic.clock);
-    Object.assign(ic, { enabled: false, gen: null, offset: 0, held: [], rules: [], running: false, ctl: null, unavailable: false, seen: false, clock: 0 });
+    Object.assign(ic, { enabled: false, gen: null, offset: 0, held: [], rules: [], running: false, ctl: null, unavailable: false, seen: false, clock: 0, switching: null });
     ic.busy.clear();
+    ic.hushed.clear();
     els.heldList.replaceChildren();
     renderIc();
   }
@@ -11376,6 +11396,7 @@
   function icTick() {
     if (document.visibilityState !== 'visible') return;
     for (const r of els.heldList.children) if (r._x) paintCountdown(r._p.c, r._x, true);
+    if (els.hcard._x) paintCardClock(els.hcard._x);
     const ui = cmp.ui;
     if (ui && ui.hc && ui.d.held) paintCountdown(ui.hc, ui.d.held);
   }
@@ -11388,17 +11409,23 @@
     els.heldBar.hidden = !n;
     els.heldBarT.textContent = plural('icInd', n);
     els.held.setAttribute('aria-label', t('heldHead'));
-    els.heldT.textContent = n ? `${t('heldHead')} · ${num(n)}` : t('heldHead');
-    els.heldAll.hidden = els.heldKeys.hidden = !n;
+    els.heldT.textContent = n ? `${t('icSwitch')} · ${num(n)}` : t('icSwitch');
+    els.heldSw.checked = ic.switching ?? ic.enabled;
+    els.heldSw.disabled = !ic.seen || ic.switching != null;
+    els.heldMore.hidden = !n;
+    els.heldAll.hidden = n < 2; // one has its own button
     els.heldEmpty.hidden = n > 0;
     els.heldEmpty.replaceChildren(h('div', 't', t(ic.enabled ? 'heldNone' : 'heldOff')),
-      h('div', null, ic.enabled ? t('icTimer', { s: num(ic.timeoutS), a: t('auto_' + ic.auto) }) : t('icReadOnly')));
+      !ic.enabled ? '' : ic.rules.some((r) => r.enabled !== false && r.action !== 'skip')
+        ? h('div', null, t('icTimer', { s: num(ic.timeoutS), a: t('auto_' + ic.auto) }))
+        : h('div', null, `${t('rulesNone')} ${t('icReadOnly')}`));
     els.heldKeys.textContent = t('heldHint');
     els.heldNotify.hidden = !(n && notifyOk() && Notification.permission === 'default');
     els.heldNotify.title = t('notifyTitle');
     els.heldRules.title = t('rulesTitle');
     els.heldAll.title = t('forwardAllTitle');
     renderHeldRows();
+    renderHeldCard();
     document.title = n ? `(${num(n)}) HttpSapsan` : 'HttpSapsan';
     for (const d of cmp.drafts) if (d.held) paintHeld(d);
     icClock();
@@ -11410,13 +11437,75 @@
     while (rows.length > ic.held.length) rows.pop().remove();
     ic.held.forEach((x, i) => fillHeldRow(rows[i], x));
   }
+  // The card over the page: the held request that runs out first, with its decisions. Not for one
+  // already open in the editor, and not for one closed with the cross (a new request brings the
+  // card back).
+  function renderHeldCard() {
+    const card = els.hcard;
+    for (const hid of ic.hushed) if (!ic.held.some((x) => x.hid === hid)) ic.hushed.delete(hid);
+    const a = activeDraft();
+    const x = ic.held
+      .filter((y) => !ic.hushed.has(y.hid) && !(a && a.held && a.held.hid === y.hid))
+      .reduce((m, y) => (m && m.deadlineMs <= y.deadlineMs ? m : y), null);
+    const was = card._x;
+    card._x = x;
+    card.hidden = !x;
+    if (!x) { els.hcardSay.textContent = ''; return; }
+    if (!card._p) heldCardParts(card);
+    const p = card._p, u = urlParts(x.url, x.host), m = x.method.toUpperCase();
+    card.setAttribute('aria-label', t('notifHeld'));
+    p.t.textContent = ic.held.length > 1 ? `${t('notifHeld')} · ${num(ic.held.length)}` : t('notifHeld');
+    p.t.title = t('heldHead');
+    p.x.title = t('close');
+    p.x.setAttribute('aria-label', t('close'));
+    p.m.textContent = vis(m).slice(0, 12);
+    p.m.className = 'badge ' + methodCls(m);
+    p.u.textContent = vis(u.path);
+    p.u.title = vis(x.url);
+    p.a.textContent = p.a.title = `${appLabel(x.app)} · ${vis(u.host)}`;
+    p.fw.lastChild.textContent = t('heldForward');
+    p.fw.title = t('heldForwardTitle');
+    p.dr.lastChild.textContent = t('heldDrop');
+    p.dr.title = t('heldDropTitle');
+    p.ed.lastChild.textContent = t('modeEdit');
+    p.ed.title = t('heldOpenTitle');
+    if (!was || was.hid !== x.hid) {
+      // Another request took the place under the pointer: a double click must not decide it too.
+      card._at = Date.now();
+      els.hcardSay.textContent = vis(`${t('notifHeld')}: ${m} ${u.host}${u.path}`).slice(0, 200);
+    }
+    for (const b of [p.fw, p.dr, p.ed]) b.disabled = ic.busy.has(x.hid);
+    paintCardClock(x);
+  }
+  function heldCardParts(card) {
+    const act = (fn) => () => { if (card._x && Date.now() - card._at > 400) fn(card._x.hid); };
+    const p = card._p = { t: h('button', 'hcard-t'), c: h('span', 'hc'), m: h('span', 'badge'), u: h('span', 'hcard-u'), a: h('span', 'hcard-a'), bar: h('span') };
+    p.t.type = 'button';
+    p.t.addEventListener('click', () => setView('held'));
+    p.x = btn('', 'sm icon', () => { for (const y of ic.held) ic.hushed.add(y.hid); renderHeldCard(); }, 'close');
+    p.fw = btn(' ', 'primary', act((hid) => icDecide(hid, 'forward', {})));
+    p.dr = btn(' ', 'deny', act((hid) => icDecide(hid, 'drop', {})));
+    p.ed = btn(' ', '', act(openHeld));
+    const head = h('div', 'hcard-h'), body = h('div', 'hcard-b'), foot = h('div', 'hcard-f'), bar = h('div', 'hcard-p');
+    head.append(h('span', 'dot'), p.t, p.c, p.x);
+    body.append(p.m, p.u, p.a);
+    foot.append(p.fw, p.dr, p.ed);
+    bar.append(p.bar);
+    card.append(head, body, foot, bar);
+  }
+  function paintCardClock(x) {
+    const p = els.hcard._p;
+    paintCountdown(p.c, x);
+    const all = x.createdMs ? x.deadlineMs - x.createdMs : ic.timeoutS * 1000;
+    p.bar.style.transform = `scaleX(${Math.min(1, Math.max(0, (x.deadlineMs - icNow()) / Math.max(1, all)))})`;
+  }
   function heldRow() {
     const r = h('div', 'hrow');
     r.tabIndex = 0;
     r.setAttribute('role', 'listitem');
     const p = { m: h('span', 'badge'), u: h('span', 'hu'), a: h('span', 'ha'), c: h('span', 'hc'), b: h('span', 'hb') };
-    p.fw = btn(' ', 'sm', (e) => { e.stopPropagation(); icDecide(r._x.hid, 'forward', {}); }, 'send');
-    p.dr = btn(' ', 'sm', (e) => { e.stopPropagation(); icDecide(r._x.hid, 'drop', {}); }, 'close');
+    p.fw = btn(' ', 'sm primary', (e) => { e.stopPropagation(); icDecide(r._x.hid, 'forward', {}); }, 'send');
+    p.dr = btn(' ', 'sm deny', (e) => { e.stopPropagation(); icDecide(r._x.hid, 'drop', {}); }, 'close');
     p.b.append(p.fw, p.dr);
     r.append(p.m, p.u, p.a, p.c, p.b);
     r.addEventListener('click', () => openHeld(r._x.hid));
@@ -11497,6 +11586,22 @@
       if (gen === authGen) { toast(t('noConn'), true); renderIc(); }
     }
   }
+
+  // The switch, the same one as on the phone. Off lets the held requests go unchanged; what
+  // happened to them comes with the next answer of the long poll.
+  els.heldSw.addEventListener('change', async () => {
+    const on = els.heldSw.checked, gen = authGen;
+    ic.switching = on;
+    renderIc();
+    let res = null;
+    try { res = await postJson('/api/intercept/enabled', JSON.stringify({ enabled: on })); } catch { /* no connection */ }
+    if (gen !== authGen) return;
+    ic.switching = null;
+    if (res && res.ok) ic.enabled = on;
+    else if (!res || res.status !== 401) toast(res ? t('sendHttp', { n: res.status }) : t('noConn'), true);
+    renderIc();
+    if (document.activeElement === document.body) els.heldSw.focus();
+  });
 
   // ----- Decisions -----
 
@@ -11712,9 +11817,9 @@
       const mod = btn(t('modForward'), 'sm', () => heldForward(d, true), 'edit');
       mod.title = `${t('modForwardTitle')} (${keyMod('Enter')})`;
       const split = h('div', 'split');
-      const dr = btn(t('heldDrop'), 'sm', () => heldDrop(d, 'synthetic'));
+      const dr = btn(t('heldDrop'), 'sm deny', () => heldDrop(d, 'synthetic'));
       dr.title = `${t('heldDropTitle')} (${keyMod('D')})`;
-      const more = btn('', 'sm icon split-arrow', (e) => {
+      const more = btn('', 'sm icon deny split-arrow', (e) => {
         e.stopPropagation();
         if (pop.anchor === more) { closePop(); return; }
         const r = split.getBoundingClientRect();
@@ -13199,6 +13304,15 @@
     }
     return out;
   }
+  // The latest request of every endpoint, in the order the endpoints were first seen.
+  function latestPerEndpoint(ids) {
+    const m = new Map();
+    for (const id of ids) {
+      const f = st.byId.get(id);
+      if (f && f._http && f.protocol !== 'WebSocket') m.set(`${f._hostKey} ${f._ep}`, id);
+    }
+    return [...m.values()];
+  }
   function nodeWhat(n) {
     const names = [];
     for (let x = n; x && x.kind >= 0; x = x.parent) names.unshift(x.kind === 2 ? `${x.badge} ${x.name.slice(x.badge.length + 1)}` : x.name);
@@ -13229,7 +13343,7 @@
     const items = [{ label: isSel(n) ? t('treeUnfilter') : t('treeFilter'), onClick: () => filterNode(n) }];
     if (n.list.length) items.push({ label: nodeOpen(n) ? t('treeFold') : t('treeExpand'), onClick: () => toggleNode(n) });
     items.push({ sep: true },
-      { label: t('coSaveTo'), icon: 'folder', disabled: !ids.length, onClick: () => saveFlows(ids) },
+      { label: t('coSaveTo'), icon: 'folder', disabled: !ids.length, onClick: () => (n.kind < 2 ? saveFlows(latestPerEndpoint(ids), n.name) : saveFlows(ids)) },
       { label: t('postmanNode'), icon: 'down', disabled: !ids.length, onClick: () => openPostman(ids, ids.length, nodeWhat(n), n.name) },
       { label: t('exportHar'), icon: 'down', disabled: !ids.length, onClick: () => exportHar(ids, `${fileSafe(n.name) || 'node'}-${stamp()}`) },
       { label: t('copyName'), icon: 'copy', onClick: () => copyText(n.kind === 0 && n.pkg ? n.pkg : n.name) },
@@ -13603,8 +13717,9 @@
     return coDlg(() => [title(), ok()], (form) => { const i = coField(form, label(), value); return () => coRead(i); });
   }
   // Which collection, or the name of a new one. what: the text above; name: the request's own name
-  // to edit (null: not asked).
-  async function coChoose(what, name) {
+  // to edit (null: not asked). fresh: what a new collection may be called; one of that name is
+  // chosen when there is one, else a new one.
+  async function coChoose(what, name, fresh0) {
     if (!co.loaded) await coLoad();
     if (!co.loaded) { toast(t('unavailable'), true); return null; }
     const last = pref.get('lastColl', '');
@@ -13614,10 +13729,11 @@
       const l = h('label', 'fld'), sel = h('select', 'input');
       for (const c of co.list) sel.append(new Option(coName(c), c.id));
       sel.append(new Option(t('coNewOpt'), ''));
-      sel.value = co.list.some((c) => c.id === last) ? last : co.list.length ? co.list[0].id : '';
+      const same = fresh0 && co.list.find((c) => c.name === fresh0);
+      sel.value = fresh0 ? (same ? same.id : '') : co.list.some((c) => c.id === last) ? last : co.list.length ? co.list[0].id : '';
       l.append(h('span', null, t('coWhich')), sel);
       form.append(l);
-      const fresh = coField(form, t('postmanName'), '');
+      const fresh = coField(form, t('postmanName'), fresh0);
       const paint = () => { fresh.parentElement.hidden = fresh.hidden = sel.value !== ''; };
       sel.addEventListener('change', () => { paint(); if (!fresh.hidden) fresh.focus(); });
       paint();
@@ -13638,12 +13754,13 @@
     pref.set('lastColl', v.id);
     return v;
   }
-  // Captured requests as they are: each goes into the folder of its host, once.
-  async function saveFlows(ids) {
+  // Captured requests as they are: each goes into the folder of its host, once. name: the host or
+  // the app they are of, offered for a new collection.
+  async function saveFlows(ids, name) {
     ids = ids.filter((id) => { const f = st.byId.get(id); return f && f._http && f.protocol !== 'WebSocket'; });
     if (!ids.length) { toast(t('coNothing'), true); return; }
     const one = ids.length === 1 ? st.byId.get(ids[0]) : null;
-    const v = await coChoose(one ? `${vis(one.method.toUpperCase())} ${vis(one._hostKey + one.path)}`.slice(0, 300) : requestsN(ids.length), null);
+    const v = await coChoose(one ? `${vis(one.method.toUpperCase())} ${vis(one._hostKey + one.path)}`.slice(0, 300) : name ? `${vis(name)} · ${requestsN(ids.length)}` : requestsN(ids.length), null, name);
     if (!v) return;
     let added = 0, same = 0, cut = 0;
     for (let i = 0; i < ids.length; i += 1000) {
@@ -13764,6 +13881,7 @@
     else if (v === 'held') renderIc();
     else if (v === 'drafts') renderDraftList();
     else { renderColls(); if (!co.loaded) coLoad(); }
+    renderHeldCard();
     if (focus && v === 'traffic') els.scroller.focus({ preventScroll: true });
   }
   els.rail.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
@@ -14044,7 +14162,7 @@
   });
 
   // Held requests, as in Burp: Ctrl+F forward, Ctrl+D drop, Ctrl+Enter edit and forward. Taken
-  // only with the focus in a held draft in the editor or on a held row; elsewhere (the search
+  // only with the focus in a held draft in the editor, on a held row or in the card; elsewhere (the search
   // box, the tree, the list) the browser's own stay. By the key's place (code), so a Cyrillic
   // layout works too.
   function heldKey(e) {
@@ -14059,7 +14177,7 @@
       return true;
     }
     const a = document.activeElement;
-    const r = a && a.closest ? a.closest('.hrow') : null;
+    const r = a && a.closest ? a.closest('.hrow, .hcard') : null;
     if (!r || !r._x || k === 'enter') return false;
     e.preventDefault();
     icDecide(r._x.hid, k === 'f' ? 'forward' : 'drop', {});

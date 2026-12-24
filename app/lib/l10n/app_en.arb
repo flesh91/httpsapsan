@@ -469,7 +469,8 @@
   "desktopUsbStep3": "3. Open in the browser and enter the code:",
   "desktopWifiTitle": "Over Wi-Fi",
   "desktopWifiStep": "Open on a computer in the same network and enter the code:",
-  "desktopWifiNote": "Do not turn it on in public networks: the page is plain HTTP.",
+  "desktopWifiNote": "The connection is encrypted. The browser will warn once that it does not know the phone's certificate: go on to the page.",
+  "desktopFingerprint": "To make sure nobody is in between, compare the certificate's SHA-256 fingerprint in the browser with this one:",
   "desktopSecurity": "Anyone with the code sees the captured traffic, passwords and tokens included. Five wrong codes change the code and lock logins for a while. The server runs while the switch is on, with or without capture, and a notification shows it.",
   "desktopBar": "Desktop · code {code} · port {port}",
   "@desktopBar": {
@@ -1731,6 +1732,22 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "collAllIn": "“{name}” already has all these requests",
+  "@collAllIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collNoBodyN": "without a full body: {n}",
+  "@collNoBodyN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
       }
     }
   },

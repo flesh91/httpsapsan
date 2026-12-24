@@ -421,6 +421,14 @@ class HostFilter {
   }
 }
 
+/// The latest HTTP request of every endpoint of [host] (method and path without the query), in the
+/// order the endpoints were first seen. WebSockets and tunnels are not requests to keep.
+List<FlowSummary> latestPerEndpoint(Iterable<FlowSummary> flows, String host) => {
+      for (final f in flows)
+        if (f.host == host && f.method.isNotEmpty && f.method != 'CONNECT' && f.protocol != 'WebSocket')
+          (f.method, f.scheme, f.port, endpointPath(f.path)): f,
+    }.values.toList();
+
 /// A request's path without its query, as endpoints are grouped.
 String endpointPath(String path) {
   final q = path.indexOf('?');
@@ -865,8 +873,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     heldCount = batch.heldCount;
     if (batch.heldGeneration.toInt() != _heldGeneration) {
       _heldGeneration = batch.heldGeneration.toInt();
-      // Also when the last held request went (intercept turned off meanwhile): the list empties.
-      if (interceptOn || heldCount > 0 || (interceptState?.held.isNotEmpty ?? false)) unawaited(_refreshIntercept());
+      // Always: the last held request may have gone, or the web page turned intercept on or off.
+      unawaited(_refreshIntercept(force: true));
     }
     for (final f in batch.flows) {
       _noteHostApp(f);
@@ -1049,6 +1057,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> setInterceptEnabled(bool on) async {
     if (on == interceptOn) return;
     interceptOn = on;
+    _interceptSwitch++;
+    _interceptSwitching++;
     notifyListeners();
     try {
       await core.interceptSetSettings(settings: _interceptCore());
@@ -1056,6 +1066,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       debugPrint('intercept: $e');
       interceptOn = !on;
     }
+    _interceptSwitching--;
     _syncHeartbeat();
     unawaited(syncHoldNotifications());
     // Off lets the held requests go: the list is read again either way.
@@ -1069,9 +1080,12 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     heldCount = 0;
     interceptState = null;
     _syncPipHeld();
+    _interceptSwitch++;
     if (interceptOn) {
       interceptOn = false;
+      _interceptSwitching++;
       await _pushIntercept();
+      _interceptSwitching--;
     }
     _syncHeartbeat();
     unawaited(syncHoldNotifications());
@@ -1402,6 +1416,10 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     return decideHeld(hid, forwardDecision());
   }
 
+  /// Moves when the phone itself switches intercept, and how many such changes are on their way
+  /// to the core: a state read across one of them is old.
+  int _interceptSwitch = 0, _interceptSwitching = 0;
+
   bool _interceptReading = false;
   bool _interceptReadAgain = false;
 
@@ -1413,8 +1431,16 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     _interceptReading = true;
+    final mine = _interceptSwitch;
     try {
       final st = await core.interceptList();
+      // Switched from the web page: the phone follows, as if it was tapped here.
+      final switched = st.enabled != interceptOn && mine == _interceptSwitch && _interceptSwitching == 0;
+      if (switched) {
+        interceptOn = st.enabled;
+        _syncHeartbeat();
+        unawaited(syncHoldNotifications());
+      }
       _clockSkewMs = st.serverNowMs.toInt() - DateTime.now().millisecondsSinceEpoch;
       // Off meanwhile (Stop): nothing of the old list stays.
       final next = interceptOn || st.held.isNotEmpty ? st : null;
@@ -1422,7 +1448,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       interceptState = next;
       _syncPipHeld();
       // The two-second reads mostly find nothing new: no rebuild then.
-      if (old == null ||
+      if (switched ||
+          old == null ||
           next == null ||
           old.generation != next.generation ||
           old.enabled != next.enabled ||

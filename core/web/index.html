@@ -133,18 +133,19 @@
 
       <section id="held" class="pv held" hidden>
         <div class="held-h">
-          <span class="dot"></span>
-          <span id="held-t" class="held-t"></span>
-          <span id="held-keys" class="held-keys"></span>
-          <span class="grow"></span>
+          <label id="held-t" class="held-t" for="held-sw"></label>
           <button id="held-notify" class="btn sm ghost" type="button" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
             <span data-t="notifyBtn">Notifications</span>
           </button>
           <button id="held-rules" class="btn sm ghost" type="button" aria-haspopup="menu" data-t="rulesBtn">Rules</button>
-          <button id="held-all" class="btn sm" type="button" data-t="forwardAll">Forward all</button>
+          <input id="held-sw" class="sw" type="checkbox" role="switch">
         </div>
         <div id="held-list" class="held-list" role="list"></div>
+        <div id="held-more" class="held-more" hidden>
+          <button id="held-all" class="btn" type="button" data-t="forwardAll">Forward all</button>
+          <span id="held-keys" class="held-keys"></span>
+        </div>
         <div id="held-empty" class="pv-empty"></div>
       </section>
 
@@ -216,6 +217,8 @@
 </div>
 
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="hcard" class="hcard" role="region" hidden></div>
+<span id="hcard-say" class="offscreen" role="status"></span>
 <div id="pop" class="menu pop" role="menu" hidden></div>
 
 <dialog id="cf-dlg" class="dlg" aria-labelledby="cf-title" aria-describedby="cf-text">

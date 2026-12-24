@@ -760,7 +760,11 @@ class StringsPt extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Não ative em redes públicas: a página usa HTTP simples.';
+      'A conexão é criptografada. O navegador avisará uma vez que não conhece o certificado do celular: continue para a página.';
+
+  @override
+  String get desktopFingerprint =>
+      'Para ter certeza de que ninguém está no meio, compare a impressão digital SHA-256 do certificado no navegador com esta:';
 
   @override
   String get desktopSecurity =>
@@ -2625,6 +2629,16 @@ class StringsPt extends Strings {
   }
 
   @override
+  String collAllIn(String name) {
+    return '“$name” já tem todas estas requisições';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'sem corpo completo: $n';
+  }
+
+  @override
   String get collFlowGone => 'A requisição não está mais entre as capturadas.';
 
   @override
@@ -3486,7 +3500,11 @@ class StringsPtBr extends StringsPt {
 
   @override
   String get desktopWifiNote =>
-      'Não ative em redes públicas: a página usa HTTP simples.';
+      'A conexão é criptografada. O navegador avisará uma vez que não conhece o certificado do celular: continue para a página.';
+
+  @override
+  String get desktopFingerprint =>
+      'Para ter certeza de que ninguém está no meio, compare a impressão digital SHA-256 do certificado no navegador com esta:';
 
   @override
   String get desktopSecurity =>
@@ -5348,6 +5366,16 @@ class StringsPtBr extends StringsPt {
   @override
   String collAlreadyIn(String name) {
     return '“$name” já tem esta requisição';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '“$name” já tem todas estas requisições';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'sem corpo completo: $n';
   }
 
   @override

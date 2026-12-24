@@ -758,7 +758,11 @@ class StringsTr extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Herkese açık ağlarda açmayın: sayfa düz HTTP kullanır.';
+      'Bağlantı şifrelidir. Tarayıcı, telefonun sertifikasını tanımadığı konusunda bir kez uyarır: yine de sayfaya devam edin.';
+
+  @override
+  String get desktopFingerprint =>
+      'Araya kimsenin girmediğinden emin olmak için tarayıcıdaki sertifikanın SHA-256 parmak izini bununla karşılaştırın:';
 
   @override
   String get desktopSecurity =>
@@ -2616,6 +2620,16 @@ class StringsTr extends Strings {
   @override
   String collAlreadyIn(String name) {
     return 'Bu istek “$name” koleksiyonunda zaten var';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return 'Bu isteklerin hepsi “$name” koleksiyonunda zaten var';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'gövdesi eksik: $n';
   }
 
   @override

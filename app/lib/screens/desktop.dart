@@ -7,6 +7,12 @@ import '../main.dart';
 import '../widgets/common.dart';
 import '../theme.dart' show accentOf;
 
+/// A SHA-256 in groups of four digits, four lines of them: easier to compare than one long row.
+String fingerprintLines(String hex) => [
+      for (var line = 0; line < hex.length; line += 16)
+        [for (var i = line; i < line + 16 && i < hex.length; i += 4) hex.substring(i, (i + 4).clamp(0, hex.length))].join(' '),
+    ].join('\n');
+
 /// The desktop mode: the login code, how to reach the page over USB or Wi-Fi, and who tried.
 class DesktopScreen extends StatefulWidget {
   const DesktopScreen({super.key});
@@ -192,10 +198,20 @@ class _DesktopScreenState extends State<DesktopScreen> {
                           // and a port that could not be opened are told in the card above.
                           if (d?.address != null) ...[
                             Text(t.desktopWifiStep, style: theme.textTheme.bodyMedium),
-                            command('http://${d!.address}:$port'),
+                            command('https://${d!.address}:$port'),
                             const SizedBox(height: 4),
                           ],
                           Text(t.desktopWifiNote, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                          if (d?.address != null && d?.fingerprint != null) ...[
+                            const SizedBox(height: 10),
+                            Text(t.desktopFingerprint, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                            const SizedBox(height: 4),
+                            SelectableText(
+                              fingerprintLines(d!.fingerprint!),
+                              key: const Key('fingerprint'),
+                              style: mono.copyWith(fontSize: 13, height: 1.5, color: scheme.onSurface),
+                            ),
+                          ],
                         ]),
                       ),
                     ),

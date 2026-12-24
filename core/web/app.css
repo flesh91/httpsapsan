@@ -315,11 +315,13 @@ button { cursor: pointer; }
 .btn svg { width: 15px; height: 15px; flex: none; }
 .btn.danger { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
 .btn.danger:hover { filter: brightness(1.08); background: var(--bad-strong); }
+.btn.deny { background: var(--bad-bg); border-color: transparent; color: var(--bad-fg); }
+.btn.deny:hover { border-color: var(--bad-strong); }
 .btn.toggle[aria-pressed="true"] { background: var(--primary-c); border-color: var(--primary); color: var(--fg); }
 .btn.busy { color: var(--accent); }
 .split { display: inline-flex; }
 .split > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.split > .split-arrow { width: 24px; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.split > .split-arrow { width: 24px; margin-left: 1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .split > .split-arrow svg { width: 13px; height: 13px; }
 
 .input {
@@ -1375,6 +1377,7 @@ mark.cur { background: var(--mark-cur); color: var(--mark-fg); }
   color: var(--fg);
 }
 .dlg::backdrop { background: rgba(4, 11, 22, .45); }
+:root[data-theme="warm"] .dlg::backdrop { background: rgba(10, 10, 9, .55); }
 .dlg-h { padding: 16px 20px 0; font-size: 15px; font-weight: 600; }
 .dlg-b { display: flex; flex-direction: column; gap: 12px; padding: 14px 20px 6px; }
 .dlg-what { color: var(--fg2); font-size: 12.5px; overflow-wrap: anywhere; }
@@ -1408,11 +1411,32 @@ mark.cur { background: var(--mark-cur); color: var(--mark-fg); }
 /* ---------- Intercept: held requests ----------
    Calm like the rest: a thin orange mark for what waits on a decision, plain text otherwise. */
 
-.held-h { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 50px; padding: 10px 12px; }
-.held-t { font-size: 14px; font-weight: 600; }
-.held-h > .dot, #held-notify span { display: none; }
+.held-h { flex: none; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.held-t { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; }
+.sw {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--fg3);
+  border-radius: 11px;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.sw::before { content: ""; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: var(--fg3); transition: transform .15s; }
+.sw:checked { border-color: var(--warn-strong); background: var(--warn-strong); }
+.sw:checked::before { background: var(--c-lowest); transform: translateX(16px); }
+.sw:disabled { opacity: .5; cursor: default; }
+@media (forced-colors: active) { .sw::before { background: ButtonText; } .sw:checked::before { background: Highlight; } }
+#held-notify span { display: none; }
 #held-notify { width: 26px; padding: 0; justify-content: center; }
-.held-keys { order: 9; flex-basis: 100%; color: var(--fg2); font-size: 12px; }
+.held-more { flex: none; display: grid; gap: 10px; padding: 12px; }
+.held-more .btn { justify-content: center; }
+.held-keys { color: var(--fg2); font-size: 12px; }
+#held-empty { padding: 16px 12px; }
 .held-list { flex: 0 1 auto; overflow: auto; overscroll-behavior: contain; }
 .hrow {
   display: flex;
@@ -1442,6 +1466,49 @@ mark.cur { background: var(--mark-cur); color: var(--mark-fg); }
 .hrow .ha { order: 2; flex: 1 1 60px; }
 .hrow .hb { order: 3; margin-left: auto; }
 .hrow .hb .btn svg { display: none; }
+
+/* A held request comes up over any view, as the phone's floating window does: the clock is
+   running, and the list may be scrolled away or another section open. */
+.hcard {
+  position: fixed;
+  right: 16px;
+  bottom: 44px;
+  z-index: 30;
+  width: min(400px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid var(--warn-strong);
+  border-radius: var(--r-md);
+  background: var(--c-low);
+  animation: hcard-in .22s ease-out;
+}
+@keyframes hcard-in { from { transform: translateY(16px); opacity: 0; } }
+.hcard-h { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: var(--warn-bg); color: var(--warn-fg); }
+.hcard-h .dot { background: var(--warn-strong); animation: blink 1.2s ease-in-out infinite; }
+.hcard-t { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hcard-t:hover { text-decoration: underline; }
+.hcard-h .hc { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hcard-h .hc.soon { color: var(--bad-text); }
+.hcard-h .btn { border-color: transparent; background: transparent; color: inherit; }
+.hcard-b { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 12px 14px; }
+.hcard-u {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.hcard-a { grid-column: 2; overflow: hidden; color: var(--fg2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.hcard-f { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+.hcard-f .btn { flex: 1 1 auto; justify-content: center; }
+.hcard-p { height: 3px; background: var(--line-soft); }
+.hcard-p span { display: block; height: 100%; background: var(--warn-strong); transform-origin: left; transition: transform .25s linear; }
+@media (prefers-reduced-motion: reduce) { .hcard, .hcard-h .dot { animation: none; } .hcard-p span { transition: none; } }
 
 .row.held { box-shadow: inset 2px 0 0 var(--warn-strong); }
 .row.held.cur { box-shadow: inset 2px 0 0 var(--primary); }

@@ -769,7 +769,11 @@ class StringsUk extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Не вмикайте в публічних мережах: сторінка працює по звичайному HTTP.';
+      'З\'єднання зашифроване. Браузер один раз попередить, що не знає сертифіката телефона: перейдіть на сторінку попри це.';
+
+  @override
+  String get desktopFingerprint =>
+      'Щоб упевнитися, що з\'єднання ніхто не перехоплює, порівняйте відбиток SHA-256 сертифіката в браузері з цим:';
 
   @override
   String get desktopSecurity =>
@@ -2659,6 +2663,16 @@ class StringsUk extends Strings {
   @override
   String collAlreadyIn(String name) {
     return 'У «$name» такий запит уже є';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return 'У «$name» усі ці запити вже є';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'без повного тіла: $n';
   }
 
   @override

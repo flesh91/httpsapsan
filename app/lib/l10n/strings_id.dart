@@ -755,7 +755,11 @@ class StringsId extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Jangan aktifkan di jaringan publik: halaman ini memakai HTTP biasa.';
+      'Koneksi dienkripsi. Browser akan memperingatkan sekali bahwa sertifikat ponsel tidak dikenal: lanjutkan ke halaman.';
+
+  @override
+  String get desktopFingerprint =>
+      'Untuk memastikan tidak ada yang menyadap, bandingkan sidik jari SHA-256 sertifikat di browser dengan ini:';
 
   @override
   String get desktopSecurity =>
@@ -2597,6 +2601,16 @@ class StringsId extends Strings {
   @override
   String collAlreadyIn(String name) {
     return '“$name” sudah memiliki permintaan ini';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '“$name” sudah memiliki semua permintaan ini';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'tanpa body lengkap: $n';
   }
 
   @override

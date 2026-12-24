@@ -2746,19 +2746,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DesktopInfo dco_decode_desktop_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return DesktopInfo(
       generation: dco_decode_i_64(arr[0]),
       port: dco_decode_i_32(arr[1]),
       lan: dco_decode_bool(arr[2]),
       address: dco_decode_opt_String(arr[3]),
-      waitingWifi: dco_decode_bool(arr[4]),
-      error: dco_decode_opt_String(arr[5]),
-      autoOff: dco_decode_bool(arr[6]),
-      code: dco_decode_String(arr[7]),
-      failedLogins: dco_decode_i_32(arr[8]),
-      sessions: dco_decode_i_32(arr[9]),
+      fingerprint: dco_decode_opt_String(arr[4]),
+      waitingWifi: dco_decode_bool(arr[5]),
+      error: dco_decode_opt_String(arr[6]),
+      autoOff: dco_decode_bool(arr[7]),
+      code: dco_decode_String(arr[8]),
+      failedLogins: dco_decode_i_32(arr[9]),
+      sessions: dco_decode_i_32(arr[10]),
     );
   }
 
@@ -3977,6 +3978,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_port = sse_decode_i_32(deserializer);
     var var_lan = sse_decode_bool(deserializer);
     var var_address = sse_decode_opt_String(deserializer);
+    var var_fingerprint = sse_decode_opt_String(deserializer);
     var var_waitingWifi = sse_decode_bool(deserializer);
     var var_error = sse_decode_opt_String(deserializer);
     var var_autoOff = sse_decode_bool(deserializer);
@@ -3988,6 +3990,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       port: var_port,
       lan: var_lan,
       address: var_address,
+      fingerprint: var_fingerprint,
       waitingWifi: var_waitingWifi,
       error: var_error,
       autoOff: var_autoOff,
@@ -5524,6 +5527,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.port, serializer);
     sse_encode_bool(self.lan, serializer);
     sse_encode_opt_String(self.address, serializer);
+    sse_encode_opt_String(self.fingerprint, serializer);
     sse_encode_bool(self.waitingWifi, serializer);
     sse_encode_opt_String(self.error, serializer);
     sse_encode_bool(self.autoOff, serializer);

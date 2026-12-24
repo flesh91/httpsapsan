@@ -769,7 +769,11 @@ class StringsPl extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Nie włączaj w sieciach publicznych: strona używa zwykłego HTTP.';
+      'Połączenie jest szyfrowane. Przeglądarka raz ostrzeże, że nie zna certyfikatu telefonu: mimo to przejdź na stronę.';
+
+  @override
+  String get desktopFingerprint =>
+      'Aby upewnić się, że nikt nie przechwytuje połączenia, porównaj odcisk SHA-256 certyfikatu w przeglądarce z tym:';
 
   @override
   String get desktopSecurity =>
@@ -2664,6 +2668,16 @@ class StringsPl extends Strings {
   @override
   String collAlreadyIn(String name) {
     return '„$name” ma już to żądanie';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '„$name” ma już wszystkie te żądania';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'bez pełnego body: $n';
   }
 
   @override

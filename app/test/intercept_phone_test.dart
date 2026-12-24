@@ -42,7 +42,7 @@ class _Core implements RustLibApi {
 
   @override
   Future<InterceptState> crateApiInterceptList() async => InterceptState(
-        enabled: true,
+        enabled: set.isEmpty || set.last.enabled,
         generation: 100 + decisions.length,
         serverNowMs: DateTime.now().millisecondsSinceEpoch,
         held: held,

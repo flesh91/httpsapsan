@@ -1389,8 +1389,14 @@ abstract class Strings {
   /// No description provided for @desktopWifiNote.
   ///
   /// In en, this message translates to:
-  /// **'Do not turn it on in public networks: the page is plain HTTP.'**
+  /// **'The connection is encrypted. The browser will warn once that it does not know the phone\'s certificate: go on to the page.'**
   String get desktopWifiNote;
+
+  /// No description provided for @desktopFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'To make sure nobody is in between, compare the certificate\'s SHA-256 fingerprint in the browser with this one:'**
+  String get desktopFingerprint;
 
   /// No description provided for @desktopSecurity.
   ///
@@ -4355,6 +4361,18 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'“{name}” already has this request'**
   String collAlreadyIn(String name);
+
+  /// No description provided for @collAllIn.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” already has all these requests'**
+  String collAllIn(String name);
+
+  /// No description provided for @collNoBodyN.
+  ///
+  /// In en, this message translates to:
+  /// **'without a full body: {n}'**
+  String collNoBodyN(int n);
 
   /// No description provided for @collFlowGone.
   ///

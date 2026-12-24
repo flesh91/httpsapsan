@@ -188,7 +188,10 @@ class _HomeScreenState extends State<HomeScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       if (!mounted) return;
     }
-    if (capture.settings.firstRunDone || !mounted) return;
+    if (!mounted) return;
+    if (capture.settings.firstRunDone) {
+      return;
+    }
     // Kept only once answered: closed before that, it is asked again.
     final agreed = await WelcomeScreen.ask(context);
     await capture.updateSettings((s) => s.firstRunDone = true);
@@ -228,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // Start and Stop float over every section, in the same place. Here rather than in the
             // section, so snack bars push the button up. While nothing is picked it reads "Add apps"
             // and opens the picker.
-            floatingActionButton: CaptureFab(),
+            floatingActionButton: CaptureFab(onStarted: () => _go(HomeTab.traffic)),
             bottomNavigationBar: _BottomNav(current: _tab, onSelect: _go),
           ),
         );
@@ -244,7 +247,10 @@ void openAppPicker(BuildContext context) => Navigator.of(context).push(MaterialP
 /// nothing: the button invites to pick apps instead, in Start's own colours (not an error).
 /// Built without const, so it follows the capture with the screen around it.
 class CaptureFab extends StatelessWidget {
-  const CaptureFab({super.key});
+  const CaptureFab({super.key, this.onStarted});
+
+  /// Capture began from this button: what comes in is worth seeing at once.
+  final VoidCallback? onStarted;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +269,10 @@ class CaptureFab extends StatelessWidget {
           ? capture.stop
           : pick
           ? () => openAppPicker(context)
-          : () => startCapture(context),
+          : () async {
+              await startCapture(context);
+              if (context.mounted && capture.running) onStarted?.call();
+            },
     );
   }
 }
@@ -1917,6 +1926,8 @@ class _HostListState extends State<_HostList> {
       color: tunnelled ? scheme.surfaceContainer : null,
       child: InkWell(
         onTap: () => widget.onOpen(g.host, null, null),
+        // A host that was not decrypted has no requests to keep.
+        onLongPress: g.endpoints.isEmpty ? null : () => showHostActions(context, g.host),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           child: Column(

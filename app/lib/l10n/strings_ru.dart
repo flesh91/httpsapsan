@@ -770,7 +770,11 @@ class StringsRu extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Не включайте в общественных сетях: страница работает по обычному HTTP.';
+      'Соединение зашифровано. Браузер один раз предупредит, что не знает сертификат телефона: всё равно перейдите на страницу.';
+
+  @override
+  String get desktopFingerprint =>
+      'Чтобы убедиться, что соединение никто не перехватывает, сравните отпечаток SHA-256 сертификата в браузере с этим:';
 
   @override
   String get desktopSecurity =>
@@ -2662,6 +2666,16 @@ class StringsRu extends Strings {
   @override
   String collAlreadyIn(String name) {
     return 'В «$name» такой запрос уже есть';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return 'В «$name» все эти запросы уже есть';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'без полного тела: $n';
   }
 
   @override

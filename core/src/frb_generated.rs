@@ -2763,6 +2763,7 @@ impl SseDecode for crate::api::model::DesktopInfo {
         let mut var_port = <i32>::sse_decode(deserializer);
         let mut var_lan = <bool>::sse_decode(deserializer);
         let mut var_address = <Option<String>>::sse_decode(deserializer);
+        let mut var_fingerprint = <Option<String>>::sse_decode(deserializer);
         let mut var_waitingWifi = <bool>::sse_decode(deserializer);
         let mut var_error = <Option<String>>::sse_decode(deserializer);
         let mut var_autoOff = <bool>::sse_decode(deserializer);
@@ -2774,6 +2775,7 @@ impl SseDecode for crate::api::model::DesktopInfo {
             port: var_port,
             lan: var_lan,
             address: var_address,
+            fingerprint: var_fingerprint,
             waiting_wifi: var_waitingWifi,
             error: var_error,
             auto_off: var_autoOff,
@@ -4423,6 +4425,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::model::DesktopInfo {
             self.port.into_into_dart().into_dart(),
             self.lan.into_into_dart().into_dart(),
             self.address.into_into_dart().into_dart(),
+            self.fingerprint.into_into_dart().into_dart(),
             self.waiting_wifi.into_into_dart().into_dart(),
             self.error.into_into_dart().into_dart(),
             self.auto_off.into_into_dart().into_dart(),
@@ -5485,6 +5488,7 @@ impl SseEncode for crate::api::model::DesktopInfo {
         <i32>::sse_encode(self.port, serializer);
         <bool>::sse_encode(self.lan, serializer);
         <Option<String>>::sse_encode(self.address, serializer);
+        <Option<String>>::sse_encode(self.fingerprint, serializer);
         <bool>::sse_encode(self.waiting_wifi, serializer);
         <Option<String>>::sse_encode(self.error, serializer);
         <bool>::sse_encode(self.auto_off, serializer);

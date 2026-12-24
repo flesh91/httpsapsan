@@ -6,6 +6,7 @@ pub mod app_trust;
 pub mod ca;
 pub mod collections;
 pub mod ct;
+pub mod desktop_tls;
 pub mod dns;
 pub mod engine;
 pub mod export;

@@ -85,7 +85,8 @@ class BrandTitle extends StatelessWidget {
             head,
             const SizedBox(width: 10),
             Flexible(
-              child: FittedBox(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text.rich(
@@ -110,6 +111,7 @@ class BrandTitle extends StatelessWidget {
                   style: TextStyle(fontFamily: 'Roboto', fontSize: 22, fontStyle: FontStyle.italic, letterSpacing: -0.2),
                 ),
               ),
+              ]),
             ),
           ],
         ),

@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show Int64List;
 
+import '../capture.dart' show latestPerEndpoint;
 import '../collections.dart';
 import '../format.dart';
 import '../host.dart';
 import '../l10n.dart';
+import '../main.dart' show capture;
 import '../src/rust/api.dart' as core;
 import '../src/rust/api/model.dart';
 import '../widgets/common.dart';
@@ -128,26 +130,27 @@ Future<bool> _askDelete(BuildContext context, String name, String text) async =>
     false;
 
 /// Makes a collection of the name asked for; null when there is none.
-Future<({String id, String name})?> _create(BuildContext context, {String? done}) async {
-  final name = await _askName(context, title: t.collNew, label: t.collName, done: done ?? t.collCreate);
-  if (name == null || !context.mounted) return null;
+Future<({String id, String name})?> _create(BuildContext context, {String? done, String name = ''}) async {
+  final picked = await _askName(context, title: t.collNew, label: t.collName, done: done ?? t.collCreate, name: name);
+  if (picked == null || !context.mounted) return null;
   String? id;
   await _try(context, () async {
-    id = await core.collectionCreate(name: name);
+    id = await core.collectionCreate(name: picked);
     await collections.refresh();
   });
-  return id == null ? null : (id: id!, name: name);
+  return id == null ? null : (id: id!, name: picked);
 }
 
 // ---------------------------------------------------------------- saving into a collection
 
 /// Which collection to save into: one of the list or a new one, which is all there is to choose
-/// while there are none. [what] is the request, for the head of the sheet.
-Future<({String id, String name})?> _choose(BuildContext context, String what) async {
+/// while there are none. [what] is the request, for the head of the sheet; [name] is offered for a
+/// new collection.
+Future<({String id, String name})?> _choose(BuildContext context, String what, {String name = ''}) async {
   await collections.refresh();
   if (!context.mounted) return null;
   final list = collections.list ?? const <CollectionInfo>[];
-  if (list.isEmpty) return _create(context, done: t.interceptSave);
+  if (list.isEmpty) return _create(context, done: t.interceptSave, name: name);
   // An empty id: a new one.
   final picked = await showModalBottomSheet<({String id, String name})>(
     context: context,
@@ -183,7 +186,7 @@ Future<({String id, String name})?> _choose(BuildContext context, String what) a
     ),
   );
   if (picked == null || !context.mounted) return null;
-  return picked.id.isEmpty ? _create(context, done: t.interceptSave) : picked;
+  return picked.id.isEmpty ? _create(context, done: t.interceptSave, name: name) : picked;
 }
 
 /// "Save to collection" for a captured request; the core puts it into the folder of its host.
@@ -198,6 +201,62 @@ Future<void> saveFlowToCollection(BuildContext context, FlowSummary f) async {
       CollectionAdded(added: > 0) => t.collSavedTo(to.name),
       CollectionAdded(same: > 0) => t.collAlreadyIn(to.name),
       // The menu offers this for HTTP requests only, so this one is no longer among the captured.
+      _ => t.collFlowGone,
+    });
+    await collections.refresh();
+  });
+}
+
+/// Long press on a host: what can be done with all of it. Nothing for one with no HTTP requests.
+Future<void> showHostActions(BuildContext context, String host) async {
+  final endpoints = latestPerEndpoint(capture.sessionFlows, host).length;
+  if (endpoints == 0) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(host, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(t.endpointsN(endpoints)),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              key: const ValueKey('host-action-collection'),
+              leading: const Icon(collectionsIcon),
+              title: Text(t.collSaveTo),
+              onTap: () {
+                Navigator.pop(sheet);
+                saveHostToCollection(context, host);
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// "Save to collection" for a host: its latest request of every endpoint. A new collection is
+/// offered the host as its name.
+Future<void> saveHostToCollection(BuildContext context, String host) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final to = await _choose(context, '$host · ${t.endpointsN(latestPerEndpoint(capture.sessionFlows, host).length)}', name: host);
+  if (to == null || !context.mounted) return;
+  await _try(context, () async {
+    // Read now: more may have come while the collection was chosen.
+    final ids = [for (final f in latestPerEndpoint(capture.sessionFlows, host)) f.id.toInt()];
+    final r = await core.collectionAddFlows(id: to.id, flowIds: Int64List.fromList(ids));
+    _say(messenger, switch (r) {
+      CollectionAdded(added: > 0) => [
+        t.collSavedTo(to.name),
+        t.requestsN(r.added),
+        if (r.withoutBody > 0) t.collNoBodyN(r.withoutBody),
+      ].join(' · '),
+      CollectionAdded(same: > 0) => t.collAllIn(to.name),
       _ => t.collFlowGone,
     });
     await collections.refresh();

@@ -762,7 +762,11 @@ class StringsFr extends Strings {
 
   @override
   String get desktopWifiNote =>
-      'Ne l’activez pas sur un réseau public : la page est en HTTP non chiffré.';
+      'La connexion est chiffrée. Le navigateur avertira une fois qu’il ne connaît pas le certificat du téléphone : ouvrez la page malgré tout.';
+
+  @override
+  String get desktopFingerprint =>
+      'Pour vous assurer que personne n’intercepte la connexion, comparez l’empreinte SHA-256 du certificat dans le navigateur avec celle-ci :';
 
   @override
   String get desktopSecurity =>
@@ -2627,6 +2631,16 @@ class StringsFr extends Strings {
   @override
   String collAlreadyIn(String name) {
     return '« $name » contient déjà cette requête';
+  }
+
+  @override
+  String collAllIn(String name) {
+    return '« $name » contient déjà toutes ces requêtes';
+  }
+
+  @override
+  String collNoBodyN(int n) {
+    return 'sans corps complet : $n';
   }
 
   @override
