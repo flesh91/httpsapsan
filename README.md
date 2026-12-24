@@ -115,15 +115,17 @@ Turn on desktop mode and open the address from the phone in any browser. Over Wi
 
 Android lets each app decide which certificates it trusts, so the result depends on the app.
 
-| App | Without root | With root |
-|---|---|---|
-| Chrome and similar browsers, your own debug builds set up [as shown below](#your-own-app-without-root), apps that accept user certificates | ✅ Everything | ✅ Everything |
-| Other apps without certificate pinning | Host, size and time | ✅ Everything |
-| Apps with certificate pinning or their own list of trusted certificates | Host, size and time | Host, size and time |
+| App | Community, without root | Community, with root | Premium, with root |
+|---|---|---|---|
+| Chrome and similar browsers, your own debug builds set up [as shown below](#your-own-app-without-root), apps that accept user certificates | ✅ Everything | ✅ Everything | ✅ Everything |
+| Other apps without certificate pinning | Host, size and time | ✅ Everything | ✅ Everything |
+| Apps with certificate pinning or their own list of trusted certificates | Host, size and time | Host, size and time | 🧪 Possible, beta |
+
+**Community Edition** is what you find here: free, with open source. **[Premium](#premium)** also tries to get past certificate pinning, and needs root for that.
 
 Without root, the list of apps shows what to expect from most of them before you start. If an app rejects the certificate, its first connections to that host may fail; after that the host is passed through without decryption, and the app works as before.
 
-**Root is optional.** Magisk, KernelSU and APatch are supported. HttpSapsan asks for root only when you press the root button, and uses it for one thing: to put its certificate into the system store. It stays there until you reboot, or comes back on every boot if you install the module HttpSapsan makes for you. HttpSapsan does not get around certificate pinning.
+**Root is optional.** Magisk, KernelSU and APatch are supported. HttpSapsan asks for root only when you press the root button, and uses it for one thing: to put its certificate into the system store. It stays there until you reboot, or comes back on every boot if you install the module HttpSapsan makes for you. The Community Edition does not get around certificate pinning.
 
 ### Your own app without root
 
@@ -195,6 +197,17 @@ Yes, under [GPL-3.0](LICENSE). You may use, read, change and share it; a changed
 In [Issues](../../issues). Name the phone, the Android version and the version of HttpSapsan. Remove tokens and personal data from logs and screenshots first.
 
 </details>
+
+## Premium
+
+Everything the Community Edition has, plus a bypass of certificate pinning. It is a separate build with closed source.
+
+- **Root only.** Without root it shows the same as the Community Edition.
+- **In beta.** It does not get past every kind of pinning yet. We keep improving it.
+
+**How to get it.** [Support the developer](https://donatello.to/flesh91) with $20 or more, and you get the APK. Put the email to send it to in the message of the donation. Others may see that message, so if you would rather keep the email private, write in Telegram: [@username3r42](https://t.me/username3r42).
+
+News, questions and help are in the Telegram group: [t.me/httpSapsan](https://t.me/httpSapsan).
 
 ## Support the project
 
