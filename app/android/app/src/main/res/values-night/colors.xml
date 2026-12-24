@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The buttons of a held request's notification: success, danger and GET of lib/theme.dart. -->
+<resources>
+    <color name="held_forward">#0F3823</color>
+    <color name="held_on_forward">#86EFAC</color>
+    <color name="held_drop">#451217</color>
+    <color name="held_on_drop">#FCA5A5</color>
+    <color name="held_edit">#0A2A4A</color>
+    <color name="held_on_edit">#60B2FF</color>
+
+    <!-- The surface of lib/theme.dart: the window before the first frame and behind the system's bars. -->
+    <color name="window">#071426</color>
+</resources>

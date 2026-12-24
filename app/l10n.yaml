@@ -1,0 +1,9 @@
+# flutter gen-l10n: the texts of the app in lib/l10n/app_<language>.arb (English is the template),
+# the Dart made from them in lib/l10n/strings*.dart. `t` (lib/l10n.dart) wraps it.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n
+output-localization-file: strings.dart
+output-class: Strings
+nullable-getter: false
+required-resource-attributes: false

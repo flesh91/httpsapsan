@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A held request popping up or unfolded, with its buttons: HoldNotifier.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/held_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+
+        <!-- The time left, where the system does not show its own line with it. -->
+        <Chronometer
+            android:id="@+id/held_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/held_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- The app the request is from, before its name. In sp: as tall as the text's first line. -->
+        <ImageView
+            android:id="@+id/held_app"
+            android:layout_width="16sp"
+            android:layout_height="16sp"
+            android:layout_marginTop="1.8sp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/held_path"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/held_forward"
+            style="@style/HeldButton"
+            android:background="@drawable/held_forward"
+            android:textColor="@color/held_on_forward" />
+
+        <FrameLayout
+            android:layout_width="6dp"
+            android:layout_height="1dp" />
+
+        <Button
+            android:id="@+id/held_drop"
+            style="@style/HeldButton"
+            android:background="@drawable/held_drop"
+            android:textColor="@color/held_on_drop" />
+
+        <FrameLayout
+            android:layout_width="6dp"
+            android:layout_height="1dp" />
+
+        <Button
+            android:id="@+id/held_edit"
+            style="@style/HeldButton"
+            android:background="@drawable/held_edit"
+            android:textColor="@color/held_on_edit" />
+    </LinearLayout>
+</LinearLayout>

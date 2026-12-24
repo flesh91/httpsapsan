@@ -1,0 +1,2735 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class StringsEs extends Strings {
+  StringsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get searchHint => 'Host, ruta, estado, app';
+
+  @override
+  String get clear => 'Borrar';
+
+  @override
+  String get certificate => 'Certificado';
+
+  @override
+  String get appsToCapture => 'Apps que capturar';
+
+  @override
+  String get settings => 'Ajustes';
+
+  @override
+  String get exportHar => 'Exportar todo a HAR';
+
+  @override
+  String get certMissing =>
+      'El certificado de HttpSapsan no está instalado, así que HTTPS sigue cifrado.';
+
+  @override
+  String get address => 'Dirección';
+
+  @override
+  String get copyAddress => 'Copiar dirección';
+
+  @override
+  String get deleteRequest => 'Eliminar solicitud';
+
+  @override
+  String get analyticsFilters => 'Filtros de analítica';
+
+  @override
+  String get exitAgain => 'Vuelve atrás otra vez para salir';
+
+  @override
+  String get addAppsShort => 'Añadir apps';
+
+  @override
+  String get waitingTitle => 'Esperando tráfico';
+
+  @override
+  String get waitingText =>
+      'Abra una de las apps elegidas o actualice una página en ella.';
+
+  @override
+  String get emptyOverviewTitle => 'Resumen de la sesión';
+
+  @override
+  String get emptyOverviewText =>
+      'Aquí verá el estado de la captura y los contadores de solicitudes, hosts y tráfico.';
+
+  @override
+  String get emptyTrafficTitle => 'Solicitudes';
+
+  @override
+  String get emptyTrafficText =>
+      'Aquí aparecerá cada solicitud de las apps elegidas: método, ruta, estado y tiempos.';
+
+  @override
+  String get emptyHostsTitle => 'Hosts';
+
+  @override
+  String get emptyHostsText =>
+      'Aquí aparecerán los servidores con los que se comunican las apps, con sus endpoints, métodos y estados.';
+
+  @override
+  String get emptyAnalyticsTitle => 'Analítica';
+
+  @override
+  String get emptyAnalyticsText =>
+      'Aquí verá las solicitudes en el tiempo, los endpoints principales, los estados y la latencia.';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get certUserOnlyShort => 'No todas las apps se descifran';
+
+  @override
+  String get certUserOnly =>
+      'Certificado en el almacén del usuario: se descifran los navegadores y las apps que lo permiten; las demás apps muestran solo metadatos.';
+
+  @override
+  String get setUp => 'Configurar';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get waiting => 'Esperando tráfico…';
+
+  @override
+  String get start => 'Iniciar';
+
+  @override
+  String get stop => 'Detener';
+
+  @override
+  String savedTo(String p) {
+    return 'Guardado en $p';
+  }
+
+  @override
+  String get wholePhone => 'Todo el teléfono';
+
+  @override
+  String get wholePhoneTitle => 'Todo el tráfico del teléfono';
+
+  @override
+  String get wholePhoneNote =>
+      'Solo metadatos para las apps que no confían en el certificado.';
+
+  @override
+  String get wholePhoneConfirmTitle => '¿Capturar todo el teléfono?';
+
+  @override
+  String wholePhoneConfirmText(int n) {
+    return 'Las apps elegidas ($n) saldrán de la lista.';
+  }
+
+  @override
+  String get pickScopeHint =>
+      'Para empezar, elija las apps que capturar o todo el teléfono.';
+
+  @override
+  String get noScope => 'Nada seleccionado';
+
+  @override
+  String appsSelected(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n apps seleccionadas',
+      one: '$n app seleccionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get choose => 'Elegir';
+
+  @override
+  String get addApps => 'Añadir apps';
+
+  @override
+  String get addAppsHint =>
+      'Elija las apps cuyo tráfico quiere ver, o todo el teléfono.';
+
+  @override
+  String get selectedApps => 'Apps que capturar';
+
+  @override
+  String get addApp => 'Añadir una app';
+
+  @override
+  String appRemoved(String app) {
+    return 'Se quitó $app de la lista';
+  }
+
+  @override
+  String get lastAppTitle => '¿Detener la captura?';
+
+  @override
+  String get lastAppText =>
+      'Sin nada elegido no hay nada que capturar, así que la captura se detiene.';
+
+  @override
+  String get stopCapture => 'Detener captura';
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String hostRemoved(String host) {
+    return 'Se eliminó $host con sus solicitudes';
+  }
+
+  @override
+  String appRemovedWithFlows(String app, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se quitó $app de la lista con $n solicitudes',
+      one: 'Se quitó $app de la lista con $n solicitud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hostsFilters => 'Filtros de hosts';
+
+  @override
+  String get hostsFilterApps => 'Apps';
+
+  @override
+  String get hostsFilterStatusHint => 'Hosts con al menos una solicitud así';
+
+  @override
+  String get deleteShownHosts => 'Eliminar hosts mostrados';
+
+  @override
+  String get deleteShownHostsTitle => '¿Eliminar los hosts mostrados?';
+
+  @override
+  String get clearAllTitle => '¿Borrar todo?';
+
+  @override
+  String deleteHostsText(String hosts, String requests) {
+    return 'Se eliminarán $hosts y $requests.';
+  }
+
+  @override
+  String deleteHostsPinned(int pinned) {
+    return 'Las solicitudes fijadas se conservan: $pinned.';
+  }
+
+  @override
+  String get swipeToRemove => 'Deslice una app hacia un lado para quitarla';
+
+  @override
+  String get vpnDenied => 'No se concedió el permiso de VPN';
+
+  @override
+  String get vpnFailed => 'No se pudo crear la interfaz VPN';
+
+  @override
+  String get vpnNoApps =>
+      'Ninguna de las apps elegidas sigue en este teléfono. Vuelve a elegir apps.';
+
+  @override
+  String get navOverview => 'Resumen';
+
+  @override
+  String get navTraffic => 'Tráfico';
+
+  @override
+  String get notCapturingTitle => 'Sin capturar';
+
+  @override
+  String get capturingTitle => 'Capturando';
+
+  @override
+  String get certStateNone => 'Certificado: almacén del sistema';
+
+  @override
+  String get certStateUserOnly =>
+      'Certificado en el almacén del usuario: no todas las apps se descifran';
+
+  @override
+  String get certStateMissing =>
+      'Certificado no instalado: HTTPS sigue cifrado';
+
+  @override
+  String get change => 'Cambiar';
+
+  @override
+  String get capturedRequests => 'Solicitudes capturadas';
+
+  @override
+  String perMinute(int n) {
+    return '+$n sol./min';
+  }
+
+  @override
+  String get uniqueHosts => 'Hosts únicos';
+
+  @override
+  String hostsSplit(int decrypted, int metadata) {
+    return '$decrypted descifrados · $metadata solo metadatos';
+  }
+
+  @override
+  String get uploaded => 'Subido';
+
+  @override
+  String get uploadedText => 'De las apps a los servidores';
+
+  @override
+  String get downloaded => 'Descargado';
+
+  @override
+  String get downloadedText => 'De los servidores a las apps';
+
+  @override
+  String viewAll(String n) {
+    return 'Ver todo ($n)';
+  }
+
+  @override
+  String get selectApps => 'Elegir apps';
+
+  @override
+  String metadataOnlyNote(String hosts, String reason) {
+    return 'Solo metadatos: $hosts. $reason';
+  }
+
+  @override
+  String get metadataOnlyNoteOff =>
+      'El descifrado está desactivado en Ajustes.';
+
+  @override
+  String get metadataOnlyNoteMissing => 'El certificado no está instalado.';
+
+  @override
+  String get metadataOnlyNoteUserOnly =>
+      'Sus apps no confían en un certificado de usuario, o los hosts están en la lista de exclusión.';
+
+  @override
+  String get metadataOnlyNoteNone =>
+      'Lo más probable es que sus apps fijen certificados (pinning), o los hosts están en la lista de exclusión.';
+
+  @override
+  String get show => 'Mostrar';
+
+  @override
+  String requestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n solicitudes',
+      one: '$n solicitud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filters => 'Filtros';
+
+  @override
+  String get apply => 'Aplicar';
+
+  @override
+  String get supportDev => 'Apoyar el desarrollo';
+
+  @override
+  String get supportDevText => 'Donar para nuevas funciones y mejoras';
+
+  @override
+  String get noLinkApp => 'Ninguna aplicación puede abrir este enlace';
+
+  @override
+  String get licences => 'Licencias de terceros';
+
+  @override
+  String get licencesText =>
+      'Componentes del núcleo y paquetes de Flutter y Dart';
+
+  @override
+  String get openShort => 'Abrir';
+
+  @override
+  String get restartShort => 'Reiniciar';
+
+  @override
+  String openAppNamed(String app) {
+    return 'Abrir $app';
+  }
+
+  @override
+  String get cannotOpenApp => 'Esta app no tiene pantalla que abrir';
+
+  @override
+  String get resetFilters => 'Restablecer';
+
+  @override
+  String get fStatus => 'Estado';
+
+  @override
+  String get fMethod => 'Método';
+
+  @override
+  String get fType => 'Contenido';
+
+  @override
+  String get fErrors => 'Errores';
+
+  @override
+  String get fOther => 'Otros';
+
+  @override
+  String get fImages => 'Imágenes';
+
+  @override
+  String get fText => 'Texto';
+
+  @override
+  String get onlyPinned => 'Solo fijadas';
+
+  @override
+  String get hideTunnels => 'Ocultar no descifradas';
+
+  @override
+  String get pinned => 'Fijadas';
+
+  @override
+  String get pin => 'Fijar';
+
+  @override
+  String get unpin => 'Desfijar';
+
+  @override
+  String get replay => 'Repetir';
+
+  @override
+  String get editAndSend => 'Editar y enviar';
+
+  @override
+  String get onlyThisApp => 'Solo esta app';
+
+  @override
+  String get onlyThisHost => 'Solo este host';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get replayTag => 'repetida';
+
+  @override
+  String get sending => 'Enviando…';
+
+  @override
+  String shown(int a, int b) {
+    return '$a de $b';
+  }
+
+  @override
+  String get scope => 'Hosts seleccionados';
+
+  @override
+  String get scopeOnly => 'Capturar solo hosts seleccionados';
+
+  @override
+  String get scopeOnlyText =>
+      'Los demás hosts pasan directamente: sin descifrar y sin aparecer en la lista.';
+
+  @override
+  String get onlyScopeView => 'Mostrar solo hosts seleccionados';
+
+  @override
+  String get addToScope => 'Añadir a hosts seleccionados';
+
+  @override
+  String addedToScope(String h) {
+    return '$h añadido a hosts seleccionados';
+  }
+
+  @override
+  String get hosts => 'Hosts';
+
+  @override
+  String get searchHosts => 'Buscar hosts';
+
+  @override
+  String get scopeEmpty =>
+      'Nada seleccionado: se muestran y capturan todos los hosts.';
+
+  @override
+  String get hostsHint => 'Marque los hosts con los que trabaja.';
+
+  @override
+  String get pipOffTitle => 'La ventana flotante está desactivada';
+
+  @override
+  String get pipOffText =>
+      'El modo imagen en imagen está desactivado para HttpSapsan en los ajustes de Android, así que la app no puede reducirse a una ventana flotante durante la captura.';
+
+  @override
+  String get notNow => 'Ahora no';
+
+  @override
+  String get openSettings => 'Abrir ajustes';
+
+  @override
+  String get noHostsYet =>
+      'Aún no se ha capturado ningún host: inicie la captura y abra la app.';
+
+  @override
+  String get composer => 'Solicitud';
+
+  @override
+  String get send => 'Enviar';
+
+  @override
+  String get params => 'Parámetros';
+
+  @override
+  String get addRow => 'Añadir';
+
+  @override
+  String get name => 'Nombre';
+
+  @override
+  String get value => 'Valor';
+
+  @override
+  String get formatJson => 'Formatear JSON';
+
+  @override
+  String get http1Only => 'Solo HTTP/1.1';
+
+  @override
+  String get bodyHint => 'Cuerpo de la solicitud';
+
+  @override
+  String get queryParams => 'Parámetros de consulta';
+
+  @override
+  String get cookies => 'Cookies';
+
+  @override
+  String get setCookies => 'Set-Cookie';
+
+  @override
+  String get tree => 'Árbol';
+
+  @override
+  String get timing => 'Tiempos';
+
+  @override
+  String get connection => 'Conexión';
+
+  @override
+  String get overview => 'Resumen';
+
+  @override
+  String get request => 'Solicitud';
+
+  @override
+  String get response => 'Respuesta';
+
+  @override
+  String messages(int n) {
+    return 'Mensajes ($n)';
+  }
+
+  @override
+  String get copyUrl => 'Copiar URL';
+
+  @override
+  String get copyCurl => 'Copiar como cURL';
+
+  @override
+  String get saveHar => 'Guardar como HAR';
+
+  @override
+  String copied(String what) {
+    return 'Copiado: $what';
+  }
+
+  @override
+  String get protocol => 'Protocolo';
+
+  @override
+  String get status => 'Estado';
+
+  @override
+  String get state => 'Situación';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get started => 'Inicio';
+
+  @override
+  String get duration => 'Duración';
+
+  @override
+  String get sent => 'Enviado';
+
+  @override
+  String get received => 'Recibido';
+
+  @override
+  String get contentType => 'Tipo de contenido';
+
+  @override
+  String get app => 'App';
+
+  @override
+  String get client => 'Cliente';
+
+  @override
+  String get server => 'Servidor';
+
+  @override
+  String get live => 'en curso';
+
+  @override
+  String get noTls => 'sin TLS';
+
+  @override
+  String bytes(int n, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$size bytes',
+      one: '$size byte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chars(int n, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$size caracteres',
+      one: '$size carácter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showValue => 'Mostrar el valor';
+
+  @override
+  String get hideValue => 'Ocultar el valor';
+
+  @override
+  String get copyValue => 'Copiar el valor';
+
+  @override
+  String valueCopied(String name) {
+    return 'Valor de $name copiado';
+  }
+
+  @override
+  String get showMore => 'Mostrar más';
+
+  @override
+  String get showLess => 'Mostrar menos';
+
+  @override
+  String headers(int n) {
+    return 'Encabezados ($n)';
+  }
+
+  @override
+  String get body => 'Cuerpo';
+
+  @override
+  String get noBody => 'Sin cuerpo';
+
+  @override
+  String get waitingBody => 'Esperando el cuerpo…';
+
+  @override
+  String get pretty => 'Formato';
+
+  @override
+  String get text => 'Texto';
+
+  @override
+  String get allShort => 'TODO';
+
+  @override
+  String get analytics => 'Analítica';
+
+  @override
+  String get desktopTitle => 'Modo escritorio';
+
+  @override
+  String get desktopMode => 'Modo escritorio';
+
+  @override
+  String get desktopModeText =>
+      'Las solicitudes también se muestran en un navegador de su ordenador, en una interfaz grande.';
+
+  @override
+  String get desktopWifi => 'Por Wi-Fi';
+
+  @override
+  String get desktopWifiText =>
+      'Desactivado: solo por USB (adb). Activado: solo por Wi-Fi, desde un ordenador de la misma red, con el código.';
+
+  @override
+  String get desktopAutoOff => 'Desactivar si nadie lo usa en una hora';
+
+  @override
+  String get desktopAutoOffText =>
+      'Una página cuenta mientras su pestaña del navegador está a la vista; una pestaña oculta o una ventana minimizada no.';
+
+  @override
+  String get desktopWaiting => 'Iniciando…';
+
+  @override
+  String get desktopWaitingWifi =>
+      'Esperando Wi-Fi: el servidor empezará a escuchar en cuanto el teléfono se conecte a una red Wi-Fi.';
+
+  @override
+  String get desktopOffIdle => 'Desactivado: nadie lo usó durante una hora.';
+
+  @override
+  String desktopFailed(String e) {
+    return 'El servidor no se inició: $e';
+  }
+
+  @override
+  String desktopCannotListen(String e) {
+    return 'No se puede abrir el puerto en la dirección Wi-Fi; se reintentará automáticamente: $e';
+  }
+
+  @override
+  String get desktopNoNotification =>
+      'Las notificaciones de HttpSapsan están desactivadas: nada fuera de la app indica que el servidor está en marcha, y no se puede desactivar desde la notificación. Actívelas o desactive el modo escritorio cuando termine.';
+
+  @override
+  String get desktopCode => 'Código de acceso';
+
+  @override
+  String desktopRunning(String address, int sessions) {
+    return 'En marcha en $address · navegadores con sesión: $sessions';
+  }
+
+  @override
+  String desktopFailedLoginsWifi(int n) {
+    return 'Códigos incorrectos introducidos: $n. Si no fue usted, desactive «Por Wi-Fi» aquí.';
+  }
+
+  @override
+  String desktopFailedLoginsUsb(int n) {
+    return 'Códigos incorrectos introducidos: $n. Si no fue usted, desactive el modo escritorio: una app de este teléfono o alguien con acceso adb a él está probando códigos.';
+  }
+
+  @override
+  String get desktopUsbTitle => 'Por USB';
+
+  @override
+  String get desktopUsbStep1 =>
+      '1. Conecte el teléfono con la depuración USB activada.';
+
+  @override
+  String get desktopUsbStep2 => '2. En el ordenador, ejecute:';
+
+  @override
+  String get desktopUsbStep3 =>
+      '3. Abra en el navegador e introduzca el código:';
+
+  @override
+  String get desktopWifiTitle => 'Por Wi-Fi';
+
+  @override
+  String get desktopWifiStep =>
+      'Abra en un ordenador de la misma red e introduzca el código:';
+
+  @override
+  String get desktopWifiNote =>
+      'No lo active en redes públicas: la página usa HTTP sin cifrar.';
+
+  @override
+  String get desktopSecurity =>
+      'Cualquiera con el código ve el tráfico capturado, incluidas contraseñas y tokens. Cinco códigos incorrectos cambian el código y bloquean el acceso durante un tiempo. El servidor funciona mientras el interruptor esté activado, con o sin captura, y una notificación lo indica.';
+
+  @override
+  String desktopBar(String code, int port) {
+    return 'Escritorio · código $code · puerto $port';
+  }
+
+  @override
+  String get desktopBarWaiting => 'Escritorio · esperando Wi-Fi';
+
+  @override
+  String get minutes15 => '15 min';
+
+  @override
+  String get hour1 => '1 h';
+
+  @override
+  String get allTime => 'Todo';
+
+  @override
+  String get noDataInWindow => 'No hay solicitudes en este periodo.';
+
+  @override
+  String get requestsOverTime => 'Solicitudes en el tiempo';
+
+  @override
+  String peakAvg(int peak, int avg) {
+    return 'Pico: $peak sol./min · Media: $avg sol./min';
+  }
+
+  @override
+  String get statusDistribution => 'Distribución de estados HTTP';
+
+  @override
+  String get status2xx => '2xx Correcto';
+
+  @override
+  String get status3xx => '3xx Redirección / caché';
+
+  @override
+  String get status4xx => '4xx Error del cliente';
+
+  @override
+  String get status5xx => '5xx Error del servidor';
+
+  @override
+  String get statusErrors => 'Errores de conexión';
+
+  @override
+  String get latencyP50 => 'Latencia p50';
+
+  @override
+  String get latencyP95 => 'Latencia p95';
+
+  @override
+  String get latencyMax => 'Máximo';
+
+  @override
+  String get topEndpoints => 'Endpoints principales';
+
+  @override
+  String inListN(int n) {
+    return 'En la lista: $n';
+  }
+
+  @override
+  String userAppsN(int n) {
+    return 'Usuario ($n)';
+  }
+
+  @override
+  String systemAppsN(int n) {
+    return 'Sistema ($n)';
+  }
+
+  @override
+  String get systemBadge => 'Sistema';
+
+  @override
+  String get addedBadge => 'Añadida';
+
+  @override
+  String get chosenBadge => 'Elegida';
+
+  @override
+  String get searchInBody => 'Buscar en el cuerpo…';
+
+  @override
+  String get noMatches => 'Sin coincidencias';
+
+  @override
+  String get prevMatch => 'Coincidencia anterior';
+
+  @override
+  String get nextMatch => 'Coincidencia siguiente';
+
+  @override
+  String get clearSearch => 'Borrar la búsqueda';
+
+  @override
+  String get wrapLines => 'Ajustar líneas largas';
+
+  @override
+  String get highlightOffLarge =>
+      'El cuerpo formateado es demasiado grande: se muestra sin resaltado';
+
+  @override
+  String get highlightAll => 'Resaltar todo';
+
+  @override
+  String endpointsN(int n) {
+    return 'Endpoints ($n)';
+  }
+
+  @override
+  String hostsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hosts',
+      one: '$n host',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchHostsHint => 'Buscar un dominio o endpoint…';
+
+  @override
+  String allHostsN(int n) {
+    return 'Todos ($n)';
+  }
+
+  @override
+  String decryptedHostsN(int n) {
+    return 'Descifrados ($n)';
+  }
+
+  @override
+  String tunnelledHostsN(int n) {
+    return 'Solo metadatos ($n)';
+  }
+
+  @override
+  String get tunnelledBadge => 'Solo metadatos';
+
+  @override
+  String get trustYes => 'Contenido visible';
+
+  @override
+  String get trustYesText =>
+      'Esta app acepta un certificado que instales tú. Con el certificado de HttpSapsan instalado, sus solicitudes se descifran. Los hosts con certificado fijado muestran solo metadatos.';
+
+  @override
+  String get trustPart => 'Contenido visible en algunos hosts';
+
+  @override
+  String trustPartText(String hosts) {
+    return 'Esta app acepta un certificado instalado por ti solo para estos hosts:\n$hosts\n\nLos demás muestran solo metadatos.';
+  }
+
+  @override
+  String get trustNoText =>
+      'Esta app solo acepta los certificados del sistema, como la mayoría desde Android 7. Ves sus hosts, tamaños y tiempos, pero no el contenido. Si es tu propia app, permite los certificados de usuario en su compilación de depuración.';
+
+  @override
+  String get trustMaybe => 'Solo se sabrá al probar';
+
+  @override
+  String get trustMaybeText =>
+      'Esta app comprueba los certificados a su manera. HttpSapsan intenta descifrarla; un host que lo rechace pasa solo con metadatos.';
+
+  @override
+  String get hostRejectedNone =>
+      'La app rechazó el certificado: lo más probable es que fije el suyo.';
+
+  @override
+  String get hostRejectedLogs =>
+      'La app rechazó el certificado: Android 17 lo comprueba con más rigor. Instala el certificado otra vez.';
+
+  @override
+  String get hostRejectedMissing =>
+      'El certificado no está instalado, así que el contenido no se descifra.';
+
+  @override
+  String get hostRejectedUserOnly =>
+      'La app no confía en un certificado de usuario.';
+
+  @override
+  String get hostTunnelText => 'Solo metadatos: el contenido no se descifra.';
+
+  @override
+  String get endpointsShort => 'Endpoints';
+
+  @override
+  String get hideShort => 'Ocultar';
+
+  @override
+  String reqShort(int n) {
+    return '$n sol.';
+  }
+
+  @override
+  String get decoded => 'decodificado';
+
+  @override
+  String get truncated => 'truncado';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get cannotRenderImage => 'No se puede mostrar la imagen';
+
+  @override
+  String get noMessages => 'Aún no hay mensajes';
+
+  @override
+  String get notDecryptedTitle => 'Sin descifrar';
+
+  @override
+  String get protocolTlsTunnel => 'Túnel TLS';
+
+  @override
+  String get protocolTlsNotHttp => 'TLS (no HTTP)';
+
+  @override
+  String get noHttpTitleNotHttp => 'No es HTTP';
+
+  @override
+  String get noHttpTitleDecrypted => 'Descifrado, no es HTTP';
+
+  @override
+  String get notDecryptedTunnelNone =>
+      'Esta conexión TLS pasó sin descifrar, así que sus encabezados y su cuerpo no son visibles, solo los metadatos. El certificado está en el almacén del sistema, así que lo más probable es que la app fije certificados, o el host está en la lista de exclusión.';
+
+  @override
+  String get notDecryptedTunnelMissing =>
+      'Esta conexión TLS pasó sin descifrar, así que sus encabezados y su cuerpo no son visibles, solo los metadatos. El certificado de HttpSapsan no está instalado en este teléfono, así que las apps no confían en él; el host también puede estar en la lista de exclusión.';
+
+  @override
+  String get notDecryptedTunnelUserOnly =>
+      'Esta conexión TLS pasó sin descifrar, así que sus encabezados y su cuerpo no son visibles, solo los metadatos. Normalmente la app no confía en un certificado de usuario; también puede fijar certificados, o el host está en la lista de exclusión.';
+
+  @override
+  String get notDecryptedTlsNotHttp =>
+      'La conexión se descifró, pero no transporta HTTP (por ejemplo, notificaciones push o MQTT), así que no hay encabezados que mostrar. Si no se envió nada en ninguna dirección, la app la cerró justo después del handshake: algunas apps comprueban por sí mismas el certificado del servidor y se desconectan.';
+
+  @override
+  String get notDecryptedTcp =>
+      'Es una conexión TCP simple, no HTTP: solo se registra su tamaño.';
+
+  @override
+  String flowErrorCertMissing(String r) {
+    return 'La app rechazó el certificado de HttpSapsan$r: no está instalado en este teléfono, así que ninguna app confía en él. Instálelo en la pantalla Certificado. Ahora el host pasa sin descifrar, solo con metadatos.';
+  }
+
+  @override
+  String flowErrorCertPinned(String r) {
+    return 'La app rechazó el certificado de HttpSapsan$r aunque está en el almacén del sistema: lo más probable es que fije certificados. Ahora el host pasa sin descifrar, solo con metadatos.';
+  }
+
+  @override
+  String flowErrorCertLogs(String r) {
+    return 'La app rechazó el certificado de HttpSapsan$r: desde Android 17 no basta con el almacén del sistema. Instala el certificado otra vez y HttpSapsan añadirá lo que falta. De momento el host pasa sin descifrar, solo con metadatos.';
+  }
+
+  @override
+  String flowErrorCertUser(String r) {
+    return 'La app no confía en el certificado de HttpSapsan del almacén del usuario$r. Desde Android 7 la mayoría de las apps solo confían en certificados del sistema, salvo que permitan los de usuario; algunas además fijan certificados. Ahora el host pasa sin descifrar, solo con metadatos.';
+  }
+
+  @override
+  String flowErrorHandshake(String r) {
+    return 'La app cerró la conexión durante el handshake TLS$r sin rechazar el certificado. Los navegadores suelen cancelar así las solicitudes; si la app lo sigue haciendo con este host, el host pasará sin descifrar.';
+  }
+
+  @override
+  String flowErrorUnreachable(String rest) {
+    return 'No se puede conectar con el servidor:$rest';
+  }
+
+  @override
+  String flowErrorUpstream(String rest) {
+    return 'Servidor de origen:$rest';
+  }
+
+  @override
+  String get flowErrorTimeout => 'Tiempo de conexión agotado';
+
+  @override
+  String storeName(String n) {
+    return 'Nombre en el almacén del sistema: $n';
+  }
+
+  @override
+  String get userStore => 'Almacén del usuario';
+
+  @override
+  String get systemStore => 'Almacén del sistema';
+
+  @override
+  String get trustedYes => 'de confianza';
+
+  @override
+  String get trustedNo => 'no';
+
+  @override
+  String get certIntro =>
+      'El certificado se generó en este teléfono; su clave nunca sale de él. Las apps solo se descifran a través de HttpSapsan cuando confían en este certificado.';
+
+  @override
+  String get withRoot => 'Con root (Magisk, KernelSU, APatch)';
+
+  @override
+  String get askingRoot => 'Esperando a su gestor de root…';
+
+  @override
+  String get rootGranted =>
+      'Acceso root concedido. El certificado va al almacén del sistema (todas las apps) y al del usuario (Chrome).';
+
+  @override
+  String get rootPresent =>
+      'su está en este teléfono, pero HttpSapsan aún no tiene acceso root. Pulse el botón y permita HttpSapsan en su gestor de root.';
+
+  @override
+  String get rootDenied =>
+      'No se concedió el acceso root: se rechazó, no hubo respuesta a tiempo o su no funciona en este dispositivo (como en los emuladores). Permita HttpSapsan en su gestor de root y vuelva a intentarlo.';
+
+  @override
+  String get rootMissing =>
+      'No se encontró root. KernelSU y APatch ocultan su a las apps que no han permitido: primero permita HttpSapsan en el gestor de root. Con Magisk, quite HttpSapsan de la DenyList. Después pulse el botón.';
+
+  @override
+  String get rootStillMissing =>
+      'Ningún gestor de root respondió: HttpSapsan no ve su. En KernelSU o APatch permita HttpSapsan en el gestor de root; en Magisk quítela de la DenyList. Después vuelva a intentarlo.';
+
+  @override
+  String get checkRootAgain => 'Comprobar de nuevo';
+
+  @override
+  String get rootLost =>
+      'El acceso root ya no funciona: su ha desaparecido o rechaza HttpSapsan.';
+
+  @override
+  String get askRoot => 'Permitir acceso root';
+
+  @override
+  String get askRootAgain => 'Reintentar';
+
+  @override
+  String get iHaveRoot => 'Tengo root';
+
+  @override
+  String get rootNotGranted => 'No se concedió el acceso root.';
+
+  @override
+  String get rootAccess => 'Acceso root';
+
+  @override
+  String get rootStateGrantedCa =>
+      'Concedido: el certificado se puede instalar en el almacén del sistema';
+
+  @override
+  String get rootStatePresentCa =>
+      'Aún no solicitado: hace falta para instalar el certificado en el almacén del sistema';
+
+  @override
+  String get rootStateDenied =>
+      'No concedido: permita HttpSapsan en su gestor de root';
+
+  @override
+  String get rootStateMissing =>
+      'No encontrado. KernelSU, APatch: primero permita HttpSapsan en el gestor de root; Magisk: quítela de la DenyList';
+
+  @override
+  String get systemInstallTitle => 'Almacén del sistema';
+
+  @override
+  String get reinstall => 'Reinstalar';
+
+  @override
+  String get saveModuleShort => 'Módulo de Magisk';
+
+  @override
+  String get installNow => 'Instalar ahora';
+
+  @override
+  String get installNowHint =>
+      'Se aplica de inmediato, incluso a las apps que ya están en ejecución. La copia del sistema dura hasta el reinicio; la del usuario se conserva.';
+
+  @override
+  String get installedUntilReboot => 'Instalado';
+
+  @override
+  String get removeCaQuestion => '¿Quitar el certificado?';
+
+  @override
+  String get removeCaText =>
+      'Se quita de los almacenes del sistema y del usuario. El HTTPS de todas las apps deja de descifrarse hasta que lo vuelva a instalar.';
+
+  @override
+  String get removeShort => 'Quitar';
+
+  @override
+  String get removedCa => 'Certificado quitado';
+
+  @override
+  String moduleSaved(String p) {
+    return 'Módulo guardado en $p. Instálelo en la app Magisk, KernelSU o APatch y reinicie.';
+  }
+
+  @override
+  String get withoutRoot => 'Sin root';
+
+  @override
+  String get withoutRootText =>
+      'Desde Android 7, las apps solo confían en certificados de usuario si lo habilitan (compilaciones depurables, apps que lo permiten, Chrome). Las demás apps muestran solo metadatos: hosts, tamaños y tiempos, sin el contenido.';
+
+  @override
+  String get userInstallSteps =>
+      'En Ajustes: Seguridad (y privacidad) › Más ajustes de seguridad › Cifrado y credenciales › Instalar un certificado › Certificado de CA › Instalar de todos modos, y después elija el archivo de Download/HttpSapsan. Si la ruta es distinta, busque «Certificado de CA» en Ajustes.';
+
+  @override
+  String get stillRefuse => 'Apps que siguen rechazándolo';
+
+  @override
+  String get stillRefuseText =>
+      'Las apps que fijan certificados rechazan incluso una CA del sistema. HttpSapsan lo detecta, pasa el host por un túnel sin descifrar para que la app siga funcionando y lo incluye en Ajustes › Hosts sin descifrar.';
+
+  @override
+  String get newCert => 'Crear un certificado nuevo';
+
+  @override
+  String get newCertQuestion => '¿Crear un certificado nuevo?';
+
+  @override
+  String get newCertText =>
+      'El actual dejará de funcionar. Quítelo usted mismo en los ajustes de Android y después instale el nuevo.';
+
+  @override
+  String get newCertRootText =>
+      'El actual dejará de funcionar y se retirará de los almacenes de certificados. Después instale el nuevo.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get makeNew => 'Crear nuevo';
+
+  @override
+  String get newCertDone => 'Certificado nuevo creado';
+
+  @override
+  String get searchApps => 'Buscar apps';
+
+  @override
+  String get debuggable => 'depurable';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'Como en el teléfono';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get themeWarm => 'Oscuro cálido';
+
+  @override
+  String get floating => 'Ventana flotante';
+
+  @override
+  String get holdNotify => 'Decidir en las notificaciones';
+
+  @override
+  String get holdNotifyText =>
+      'Una solicitud retenida aparece sobre cualquier app con Dejar pasar, Descartar y Editar, en lugar de en la ventana flotante.';
+
+  @override
+  String get holdNotifyBlocked =>
+      'Las notificaciones no pueden aparecer ahora: están desactivadas para HttpSapsan o está activado No molestar.';
+
+  @override
+  String get holdNotifyBlockedFloating =>
+      'Mientras tanto se usa la ventana flotante.';
+
+  @override
+  String get floatingText =>
+      'Si sale durante la captura, HttpSapsan sigue en una ventana pequeña con la lista de solicitudes en directo.';
+
+  @override
+  String get shrink => 'Reducir a ventana flotante';
+
+  @override
+  String get deleted => 'Eliminado';
+
+  @override
+  String get decryptHttps => 'Descifrar HTTPS';
+
+  @override
+  String get decryptHttpsText =>
+      'Desactivado: cada conexión TLS solo se lista, no se abre';
+
+  @override
+  String get autoBypass => 'Excluir hosts que rechazan el certificado';
+
+  @override
+  String get autoBypassText =>
+      'La app sigue funcionando; el host solo muestra metadatos';
+
+  @override
+  String get blockQuic => 'Bloquear QUIC (HTTP/3)';
+
+  @override
+  String get blockQuicText =>
+      'Las apps vuelven a HTTP/2 sobre TCP, que se puede descifrar';
+
+  @override
+  String get privateDnsNote =>
+      'DNS privado activado: algunos hosts pueden seguir cifrados';
+
+  @override
+  String get timeSend => 'Envío';
+
+  @override
+  String get timeWait => 'Espera del servidor';
+
+  @override
+  String get timeReceive => 'Recepción';
+
+  @override
+  String get connReused => 'La conexión ya estaba abierta';
+
+  @override
+  String get keepHistory => 'Guardar las solicitudes';
+
+  @override
+  String get keepHistoryText => 'Hasta 7 días, solo en este teléfono';
+
+  @override
+  String get insecure => 'Aceptar cualquier certificado de servidor';
+
+  @override
+  String get insecureText =>
+      'Para servidores con certificado autofirmado. Oculta un MITM real.';
+
+  @override
+  String bodyLimit(int mb) {
+    return 'Cuerpo guardado por solicitud: $mb MB';
+  }
+
+  @override
+  String get undecryptedHosts => 'Hosts sin descifrar';
+
+  @override
+  String undecryptedHostsCounts(int n, int auto) {
+    return 'En la lista: $n · Automáticos: $auto';
+  }
+
+  @override
+  String get advancedSettings => 'Avanzado';
+
+  @override
+  String get insecureOn => 'Se acepta cualquier certificado de servidor';
+
+  @override
+  String get neverDecrypt => 'No descifrar nunca estos hosts';
+
+  @override
+  String get bypassHelper => 'Uno por línea; * coincide con cualquier cosa';
+
+  @override
+  String autoBypassed(int n) {
+    return 'Hosts excluidos automáticamente ($n)';
+  }
+
+  @override
+  String get autoBypassedText =>
+      'Las apps rechazaron el certificado para estos hosts. La lista se mantiene hasta que se instale o cambie el certificado; restablézcala para volver a intentarlo ahora.';
+
+  @override
+  String get resetAll => 'Restablecer todo';
+
+  @override
+  String get done => 'Listo';
+
+  @override
+  String get unitB => 'B';
+
+  @override
+  String get unitKB => 'KB';
+
+  @override
+  String get unitMB => 'MB';
+
+  @override
+  String get unitMs => 'ms';
+
+  @override
+  String get unitS => 's';
+
+  @override
+  String get saveAsFile => 'Guardar como archivo';
+
+  @override
+  String get bodyParts => 'Partes';
+
+  @override
+  String binaryBody(String size) {
+    return 'Cuerpo binario, $size';
+  }
+
+  @override
+  String get binaryBodySent =>
+      'Se envía tal cual, byte a byte. Bórralo para escribir un cuerpo de texto.';
+
+  @override
+  String savedTruncated(String p, String size) {
+    return 'Guardado en $p. El cuerpo se truncó por el límite de tamaño: solo se guardaron los primeros $size.';
+  }
+
+  @override
+  String get savePart => 'Guardar';
+
+  @override
+  String get bodyModeRaw => 'Sin procesar';
+
+  @override
+  String get bodyModeMultipart => 'Formulario (multipart)';
+
+  @override
+  String get pickFile => 'Elegir archivo';
+
+  @override
+  String get replaceFile => 'Reemplazar archivo';
+
+  @override
+  String get removeFile => 'Quitar archivo';
+
+  @override
+  String fileTooLarge(String size) {
+    return 'El archivo supera $size: no se puede usar como cuerpo.';
+  }
+
+  @override
+  String get fileReadFailed => 'No se pudo leer el archivo.';
+
+  @override
+  String get formTextField => 'Campo de texto';
+
+  @override
+  String get formFileField => 'Campo de archivo';
+
+  @override
+  String get formNoFile => 'Ningún archivo elegido';
+
+  @override
+  String get formUnnamedFile => 'Archivo sin nombre';
+
+  @override
+  String get formEmpty =>
+      'Aún no hay campos. Añade un campo de texto o de archivo.';
+
+  @override
+  String get formRemoveField => 'Quitar campo';
+
+  @override
+  String get interceptTitle => 'Interceptación';
+
+  @override
+  String get interceptRulesMenu => 'Reglas de interceptación';
+
+  @override
+  String get interceptToggle => 'Interceptar';
+
+  @override
+  String get interceptOffText =>
+      'Retener las solicitudes que cumplan las reglas hasta que decida aquí o en el navegador del ordenador';
+
+  @override
+  String interceptOnText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Activada: $n reglas retienen solicitudes',
+      one: 'Activada: $n regla retiene solicitudes',
+      zero: 'Activada, pero ninguna regla retiene nada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interceptArmedText =>
+      'Retendrá desde la primera solicitud tras «Iniciar». «Detener» la desactiva.';
+
+  @override
+  String get interceptShieldTooltip => 'Interceptación activada';
+
+  @override
+  String get interceptNoDecider =>
+      'La interceptación está activada, pero la ventana flotante y el modo escritorio no. En cuanto salga de HttpSapsan nadie podrá decidir, así que las solicitudes pasarán sin retenerse.';
+
+  @override
+  String get interceptOpenDesktop => 'Modo escritorio';
+
+  @override
+  String interceptHeldNow(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n solicitudes retenidas',
+      one: '$n solicitud retenida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interceptHeldHint =>
+      'Toque una solicitud para decidir o déjelas pasar todas sin cambios.';
+
+  @override
+  String get interceptReleaseAll => 'Dejar pasar todas';
+
+  @override
+  String interceptReleased(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n solicitudes enviadas',
+      one: '$n solicitud enviada',
+      zero: 'No había nada retenido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interceptStageNote =>
+      'Las solicitudes retenidas aparecen arriba en «Tráfico». Déjelas pasar, edítelas o descártelas aquí, en la ventana flotante o en la página web del ordenador (modo escritorio). Solo se retienen mientras alguno de ellos está abierto.';
+
+  @override
+  String get interceptQuicNote =>
+      'Mientras la interceptación está activada, QUIC (HTTP/3) se bloquea y las apps pasan a HTTP/2 o HTTP/1.1, que sí se pueden retener.';
+
+  @override
+  String get interceptRules => 'Reglas';
+
+  @override
+  String get interceptNoRules =>
+      'Aún no hay reglas. Sin una regla que intercepte, no se retiene nada.';
+
+  @override
+  String get interceptAddRule => 'Añadir regla';
+
+  @override
+  String get interceptTimer => 'Tiempo para decidir';
+
+  @override
+  String interceptSeconds(int n) {
+    return '$n s';
+  }
+
+  @override
+  String get interceptTimerText =>
+      'Las apps suelen esperar una respuesta de 10 a 30 segundos.';
+
+  @override
+  String get interceptAutoAction => 'Cuando se acaba el tiempo';
+
+  @override
+  String get interceptAutoForward => 'Dejar pasar sin cambios';
+
+  @override
+  String get interceptAutoSynthetic => 'Descartar con 502 Bad Gateway';
+
+  @override
+  String get interceptAutoSyntheticText =>
+      'La app recibe un error de HttpSapsan y el servidor no recibe nada';
+
+  @override
+  String get interceptAutoAbort => 'Cerrar la conexión';
+
+  @override
+  String get interceptAutoAbortText =>
+      'La app ve una conexión cortada y puede volver a enviar la solicitud';
+
+  @override
+  String interceptLimits(int held, int perAppHost, int mb) {
+    return 'Se retienen como máximo $held solicitudes a la vez, $perAppHost por app y host, con cuerpos de hasta $mb MB. El resto pasa sin esperar.';
+  }
+
+  @override
+  String get interceptNewRule => 'Nueva regla';
+
+  @override
+  String get interceptEditRule => 'Regla';
+
+  @override
+  String get interceptActionHold => 'Interceptar';
+
+  @override
+  String get interceptActionSkip => 'No interceptar';
+
+  @override
+  String get interceptActionHoldText =>
+      'Las solicitudes que coinciden esperan su decisión.';
+
+  @override
+  String get interceptActionSkipText =>
+      'Las solicitudes que coinciden nunca se retienen, digan lo que digan otras reglas.';
+
+  @override
+  String get interceptApp => 'App';
+
+  @override
+  String get interceptAnyApp => 'Cualquier app';
+
+  @override
+  String get interceptAppPackageHint => 'Paquete, p. ej. com.example.app';
+
+  @override
+  String get interceptAddPackage => 'Añadir paquete';
+
+  @override
+  String get interceptHost => 'Host';
+
+  @override
+  String get interceptHostHint => 'api.example.com, *.example.com';
+
+  @override
+  String get interceptHostHelp =>
+      'Varios separados por comas. Vacío: cualquier host. *.example.com incluye los subdominios, pero no example.com.';
+
+  @override
+  String interceptHostInvalid(String hosts) {
+    return 'No es un host: $hosts. Escribe un nombre como api.example.com, sin https:// ni ruta; el puerto, tras dos puntos.';
+  }
+
+  @override
+  String get interceptAnyHost => 'cualquier host';
+
+  @override
+  String get interceptPath => 'Ruta';
+
+  @override
+  String get interceptPathPrefix => 'Empieza por';
+
+  @override
+  String get interceptPathGlob => 'Máscara con *';
+
+  @override
+  String get interceptPathHelp =>
+      'Vacío: cualquier ruta. El inicio se compara junto con los parámetros de la consulta.';
+
+  @override
+  String get interceptPathPrefixStar =>
+      '«Empieza por» compara el texto tal cual, * incluido. Para una máscara elige «Máscara con *».';
+
+  @override
+  String get interceptMethods => 'Métodos';
+
+  @override
+  String get interceptAnyMethod => 'Ninguno elegido: cualquier método.';
+
+  @override
+  String get interceptHttpsOnly => 'Solo HTTPS';
+
+  @override
+  String get interceptHttpsOnlyText =>
+      'Esta regla no retiene solicitudes por HTTP sin cifrar';
+
+  @override
+  String get interceptSave => 'Guardar';
+
+  @override
+  String get interceptDeleteRule => 'Eliminar regla';
+
+  @override
+  String get interceptRuleDeleted => 'Regla eliminada';
+
+  @override
+  String heldSection(int n) {
+    return 'Retenidas ($n)';
+  }
+
+  @override
+  String get heldBadge => 'Retenida';
+
+  @override
+  String get heldForward => 'Dejar pasar';
+
+  @override
+  String get heldDrop => 'Descartar';
+
+  @override
+  String get heldDropHint =>
+      'Descartar: la app recibe 502 Bad Gateway y el servidor no recibe nada';
+
+  @override
+  String get heldEdit => 'Editar';
+
+  @override
+  String get heldEditForward => 'Editar y dejar pasar';
+
+  @override
+  String get heldForwardUnchanged => 'Dejar pasar sin cambios';
+
+  @override
+  String heldExtend(int n) {
+    return '+$n s';
+  }
+
+  @override
+  String get heldExtendHint =>
+      'La app puede dejar de esperar antes: OkHttp suele esperar 10 s';
+
+  @override
+  String get heldSkipHost => 'No retener este host';
+
+  @override
+  String get heldSkipPath => 'No retener esta ruta';
+
+  @override
+  String get heldCopyToComposer => 'Abrir una copia en el editor';
+
+  @override
+  String get heldMore => 'Más acciones';
+
+  @override
+  String heldAutoForwardIn(int n) {
+    return 'Pasará sola en $n s';
+  }
+
+  @override
+  String heldAutoDropIn(int n) {
+    return 'Se descartará sola en $n s';
+  }
+
+  @override
+  String heldAutoAbortIn(int n) {
+    return 'La conexión se cerrará en $n s';
+  }
+
+  @override
+  String get heldSendAnyway => 'Enviar de todos modos';
+
+  @override
+  String get heldSendCopy => 'Enviar una copia';
+
+  @override
+  String get heldGoneText =>
+      'La app dejó de esperar, así que la solicitud no llegó al servidor. HttpSapsan puede enviarla por su cuenta; la respuesta aparecerá en la lista.';
+
+  @override
+  String get heldTruncatedTitle => 'El cuerpo está recortado';
+
+  @override
+  String get heldTruncatedText =>
+      'Solo se guardó el inicio del cuerpo (el límite de cuerpo en Ajustes) y la solicitud completa se fue con la app. El servidor recibirá el cuerpo recortado.';
+
+  @override
+  String get heldSendTruncated => 'Enviar recortado';
+
+  @override
+  String get heldOutcomeForwarded => 'Pasó sin cambios';
+
+  @override
+  String get heldOutcomeModified => 'Editada y enviada';
+
+  @override
+  String heldOutcomeSynthetic(int status) {
+    return 'Descartada: la app recibió $status';
+  }
+
+  @override
+  String get heldOutcomeAborted => 'Conexión cerrada';
+
+  @override
+  String get heldOutcomeAutoForwarded => 'Se acabó el tiempo: pasó sin cambios';
+
+  @override
+  String heldOutcomeAutoSynthetic(int status) {
+    return 'Se acabó el tiempo: descartada, la app recibió $status';
+  }
+
+  @override
+  String get heldOutcomeAutoAborted => 'Se acabó el tiempo: conexión cerrada';
+
+  @override
+  String get heldOutcomeGone => 'La app ya no espera';
+
+  @override
+  String get heldOutcomeReleased => 'Pasó sin decisión';
+
+  @override
+  String get heldDecidedWeb => 'Decidido en la página web';
+
+  @override
+  String get heldDecidedPhone => 'Decidido en el teléfono';
+
+  @override
+  String heldInvalid(String error) {
+    return 'No se aceptó: $error';
+  }
+
+  @override
+  String get heldNotHeld => 'Esta solicitud ya no está retenida';
+
+  @override
+  String heldRuleAdded(String what) {
+    return 'Regla añadida: $what ya no se retiene';
+  }
+
+  @override
+  String get icClientGone =>
+      'La app dejó de esperar mientras la solicitud estaba retenida; no se envió';
+
+  @override
+  String get icRepeatAborted =>
+      'Cancelada por HttpSapsan: la misma solicitud se canceló hace un momento';
+
+  @override
+  String get icStoppedBefore =>
+      'La captura se detuvo antes de retener la solicitud; no se envió';
+
+  @override
+  String get icAborted =>
+      'Cancelada por la retención de HttpSapsan: la solicitud no se envió';
+
+  @override
+  String get icStoppedHeld =>
+      'La captura se detuvo mientras la solicitud estaba retenida; no se envió';
+
+  @override
+  String get mocksMenu => 'Mocks y reescrituras';
+
+  @override
+  String get mocksTitle => 'Mocks y reescrituras';
+
+  @override
+  String get mocksToggle => 'Mocks activados';
+
+  @override
+  String mocksOnText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n reglas activas',
+      one: '$n regla activa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mocksOnNoRules => 'Activados, pero ninguna regla está activa';
+
+  @override
+  String get mocksOffText => 'Desactivados: ninguna regla cambia nada';
+
+  @override
+  String mocksActiveTooltip(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Mocks activados: $n reglas',
+      one: 'Mocks activados: $n regla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mocksLinkText =>
+      'Responder en lugar del servidor o cambiar solicitudes y respuestas por sí solas, sin retenerlas';
+
+  @override
+  String get mocksStayOnNote =>
+      'Las reglas funcionan solas y, a diferencia de la interceptación, siguen activas entre capturas. Desactívelas aquí al terminar.';
+
+  @override
+  String get mocksOrderNote =>
+      'Las reglas se aplican en el orden de la lista: de cada tipo, la primera regla activa que coincide. Arrastre para reordenar.';
+
+  @override
+  String get mocksBypassNote =>
+      'Las reglas no afectan al tráfico del propio HttpSapsan ni a los hosts que pasan sin descifrar (exclusión).';
+
+  @override
+  String get mocksRules => 'Reglas';
+
+  @override
+  String get mocksNoRules => 'Aún no hay reglas.';
+
+  @override
+  String get mockAddRule => 'Añadir regla';
+
+  @override
+  String get mockExport => 'Exportar reglas';
+
+  @override
+  String get mockImport => 'Importar reglas';
+
+  @override
+  String get mockResetHits => 'Reiniciar contadores';
+
+  @override
+  String get mockImportTitle => 'Importar reglas';
+
+  @override
+  String mockImportText(String name) {
+    return '¿Añadir las reglas de $name tras las actuales o reemplazar con ellas todas las reglas?';
+  }
+
+  @override
+  String get mockImportAppend => 'Añadir';
+
+  @override
+  String get mockImportReplace => 'Reemplazar todas';
+
+  @override
+  String mockImported(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n reglas importadas',
+      one: '$n regla importada',
+      zero: 'No se importó ninguna regla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockImportMissing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n reglas responden con archivos que no están en este teléfono. Están desactivadas: abra cada una y vuelva a elegir su archivo.',
+      one:
+          '$n regla responde con un archivo que no está en este teléfono. Está desactivada: ábrala y vuelva a elegir el archivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockImportNotJson =>
+      'No es un archivo de reglas (se espera JSON).';
+
+  @override
+  String get mockGotIt => 'Aceptar';
+
+  @override
+  String get mockActionMock => 'Simular respuesta';
+
+  @override
+  String get mockActionMockText =>
+      'HttpSapsan responde por sí mismo; no se llama al servidor.';
+
+  @override
+  String get mockActionRewriteResponse => 'Reescribir respuesta';
+
+  @override
+  String get mockActionRewriteResponseText =>
+      'La solicitud va al servidor; su estado, encabezados o cuerpo cambian a la vuelta.';
+
+  @override
+  String get mockActionRewriteRequest => 'Reescribir solicitud';
+
+  @override
+  String get mockActionRewriteRequestText =>
+      'El método, la ruta, los parámetros, los encabezados o el cuerpo cambian antes del envío.';
+
+  @override
+  String get mockNewRule => 'Nueva regla';
+
+  @override
+  String get mockEditRule => 'Editar regla';
+
+  @override
+  String get mockDeleteRule => 'Eliminar regla';
+
+  @override
+  String get mockRuleDeleted => 'Regla eliminada';
+
+  @override
+  String get mockDeleteTitle => '¿Eliminar la regla?';
+
+  @override
+  String mockDeleteFileText(String name) {
+    return 'Su archivo de cuerpo $name se elimina con ella. No se puede deshacer.';
+  }
+
+  @override
+  String mockRuleGone(int id) {
+    return 'La regla #$id ya no existe';
+  }
+
+  @override
+  String get mockName => 'Nombre';
+
+  @override
+  String get mockNameHint => 'Opcional, para la lista';
+
+  @override
+  String get mockMatchHeading => 'Qué solicitudes';
+
+  @override
+  String get mockQueryMatch => 'Parámetro de consulta';
+
+  @override
+  String get mockQueryMatchHelp =>
+      'Opcional. Valor vacío: cualquier valor. * coincide con cualquier texto.';
+
+  @override
+  String get mockQueryNameNeeded => 'Escriba el nombre del parámetro.';
+
+  @override
+  String get mockMatchesAll =>
+      'Sin app, host ni ruta: la regla se aplica a todas las solicitudes descifradas.';
+
+  @override
+  String get mockResponseHeading => 'Respuesta';
+
+  @override
+  String get mockRequestHeading => 'Solicitud';
+
+  @override
+  String get mockStatus => 'Estado';
+
+  @override
+  String get mockStatusKeep => 'Como llega del servidor';
+
+  @override
+  String get mockStatusHelpMock => 'De 200 a 599. Vacío: 200.';
+
+  @override
+  String get mockStatusHelpRewrite =>
+      'De 200 a 599. Vacío: se mantiene el estado del servidor.';
+
+  @override
+  String get mockStatusRange => 'Un estado de 200 a 599.';
+
+  @override
+  String get mockMethod => 'Método';
+
+  @override
+  String get mockKeep => 'Sin cambios';
+
+  @override
+  String get mockMethodInvalid => 'Método no válido.';
+
+  @override
+  String get mockNewPath => 'Ruta';
+
+  @override
+  String get mockNewPathHelp =>
+      'Una ruta nueva desde /, sin parámetros. Vacío: sin cambios.';
+
+  @override
+  String get mockNewPathInvalid =>
+      'Empiece por /, sin ?, #, espacios, comillas, llaves, < > [ ] | \\ ^ ` ni caracteres no latinos (codifíquelos con %).';
+
+  @override
+  String get mockQueryOps => 'Parámetros de consulta';
+
+  @override
+  String get mockHeaders => 'Encabezados';
+
+  @override
+  String get mockHeaderOps => 'Cambios de encabezados';
+
+  @override
+  String get mockHeadersHelp =>
+      'Content-Length se calcula a partir del cuerpo. Sin Content-Type, el tipo se detecta por el texto o el archivo.';
+
+  @override
+  String get mockHttpsOnlyText =>
+      'Las solicitudes por HTTP sin cifrar no coinciden con esta regla';
+
+  @override
+  String get mockResponseBodyHint => 'Cuerpo de la respuesta';
+
+  @override
+  String get mockAddHeader => 'Añadir encabezado';
+
+  @override
+  String get mockAddParam => 'Añadir parámetro';
+
+  @override
+  String get mockRemoveRow => 'Quitar';
+
+  @override
+  String get mockOpSet => 'Fijar';
+
+  @override
+  String get mockOpAdd => 'Añadir';
+
+  @override
+  String get mockOpRemove => 'Quitar';
+
+  @override
+  String mockHeaderInvalid(String name) {
+    return 'No es un nombre de encabezado: $name';
+  }
+
+  @override
+  String mockHeaderLocked(String name) {
+    return 'HttpSapsan fija $name; no se puede cambiar.';
+  }
+
+  @override
+  String get mockValueBreak => 'El valor no puede tener saltos de línea.';
+
+  @override
+  String get mockQueryInvalid =>
+      'Un parámetro no puede tener caracteres de control.';
+
+  @override
+  String get mockBodyNone => 'Vacío';
+
+  @override
+  String get mockBodyInline => 'Texto';
+
+  @override
+  String get mockBodyFile => 'Archivo';
+
+  @override
+  String get mockBodyFindReplace => 'Buscar y reemplazar';
+
+  @override
+  String get mockBodyNoneHelp => 'La respuesta no tiene cuerpo.';
+
+  @override
+  String get mockBodyKeepHelp => 'El cuerpo va tal cual.';
+
+  @override
+  String mockInlineHelp(String size) {
+    return '$size de 1 MB. Para un cuerpo mayor, elija Archivo.';
+  }
+
+  @override
+  String get mockInlineTooLarge =>
+      'Más de 1 MB: elija Archivo para un cuerpo tan grande.';
+
+  @override
+  String mockBodyBinary(String size) {
+    return 'Cuerpo binario, $size';
+  }
+
+  @override
+  String get mockClear => 'Borrar';
+
+  @override
+  String get mockFileNone => 'Ningún archivo elegido';
+
+  @override
+  String get mockPickFile => 'Elegir archivo';
+
+  @override
+  String get mockReplaceFile => 'Elegir otro';
+
+  @override
+  String get mockFileHelp =>
+      'Hasta 100 MB. El archivo se copia en HttpSapsan, así que la regla sigue funcionando aunque se borre el original. Se envía desde el disco, no desde la memoria.';
+
+  @override
+  String get mockFileTooLarge => 'El archivo supera los 100 MB.';
+
+  @override
+  String get mockFilesFull =>
+      'Los archivos de cuerpo ya ocupan 1 GB. Primero elimine reglas con archivos.';
+
+  @override
+  String mockFileFailed(String error) {
+    return 'No se pudo copiar el archivo: $error';
+  }
+
+  @override
+  String get mockFind => 'Buscar';
+
+  @override
+  String get mockReplaceWith => 'Reemplazar por';
+
+  @override
+  String get mockRegex => 'Regex';
+
+  @override
+  String get mockIgnoreCase => 'Ignorar mayúsculas';
+
+  @override
+  String get mockRegexGroupsHelp => '\$1, \$2 insertan los grupos encontrados.';
+
+  @override
+  String get mockAddPair => 'Añadir par';
+
+  @override
+  String get mockFindEmpty => 'Escriba el texto que desea buscar.';
+
+  @override
+  String mockTooManyPairs(int n) {
+    return 'Como máximo $n pares.';
+  }
+
+  @override
+  String get mockFindReplaceHelp =>
+      'Los pares se aplican en orden al cuerpo descomprimido (gzip, br y otros) de hasta 16 MB; el resultado va sin comprimir. Si no se encuentra nada, el cuerpo va como estaba.';
+
+  @override
+  String get mockDelay => 'Retraso';
+
+  @override
+  String get mockNoDelay => 'Ninguno';
+
+  @override
+  String get mockDelayHelp => 'Retiene la respuesta hasta 60 s: una red lenta.';
+
+  @override
+  String get mockWarnSwitchOff =>
+      'Los mocks están desactivados: la regla se guarda, pero no hace nada hasta activarlos.';
+
+  @override
+  String get mockWarnOwnApp =>
+      'El tráfico del propio HttpSapsan nunca se modifica: esta regla nunca se aplica.';
+
+  @override
+  String get mockWarnNotCaptured =>
+      'Ninguna de las apps de la regla se está capturando: solo se aplicará cuando se capture alguna.';
+
+  @override
+  String mockWarnBypass(String hosts) {
+    return 'En algunas apps o en todas, estos hosts pasan sin descifrar (exclusión), así que la regla no se aplica ahí: $hosts';
+  }
+
+  @override
+  String mockApplied(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Aplicada $n veces',
+      one: 'Aplicada una vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNeverApplied => 'Aún no se ha aplicado';
+
+  @override
+  String mockShadowed(String name) {
+    return 'Sin efecto: «$name» se aplica antes a las mismas solicitudes';
+  }
+
+  @override
+  String mockShadowedByMock(String name) {
+    return 'Sin efecto: el mock «$name» responde a estas solicitudes';
+  }
+
+  @override
+  String mockHeadersCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n encabezados',
+      one: '$n encabezado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockParamsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n parámetros',
+      one: '$n parámetro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockUseFileType(String type) {
+    return 'Usar el tipo del archivo: $type';
+  }
+
+  @override
+  String mockReplaceCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n reemplazos',
+      one: '$n reemplazo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockBodyEmpty => 'sin cuerpo';
+
+  @override
+  String mockBodyInlineSize(String size) {
+    return 'cuerpo $size';
+  }
+
+  @override
+  String mockBodyFileNamed(String name, String size) {
+    return 'archivo $name ($size)';
+  }
+
+  @override
+  String mockDelayShort(String time) {
+    return 'retraso $time';
+  }
+
+  @override
+  String get mockTag => 'Mock';
+
+  @override
+  String get rewrittenTag => 'Reescrita';
+
+  @override
+  String get mockFromResponse => 'Crear mock con esta respuesta';
+
+  @override
+  String get mockFromRequest => 'Crear mock';
+
+  @override
+  String get mockTraceTitle => 'Reglas de mocks';
+
+  @override
+  String mockTraceAnswered(String rule) {
+    return 'Respondió la regla $rule';
+  }
+
+  @override
+  String mockTraceResponseRewritten(String rule) {
+    return 'Respuesta reescrita por la regla $rule';
+  }
+
+  @override
+  String mockTraceRequestRewritten(String rule) {
+    return 'Solicitud reescrita por la regla $rule';
+  }
+
+  @override
+  String mockTraceOriginalStatus(int status) {
+    return 'El servidor respondió $status';
+  }
+
+  @override
+  String get mockTraceBodyChanged => 'El cuerpo se modificó.';
+
+  @override
+  String mockTraceDelay(String time) {
+    return 'Retenida $time';
+  }
+
+  @override
+  String mockTraceSkipped(String rule, String reason) {
+    return 'La regla $rule coincidió, pero se omitió: $reason';
+  }
+
+  @override
+  String get mockTraceOriginalRequest => 'Solicitud tal como la envió la app';
+
+  @override
+  String get mockTraceOriginalHeaders =>
+      'Encabezados tal como los envió el servidor';
+
+  @override
+  String get mockSkipTooLarge => 'el cuerpo supera los 16 MB';
+
+  @override
+  String get mockSkipSlow => 'el cuerpo llegó demasiado lento';
+
+  @override
+  String get mockSkipStreaming => 'un flujo (gRPC, server-sent events)';
+
+  @override
+  String get mockSkipUndecodable => 'el cuerpo no se puede descomprimir';
+
+  @override
+  String get mockSkipFileMissing => 'falta el archivo de cuerpo';
+
+  @override
+  String get mockSkipClientBody => 'no se pudo leer el cuerpo de la solicitud';
+
+  @override
+  String get mockErrFileMissing =>
+      'Falta el archivo de cuerpo; vuelva a elegirlo.';
+
+  @override
+  String get mockErrNoFlow => 'La solicitud ya no está en la lista.';
+
+  @override
+  String get mockErrNoResponse => 'La solicitud no tiene respuesta que copiar.';
+
+  @override
+  String get mockErrNotEnded => 'La respuesta aún no ha terminado.';
+
+  @override
+  String get mockErrTruncated =>
+      'El cuerpo de la respuesta se cortó en el límite de captura, así que no se puede copiar entero.';
+
+  @override
+  String get mockErrUndecodable =>
+      'El cuerpo de la respuesta no se puede descomprimir.';
+
+  @override
+  String mockErrRegex(String detail) {
+    return 'Expresión regular no válida: $detail';
+  }
+
+  @override
+  String mockErrTooMany(int n) {
+    return 'Como máximo $n reglas.';
+  }
+
+  @override
+  String get mockSkipBadUrl => 'no se pudo formar la nueva URL';
+
+  @override
+  String get mockErrReplaceLong =>
+      'Un texto de búsqueda o de reemplazo supera los 64 KB.';
+
+  @override
+  String mockErrInlineTotal(int max) {
+    return 'Los cuerpos de texto de todas las reglas ocupan juntos más de $max MB. Guarde los grandes como archivos.';
+  }
+
+  @override
+  String get welcomeTitle => '¡Te damos la bienvenida a HttpSapsan!';
+
+  @override
+  String get welcomeAll => 'Adónde se conectan';
+
+  @override
+  String get welcomeAllText =>
+      'Elige una app y verás con qué servidores habla, cuándo y cuántos datos mueve.';
+
+  @override
+  String get welcomeContentText =>
+      'Normalmente va cifrado. Para leer el contenido hace falta un certificado, y te enseñamos a instalarlo.';
+
+  @override
+  String get welcomeMetaText =>
+      'Algunas apps no confían en un certificado así. Su contenido no se abrirá, pero verás sus conexiones igualmente.';
+
+  @override
+  String get welcomeRootText => 'Con root serán muchas menos.';
+
+  @override
+  String get welcomeVpn => 'Tus datos se quedan contigo';
+
+  @override
+  String get welcomeVpnText =>
+      'Para ver el tráfico, HttpSapsan activa una VPN en este mismo teléfono. Solo pasan por ella las apps que elijas, y solo después de pulsar Iniciar. HttpSapsan lee y registra su tráfico y lo reenvía a sus servidores. No se envía nada al desarrollador de HttpSapsan. El registro se queda en el teléfono y solo llega a un ordenador si tú activas el modo escritorio.';
+
+  @override
+  String get agree => 'Acepto';
+
+  @override
+  String get caSave => 'Guarda el certificado';
+
+  @override
+  String get caInstall => 'Instálalo en Ajustes';
+
+  @override
+  String get caPick =>
+      'Al final elige el archivo guardado en Download/HttpSapsan. Cuando vuelvas, esta pantalla se actualizará sola.';
+
+  @override
+  String caOtherPath(String label) {
+    return '¿No aparece? Busca «$label» en Ajustes.';
+  }
+
+  @override
+  String get caNeedsLock =>
+      'Este teléfono no tiene bloqueo de pantalla. Android puede pedirte que lo configures antes.';
+
+  @override
+  String get caUserDone =>
+      'Se descifran los navegadores, tus compilaciones debug y otras apps que aceptan este certificado. El resto aparece como «solo metadatos».';
+
+  @override
+  String get caInstallTitle => 'Instalar el certificado';
+
+  @override
+  String get oldCaTitle => 'Elimina el certificado antiguo';
+
+  @override
+  String oldCaText(String name) {
+    return '«$name» ya no sirve, pero sigue entre los certificados de usuario. Ábrelos y elimínalo.';
+  }
+
+  @override
+  String get openCerts => 'Abrir certificados';
+
+  @override
+  String get ownApp => 'Tu propia app';
+
+  @override
+  String get ownAppText =>
+      'Permite certificados de usuario en su compilación debug y sus peticiones se descifrarán sin root. La compilación release no cambia.';
+
+  @override
+  String get ownAppHave =>
+      'Si la app ya tiene este archivo, añade solo el bloque debug-overrides.';
+
+  @override
+  String get ownAppPins =>
+      'Si la app fija certificados en el código (CertificatePinner de OkHttp), desactívalo en la compilación debug.';
+
+  @override
+  String get ownAppFlutter =>
+      'Flutter: Dart no lee este archivo. Incluye el certificado guardado en la compilación debug y pásalo a SecurityContext.defaultContext.setTrustedCertificatesBytes.';
+
+  @override
+  String get trustHow => 'Cómo permitirlo';
+
+  @override
+  String get firefoxSteps =>
+      'En Firefox, abre Ajustes, Acerca de Firefox, toca el logotipo cinco veces y activa «Use third party CA certificates» en los ajustes secretos.';
+
+  @override
+  String get newRequest => 'Nueva solicitud';
+
+  @override
+  String get urlNeeded => 'Escribe la dirección de la solicitud.';
+
+  @override
+  String get importCurl => 'Importar cURL';
+
+  @override
+  String get curlImported => 'La solicitud se rellenó desde cURL.';
+
+  @override
+  String curlIgnored(String options) {
+    return 'No se ha tenido en cuenta: $options.';
+  }
+
+  @override
+  String curlFiles(String files) {
+    return 'Vuelve a elegir en el teléfono: $files.';
+  }
+
+  @override
+  String get curlReplaces => 'Se reemplazará lo que hay ahora.';
+
+  @override
+  String get curlNotCurl => 'Esto no es un comando curl.';
+
+  @override
+  String get curlNoUrl => 'El comando no tiene dirección.';
+
+  @override
+  String get curlUnclosedQuote =>
+      'Falta cerrar unas comillas en el comando: quizá se copió solo una parte.';
+
+  @override
+  String get curlFill => 'Rellenar';
+
+  @override
+  String get collections => 'Colecciones';
+
+  @override
+  String get collEmptyTitle => 'Aún no hay colecciones';
+
+  @override
+  String get collEmptyText =>
+      'Guarda aquí solicitudes para volver a enviarlas o importa una colección de Postman.';
+
+  @override
+  String get collNew => 'Nueva colección';
+
+  @override
+  String get collName => 'Nombre de la colección';
+
+  @override
+  String get collImport => 'Importar';
+
+  @override
+  String get collExport => 'Exportar para Postman';
+
+  @override
+  String get collRename => 'Cambiar nombre';
+
+  @override
+  String get collCreate => 'Crear';
+
+  @override
+  String collDeleteTitle(String name) {
+    return '¿Eliminar «$name»?';
+  }
+
+  @override
+  String collDeleteText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'La colección con $n solicitudes se eliminará del teléfono. No se puede deshacer.',
+      one:
+          'La colección con $n solicitud se eliminará del teléfono. No se puede deshacer.',
+      zero:
+          'La colección vacía se eliminará del teléfono. No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String collDeleteFolderText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'La carpeta con $n solicitudes se eliminará de la colección. No se puede deshacer.',
+      one:
+          'La carpeta con $n solicitud se eliminará de la colección. No se puede deshacer.',
+      zero: 'La carpeta vacía se eliminará de la colección. No se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get collDeleteRequestText =>
+      'La solicitud se eliminará de la colección. No se puede deshacer.';
+
+  @override
+  String collImported(String name, String requests) {
+    return 'Importada «$name»: $requests';
+  }
+
+  @override
+  String get collNoRequests =>
+      'Aún no hay solicitudes. Mantén pulsada una solicitud en el tráfico y elige «Guardar en una colección».';
+
+  @override
+  String get collSaveTo => 'Guardar en una colección';
+
+  @override
+  String collSavedTo(String name) {
+    return 'Guardado en «$name»';
+  }
+
+  @override
+  String collSavedNoBody(String name) {
+    return 'Guardado en «$name» sin el cuerpo: no se registró completo';
+  }
+
+  @override
+  String collAlreadyIn(String name) {
+    return '«$name» ya tiene esta solicitud';
+  }
+
+  @override
+  String get collFlowGone => 'La solicitud ya no está entre las capturadas.';
+
+  @override
+  String get collFiles =>
+      'Los archivos no se guardan en una colección de Postman: elígelos de nuevo antes de enviar.';
+
+  @override
+  String get collSaved => 'Guardado';
+
+  @override
+  String get collErrGone => 'La colección ya no existe.';
+
+  @override
+  String get collErrItemGone => 'Este elemento ya no está en la colección.';
+
+  @override
+  String collErrTooMany(int n) {
+    return 'Puede haber como máximo $n colecciones. Elimina una primero.';
+  }
+
+  @override
+  String collNoValue(String names) {
+    return 'Sin valor para: $names';
+  }
+
+  @override
+  String get collErrUrl => 'La URL debe empezar por http:// o https://';
+
+  @override
+  String get collErrNotJson =>
+      'No es un archivo de colección (se espera JSON).';
+
+  @override
+  String get collErrFormat =>
+      'No es una colección de Postman en formato v2.1 o v2.0.';
+
+  @override
+  String get collErrComplex =>
+      'El archivo de la colección está dañado o es demasiado complejo.';
+
+  @override
+  String get collErrStorage =>
+      'No se pudo escribir en el almacenamiento del teléfono. Comprueba si hay espacio libre.';
+
+  @override
+  String collErrTooLarge(int mb) {
+    return 'Una colección puede ocupar como máximo $mb MB.';
+  }
+
+  @override
+  String collErrTooManyItems(int n) {
+    return 'Una colección puede tener como máximo $n carpetas y solicitudes.';
+  }
+
+  @override
+  String get welcomeIntro => 'Aquí ves qué hablan tus apps con internet.';
+
+  @override
+  String get welcomeContent => 'Qué envían';
+
+  @override
+  String get welcomeMeta => 'Qué puede quedar cerrado';
+
+  @override
+  String get certInstall => 'Instalar el certificado';
+
+  @override
+  String get certWhy => 'Para qué sirve el certificado';
+
+  @override
+  String get certWhyText =>
+      'Las apps cifran casi todo lo que envían. Con este certificado HttpSapsan puede mostrarte el contenido, no solo las direcciones. Se ha creado en tu teléfono y su clave nunca sale de él.';
+
+  @override
+  String get certByRoot => 'Instalar con root';
+
+  @override
+  String get certByHand => 'Instalar a mano';
+
+  @override
+  String get certNext => 'Siguiente';
+
+  @override
+  String get certSaveText =>
+      'El archivo aparecerá en la carpeta Download/HttpSapsan. En el siguiente paso lo elegirás en los ajustes del teléfono.';
+
+  @override
+  String certPickFile(String name) {
+    return 'Elige el archivo $name';
+  }
+
+  @override
+  String get certNotYet =>
+      'El certificado aún no está. Abre los ajustes otra vez y sigue todos los pasos hasta el final.';
+
+  @override
+  String get certDone => 'Listo, el certificado está instalado';
+
+  @override
+  String get certDoneUser =>
+      'Ya puedes leer el contenido de los navegadores y de otras apps que confían en este certificado. De las demás verás la dirección, la hora y el tamaño.';
+
+  @override
+  String get certDoneSystem =>
+      'Ya puedes leer el contenido de la mayoría de las apps. Al reiniciar el teléfono habrá que instalar el certificado otra vez. Para evitarlo, guarda el módulo de Magisk en la pantalla Certificado.';
+}

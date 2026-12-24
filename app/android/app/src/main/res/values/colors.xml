@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The buttons of a held request's notification: success, danger and GET of lib/theme.dart. -->
+<resources>
+    <color name="held_forward">#DCF5E6</color>
+    <color name="held_on_forward">#166534</color>
+    <color name="held_drop">#FFDAD6</color>
+    <color name="held_on_drop">#93000A</color>
+    <color name="held_edit">#DCEBFF</color>
+    <color name="held_on_edit">#0B5CAD</color>
+
+    <!-- The surface of lib/theme.dart: the window before the first frame and behind the system's bars. -->
+    <color name="window">#F9F9FF</color>
+    <!-- The same of the warm dark theme, whatever the phone's mode. -->
+    <color name="window_warm">#1A1A1A</color>
+</resources>

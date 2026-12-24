@@ -1,0 +1,10 @@
+/core/target/
+.DS_Store
+*.iml
+.idea/
+
+# Build output and machine-local files
+**/.gradle/
+**/local.properties
+**/.cxx/
+**/.kotlin/

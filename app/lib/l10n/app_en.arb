@@ -1,0 +1,1801 @@
+{
+  "@@locale": "en",
+  "searchHint": "Host, path, status, app",
+  "clear": "Clear",
+  "certificate": "Certificate",
+  "appsToCapture": "Apps to capture",
+  "settings": "Settings",
+  "exportHar": "Export all as HAR",
+  "certMissing": "The HttpSapsan certificate is not installed, so HTTPS stays encrypted.",
+  "address": "Address",
+  "copyAddress": "Copy address",
+  "deleteRequest": "Delete request",
+  "analyticsFilters": "Analytics filters",
+  "exitAgain": "Go back again to exit",
+  "addAppsShort": "Add apps",
+  "waitingTitle": "Waiting for traffic",
+  "waitingText": "Open one of the picked apps, or refresh a page in it.",
+  "emptyOverviewTitle": "Session overview",
+  "emptyOverviewText": "The capture's state and the counters of requests, hosts and traffic will be here.",
+  "emptyTrafficTitle": "Requests",
+  "emptyTrafficText": "Every request of the picked apps will be here: method, path, status and timing.",
+  "emptyHostsTitle": "Hosts",
+  "emptyHostsText": "The servers the apps talk to will be here, with their endpoints, methods and statuses.",
+  "emptyAnalyticsTitle": "Analytics",
+  "emptyAnalyticsText": "Requests over time, top endpoints, statuses and latency will be here.",
+  "close": "Close",
+  "certUserOnlyShort": "Not every app is decrypted",
+  "certUserOnly": "Certificate in the user store: browsers and apps that allow it are decrypted, other apps show metadata only.",
+  "setUp": "Set up",
+  "retry": "Retry",
+  "waiting": "Waiting for traffic…",
+  "start": "Start",
+  "stop": "Stop",
+  "savedTo": "Saved to {p}",
+  "@savedTo": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "wholePhone": "Whole phone",
+  "@wholePhone": {
+    "description": "The scope that covers every app of the phone, chosen on purpose."
+  },
+  "wholePhoneTitle": "All phone traffic",
+  "wholePhoneNote": "Metadata only for apps that do not trust the certificate.",
+  "wholePhoneConfirmTitle": "Capture the whole phone?",
+  "wholePhoneConfirmText": "The picked apps ({n}) leave the list.",
+  "@wholePhoneConfirmText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pickScopeHint": "To start, pick the apps to capture or the whole phone.",
+  "@pickScopeHint": {
+    "description": "Nothing to capture yet: what Start needs, as an invitation rather than an error."
+  },
+  "noScope": "Nothing selected",
+  "appsSelected": "{n, plural, one{{n} app selected} other{{n} apps selected}}",
+  "@appsSelected": {
+    "description": "How many apps are picked for capture.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "choose": "Choose",
+  "addApps": "Add apps",
+  "addAppsHint": "Pick the apps whose traffic you want to see, or the whole phone.",
+  "selectedApps": "Apps to capture",
+  "addApp": "Add an app",
+  "appRemoved": "{app} removed from the list",
+  "@appRemoved": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "lastAppTitle": "Stop capture?",
+  "lastAppText": "With nothing picked there is nothing to capture, so capture stops.",
+  "stopCapture": "Stop capture",
+  "undo": "Undo",
+  "hostRemoved": "{host} removed with its requests",
+  "@hostRemoved": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "appRemovedWithFlows": "{n, plural, one{{app} removed from the list with {n} request} other{{app} removed from the list with {n} requests}}",
+  "@appRemovedWithFlows": {
+    "description": "An app taken out of the list together with its [n] captured requests. An app taken out of the list together with its n captured requests (a snackbar).",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hostsFilters": "Host filters",
+  "hostsFilterApps": "Apps",
+  "hostsFilterStatusHint": "Hosts with at least one such request",
+  "deleteShownHosts": "Delete the hosts shown",
+  "deleteShownHostsTitle": "Delete the hosts shown?",
+  "clearAllTitle": "Clear everything?",
+  "deleteHostsText": "{hosts} and {requests} will be deleted.",
+  "@deleteHostsText": {
+    "description": "What the Hosts section's delete button removes: [hosts] with [requests]; [pinned] stay. What the Hosts delete button removes. {hosts} is hostsN (\"3 hosts\"), {requests} is requestsN (\"12 requests\"), already counted.",
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "requests": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteHostsPinned": "Pinned requests stay: {pinned}.",
+  "@deleteHostsPinned": {
+    "description": "Added after deleteHostsText when some requests are pinned.",
+    "placeholders": {
+      "pinned": {
+        "type": "int"
+      }
+    }
+  },
+  "swipeToRemove": "Swipe an app aside to remove it",
+  "vpnDenied": "VPN permission was not granted",
+  "vpnFailed": "Could not create the VPN interface",
+  "vpnNoApps": "None of the chosen apps is on this phone any more. Choose apps again.",
+  "navOverview": "Overview",
+  "navTraffic": "Traffic",
+  "notCapturingTitle": "Not capturing",
+  "@notCapturingTitle": {
+    "description": "The overview's title before Start: nothing runs yet, which is not the same as stopped."
+  },
+  "capturingTitle": "Capturing",
+  "certStateNone": "Certificate: system store",
+  "@certStateNone": {
+    "description": "The certificate line of the overview: the CA is in the system store."
+  },
+  "certStateUserOnly": "Certificate in the user store: not every app is decrypted",
+  "@certStateUserOnly": {
+    "description": "The certificate line of the overview: the CA is only in the user store."
+  },
+  "certStateMissing": "Certificate not installed: HTTPS stays encrypted",
+  "@certStateMissing": {
+    "description": "The certificate line of the overview: the CA is not installed."
+  },
+  "change": "Change",
+  "@change": {
+    "description": "Opens the scope of capture from the overview."
+  },
+  "capturedRequests": "Captured requests",
+  "perMinute": "+{n} req/min",
+  "@perMinute": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "uniqueHosts": "Unique hosts",
+  "hostsSplit": "{decrypted} decrypted · {metadata} metadata only",
+  "@hostsSplit": {
+    "placeholders": {
+      "decrypted": {
+        "type": "int"
+      },
+      "metadata": {
+        "type": "int"
+      }
+    }
+  },
+  "uploaded": "Uploaded",
+  "uploadedText": "From apps to servers",
+  "downloaded": "Downloaded",
+  "downloadedText": "From servers to apps",
+  "viewAll": "View all ({n})",
+  "@viewAll": {
+    "description": "[n] comes formatted, with the thousands separated as on the tiles.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "selectApps": "Select apps",
+  "metadataOnlyNote": "Metadata only: {hosts}. {reason}",
+  "@metadataOnlyNote": {
+    "description": "Why [n] hosts show metadata only, by the decryption setting and where the CA is trusted. Why some hosts show metadata only. {hosts} is hostsN (\"3 hosts\"); {reason} is one of metadataOnlyNoteOff/Missing/UserOnly/None.",
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "metadataOnlyNoteOff": "Decryption is off in Settings.",
+  "@metadataOnlyNoteOff": {
+    "description": "Reason in metadataOnlyNote."
+  },
+  "metadataOnlyNoteMissing": "The certificate is not installed.",
+  "@metadataOnlyNoteMissing": {
+    "description": "Reason in metadataOnlyNote."
+  },
+  "metadataOnlyNoteUserOnly": "Their apps do not trust a user certificate, or the hosts are on the bypass list.",
+  "@metadataOnlyNoteUserOnly": {
+    "description": "Reason in metadataOnlyNote."
+  },
+  "metadataOnlyNoteNone": "Their apps most likely pin certificates, or the hosts are on the bypass list.",
+  "@metadataOnlyNoteNone": {
+    "description": "Reason in metadataOnlyNote."
+  },
+  "show": "Show",
+  "requestsN": "{n, plural, one{{n} request} other{{n} requests}}",
+  "@requestsN": {
+    "description": "A number of requests, also used inside other strings.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filters": "Filters",
+  "apply": "Apply",
+  "supportDev": "Support the development",
+  "supportDevText": "Donate for new features and fixes",
+  "noLinkApp": "No app can open this link",
+  "licences": "Third-party licences",
+  "licencesText": "Components of the core, Flutter and Dart packages",
+  "openShort": "Open",
+  "restartShort": "Restart",
+  "openAppNamed": "Open {app}",
+  "@openAppNamed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotOpenApp": "This app has no screen to open",
+  "resetFilters": "Reset",
+  "fStatus": "Status",
+  "fMethod": "Method",
+  "fType": "Content",
+  "fErrors": "Errors",
+  "fOther": "Other",
+  "fImages": "Images",
+  "fText": "Text",
+  "onlyPinned": "Only pinned",
+  "hideTunnels": "Hide undecrypted",
+  "pinned": "Pinned",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "replay": "Repeat",
+  "editAndSend": "Edit and send",
+  "onlyThisApp": "Only this app",
+  "onlyThisHost": "Only this host",
+  "delete": "Delete",
+  "replayTag": "repeat",
+  "sending": "Sending…",
+  "shown": "{a} of {b}",
+  "@shown": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "scope": "Selected hosts",
+  "scopeOnly": "Capture only selected hosts",
+  "scopeOnlyText": "Other hosts pass straight through: not decrypted and not listed.",
+  "onlyScopeView": "Show only selected hosts",
+  "addToScope": "Add to selected hosts",
+  "addedToScope": "{h} added to selected hosts",
+  "@addedToScope": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "hosts": "Hosts",
+  "searchHosts": "Search hosts",
+  "scopeEmpty": "Nothing selected: all hosts are shown and captured.",
+  "hostsHint": "Tick the hosts you work with.",
+  "pipOffTitle": "Floating window is switched off",
+  "pipOffText": "Picture-in-picture is turned off for HttpSapsan in Android settings, so the app cannot shrink into a floating window during capture.",
+  "notNow": "Not now",
+  "openSettings": "Open settings",
+  "noHostsYet": "No hosts captured yet: start capture and open the app.",
+  "composer": "Request",
+  "send": "Send",
+  "params": "Params",
+  "addRow": "Add",
+  "name": "Name",
+  "value": "Value",
+  "formatJson": "Format JSON",
+  "http1Only": "HTTP/1.1 only",
+  "bodyHint": "Request body",
+  "queryParams": "Query parameters",
+  "cookies": "Cookies",
+  "setCookies": "Set-Cookie",
+  "tree": "Tree",
+  "timing": "Timing",
+  "connection": "Connection",
+  "overview": "Overview",
+  "request": "Request",
+  "response": "Response",
+  "messages": "Messages ({n})",
+  "@messages": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "copyUrl": "Copy URL",
+  "copyCurl": "Copy as cURL",
+  "saveHar": "Save as HAR",
+  "copied": "{what} copied",
+  "@copied": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "protocol": "Protocol",
+  "status": "Status",
+  "state": "State",
+  "error": "Error",
+  "started": "Started",
+  "duration": "Duration",
+  "sent": "Sent",
+  "received": "Received",
+  "contentType": "Content type",
+  "app": "App",
+  "client": "Client",
+  "server": "Server",
+  "live": "live",
+  "noTls": "no TLS",
+  "bytes": "{n, plural, one{{size} byte} other{{size} bytes}}",
+  "@bytes": {
+    "description": "A size in bytes. {n} picks the plural form; {size} is the same number with thousands separated (\"1,234\").",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chars": "{n, plural, one{{size} character} other{{size} characters}}",
+  "@chars": {
+    "description": "A length in characters. {n} picks the plural form; {size} is the same number with thousands separated.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "showValue": "Show the value",
+  "hideValue": "Hide the value",
+  "copyValue": "Copy the value",
+  "valueCopied": "{name} value copied",
+  "@valueCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "showMore": "Show more",
+  "showLess": "Show less",
+  "headers": "Headers ({n})",
+  "@headers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "body": "Body",
+  "noBody": "No body",
+  "waitingBody": "Waiting for the body…",
+  "pretty": "Pretty",
+  "text": "Text",
+  "allShort": "ALL",
+  "analytics": "Analytics",
+  "desktopTitle": "Desktop mode",
+  "desktopMode": "Desktop mode",
+  "desktopModeText": "The requests are also shown in a browser on your computer, in a large interface.",
+  "desktopWifi": "Over Wi-Fi",
+  "desktopWifiText": "Off: over USB only (adb). On: over Wi-Fi only, from a computer on the same network, with the code.",
+  "desktopAutoOff": "Turn off if nobody uses it for an hour",
+  "desktopAutoOffText": "A page counts while its browser tab is in view; a hidden tab or a minimized window does not.",
+  "desktopWaiting": "Starting…",
+  "desktopWaitingWifi": "Waiting for Wi-Fi: the server starts listening as soon as the phone joins a Wi-Fi network.",
+  "desktopOffIdle": "Turned off: nobody used it for an hour.",
+  "desktopFailed": "The server did not start: {e}",
+  "@desktopFailed": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopCannotListen": "Cannot open the port on the Wi-Fi address, trying again by itself: {e}",
+  "@desktopCannotListen": {
+    "placeholders": {
+      "e": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopNoNotification": "Notifications are off for HttpSapsan: nothing outside the app shows that the server runs, and the notification cannot turn it off. Turn them on, or turn the desktop mode off when you are done.",
+  "desktopCode": "Login code",
+  "desktopRunning": "Running on {address} · browsers signed in: {sessions}",
+  "@desktopRunning": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "sessions": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopFailedLoginsWifi": "Wrong codes entered: {n}. If that was not you, turn \"Over Wi-Fi\" off here.",
+  "@desktopFailedLoginsWifi": {
+    "description": "Desktop mode over Wi-Fi: anyone on the network may be trying codes. \"Over Wi-Fi\" is the switch desktopWifi.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopFailedLoginsUsb": "Wrong codes entered: {n}. If that was not you, turn the desktop mode off: an app on this phone or someone with adb access to it is trying codes.",
+  "@desktopFailedLoginsUsb": {
+    "description": "Desktop mode over USB (localhost only).",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopUsbTitle": "Over USB",
+  "desktopUsbStep1": "1. Connect the phone with USB debugging on.",
+  "desktopUsbStep2": "2. On the computer, run:",
+  "desktopUsbStep3": "3. Open in the browser and enter the code:",
+  "desktopWifiTitle": "Over Wi-Fi",
+  "desktopWifiStep": "Open on a computer in the same network and enter the code:",
+  "desktopWifiNote": "Do not turn it on in public networks: the page is plain HTTP.",
+  "desktopSecurity": "Anyone with the code sees the captured traffic, passwords and tokens included. Five wrong codes change the code and lock logins for a while. The server runs while the switch is on, with or without capture, and a notification shows it.",
+  "desktopBar": "Desktop · code {code} · port {port}",
+  "@desktopBar": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopBarWaiting": "Desktop · waiting for Wi-Fi",
+  "minutes15": "15 min",
+  "hour1": "1 h",
+  "allTime": "All",
+  "noDataInWindow": "No requests in this period.",
+  "requestsOverTime": "Requests over time",
+  "peakAvg": "Peak: {peak} req/min · Avg: {avg} req/min",
+  "@peakAvg": {
+    "placeholders": {
+      "peak": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDistribution": "HTTP status distribution",
+  "status2xx": "2xx Success",
+  "status3xx": "3xx Redirect / cache",
+  "status4xx": "4xx Client error",
+  "status5xx": "5xx Server error",
+  "statusErrors": "Connection errors",
+  "latencyP50": "p50 latency",
+  "latencyP95": "p95 latency",
+  "latencyMax": "Max",
+  "topEndpoints": "Top endpoints",
+  "inListN": "In the list: {n}",
+  "@inListN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "userAppsN": "User ({n})",
+  "@userAppsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "systemAppsN": "System ({n})",
+  "@systemAppsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "systemBadge": "System",
+  "addedBadge": "Added",
+  "chosenBadge": "Chosen",
+  "searchInBody": "Search in the body…",
+  "noMatches": "No matches",
+  "prevMatch": "Previous match",
+  "nextMatch": "Next match",
+  "clearSearch": "Clear the search",
+  "wrapLines": "Wrap long lines",
+  "highlightOffLarge": "The formatted body is too large: shown without highlighting",
+  "highlightAll": "Highlight all",
+  "endpointsN": "Endpoints ({n})",
+  "@endpointsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hostsN": "{n, plural, one{{n} host} other{{n} hosts}}",
+  "@hostsN": {
+    "description": "A number of hosts, also used inside other strings.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHostsHint": "Search a domain or endpoint…",
+  "allHostsN": "All ({n})",
+  "@allHostsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decryptedHostsN": "Decrypted ({n})",
+  "@decryptedHostsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tunnelledHostsN": "Metadata only ({n})",
+  "@tunnelledHostsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tunnelledBadge": "Metadata only",
+  "trustYes": "Content visible",
+  "trustYesText": "This app accepts a certificate you install. With the HttpSapsan certificate installed, its requests are decrypted. Hosts it pins stay metadata only.",
+  "trustPart": "Content visible for some hosts",
+  "trustPartText": "This app accepts a certificate you install only for these hosts:\n{hosts}\n\nThe others show metadata only.",
+  "@trustPartText": {
+    "description": "{hosts}: the hosts, one a line.",
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "trustNoText": "This app accepts only the certificates of the system, as most apps do since Android 7. You see its hosts, sizes and timing, but not the content. If it is your own app, allow user certificates in its debug build.",
+  "trustMaybe": "Only trying will tell",
+  "trustMaybeText": "This app checks certificates in its own way. HttpSapsan tries to decrypt it; a host that refuses goes through as metadata only.",
+  "hostRejectedNone": "The app rejected the certificate: it most likely pins its own.",
+  "@hostRejectedNone": {
+    "description": "Why an app refused the certificate while the CA is in the system store."
+  },
+  "hostRejectedLogs": "The app rejected the certificate: Android 17 checks it more strictly. Install the certificate again.",
+  "@hostRejectedLogs": {
+    "description": "Why an app built for Android 17 refused the certificate although the CA is in the system store: the part Android 17 asks for (certificate transparency) is not installed yet."
+  },
+  "hostRejectedMissing": "The certificate is not installed, so the content is not decrypted.",
+  "@hostRejectedMissing": {
+    "description": "Why an app refused the certificate while the CA is not installed. \"Certificate\" is the screen title (certificate)."
+  },
+  "hostRejectedUserOnly": "The app does not trust a user certificate.",
+  "@hostRejectedUserOnly": {
+    "description": "Why an app refused the certificate while the CA is only in the user store."
+  },
+  "hostTunnelText": "Metadata only: the content is not decrypted.",
+  "endpointsShort": "Endpoints",
+  "hideShort": "Hide",
+  "reqShort": "{n} req",
+  "@reqShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decoded": "decoded",
+  "truncated": "truncated",
+  "copy": "Copy",
+  "cannotRenderImage": "Cannot render the image",
+  "noMessages": "No messages yet",
+  "notDecryptedTitle": "Not decrypted",
+  "protocolTlsTunnel": "TLS tunnel",
+  "@protocolTlsTunnel": {
+    "description": "A protocol name: a TLS connection passed through without decryption."
+  },
+  "protocolTlsNotHttp": "TLS (not HTTP)",
+  "@protocolTlsNotHttp": {
+    "description": "A protocol name: a decrypted TLS connection that does not carry HTTP."
+  },
+  "noHttpTitleNotHttp": "Not HTTP",
+  "@noHttpTitleNotHttp": {
+    "description": "Title over a plain TCP connection."
+  },
+  "noHttpTitleDecrypted": "Decrypted, not HTTP",
+  "@noHttpTitleDecrypted": {
+    "description": "Title over a decrypted TLS connection that does not carry HTTP."
+  },
+  "notDecryptedTunnelNone": "This TLS connection went through without decryption, so its headers and body are not visible, only metadata. The certificate is in the system store, so the app most likely pins certificates, or the host is on the bypass list.",
+  "@notDecryptedTunnelNone": {
+    "description": "A tunnelled TLS connection while the CA is in the system store."
+  },
+  "notDecryptedTunnelMissing": "This TLS connection went through without decryption, so its headers and body are not visible, only metadata. The HttpSapsan certificate is not installed on this phone, so apps do not trust it; the host may also be on the bypass list.",
+  "@notDecryptedTunnelMissing": {
+    "description": "A tunnelled TLS connection while the CA is not installed."
+  },
+  "notDecryptedTunnelUserOnly": "This TLS connection went through without decryption, so its headers and body are not visible, only metadata. Usually the app does not trust a user certificate; it may also pin certificates, or the host is on the bypass list.",
+  "@notDecryptedTunnelUserOnly": {
+    "description": "A tunnelled TLS connection while the CA is only in the user store."
+  },
+  "notDecryptedTlsNotHttp": "The connection was decrypted, but it does not carry HTTP (for example push notifications or MQTT), so there are no headers to show. If nothing was sent either way, the app closed it right after the handshake: some apps check the server's certificate themselves and leave.",
+  "@notDecryptedTlsNotHttp": {
+    "description": "A decrypted TLS connection that does not carry HTTP."
+  },
+  "notDecryptedTcp": "This is a plain TCP connection, not HTTP: only its size is recorded.",
+  "@notDecryptedTcp": {
+    "description": "A plain TCP connection."
+  },
+  "flowErrorCertMissing": "The app rejected the HttpSapsan certificate{r}: it is not installed on this phone, so no app trusts it. Install it on the Certificate screen. The host now goes through without decryption, metadata only.",
+  "@flowErrorCertMissing": {
+    "description": "A refused certificate while the CA was in no store. The {r} placeholder is empty or \" (reason)\" with a leading space, taken from the core's English error; keep it right after the word it follows.",
+    "placeholders": {
+      "r": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorCertPinned": "The app rejected the HttpSapsan certificate{r} although it is in the system store: it most likely pins certificates. The host now goes through without decryption, metadata only.",
+  "@flowErrorCertPinned": {
+    "description": "A refused certificate while the CA was in the system store. The {r} placeholder is empty or \" (reason)\" with a leading space, taken from the core's English error; keep it right after the word it follows.",
+    "placeholders": {
+      "r": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorCertLogs": "The app rejected the HttpSapsan certificate{r}: since Android 17 the system store alone is not enough. Install the certificate again, and HttpSapsan adds what is missing. For now the host goes through without decryption, metadata only.",
+  "@flowErrorCertLogs": {
+    "description": "The same as hostRejectedLogs, on the page of one connection. The {r} placeholder is empty or \" (reason)\" with a leading space, taken from the core's English error; keep it right after the word it follows.",
+    "placeholders": {
+      "r": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorCertUser": "The app does not trust the HttpSapsan certificate in the user store{r}. Since Android 7 most apps trust only system certificates unless they allow user ones; some also pin. The host now goes through without decryption, metadata only.",
+  "@flowErrorCertUser": {
+    "description": "A refused certificate while the CA was only in the user store. The {r} placeholder is empty or \" (reason)\" with a leading space, taken from the core's English error; keep it right after the word it follows.",
+    "placeholders": {
+      "r": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorHandshake": "The app closed the connection during the TLS handshake{r} without refusing the certificate. Browsers often cancel requests like this; if the app keeps doing it on this host, the host will go through without decryption.",
+  "@flowErrorHandshake": {
+    "description": "A TLS handshake dropped by the app without refusing the certificate. The {r} placeholder is empty or \" (reason)\" with a leading space, taken from the core's English error; keep it right after the word it follows.",
+    "placeholders": {
+      "r": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorUnreachable": "Cannot reach the server:{rest}",
+  "@flowErrorUnreachable": {
+    "description": "The core's error \"Cannot reach the server: <details>\"; {rest} is the English details with a leading space.",
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorUpstream": "Upstream:{rest}",
+  "@flowErrorUpstream": {
+    "description": "The core's error \"Upstream: <details>\" (the connection to the server failed); {rest} is the English details with a leading space.",
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "flowErrorTimeout": "Connect timeout",
+  "@flowErrorTimeout": {
+    "description": "Connecting to the server timed out."
+  },
+  "storeName": "System store name: {n}",
+  "@storeName": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "userStore": "User store",
+  "systemStore": "System store",
+  "trustedYes": "trusted",
+  "@trustedYes": {
+    "description": "Whether the system trusts the CA (a value in the certificate details)."
+  },
+  "trustedNo": "no",
+  "@trustedNo": {
+    "description": "The CA is not trusted (a value in the certificate details)."
+  },
+  "certIntro": "The certificate was generated on this phone; its key never leaves it. Apps decrypt through HttpSapsan only when they trust this certificate.",
+  "withRoot": "With root (Magisk, KernelSU, APatch)",
+  "askingRoot": "Waiting for your root manager…",
+  "rootGranted": "Root access granted. The certificate goes to the system store (all apps) and the user store (Chrome).",
+  "rootPresent": "su is on this phone, but HttpSapsan has no root access yet. Press the button and allow HttpSapsan in your root manager.",
+  "rootDenied": "Root access was not given: refused, no answer in time, or su does not work on this device (as on emulators). Allow HttpSapsan in your root manager and try again.",
+  "rootMissing": "Root was not found. KernelSU and APatch hide su from apps they do not allow: first allow HttpSapsan in the root manager. With Magisk, take HttpSapsan off the DenyList. Then press the button.",
+  "rootStillMissing": "No root manager answered: su is not visible to HttpSapsan. In KernelSU or APatch allow HttpSapsan in the root manager, in Magisk take it off the DenyList, then try again.",
+  "@rootStillMissing": {
+    "description": "After asking found no su again: no root manager answered at all."
+  },
+  "checkRootAgain": "Check again",
+  "rootLost": "Root access no longer works: su is gone or refuses HttpSapsan.",
+  "@rootLost": {
+    "description": "A kept grant no longer works."
+  },
+  "askRoot": "Allow root access",
+  "askRootAgain": "Try again",
+  "iHaveRoot": "I have root",
+  "rootNotGranted": "Root access was not granted.",
+  "rootAccess": "Root access",
+  "rootStateGrantedCa": "Granted: the certificate can go into the system store",
+  "rootStatePresentCa": "Not asked yet: needed to install the certificate into the system store",
+  "rootStateDenied": "Not given: allow HttpSapsan in your root manager",
+  "@rootStateDenied": {
+    "description": "Root access state."
+  },
+  "rootStateMissing": "Not found. KernelSU, APatch: allow HttpSapsan in the root manager first; Magisk: take it off the DenyList",
+  "@rootStateMissing": {
+    "description": "Root access state."
+  },
+  "systemInstallTitle": "System store",
+  "reinstall": "Install again",
+  "saveModuleShort": "Magisk module",
+  "installNow": "Install now",
+  "installNowHint": "Takes effect at once, including apps that are already running. The system copy lasts until reboot, the user copy stays.",
+  "installedUntilReboot": "Installed",
+  "removeCaQuestion": "Remove the certificate?",
+  "removeCaText": "It is removed from the system and user stores. HTTPS of every app stops being decrypted until you install it again.",
+  "removeShort": "Remove",
+  "removedCa": "Certificate removed",
+  "moduleSaved": "Module saved to {p}. Install it in the Magisk, KernelSU or APatch app and reboot.",
+  "@moduleSaved": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "withoutRoot": "Without root",
+  "withoutRootText": "Android 7 and later only lets apps trust user certificates when they opt in (debuggable builds, apps that allow it, Chrome). Other apps show metadata only: hosts, sizes and timing, without the content.",
+  "userInstallSteps": "In Settings: Security (and privacy) › More security settings › Encryption & credentials › Install a certificate › CA certificate › Install anyway, then pick the file from Download/HttpSapsan. Search Settings for \"CA certificate\" if the path differs.",
+  "stillRefuse": "Apps that still refuse",
+  "stillRefuseText": "Apps that pin certificates reject even a system CA. HttpSapsan notices this, tunnels the host without decryption so the app keeps working, and lists it in Settings › Hosts without decryption.",
+  "newCert": "Make a new certificate",
+  "newCertQuestion": "Make a new certificate?",
+  "newCertText": "The current one stops working. Remove it in the Android settings yourself, then install the new one.",
+  "newCertRootText": "The current one stops working and is taken out of the certificate stores. Then install the new one.",
+  "cancel": "Cancel",
+  "makeNew": "Make new",
+  "newCertDone": "New certificate created",
+  "searchApps": "Search apps",
+  "debuggable": "debuggable",
+  "language": "Language",
+  "languageSystem": "As on the phone",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeWarm": "Dark, warm",
+  "floating": "Floating window",
+  "holdNotify": "Decide in notifications",
+  "holdNotifyText": "A held request pops up over any app with Let through, Drop and Edit, instead of in the floating window.",
+  "holdNotifyBlocked": "Notifications cannot pop up now: they are off for HttpSapsan, or Do Not Disturb is on.",
+  "holdNotifyBlockedFloating": "Until then the floating window is used.",
+  "floatingText": "When you leave during capture, HttpSapsan stays in a small window with the live list of requests.",
+  "shrink": "Shrink to a floating window",
+  "deleted": "Deleted",
+  "decryptHttps": "Decrypt HTTPS",
+  "decryptHttpsText": "Off: every TLS connection is only listed, not opened",
+  "autoBypass": "Bypass hosts that reject the certificate",
+  "autoBypassText": "The app keeps working; the host shows metadata only",
+  "blockQuic": "Block QUIC (HTTP/3)",
+  "blockQuicText": "Apps fall back to HTTP/2 over TCP, which can be decrypted",
+  "privateDnsNote": "Private DNS is on: some hosts may stay encrypted",
+  "timeSend": "Sending",
+  "timeWait": "Waiting for the server",
+  "timeReceive": "Receiving",
+  "connReused": "The connection was already open",
+  "keepHistory": "Keep requests",
+  "keepHistoryText": "For up to 7 days, only on this phone",
+  "insecure": "Accept any server certificate",
+  "insecureText": "For servers with a self-signed certificate. Hides a real MITM.",
+  "bodyLimit": "Body kept per request: {mb} MB",
+  "@bodyLimit": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "undecryptedHosts": "Hosts without decryption",
+  "undecryptedHostsCounts": "Listed: {n} · Automatic: {auto}",
+  "@undecryptedHostsCounts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "auto": {
+        "type": "int"
+      }
+    }
+  },
+  "advancedSettings": "Advanced",
+  "insecureOn": "Any server certificate is accepted",
+  "neverDecrypt": "Never decrypt these hosts",
+  "bypassHelper": "One per line, * matches anything",
+  "autoBypassed": "Auto-bypassed hosts ({n})",
+  "@autoBypassed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "autoBypassedText": "Apps rejected the certificate for these. The list stays until the certificate is installed or changed; reset to try again now.",
+  "resetAll": "Reset all",
+  "done": "Done",
+  "@done": {
+    "description": "Closes the app picker after picking apps."
+  },
+  "unitB": "B",
+  "@unitB": {
+    "description": "Bytes, after a size under 1 KB: \"512 B\"."
+  },
+  "unitKB": "KB",
+  "@unitKB": {
+    "description": "Kilobytes (1024 bytes): \"1.5 KB\"."
+  },
+  "unitMB": "MB",
+  "@unitMB": {
+    "description": "Megabytes (1024 KB): \"2.0 MB\"."
+  },
+  "unitMs": "ms",
+  "@unitMs": {
+    "description": "Milliseconds, after a duration under a second: \"250 ms\"."
+  },
+  "unitS": "s",
+  "@unitS": {
+    "description": "Seconds: \"1.5 s\"."
+  },
+  "saveAsFile": "Save as file",
+  "bodyParts": "Parts",
+  "@bodyParts": {
+    "description": "A view of a multipart body: the list of its parts."
+  },
+  "binaryBody": "Binary body, {size}",
+  "@binaryBody": {
+    "description": "The composer's card for a body that is not text. {size} is a formatted size (\"1.5 KB\").",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "binaryBodySent": "Sent as is, byte for byte. Clear it to type a text body instead.",
+  "savedTruncated": "Saved to {p}. The body was cut at the size limit: only the first {size} are saved.",
+  "@savedTruncated": {
+    "description": "After saving a body cut at the capture limit. {p} is the path; {size} is bytes(n), e.g. \"1,234 bytes\".",
+    "placeholders": {
+      "p": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "savePart": "Save",
+  "@savePart": {
+    "description": "Button that saves one part of a multipart body as a file."
+  },
+  "bodyModeRaw": "Raw",
+  "@bodyModeRaw": {
+    "description": "Composer body mode: the body as typed, or a chosen file, sent as it is."
+  },
+  "bodyModeMultipart": "Form (multipart)",
+  "@bodyModeMultipart": {
+    "description": "Composer body mode: a multipart/form-data form built from fields."
+  },
+  "pickFile": "Choose file",
+  "replaceFile": "Replace file",
+  "removeFile": "Remove file",
+  "fileTooLarge": "The file is larger than {size}: it cannot be used as a body.",
+  "@fileTooLarge": {
+    "description": "A chosen file is over the size limit. {size} is a formatted size (\"50 MB\").",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileReadFailed": "The file could not be read.",
+  "@fileReadFailed": {
+    "description": "The system file picker or reading the chosen file failed (not because of its size)."
+  },
+  "formTextField": "Text field",
+  "formFileField": "File field",
+  "formNoFile": "No file chosen",
+  "formUnnamedFile": "Unnamed file",
+  "formEmpty": "No fields yet. Add a text field or a file field.",
+  "formRemoveField": "Remove field",
+  "interceptTitle": "Intercept",
+  "interceptRulesMenu": "Intercept rules",
+  "interceptToggle": "Intercept",
+  "interceptOffText": "Hold requests that match the rules until you decide here or in the desktop web page",
+  "interceptOnText": "{n, plural, =0{On, but no rule holds anything} one{On: {n} rule holds requests} other{On: {n} rules hold requests}}",
+  "@interceptOnText": {
+    "description": "Subtitle of the intercept switch while it is on: how many rules hold requests.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptArmedText": "Holds from the first request after Start. Stop turns it off.",
+  "@interceptArmedText": {
+    "description": "Subtitle of the intercept switch turned on before capture starts."
+  },
+  "interceptShieldTooltip": "Intercept is on",
+  "interceptNoDecider": "Intercept is on, but the floating window and desktop mode are off. Once you leave HttpSapsan nobody can decide, so requests go through without being held.",
+  "@interceptNoDecider": {
+    "description": "Banner while intercept is on and both the floating window and the desktop mode are off: nobody decides once the app is left."
+  },
+  "interceptOpenDesktop": "Desktop mode",
+  "interceptHeldNow": "{n, plural, one{{n} request held} other{{n} requests held}}",
+  "@interceptHeldNow": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptHeldHint": "Tap a request to decide on it, or let them all through unchanged.",
+  "interceptReleaseAll": "Let all through",
+  "interceptReleased": "{n, plural, =0{Nothing was held} one{{n} request let through} other{{n} requests let through}}",
+  "@interceptReleased": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptStageNote": "Held requests appear at the top of Traffic. Let them through, edit or drop them here, in the floating window or in the web page on your computer (desktop mode). Requests are held only while one of these is open.",
+  "interceptQuicNote": "While intercept is on, QUIC (HTTP/3) is blocked, so apps switch to HTTP/2 or HTTP/1.1, which can be held.",
+  "interceptRules": "Rules",
+  "interceptNoRules": "No rules yet. Without a rule that intercepts, nothing is held.",
+  "interceptAddRule": "Add rule",
+  "interceptTimer": "Time to decide",
+  "interceptSeconds": "{n} s",
+  "@interceptSeconds": {
+    "description": "A number of seconds, short.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptTimerText": "Apps usually wait 10 to 30 seconds for a response.",
+  "interceptAutoAction": "When the time runs out",
+  "interceptAutoForward": "Let it through unchanged",
+  "interceptAutoSynthetic": "Drop with 502 Bad Gateway",
+  "interceptAutoSyntheticText": "The app gets an error from HttpSapsan, the server gets nothing",
+  "interceptAutoAbort": "Close the connection",
+  "interceptAutoAbortText": "The app sees a broken connection and may send the request again",
+  "interceptLimits": "At most {held} requests are held at once, {perAppHost} per app and host, with bodies up to {mb} MB. The rest goes through without waiting.",
+  "@interceptLimits": {
+    "placeholders": {
+      "held": {
+        "type": "int"
+      },
+      "perAppHost": {
+        "type": "int"
+      },
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "interceptNewRule": "New rule",
+  "interceptEditRule": "Rule",
+  "interceptActionHold": "Intercept",
+  "interceptActionSkip": "Don't intercept",
+  "interceptActionHoldText": "Matching requests wait for your decision.",
+  "interceptActionSkipText": "Matching requests are never held, whatever other rules say.",
+  "interceptApp": "App",
+  "interceptAnyApp": "Any app",
+  "interceptAppPackageHint": "Package, e.g. com.example.app",
+  "interceptAddPackage": "Add package",
+  "interceptHost": "Host",
+  "interceptHostHint": "api.example.com, *.example.com",
+  "interceptHostHelp": "Several separated by commas. Empty: any host. *.example.com covers subdomains, but not example.com itself.",
+  "interceptHostInvalid": "Not a host: {hosts}. Enter a name like api.example.com, without https:// or a path; a port after a colon.",
+  "@interceptHostInvalid": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "interceptAnyHost": "any host",
+  "interceptPath": "Path",
+  "interceptPathPrefix": "Starts with",
+  "interceptPathGlob": "Mask with *",
+  "interceptPathHelp": "Empty: any path. The start is compared together with the query string.",
+  "interceptPathPrefixStar": "\"Starts with\" compares the text as it is, * included. For a mask choose \"Mask with *\".",
+  "interceptMethods": "Methods",
+  "interceptAnyMethod": "None picked: any method.",
+  "interceptHttpsOnly": "HTTPS only",
+  "interceptHttpsOnlyText": "Plain HTTP requests are not held by this rule",
+  "interceptSave": "Save",
+  "interceptDeleteRule": "Delete rule",
+  "interceptRuleDeleted": "Rule deleted",
+  "heldSection": "Held ({n})",
+  "@heldSection": {
+    "description": "The title of the held requests on top of Traffic.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heldBadge": "Held",
+  "@heldBadge": {
+    "description": "A short mark on a request held now."
+  },
+  "heldForward": "Let through",
+  "heldDrop": "Drop",
+  "heldDropHint": "Drop: the app gets 502 Bad Gateway, the server gets nothing",
+  "heldEdit": "Edit",
+  "@heldEdit": {
+    "description": "Short button: opens the held request in the editor."
+  },
+  "heldEditForward": "Edit and let through",
+  "heldForwardUnchanged": "Let through unchanged",
+  "heldExtend": "+{n} s",
+  "@heldExtend": {
+    "description": "Adds seconds to the time to decide.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heldExtendHint": "The app may stop waiting sooner: OkHttp usually waits 10 s",
+  "heldSkipHost": "Don't hold this host",
+  "heldSkipPath": "Don't hold this path",
+  "heldCopyToComposer": "Open a copy in the editor",
+  "heldMore": "More actions",
+  "heldAutoForwardIn": "Goes through by itself in {n} s",
+  "@heldAutoForwardIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heldAutoDropIn": "Dropped by itself in {n} s",
+  "@heldAutoDropIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heldAutoAbortIn": "The connection closes in {n} s",
+  "@heldAutoAbortIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "heldSendAnyway": "Send anyway",
+  "heldSendCopy": "Send a copy",
+  "heldGoneText": "The app stopped waiting, so the request did not reach the server. HttpSapsan can send it itself; the answer appears in the list.",
+  "heldTruncatedTitle": "The body was cut",
+  "heldTruncatedText": "Only the start of the body was kept (the body size limit in Settings), and the full request left with the app. The server will get the cut body.",
+  "@heldTruncatedText": {
+    "description": "Before \"Send anyway\" when the recorded request body was cut at the capture limit and the held copy is gone."
+  },
+  "heldSendTruncated": "Send it cut",
+  "heldOutcomeForwarded": "Let through unchanged",
+  "heldOutcomeModified": "Edited and let through",
+  "heldOutcomeSynthetic": "Dropped: the app got {status}",
+  "@heldOutcomeSynthetic": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "heldOutcomeAborted": "Connection closed",
+  "heldOutcomeAutoForwarded": "Time ran out: let through unchanged",
+  "heldOutcomeAutoSynthetic": "Time ran out: dropped, the app got {status}",
+  "@heldOutcomeAutoSynthetic": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "heldOutcomeAutoAborted": "Time ran out: connection closed",
+  "heldOutcomeGone": "The app no longer waits",
+  "heldOutcomeReleased": "Let through without a decision",
+  "heldDecidedWeb": "Decided in the web page",
+  "heldDecidedPhone": "Decided on the phone",
+  "heldInvalid": "Not accepted: {error}",
+  "@heldInvalid": {
+    "description": "The core says why an edit was refused (in English).",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "heldNotHeld": "This request is no longer held",
+  "heldRuleAdded": "Rule added: {what} is no longer held",
+  "@heldRuleAdded": {
+    "description": "A host or a path.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "icClientGone": "The app stopped waiting while the request was held; it was not sent",
+  "@icClientGone": {
+    "description": "Translation of a core error shown on a request (intercept)."
+  },
+  "icRepeatAborted": "Aborted by HttpSapsan: the same request was aborted moments ago",
+  "@icRepeatAborted": {
+    "description": "Translation of a core error shown on a request (intercept)."
+  },
+  "icStoppedBefore": "Capture stopped before the request could be held; it was not sent",
+  "@icStoppedBefore": {
+    "description": "Translation of a core error shown on a request (intercept)."
+  },
+  "icAborted": "Aborted by HttpSapsan intercept: the request was not sent",
+  "@icAborted": {
+    "description": "Translation of a core error shown on a request (intercept)."
+  },
+  "icStoppedHeld": "Capture stopped while the request was held; it was not sent",
+  "@icStoppedHeld": {
+    "description": "Translation of a core error shown on a request (intercept)."
+  },
+  "mocksMenu": "Mocks and rewrites",
+  "mocksTitle": "Mocks and rewrites",
+  "mocksToggle": "Mocks on",
+  "mocksOnText": "{n, plural, one{{n} rule is on} other{{n} rules are on}}",
+  "@mocksOnText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mocksOnNoRules": "On, but no rule is on",
+  "mocksOffText": "Off: no rule changes anything",
+  "mocksActiveTooltip": "{n, plural, one{Mocks are on: {n} rule} other{Mocks are on: {n} rules}}",
+  "@mocksActiveTooltip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mocksLinkText": "Answer instead of the server, or change requests and responses by themselves, without holding them",
+  "mocksStayOnNote": "Rules work by themselves and, unlike intercept, stay on across captures. Turn them off here when you are done.",
+  "mocksOrderNote": "Rules apply in list order: of each kind, the first enabled rule that matches. Drag to reorder.",
+  "mocksBypassNote": "Rules do not touch HttpSapsan's own traffic or hosts that pass through undecrypted (bypass).",
+  "mocksRules": "Rules",
+  "mocksNoRules": "No rules yet.",
+  "mockAddRule": "Add rule",
+  "mockExport": "Export rules",
+  "mockImport": "Import rules",
+  "mockResetHits": "Reset counters",
+  "mockImportTitle": "Import rules",
+  "mockImportText": "Add the rules from {name} after the present ones, or put them in place of all rules?",
+  "@mockImportText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mockImportAppend": "Add",
+  "mockImportReplace": "Replace all",
+  "mockImported": "{n, plural, =0{No rules imported} one{{n} rule imported} other{{n} rules imported}}",
+  "@mockImported": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockImportMissing": "{n, plural, one{{n} rule answers with a file that is not on this phone. It is off: open it and choose the file again.} other{{n} rules answer with files that are not on this phone. They are off: open each one and choose its file again.}}",
+  "@mockImportMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockImportNotJson": "Not a rules file (JSON expected).",
+  "mockGotIt": "OK",
+  "mockActionMock": "Mock response",
+  "mockActionMockText": "HttpSapsan answers by itself; the server is not called.",
+  "mockActionRewriteResponse": "Rewrite response",
+  "mockActionRewriteResponseText": "The request goes to the server; its status, headers or body change on the way back.",
+  "mockActionRewriteRequest": "Rewrite request",
+  "mockActionRewriteRequestText": "Method, path, query, headers or body change before the request is sent.",
+  "mockNewRule": "New rule",
+  "mockEditRule": "Edit rule",
+  "mockDeleteRule": "Delete rule",
+  "mockRuleDeleted": "Rule deleted",
+  "mockDeleteTitle": "Delete the rule?",
+  "mockDeleteFileText": "Its body file {name} is deleted with it. This cannot be undone.",
+  "@mockDeleteFileText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mockRuleGone": "Rule #{id} is no longer there",
+  "@mockRuleGone": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "mockName": "Name",
+  "mockNameHint": "Optional, for the list",
+  "mockMatchHeading": "Which requests",
+  "mockQueryMatch": "Query parameter",
+  "mockQueryMatchHelp": "Optional. Empty value: any value. * matches any text.",
+  "mockQueryNameNeeded": "Enter the parameter's name.",
+  "mockMatchesAll": "No app, host or path set: the rule applies to every decrypted request.",
+  "mockResponseHeading": "Response",
+  "mockRequestHeading": "Request",
+  "mockStatus": "Status",
+  "mockStatusKeep": "As from the server",
+  "mockStatusHelpMock": "200 to 599. Empty: 200.",
+  "mockStatusHelpRewrite": "200 to 599. Empty: the server's status stays.",
+  "mockStatusRange": "A status from 200 to 599.",
+  "mockMethod": "Method",
+  "mockKeep": "Unchanged",
+  "mockMethodInvalid": "Not a valid method.",
+  "mockNewPath": "Path",
+  "mockNewPathHelp": "A new path from /, without the query. Empty: unchanged.",
+  "mockNewPathInvalid": "Start with /, without ?, #, spaces, quotes, braces, < > [ ] | \\ ^ ` or non-Latin characters (percent-encode them).",
+  "mockQueryOps": "Query parameters",
+  "mockHeaders": "Headers",
+  "mockHeaderOps": "Header changes",
+  "mockHeadersHelp": "Content-Length is set from the body. Without Content-Type it is detected from the text or the file.",
+  "mockHttpsOnlyText": "Plain HTTP requests do not match this rule",
+  "mockResponseBodyHint": "Response body",
+  "mockAddHeader": "Add header",
+  "mockAddParam": "Add parameter",
+  "mockRemoveRow": "Remove",
+  "mockOpSet": "Set",
+  "mockOpAdd": "Add",
+  "mockOpRemove": "Remove",
+  "mockHeaderInvalid": "Not a header name: {name}",
+  "@mockHeaderInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mockHeaderLocked": "{name} is set by HttpSapsan and cannot be changed.",
+  "@mockHeaderLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mockValueBreak": "The value cannot have line breaks.",
+  "mockQueryInvalid": "No control characters in a parameter.",
+  "mockBodyNone": "Empty",
+  "mockBodyInline": "Text",
+  "mockBodyFile": "File",
+  "mockBodyFindReplace": "Find and replace",
+  "mockBodyNoneHelp": "The response has no body.",
+  "mockBodyKeepHelp": "The body goes as it is.",
+  "mockInlineHelp": "{size} of 1 MB. For a larger body choose File.",
+  "@mockInlineHelp": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mockInlineTooLarge": "Over 1 MB: choose File for a body this large.",
+  "mockBodyBinary": "Binary body, {size}",
+  "@mockBodyBinary": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mockClear": "Clear",
+  "mockFileNone": "No file chosen",
+  "mockPickFile": "Choose file",
+  "mockReplaceFile": "Choose another",
+  "mockFileHelp": "Up to 100 MB. The file is copied into HttpSapsan, so the rule keeps working if the original is deleted. It is sent from disk, not held in memory.",
+  "mockFileTooLarge": "The file is over 100 MB.",
+  "mockFilesFull": "Body files take 1 GB already. Delete rules with files first.",
+  "mockFileFailed": "The file could not be copied: {error}",
+  "@mockFileFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mockFind": "Find",
+  "mockReplaceWith": "Replace with",
+  "mockRegex": "Regex",
+  "mockIgnoreCase": "Ignore case",
+  "mockRegexGroupsHelp": "$1, $2 insert the groups found.",
+  "mockAddPair": "Add pair",
+  "mockFindEmpty": "Enter the text to find.",
+  "mockTooManyPairs": "At most {n} pairs.",
+  "@mockTooManyPairs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockFindReplaceHelp": "Pairs apply in order to the unpacked body (gzip, br and others), up to 16 MB; the result goes uncompressed. If nothing is found, the body goes as it was.",
+  "mockDelay": "Delay",
+  "mockNoDelay": "None",
+  "mockDelayHelp": "Holds the response back, up to 60 s: a slow network.",
+  "mockWarnSwitchOff": "Mocks are off: the rule is saved but does nothing until they are turned on.",
+  "mockWarnOwnApp": "HttpSapsan's own traffic is never changed: this rule never applies.",
+  "mockWarnNotCaptured": "None of the rule's apps is being captured: it applies only once one of them is.",
+  "mockWarnBypass": "In some or all apps these hosts pass through undecrypted (bypass), so the rule does not apply there: {hosts}",
+  "@mockWarnBypass": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "mockApplied": "{n, plural, one{Applied once} other{Applied {n} times}}",
+  "@mockApplied": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockNeverApplied": "Not applied yet",
+  "mockShadowed": "Has no effect: “{name}” comes first for the same requests",
+  "@mockShadowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mockShadowedByMock": "Has no effect: the mock “{name}” answers these requests",
+  "@mockShadowedByMock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mockHeadersCount": "{n, plural, one{{n} header} other{{n} headers}}",
+  "@mockHeadersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockParamsCount": "{n, plural, one{{n} parameter} other{{n} parameters}}",
+  "@mockParamsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockUseFileType": "Use the file's type: {type}",
+  "@mockUseFileType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "mockReplaceCount": "{n, plural, one{{n} replacement} other{{n} replacements}}",
+  "@mockReplaceCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockBodyEmpty": "no body",
+  "mockBodyInlineSize": "body {size}",
+  "@mockBodyInlineSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mockBodyFileNamed": "file {name} ({size})",
+  "@mockBodyFileNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mockDelayShort": "delay {time}",
+  "@mockDelayShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mockTag": "Mock",
+  "rewrittenTag": "Rewritten",
+  "mockFromResponse": "Create mock from this response",
+  "mockFromRequest": "Create mock",
+  "mockTraceTitle": "Mock rules",
+  "mockTraceAnswered": "Answered by rule {rule}",
+  "@mockTraceAnswered": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "mockTraceResponseRewritten": "Response rewritten by rule {rule}",
+  "@mockTraceResponseRewritten": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "mockTraceRequestRewritten": "Request rewritten by rule {rule}",
+  "@mockTraceRequestRewritten": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "mockTraceOriginalStatus": "The server answered {status}",
+  "@mockTraceOriginalStatus": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "mockTraceBodyChanged": "The body was changed.",
+  "mockTraceDelay": "Held back {time}",
+  "@mockTraceDelay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mockTraceSkipped": "Rule {rule} matched but was skipped: {reason}",
+  "@mockTraceSkipped": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "mockTraceOriginalRequest": "Request as the app sent it",
+  "mockTraceOriginalHeaders": "Headers as the server sent them",
+  "mockSkipTooLarge": "the body is over 16 MB",
+  "mockSkipSlow": "the body came too slowly",
+  "mockSkipStreaming": "a stream (gRPC, server-sent events)",
+  "mockSkipUndecodable": "the body cannot be unpacked",
+  "mockSkipFileMissing": "the body file is missing",
+  "mockSkipClientBody": "the request body could not be read",
+  "mockErrFileMissing": "The body file is missing; choose it again.",
+  "mockErrNoFlow": "The request is no longer in the list.",
+  "mockErrNoResponse": "The request has no response to copy.",
+  "mockErrNotEnded": "The response has not finished yet.",
+  "mockErrTruncated": "The response body was cut at the capture limit, so it cannot be copied whole.",
+  "mockErrUndecodable": "The response body cannot be unpacked.",
+  "mockErrRegex": "Invalid regular expression: {detail}",
+  "@mockErrRegex": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "mockErrTooMany": "At most {n} rules.",
+  "@mockErrTooMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mockSkipBadUrl": "the new URL could not be built",
+  "mockErrReplaceLong": "A find or replace text is longer than 64 KB.",
+  "mockErrInlineTotal": "Text bodies of all rules together take more than {max} MB. Save the big ones as files.",
+  "@mockErrInlineTotal": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "Welcome to HttpSapsan!",
+  "welcomeAll": "Where they connect",
+  "welcomeAllText": "Pick an app and see which servers it talks to, when, and how much data it moves.",
+  "welcomeContentText": "It's usually encrypted. To read the content you need a certificate, and we'll show you how to install it.",
+  "welcomeMetaText": "Some apps don't trust a certificate like this. Their content won't open, but you'll still see their connections.",
+  "welcomeRootText": "With root there will be far fewer of them.",
+  "welcomeVpn": "Your data stays with you",
+  "welcomeVpnText": "To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. Nothing is sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.",
+  "agree": "Agree",
+  "caSave": "Save the certificate",
+  "caInstall": "Install it in Settings",
+  "caPick": "At the end pick the saved file in Download/HttpSapsan. When you come back, this screen updates by itself.",
+  "caOtherPath": "Not there? Search Settings for “{label}”.",
+  "@caOtherPath": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "caNeedsLock": "This phone has no screen lock. Android may ask you to set one first.",
+  "caUserDone": "Browsers, your debug builds and other apps that accept this certificate are decrypted. The rest show as “metadata only”.",
+  "caInstallTitle": "Install the certificate",
+  "oldCaTitle": "Remove the old certificate",
+  "oldCaText": "“{name}” no longer works but stays among the user certificates. Open them and remove it.",
+  "@oldCaText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openCerts": "Open certificates",
+  "ownApp": "Your own app",
+  "ownAppText": "Allow user certificates in its debug build, and its requests are decrypted without root. The release build stays as it is.",
+  "ownAppHave": "If the app already has this file, add only the debug-overrides block to it.",
+  "ownAppPins": "If the app pins certificates in code (CertificatePinner in OkHttp), turn that off in the debug build.",
+  "ownAppFlutter": "Flutter: Dart does not read this file. Bundle the saved certificate with the debug build and pass it to SecurityContext.defaultContext.setTrustedCertificatesBytes.",
+  "trustHow": "How to allow it",
+  "firefoxSteps": "In Firefox, open Settings, About Firefox, tap the logo five times, then turn on “Use third party CA certificates” in Secret Settings.",
+  "newRequest": "New request",
+  "urlNeeded": "Enter the address of the request.",
+  "importCurl": "Import cURL",
+  "curlImported": "The request is filled in from cURL.",
+  "curlIgnored": "Not carried over: {options}.",
+  "@curlIgnored": {
+    "placeholders": {
+      "options": {
+        "type": "String"
+      }
+    }
+  },
+  "curlFiles": "Choose again on the phone: {files}.",
+  "@curlFiles": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "curlReplaces": "What is filled in now will be replaced.",
+  "curlNotCurl": "This is not a curl command.",
+  "curlNoUrl": "There is no address in the command.",
+  "curlUnclosedQuote": "A quote in the command is not closed: it may have been copied only in part.",
+  "curlFill": "Fill in",
+  "collections": "Collections",
+  "collEmptyTitle": "No collections yet",
+  "collEmptyText": "Keep requests here to send them again later, or import a Postman collection.",
+  "collNew": "New collection",
+  "collName": "Collection name",
+  "collImport": "Import",
+  "collExport": "Export for Postman",
+  "collRename": "Rename",
+  "collCreate": "Create",
+  "collDeleteTitle": "Delete “{name}”?",
+  "@collDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collDeleteText": "{n, plural, =0{The empty collection is deleted from the phone. This cannot be undone.} one{The collection with its {n} request is deleted from the phone. This cannot be undone.} other{The collection with its {n} requests is deleted from the phone. This cannot be undone.}}",
+  "@collDeleteText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "collDeleteFolderText": "{n, plural, =0{The empty folder is deleted from the collection. This cannot be undone.} one{The folder with its {n} request is deleted from the collection. This cannot be undone.} other{The folder with its {n} requests is deleted from the collection. This cannot be undone.}}",
+  "@collDeleteFolderText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "collDeleteRequestText": "The request is deleted from the collection. This cannot be undone.",
+  "collImported": "Imported “{name}”: {requests}",
+  "@collImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "requests": {
+        "type": "String"
+      }
+    }
+  },
+  "collNoRequests": "No requests yet. Long-press a request in the traffic and choose “Save to collection”.",
+  "collSaveTo": "Save to collection",
+  "collSavedTo": "Saved to “{name}”",
+  "@collSavedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collSavedNoBody": "Saved to “{name}” without the body: it was not recorded whole",
+  "@collSavedNoBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collAlreadyIn": "“{name}” already has this request",
+  "@collAlreadyIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collFlowGone": "The request is no longer among the captured ones.",
+  "collFiles": "Files are not kept in a Postman collection: choose them again before sending.",
+  "collSaved": "Saved",
+  "collErrGone": "The collection is no longer there.",
+  "collErrItemGone": "This item is no longer in the collection.",
+  "collErrTooMany": "There can be at most {n} collections. Delete one first.",
+  "@collErrTooMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "collNoValue": "No value for: {names}",
+  "@collNoValue": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "collErrUrl": "The URL must start with http:// or https://",
+  "collErrNotJson": "Not a collection file (JSON expected).",
+  "collErrFormat": "Not a Postman collection of format v2.1 or v2.0.",
+  "collErrComplex": "The collection file is broken or too complex.",
+  "collErrStorage": "Could not write to the phone’s storage. Check for free space.",
+  "collErrTooLarge": "A collection can be at most {mb} MB.",
+  "@collErrTooLarge": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "collErrTooManyItems": "A collection can have at most {n} folders and requests.",
+  "@collErrTooManyItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeIntro": "See what your apps are saying to the internet.",
+  "welcomeContent": "What they send",
+  "welcomeMeta": "What may stay closed",
+  "certInstall": "Install the certificate",
+  "certWhy": "Why you need a certificate",
+  "certWhyText": "Apps encrypt almost everything they send. With this certificate HttpSapsan can show you the content, not just the addresses. It was made on your phone, and its key never leaves it.",
+  "certByRoot": "Install with root",
+  "certByHand": "Install by hand",
+  "certNext": "Next",
+  "certSaveText": "The file will appear in the Download/HttpSapsan folder. In the next step you'll pick it in the phone's settings.",
+  "certPickFile": "Pick the file {name}",
+  "certNotYet": "The certificate isn't there yet. Open Settings again and go through all the steps to the end.",
+  "certDone": "Done, the certificate is installed",
+  "certDoneUser": "You can now read the content of browsers and other apps that trust this certificate. The rest will show the address, time and size.",
+  "certDoneSystem": "You can now read the content of most apps. After the phone restarts, the certificate has to be installed again. To avoid that, save the Magisk module on the Certificate screen.",
+  "@certPickFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}
