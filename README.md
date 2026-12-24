@@ -187,7 +187,7 @@ The app does not trust the certificate you installed, or accepts only its own. S
 <details>
 <summary><b>Is the source code open?</b></summary>
 
-Yes, under [GPL-3.0](LICENSE). You may use, read, change and share it; a changed version you give to others must stay open under the same licence. [How to build it](CONTRIBUTING.md#building), [how it works inside](docs/ARCHITECTURE.md).
+The Community Edition is, under [GPL-3.0](LICENSE). You may use, read, change and share it; a changed version you give to others must stay open under the same licence. [How to build it](CONTRIBUTING.md#building), [how it works inside](docs/ARCHITECTURE.md).
 
 </details>
 
