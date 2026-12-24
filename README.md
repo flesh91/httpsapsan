@@ -121,7 +121,7 @@ Android lets each app decide which certificates it trusts, so the result depends
 | Other apps without certificate pinning | Host, size and time | ✅ Everything | ✅ Everything |
 | Apps with certificate pinning or their own list of trusted certificates | Host, size and time | Host, size and time | 🧪 Possible, beta |
 
-**Community Edition** is what you find here: free, with open source. **[Premium](#premium)** also tries to get past certificate pinning, and needs root for that.
+**Community Edition** is what you find here: free, with open source. **[Premium](#premium)** also tries to get past SSL pinning, and needs root for that.
 
 Without root, the list of apps shows what to expect from most of them before you start. If an app rejects the certificate, its first connections to that host may fail; after that the host is passed through without decryption, and the app works as before.
 
@@ -200,7 +200,7 @@ In [Issues](../../issues). Name the phone, the Android version and the version o
 
 ## Premium
 
-Everything the Community Edition has, plus a bypass of certificate pinning. It is a separate build with closed source.
+Everything the Community Edition has, plus a way past certificate pinning, also known as SSL pinning. It is a separate build with closed source.
 
 - **Root only.** Without root it shows the same as the Community Edition.
 - **In beta.** It does not get past every kind of pinning yet. We keep improving it.
