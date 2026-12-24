@@ -415,6 +415,32 @@ enum Sender {
     H2(client_h2::SendRequest<ProxyBody>),
 }
 
+/// The connection, unless the server has closed it. What the server sent by now (the first frames
+/// of HTTP/2) is kept for whoever reads next.
+async fn still_open(mut c: Connected) -> Option<Connected> {
+    let mut early = Vec::new();
+    let mut chunk = [0u8; 4096];
+    let open = std::future::poll_fn(|cx| {
+        while early.len() < 64 * 1024 {
+            let mut buf = tokio::io::ReadBuf::new(&mut chunk);
+            match std::pin::Pin::new(&mut c.io).poll_read(cx, &mut buf) {
+                std::task::Poll::Pending => break,
+                std::task::Poll::Ready(Ok(())) if !buf.filled().is_empty() => early.extend_from_slice(buf.filled()),
+                std::task::Poll::Ready(_) => return std::task::Poll::Ready(false),
+            }
+        }
+        std::task::Poll::Ready(true)
+    })
+    .await;
+    if !open {
+        return None;
+    }
+    if !early.is_empty() {
+        c.io = Box::new(Prefixed::new(early, c.io));
+    }
+    Some(c)
+}
+
 struct Upstream {
     ctx: Arc<ConnCtx>,
     h2: bool,
@@ -425,8 +451,11 @@ struct Upstream {
 
 impl Upstream {
     async fn connected(&self) -> std::io::Result<Connected> {
-        if let Some(io) = self.initial.lock().await.take() {
-            return Ok(io);
+        let initial = self.initial.lock().await.take();
+        if let Some(io) = initial {
+            if let Some(io) = still_open(io).await {
+                return Ok(io);
+            }
         }
         connect_upstream(&self.ctx).await
     }
@@ -434,10 +463,44 @@ impl Upstream {
     /// Sends a request on the pooled connection. The lock is held only while the connection is
     /// readied, never while a request is held by intercept: the hold point is before this call.
     /// The flow `id` is told how the connection was made and when the request starts to go.
-    async fn send(&self, id: i64, req: Request<ProxyBody>) -> anyhow::Result<Response<Incoming>> {
+    ///
+    /// The server may have closed the connection while it stood idle, or while the request was
+    /// held: the one made before the app's handshake waits as long as its first request does. A
+    /// request hyper hands back never left, so it goes once more, on a new connection.
+    async fn send(&self, id: i64, mut req: Request<ProxyBody>) -> anyhow::Result<Response<Incoming>> {
+        let mut again = true;
+        loop {
+            let mut guard = self.ready(id).await?;
+            let refused = match guard.as_mut() {
+                Some((Sender::H1(s), _)) => {
+                    let fut = s.try_send_request(req);
+                    drop(guard);
+                    fut.await
+                }
+                Some((Sender::H2(s), _)) => {
+                    let mut s = s.clone();
+                    drop(guard);
+                    s.try_send_request(req).await
+                }
+                None => anyhow::bail!("no upstream connection"),
+            };
+            let mut e = match refused {
+                Ok(resp) => return Ok(resp),
+                Err(e) => e,
+            };
+            match e.take_message() {
+                Some(back) if again => req = back,
+                _ => return Err(e.into_error().into()),
+            }
+            again = false;
+        }
+    }
+
+    /// The connection for the next request: the one in use while the server keeps it, or a new one.
+    async fn ready(&self, id: i64) -> anyhow::Result<tokio::sync::MutexGuard<'_, Option<(Sender, ConnInfo)>>> {
         let mut guard = self.sender.lock().await;
         let mut reused = true;
-        for _ in 0..2 {
+        for last in [false, true] {
             let usable = match guard.as_mut() {
                 Some((Sender::H1(s), _)) => s.ready().await.is_ok(),
                 Some((Sender::H2(s), _)) => s.ready().await.is_ok(),
@@ -450,7 +513,12 @@ impl Upstream {
             let io = TokioIo::new(io);
             reused = false;
             let sender = if self.h2 {
-                let (s, conn) = client_h2::handshake(TokioExecutor::new(), io).await?;
+                let (s, conn) = match client_h2::handshake(TokioExecutor::new(), io).await {
+                    Ok(v) => v,
+                    // The connection made ahead of the request may be gone by now.
+                    Err(_) if !last => continue,
+                    Err(e) => return Err(e.into()),
+                };
                 tokio::spawn(async move {
                     let _ = conn.await;
                 });
@@ -470,19 +538,7 @@ impl Upstream {
         if let Some((_, info)) = guard.as_ref() {
             store().sending(id, info, reused);
         }
-        match guard.as_mut() {
-            Some((Sender::H1(s), _)) => {
-                let fut = s.send_request(req);
-                drop(guard);
-                Ok(fut.await?)
-            }
-            Some((Sender::H2(s), _)) => {
-                let mut s = s.clone();
-                drop(guard);
-                Ok(s.send_request(req).await?)
-            }
-            None => anyhow::bail!("no upstream connection"),
-        }
+        Ok(guard)
     }
 }
 
@@ -1334,6 +1390,11 @@ mod intercept_tests {
     }
 
     pub(super) async fn connect(h2: bool, dst: SocketAddr) -> Conn {
+        connect_over(h2, dst, None).await
+    }
+
+    /// As [connect], with the connection to the server already made, as it is under TLS.
+    async fn connect_over(h2: bool, dst: SocketAddr, initial: Option<Connected>) -> Conn {
         let (app, proxy) = tokio::io::duplex(1 << 20);
         let ctx = ConnCtx {
             src: "127.0.0.1:1".parse().unwrap(),
@@ -1345,7 +1406,7 @@ mod intercept_tests {
             upstream_alpn: Vec::new(),
             app: None,
         };
-        tokio::spawn(serve_http(Box::new(proxy), Arc::new(ctx), None, h2));
+        tokio::spawn(serve_http(Box::new(proxy), Arc::new(ctx), initial, h2));
         let io = TokioIo::new(app);
         let (client, task) = if h2 {
             let (s, conn) = client_h2::handshake(TokioExecutor::new(), io).await.unwrap();
@@ -1689,6 +1750,35 @@ mod intercept_tests {
         assert_eq!(decide(h2[0].hid, Decision::Forward(None)), DecideStatus::Ok);
         assert_eq!(other.await.unwrap().unwrap().0, 200);
         assert_eq!(log.lock().len(), 1, "only the forwarded one reached the server");
+    }
+
+    /// The connection made before the app's handshake waits as long as its first request is held.
+    /// A server that closed it by then (silently, or with a 408) still gets the request, once.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_request_held_past_the_servers_patience_goes_on_a_new_connection() {
+        let _s = SERIAL.lock().await;
+        ENGINE.intercept.reset_for_tests();
+        let _w = watching();
+        enable("/late", |_| {});
+        let farewell: &[u8] = b"HTTP/1.1 408 Request Timeout\r\nConnection: close\r\n\r\n";
+        for (h2, last_words) in [(false, &b""[..]), (false, farewell), (true, &b""[..])] {
+            let (dst, log) = upstream(h2).await;
+            let gone = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let tcp = TcpStream::connect(gone.local_addr().unwrap()).await.unwrap();
+            let (mut server, _) = gone.accept().await.unwrap();
+            let c = connect_over(h2, dst, Some(Connected { io: Box::new(tcp), alpn: None, info: ConnInfo::default() })).await;
+            let resp = c.send(c.request("PUT", "/late/profile", &[], body("{\"bonus\":120}")));
+            let h = held(1).await;
+            server.write_all(last_words).await.unwrap();
+            drop(server);
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            assert_eq!(decide(h[0].hid, Decision::Forward(None)), DecideStatus::Ok);
+            let (status, _, _) = resp.await.unwrap().unwrap();
+            assert_eq!(status, 200, "h2: {h2}, last words: {}", last_words.len());
+            let seen = log.lock();
+            assert_eq!(seen.len(), 1, "sent once");
+            assert_eq!(seen[0].body, Bytes::from("{\"bonus\":120}"));
+        }
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
