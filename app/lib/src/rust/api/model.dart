@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `cmp`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`, `hash`, `partial_cmp`
 
 class AppInfo {
   final int uid;
@@ -358,6 +358,9 @@ class CoreSettings {
   /// Keep the captured flows on disk (history.rs); off, those kept are deleted.
   final bool keepHistory;
 
+  /// Look for security problems in what was captured (findings.rs).
+  final bool findProblems;
+
   const CoreSettings({
     required this.bodyLimit,
     required this.bypassHosts,
@@ -368,6 +371,7 @@ class CoreSettings {
     required this.scopeHosts,
     required this.scopeOnly,
     required this.keepHistory,
+    required this.findProblems,
   });
 
   static Future<CoreSettings> default_() =>
@@ -383,7 +387,8 @@ class CoreSettings {
       blockQuic.hashCode ^
       scopeHosts.hashCode ^
       scopeOnly.hashCode ^
-      keepHistory.hashCode;
+      keepHistory.hashCode ^
+      findProblems.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -398,7 +403,39 @@ class CoreSettings {
           blockQuic == other.blockQuic &&
           scopeHosts == other.scopeHosts &&
           scopeOnly == other.scopeOnly &&
-          keepHistory == other.keepHistory;
+          keepHistory == other.keepHistory &&
+          findProblems == other.findProblems;
+}
+
+/// The wording of a Custom-rule finding, carried from the rule itself.
+class CustomFinding {
+  final String title;
+  final String why;
+  final String fix;
+
+  /// The built-in check it goes by: what it says stands where the rule says nothing.
+  final FindingRule? base;
+
+  const CustomFinding({
+    required this.title,
+    required this.why,
+    required this.fix,
+    this.base,
+  });
+
+  @override
+  int get hashCode =>
+      title.hashCode ^ why.hashCode ^ fix.hashCode ^ base.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomFinding &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          why == other.why &&
+          fix == other.fix &&
+          base == other.base;
 }
 
 class DecideResult {
@@ -592,6 +629,158 @@ class EditedRequest {
           body == other.body;
 }
 
+/// The same finding in all the requests it was seen in.
+class Finding {
+  /// Tells it from the others, also after a restart.
+  final String key;
+  final String method;
+  final String host;
+
+  /// The path with its ids replaced by `{id}`; empty where it is about the whole host.
+  final String path;
+  final AppInfo? app;
+
+  /// From the latest request.
+  final FlowFinding found;
+  final FindingVerdict? verdict;
+
+  /// The requests, oldest first.
+  final Int64List flows;
+  final PlatformInt64 lastMs;
+
+  const Finding({
+    required this.key,
+    required this.method,
+    required this.host,
+    required this.path,
+    this.app,
+    required this.found,
+    this.verdict,
+    required this.flows,
+    required this.lastMs,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      method.hashCode ^
+      host.hashCode ^
+      path.hashCode ^
+      app.hashCode ^
+      found.hashCode ^
+      verdict.hashCode ^
+      flows.hashCode ^
+      lastMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Finding &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          method == other.method &&
+          host == other.host &&
+          path == other.path &&
+          app == other.app &&
+          found == other.found &&
+          verdict == other.verdict &&
+          flows == other.flows &&
+          lastMs == other.lastMs;
+}
+
+enum FindingPlace {
+  url,
+  requestHeader,
+  requestBody,
+  responseHeader,
+  responseBody,
+}
+
+/// What a finding is about; the app has a title, a reason and a remedy for each.
+enum FindingRule {
+  /// A secret key of another service (`subject`: whose) in a request or an answer.
+  secretKey,
+
+  /// The token of one site sent to another (`subject`: the site it belongs to).
+  tokenElsewhere,
+  passwordInUrl,
+  tokenInUrl,
+
+  /// A password or a session over plain HTTP.
+  cleartextLogin,
+  cleartext,
+
+  /// A token with no signature, or signed with a secret from a list.
+  jwtForgeable,
+
+  /// `subject`: for how many days it is valid; empty: for ever.
+  jwtLong,
+  passwordInResponse,
+
+  /// The app sends what the server should decide itself (`subject`: the field).
+  clientTrusted,
+
+  /// The id of a person's object can be counted through (`subject`: what object).
+  objectId,
+
+  /// An answer with a stack trace or a database error (`subject`: of what).
+  serverError,
+  internalAddress,
+
+  /// `subject`: the name and version the server tells.
+  serverVersion,
+  cardNumber,
+
+  /// `subject`: "email", "phone" or "location".
+  personalToTracker,
+
+  /// The app signs in as itself, with one password for everybody (`subject`: the login).
+  sharedLogin,
+
+  /// Somebody is looked up by what others know of them (`subject`: "phone" or "email").
+  personLookup,
+
+  /// A phone or an email address in the URL (`subject`: which), whatever it is there for.
+  personalInUrl,
+
+  /// A person's phone, name or date of birth over plain HTTP.
+  personalCleartext,
+
+  /// A user- or community-written rule (security_rules.rs); its text travels in FlowFinding.custom.
+  custom,
+}
+
+/// What the user says of a finding.
+enum FindingVerdict {
+  confirmed,
+
+  /// A mistake of the rule: it leaves the list and the marks of the requests.
+  falsePositive,
+}
+
+/// The security check of one flow (findings.rs).
+class FlowChecks {
+  /// The rules that looked at it: with newer ones the flow is checked again.
+  final int version;
+  final List<FlowFinding> findings;
+
+  const FlowChecks({required this.version, required this.findings});
+
+  static Future<FlowChecks> default_() =>
+      RustLib.instance.api.crateApiModelFlowChecksDefault();
+
+  @override
+  int get hashCode => version.hashCode ^ findings.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FlowChecks &&
+          runtimeType == other.runtimeType &&
+          version == other.version &&
+          findings == other.findings;
+}
+
 class FlowDetail {
   final FlowSummary summary;
   final String url;
@@ -619,6 +808,9 @@ class FlowDetail {
   /// What mock and rewrite rules did to this flow, if one matched it.
   final MockTrace? mockTrace;
 
+  /// What the security check found; None until it has looked at the flow.
+  final FlowChecks? checks;
+
   const FlowDetail({
     required this.summary,
     required this.url,
@@ -638,6 +830,7 @@ class FlowDetail {
     required this.wsMessages,
     this.intercept,
     this.mockTrace,
+    this.checks,
   });
 
   static Future<FlowDetail> default_() =>
@@ -662,7 +855,8 @@ class FlowDetail {
       responseReason.hashCode ^
       wsMessages.hashCode ^
       intercept.hashCode ^
-      mockTrace.hashCode;
+      mockTrace.hashCode ^
+      checks.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -686,7 +880,64 @@ class FlowDetail {
           responseReason == other.responseReason &&
           wsMessages == other.wsMessages &&
           intercept == other.intercept &&
-          mockTrace == other.mockTrace;
+          mockTrace == other.mockTrace &&
+          checks == other.checks;
+}
+
+/// One finding in one flow.
+class FlowFinding {
+  final FindingRule rule;
+  final RiskLevel level;
+
+  /// The traffic alone does not prove it: somebody has to try.
+  final bool unproven;
+  final String subject;
+  final FindingPlace place;
+
+  /// Where it is, in short: `"stripeKey": "sk_live_..."`.
+  final String text;
+
+  /// The part of `text` to cover until it is asked for.
+  final String? secret;
+
+  /// For a Custom rule: its title, reason and remedy (the app has none built in for it).
+  final CustomFinding? custom;
+
+  const FlowFinding({
+    required this.rule,
+    required this.level,
+    required this.unproven,
+    required this.subject,
+    required this.place,
+    required this.text,
+    this.secret,
+    this.custom,
+  });
+
+  @override
+  int get hashCode =>
+      rule.hashCode ^
+      level.hashCode ^
+      unproven.hashCode ^
+      subject.hashCode ^
+      place.hashCode ^
+      text.hashCode ^
+      secret.hashCode ^
+      custom.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FlowFinding &&
+          runtimeType == other.runtimeType &&
+          rule == other.rule &&
+          level == other.level &&
+          unproven == other.unproven &&
+          subject == other.subject &&
+          place == other.place &&
+          text == other.text &&
+          secret == other.secret &&
+          custom == other.custom;
 }
 
 class FlowSummary {
@@ -723,6 +974,9 @@ class FlowSummary {
   /// Mock and rewrite rules that changed this flow (the list shows a "Mock" or "Rewritten" tag).
   final MockMark? mock;
 
+  /// The highest level of its security findings (findings.rs), those marked false apart.
+  final RiskLevel? risk;
+
   const FlowSummary({
     required this.id,
     required this.startedMs,
@@ -744,6 +998,7 @@ class FlowSummary {
     this.tag,
     this.hold,
     this.mock,
+    this.risk,
   });
 
   static Future<FlowSummary> default_() =>
@@ -770,7 +1025,8 @@ class FlowSummary {
       pinned.hashCode ^
       tag.hashCode ^
       hold.hashCode ^
-      mock.hashCode;
+      mock.hashCode ^
+      risk.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -796,7 +1052,8 @@ class FlowSummary {
           pinned == other.pinned &&
           tag == other.tag &&
           hold == other.hold &&
-          mock == other.mock;
+          mock == other.mock &&
+          risk == other.risk;
 }
 
 class Header {
@@ -1770,8 +2027,53 @@ class QueryMatch {
           value == other.value;
 }
 
+enum RiskLevel { low, medium, high }
+
 /// What a matching rule does: hold the request, or keep it from being held by any other rule.
 enum RuleAction { hold, skip }
+
+/// Why a rule cannot be saved.
+class RuleFault {
+  final RuleFaultKind kind;
+
+  /// In English, from the parser of the patterns.
+  final String reason;
+
+  /// The character of the regex it is about, from 1.
+  final int? at;
+
+  const RuleFault({required this.kind, required this.reason, this.at});
+
+  @override
+  int get hashCode => kind.hashCode ^ reason.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RuleFault &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          reason == other.reason &&
+          at == other.at;
+}
+
+/// The usual mistakes in a regex, to be said in the user's language.
+enum RuleFaultKind {
+  groupUnclosed,
+  groupUnopened,
+  classUnclosed,
+  nothingToRepeat,
+  lookAround,
+  backReference,
+  escape,
+  tooBig,
+
+  /// Another mistake in the regex.
+  regex,
+
+  /// Not in the regex.
+  rule,
+}
 
 class SyntheticResponse {
   /// 200 to 599.

@@ -40,6 +40,8 @@ pub struct Engine {
     pub mocks: crate::mock::Mocks,
     /// Requests kept in Postman's format, with or without capture.
     pub collections: crate::collections::Collections,
+    /// Security problems in what was captured, and what the user said of them.
+    pub findings: crate::findings::Findings,
 }
 
 /// Where the HttpSapsan CA is trusted on the phone, by the app's last report.
@@ -249,6 +251,7 @@ pub static ENGINE: Lazy<Engine> = Lazy::new(|| {
         intercept: crate::intercept::Intercept::new(),
         mocks: crate::mock::Mocks::new(),
         collections: crate::collections::Collections::new(),
+        findings: crate::findings::Findings::default(),
     }
 });
 
@@ -359,12 +362,13 @@ impl Engine {
         self.store
             .body_limit
             .store(settings.body_limit, std::sync::atomic::Ordering::Relaxed);
-        let keep_history = settings.keep_history;
+        let (keep_history, find_problems) = (settings.keep_history, settings.find_problems);
         *self.settings.write() = settings;
         *self.tls_client.write() = None;
         if let Some(dir) = self.data_dir.read().clone() {
             self.store.set_history(&dir, keep_history);
         }
+        self.findings.set_on(&self.store, find_problems);
     }
 }
 

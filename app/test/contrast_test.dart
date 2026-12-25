@@ -123,11 +123,13 @@ void main() {
 
     final light = vars(':root {', '/* Dark theme');
     final dark = vars(':root[data-theme="dark"]', '/* The warm');
-    final warm = vars(':root[data-theme="warm"]', '*, *::before');
+    final warm = vars(':root[data-theme="warm"]', '/* The Dracula');
+    final dracula = vars(':root[data-theme="dracula"]', '*, *::before');
     expect(warm.keys, dark.keys);
+    expect(dracula.keys, dark.keys);
     // The dark theme is written twice: both must say the same.
     expect(vars(':root:not([data-theme="light"])', ':root[data-theme="dark"]'), dark);
-    for (final (name, v) in [('light', light), ('dark', dark), ('warm', warm)]) {
+    for (final (name, v) in [('light', light), ('dark', dark), ('warm', warm), ('dracula', dracula)]) {
       Map<String, Color> on(String names) => {for (final n in names.split(' ')) '$name $n': v[n]!};
       for (final f in ['fg', 'fg2', 'fg3', 'accent', 'bad-text']) {
         check(f, v[f]!, on('bg c-lowest c-low c c-high sel open hover code-bg hdr-bg'), 4.5);
@@ -149,7 +151,7 @@ void main() {
 
   test('the badges and the code of the web client have the colours of the app', () {
     final css = File('../core/web/app.css').readAsStringSync();
-    for (final (look, from) in [(Look.light, ':root {'), (Look.dark, ':root[data-theme="dark"] {'), (Look.warm, ':root[data-theme="warm"] {')]) {
+    for (final (look, from) in [(Look.light, ':root {'), (Look.dark, ':root[data-theme="dark"] {'), (Look.warm, ':root[data-theme="warm"] {'), (Look.dracula, ':root[data-theme="dracula"] {')]) {
       final a = css.indexOf(from), part = css.substring(a, css.indexOf('--chev', a));
       final web = {for (final m in RegExp(r'--([\w-]+): #([0-9A-Fa-f]{6});').allMatches(part)) m[1]!: Color(0xFF000000 | int.parse(m[2]!, radix: 16))};
       final t = AppTones.of(look), c = CodeColors(look);

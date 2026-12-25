@@ -42,6 +42,8 @@ pub fn core_init(data_dir: String) -> Result<CaInfo> {
     ENGINE.mocks.load(&PathBuf::from(&data_dir));
     ENGINE.collections.load(&PathBuf::from(&data_dir));
     ENGINE.auto_bypass.lock().load(&PathBuf::from(&data_dir));
+    ENGINE.findings.start(&ENGINE.store, &PathBuf::from(&data_dir));
+    crate::security_rules::load(&PathBuf::from(&data_dir));
     let ca = CertAuthority::load_or_create(&dir).context("CA")?;
     *ENGINE.ca.write() = Some(Arc::new(ca));
     ca_info()
@@ -101,6 +103,46 @@ pub fn start_capture(tun_fd: i32, mtu: i32, dns_server: String) -> Result<()> {
         .recv_timeout(Duration::from_secs(5))
         .context("capture did not start")?
         .context("TUN descriptor")?;
+    Ok(())
+}
+
+/// The built-in rules with their ids, patterns and word lists, as the analyzer reads them.
+#[flutter_rust_bridge::frb(sync)]
+pub fn builtin_rules() -> String {
+    crate::findings::BUILTIN.to_owned()
+}
+
+/// The built-in rules the user turned on or off, as JSON by id. Others are on, the low ones off.
+#[flutter_rust_bridge::frb(sync)]
+pub fn rule_switches() -> String {
+    crate::security_rules::switches_json()
+}
+
+/// Turns a built-in rule on or off and checks the captured flows again.
+pub fn set_rule_enabled(id: String, enabled: bool) -> Result<()> {
+    let dir = ENGINE.data_dir.read().clone();
+    crate::security_rules::switch(&id, enabled, dir.as_deref())?;
+    ENGINE.findings.recheck(&ENGINE.store);
+    Ok(())
+}
+
+/// The user's and community security rules as JSON (security_rules.rs), for export.
+pub fn security_rules() -> String {
+    crate::security_rules::json()
+}
+
+/// What is wrong with one rule, given as JSON, if anything: the editor asks before it closes.
+#[flutter_rust_bridge::frb(sync)]
+pub fn check_security_rule(json: String) -> Option<RuleFault> {
+    crate::security_rules::fault(&json)
+}
+
+/// Replaces the security rules from JSON (import, add or remove). Validates first; on an error
+/// nothing changes. Re-checks the captured flows so the list updates at once.
+pub fn set_security_rules(json: String) -> Result<()> {
+    let dir = ENGINE.data_dir.read().clone();
+    crate::security_rules::set(&json, dir.as_deref())?;
+    ENGINE.findings.recheck(&ENGINE.store);
     Ok(())
 }
 
@@ -222,6 +264,21 @@ pub fn flow_curl(id: i64) -> Option<String> {
     ENGINE.store.with_record(id, export::curl)
 }
 
+/// The security findings of all the flows, the worst first, and those marked false last.
+pub fn findings_list() -> Vec<Finding> {
+    ENGINE.findings.list(&ENGINE.store)
+}
+
+/// Marks a finding, or takes its mark off (None).
+pub fn finding_mark(key: String, verdict: Option<FindingVerdict>) -> Result<()> {
+    ENGINE.findings.mark(&ENGINE.store, &key, verdict)
+}
+
+/// The findings marked false as JSON, for tuning the rules: secrets are replaced by their shape.
+pub fn findings_false_export() -> String {
+    ENGINE.findings.export_false()
+}
+
 /// HAR 1.2 for the given flows, or for all of them when `ids` is empty.
 pub fn export_har(ids: Vec<i64>) -> String {
     let ids = if ids.is_empty() { ENGINE.store.ids() } else { ids };
@@ -254,7 +311,7 @@ pub fn desktop_set_auto_off(enabled: bool) -> Option<DesktopInfo> {
     crate::web::set_auto_off(enabled)
 }
 
-/// How the app looks on the phone now ("light", "dark" or "warm"): the web page opens so too, until
+/// How the app looks on the phone now ("light", "dark", "warm" or "dracula"): the web page opens so too, until
 /// another theme is picked on it.
 pub fn desktop_set_look(look: String) {
     crate::web::set_look(&look);

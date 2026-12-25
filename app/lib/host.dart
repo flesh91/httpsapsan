@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
+import 'src/rust/api/model.dart';
 
 import 'root.dart';
 
@@ -138,12 +139,30 @@ class Host {
 
   static Future<List<InstalledApp>>? _apps;
 
-  /// Installed apps; cached, pass `refresh` to read again.
+  /// The list last read, to show at once while a new one is on its way.
+  static List<InstalledApp>? knownApps;
+
+  /// Installed apps; cached, pass `refresh` to read again (apps come and go while this one is
+  /// open). A failed reading is not kept: the next call asks again.
   static Future<List<InstalledApp>> listApps({bool refresh = false}) {
-    if (refresh || _apps == null) {
-      _apps = _ch.invokeListMethod<Map>('listApps').then((raw) => (raw ?? []).map(InstalledApp.fromMap).toList());
-    }
-    return _apps!;
+    if (!refresh && _apps != null) return _apps!;
+    late final Future<List<InstalledApp>> asked;
+    asked = _ch.invokeListMethod<Map>('listApps').then((raw) {
+      final now = (raw ?? []).map(InstalledApp.fromMap).toList();
+      if (identical(_apps, asked)) {
+        // The icon of an app that was not there when asked for is asked for again.
+        final before = {for (final a in knownApps ?? const <InstalledApp>[]) a.package};
+        for (final a in now) {
+          if (!before.contains(a.package)) _icons.remove(a.package);
+        }
+        knownApps = now;
+      }
+      return now;
+    }, onError: (Object e, StackTrace st) {
+      if (identical(_apps, asked)) _apps = null;
+      Error.throwWithStackTrace(e, st);
+    });
+    return _apps = asked;
   }
 
   /// What each app's settings say about user certificates, see [parseForecast].

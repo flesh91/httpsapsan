@@ -37,7 +37,7 @@ This document describes the code as it is. Links are relative to `docs/`; other 
 ### Flutter UI ([../app/lib/](../app/lib/))
 
 - [capture.dart](../app/lib/capture.dart) holds the app state: settings (saved as `settings.json` in the app's files), the flow list fed by the core's update stream, intercept state and heartbeat, the desktop mode and root.
-- [screens/](../app/lib/screens/): overview, traffic, hosts, analytics, request details, composer, certificate, settings, apps picker, intercept rules, collections, desktop mode. [widgets/](../app/lib/widgets/) has the code view, JSON and XML trees, the held-request panel and the picture-in-picture view ([pip_view.dart](../app/lib/widgets/pip_view.dart)).
+- [screens/](../app/lib/screens/): overview, traffic, hosts, analytics, request details, composer, certificate, settings, apps picker, intercept rules, security findings and rules, collections, desktop mode. [widgets/](../app/lib/widgets/) has the code view, JSON and XML trees, the held-request panel and the picture-in-picture view ([pip_view.dart](../app/lib/widgets/pip_view.dart)).
 - Body handling without Flutter, testable on its own: [body_file.dart](../app/lib/body_file.dart), [syntax.dart](../app/lib/syntax.dart), [protobuf.dart](../app/lib/protobuf.dart) (schema-less decoding). [body_doc.dart](../app/lib/body_doc.dart) prepares large bodies in an isolate and uses no widgets itself, but it imports the XML parser from [widgets/xml.dart](../app/lib/widgets/xml.dart), which imports Flutter. [root.dart](../app/lib/root.dart) holds root-related decisions.
 - [host.dart](../app/lib/host.dart) wraps the MethodChannel `netsieve/host` to Kotlin. The generated FRB bindings live in [src/rust/](../app/lib/src/rust/).
 
@@ -56,10 +56,13 @@ This document describes the code as it is. Links are relative to `docs/`; other 
 | [engine.rs](../core/src/engine.rs) | Global `ENGINE`: tokio runtime (4 worker threads), CA, store, settings, bypass and scope checks, automatic bypass list, upstream TLS client config. |
 | [intercept.rs](../core/src/intercept.rs) | Intercept: rules, the hold registry, observers, decisions, limits. |
 | [mock.rs](../core/src/mock.rs) | Mocks and rewrites: rules that answer a request, or change a request or a response, by themselves. Its header describes the order and the limits. |
+| [findings.rs](../core/src/findings.rs) | Security findings: checks each finished flow by the rules, groups the same finding of several flows, keeps the marks. It only reads. |
+| [security_rules.rs](../core/src/security_rules.rs), [builtin_rules.json](../core/src/builtin_rules.json) | The rules: the built-in ones with their switches, and the user's own as JSON. A rule is a pattern with conditions, never code. |
 | [collections.rs](../core/src/collections.rs) | Collections of requests kept on the phone, each a Postman Collection v2.1 file; variables, import and export. |
 | [replay.rs](../core/src/replay.rs) | Sends a request from the phone (repeat or composer) and records it as a new flow tagged `replay`. |
 | [ws.rs](../core/src/ws.rs) | WebSocket relay that parses frames in both directions. |
 | [export.rs](../core/src/export.rs), [postman.rs](../core/src/postman.rs), [postman_request.rs](../core/src/postman_request.rs) | Content-Encoding decoding (gzip, deflate, br, zstd), cURL, HAR 1.2; Postman Collection v2.1 and what a request in it means. |
+| [web_checks.rs](../core/src/web_checks.rs) | The desktop page's API for findings and rules. |
 | [web.rs](../core/src/web.rs) | Desktop mode server; serves [../core/web/](../core/web/) embedded at compile time (`include_str!`). |
 | [android.rs](../core/src/android.rs) | JNI: `JNI_OnLoad`, calls into `NativeBridge` (owner UID, app label, whether an app trusts user certificates, desktop stopping) and functions Kotlin calls in the core. |
 | [api/](../core/src/api/) | The API Dart calls through flutter_rust_bridge ([mod.rs](../core/src/api/mod.rs)) and its types ([model.rs](../core/src/api/model.rs)). [frb_generated.rs](../core/src/frb_generated.rs) is generated. |

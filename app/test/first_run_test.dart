@@ -110,7 +110,7 @@ void main() {
     capture.settings = AppSettings(firstRunDone: true, vpnAgreed: false);
     await show(tester, const HomeScreen());
     await settle(tester);
-    expect(find.text(t.certState(CertNotice.missing)), findsOneWidget);
+    expect(find.text(t.certStateMissing), findsOneWidget);
     await tester.tap(find.text(t.certInstall));
     await settle(tester);
     expect(find.byType(CertWizard), findsOneWidget);

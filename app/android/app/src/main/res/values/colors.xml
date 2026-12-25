@@ -10,6 +10,7 @@
 
     <!-- The surface of lib/theme.dart: the window before the first frame and behind the system's bars. -->
     <color name="window">#F9F9FF</color>
-    <!-- The same of the warm dark theme, whatever the phone's mode. -->
+    <!-- The same of the warm dark theme and of Dracula, whatever the phone's mode. -->
     <color name="window_warm">#1A1A1A</color>
+    <color name="window_dracula">#282A36</color>
 </resources>

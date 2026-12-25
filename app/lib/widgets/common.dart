@@ -477,3 +477,125 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
+
+/// A row of [QuickChip]s over a list, scrolled sideways.
+class QuickChips extends StatelessWidget {
+  const QuickChips({super.key, required this.children});
+  final List<Widget> children;
+
+  /// The room over the chips and under them. It is the row's own, so the cards that scroll away
+  /// are cut below it rather than at the chips.
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: _gap + math.max(30, MediaQuery.textScalerOf(context).scale(12) * 1.35 + 10) + _gap,
+    child: EdgeFade(
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(10, _gap, 4, _gap),
+        children: children,
+      ),
+    ),
+  );
+}
+
+/// One filter of the row: outlined, and filled when on. Without a [tone] it takes the accent.
+class QuickChip extends StatelessWidget {
+  const QuickChip(this.label, {super.key, required this.on, required this.onTap, this.tone, this.icon, this.tooltip});
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  final Tone? tone;
+  final IconData? icon;
+
+  /// What the icon means.
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tone = this.tone;
+    // On, the whole chip takes its colour: a tint alone was too easy to miss.
+    final fill = tone?.fg ?? scheme.primary;
+    final fg = on ? (tone == null ? scheme.onPrimary : scheme.surface) : (tone?.fg ?? scheme.onSurfaceVariant);
+    final bg = on ? fill : scheme.surfaceContainerLow;
+    final border = on ? fill : scheme.outlineVariant;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Material(
+        color: bg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.xs),
+          side: BorderSide(color: border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 16, color: fg, semanticLabel: tooltip), const SizedBox(width: 4)],
+                  Text(
+                    label,
+                    style: mono.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades a horizontal list out at an edge where its items are cut off: the left edge
+/// once it is scrolled, the right edge until the end is reached.
+class EdgeFade extends StatefulWidget {
+  const EdgeFade({required this.child});
+  final Widget child;
+
+  @override
+  State<EdgeFade> createState() => EdgeFadeState();
+}
+
+class EdgeFadeState extends State<EdgeFade> {
+  bool _left = false;
+  bool _right = false;
+
+  bool _onMetrics(ScrollMetrics m) {
+    final left = m.pixels > 1;
+    final right = m.pixels < m.maxScrollExtent - 1;
+    if (left != _left || right != _right) {
+      setState(() {
+        _left = left;
+        _right = right;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _onMetrics(n.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) => _onMetrics(n.metrics),
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => LinearGradient(
+            colors: [_left ? Colors.transparent : Colors.black, Colors.black, Colors.black, _right ? Colors.transparent : Colors.black],
+            stops: const [0, 0.08, 0.92, 1],
+          ).createShader(rect),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}

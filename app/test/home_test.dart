@@ -456,12 +456,12 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('the certificate line shows only when the certificate limits decryption', (tester) async {
+  testWidgets('the certificate line shows only when there is no certificate', (tester) async {
     capture.settings.onlyApps = ['com.example.shop'];
     capture.ca = CaInfo(pem: '', der: Uint8List(0), commonName: 'HttpSapsan CA', subjectHash: 'abcd1234');
     for (final (user, system, text) in [
-      (false, false, t.certState(CertNotice.missing)),
-      (true, false, t.certState(CertNotice.userOnly)),
+      (false, false, t.certStateMissing),
+      (true, false, null),
       (true, true, null),
     ]) {
       capture.trust = (user: user, system: system);
@@ -511,6 +511,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('whole-phone-choice')), findsOneWidget);
     await _unmount(tester);
+  });
+
+  testWidgets('the picker lists what is installed now, each time it opens or the app comes back', (tester) async {
+    Map<String, Object> app(String label) =>
+        {'package': 'com.example.${label.toLowerCase()}', 'label': label, 'uid': 10123, 'system': false, 'launchable': true, 'debuggable': false};
+    var installed = [app('Shop')];
+    var fails = false;
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(const MethodChannel('netsieve/host'), (call) async {
+      if (call.method != 'listApps') return null;
+      if (fails) throw PlatformException(code: 'no');
+      return [...installed];
+    });
+    addTearDown(() {
+      Host.knownApps = null;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('netsieve/host'),
+        (call) async => call.method == 'listApps' ? <Object>[] : null,
+      );
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme(Brightness.light),
+      home: Builder(builder: (c) => TextButton(onPressed: () => openAppPicker(c), child: const Text('open'))),
+    ));
+    Future<void> open() async {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> close() async {
+      await tester.tap(find.byKey(const ValueKey('apps-done')));
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    expect(find.text('Shop'), findsOneWidget);
+    await close();
+
+    // Installed while our app was open.
+    installed = [app('Shop'), app('Bank')];
+    await open();
+    expect(find.text('Bank'), findsOneWidget);
+
+    // One more installed and one removed while the picker itself is open.
+    installed = [app('Bank'), app('Taxi')];
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Taxi'), findsOneWidget);
+    expect(find.text('Shop'), findsNothing);
+    await close();
+
+    // The phone does not answer: the last list stays, and the next opening asks again.
+    fails = true;
+    await open();
+    expect(find.text('Taxi'), findsOneWidget);
+    await close();
+    fails = false;
+    installed = [app('Pizza')];
+    await open();
+    expect(find.text('Pizza'), findsOneWidget);
+    expect(find.text('Taxi'), findsNothing);
+    await close();
   });
 
   testWidgets('the picker picks and unpicks apps with a tap and stays open until Done', (tester) async {
@@ -647,8 +711,8 @@ void main() {
     expect(find.text(t.hostsSplit(1, 1)), findsOneWidget);
     // Two requests in the last minute; the tunnel is two minutes old.
     expect(find.text(t.perMinute(2)), findsOneWidget);
-    // The certificate line stays while capturing: without it the card would jump at Start.
-    expect(find.byKey(const ValueKey('cert-line')), findsOneWidget);
+    // A certificate that only some apps trust is no news here.
+    expect(find.byKey(const ValueKey('cert-line')), findsNothing);
     // The tunnel shows metadata only, with the user-store reason.
     expect(find.byKey(const ValueKey('metadata-note')), findsOneWidget);
     expect(find.byType(FlowRow), findsNothing);
@@ -704,18 +768,18 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('the head and the name take the colours of the warm theme, and only of it', (tester) async {
+  testWidgets('the head and the name take the colours of the warm theme and of Dracula, and only of them', (tester) async {
     for (final look in Look.values) {
       await tester.pumpWidget(MaterialApp(key: ValueKey(look), theme: lookTheme(look), home: Scaffold(appBar: AppBar(title: const BrandTitle()))));
       await tester.pump();
-      expect(find.descendant(of: find.byType(BrandTitle), matching: find.byType(ColorFiltered)), look == Look.warm ? findsOneWidget : findsNothing);
+      expect(find.descendant(of: find.byType(BrandTitle), matching: find.byType(ColorFiltered)), look.ownBrand ? findsOneWidget : findsNothing);
       final name = tester.widget<Text>(find.descendant(of: find.byType(BrandTitle), matching: find.byType(Text)).first);
       final sapsan = (name.textSpan! as TextSpan).children!.last as TextSpan;
-      expect(sapsan.style!.color, look == Look.warm ? lookTheme(look).colorScheme.primary : brandBlue);
+      expect(sapsan.style!.color, look.ownBrand ? lookTheme(look).colorScheme.primary : brandBlue);
       // The floating window has the same head.
       await tester.pumpWidget(MaterialApp(theme: lookTheme(look), home: const PipView(flows: [], live: false)));
       await tester.pump();
-      expect(find.descendant(of: find.byType(PipView), matching: find.byType(ColorFiltered)), look == Look.warm ? findsOneWidget : findsNothing);
+      expect(find.descendant(of: find.byType(PipView), matching: find.byType(ColorFiltered)), look.ownBrand ? findsOneWidget : findsNothing);
     }
     await tester.pumpWidget(const SizedBox());
   });

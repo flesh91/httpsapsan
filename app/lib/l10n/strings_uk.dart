@@ -258,13 +258,6 @@ class StringsUk extends Strings {
   String get capturingTitle => 'Перехоплення іде';
 
   @override
-  String get certStateNone => 'Сертифікат: системний';
-
-  @override
-  String get certStateUserOnly =>
-      'Сертифікат у користувацькому сховищі: розшифровуються не всі застосунки';
-
-  @override
   String get certStateMissing =>
       'Сертифікат не встановлено: HTTPS не розшифровується';
 
@@ -365,6 +358,9 @@ class StringsUk extends Strings {
 
   @override
   String get openShort => 'Відкрити';
+
+  @override
+  String get launchShort => 'Запустити';
 
   @override
   String get restartShort => 'Перезапустити';
@@ -1255,6 +1251,9 @@ class StringsUk extends Strings {
 
   @override
   String get themeWarm => 'Темна тепла';
+
+  @override
+  String get themeDracula => 'Дракула';
 
   @override
   String get floating => 'Плаваюче вікно';
@@ -2780,4 +2779,708 @@ class StringsUk extends Strings {
   @override
   String get certDoneSystem =>
       'Тепер можна читати вміст більшості застосунків. Після перезавантаження телефона сертифікат доведеться встановити знову. Щоб цього не робити, збережіть модуль Magisk на екрані «Сертифікат».';
+
+  @override
+  String get findings => 'Знахідки безпеки';
+
+  @override
+  String get findingsText =>
+      'Шукає витоки й слабкі місця в перехоплених запитах. Нічого не йде за межі телефона.';
+
+  @override
+  String get findingsNone => 'Нічого не знайдено';
+
+  @override
+  String get findingsNoneText =>
+      'Тут з\'являться витоки й слабкі місця з перехоплених запитів.';
+
+  @override
+  String get findingsHigh => 'Високі';
+
+  @override
+  String get findingsMedium => 'Середні';
+
+  @override
+  String get findingsLow => 'Низькі';
+
+  @override
+  String get findingsFalse => 'Хибні';
+
+  @override
+  String get findingsSaveFalse => 'Зберегти хибні у файл';
+
+  @override
+  String get findingsNoFalse => 'Хибних знахідок ще немає';
+
+  @override
+  String get finding => 'Знахідка';
+
+  @override
+  String get findingCheck => 'перевірити';
+
+  @override
+  String get findingConfirmed => 'Підтверджено';
+
+  @override
+  String get findingFalse => 'Хибна';
+
+  @override
+  String get findingWhy => 'Чим це загрожує';
+
+  @override
+  String get findingFix => 'Як виправити';
+
+  @override
+  String get findingRequests => 'Запити з цією знахідкою';
+
+  @override
+  String get findingRequestHeader => 'Заголовок запиту';
+
+  @override
+  String get findingResponseHeader => 'Заголовок відповіді';
+
+  @override
+  String get riskHigh => 'Високий';
+
+  @override
+  String get riskMedium => 'Середній';
+
+  @override
+  String get riskLow => 'Низький';
+
+  @override
+  String riskHighN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n високої',
+      many: '$n високих',
+      few: '$n високі',
+      one: '$n висока',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskMediumN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n середньої',
+      many: '$n середніх',
+      few: '$n середні',
+      one: '$n середня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskLowN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n низької',
+      many: '$n низьких',
+      few: '$n низькі',
+      one: '$n низька',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fdSecretSent(String name) {
+    return 'Застосунок надсилає секретний ключ $name';
+  }
+
+  @override
+  String fdSecretAnswer(String name) {
+    return 'Секретний ключ $name у відповіді';
+  }
+
+  @override
+  String get fdSecretWhy =>
+      'Хто побачить цей трафік, зможе взяти ключ і діяти від імені сервісу: читати його дані чи витрачати його гроші.';
+
+  @override
+  String get fdSecretFix =>
+      'Відкличте ключ, випустіть новий і тримайте його лише на сервері.';
+
+  @override
+  String fdTokenElsewhere(String host) {
+    return 'Токен $host іде на інший сайт';
+  }
+
+  @override
+  String get fdTokenElsewhereWhy =>
+      'Хто отримає токен, зможе увійти як користувач.';
+
+  @override
+  String get fdTokenElsewhereFix =>
+      'Надсилайте токен лише серверу, який його видав.';
+
+  @override
+  String get fdPasswordUrl => 'Пароль в адресі';
+
+  @override
+  String get fdPasswordUrlWhy =>
+      'Адреси лишаються в журналах сервера, а разом з ними й пароль.';
+
+  @override
+  String get fdPasswordUrlFix => 'Надсилайте пароль у тілі запиту POST.';
+
+  @override
+  String get fdTokenUrl => 'Токен доступу в адресі';
+
+  @override
+  String get fdTokenUrlWhy =>
+      'Адреси лишаються в журналах та історії. Хто прочитає їх там, потрапить в акаунт.';
+
+  @override
+  String get fdTokenUrlFix => 'Надсилайте токен у заголовку Authorization.';
+
+  @override
+  String get fdCleartextLogin => 'Вхід без шифрування';
+
+  @override
+  String get fdCleartextLoginWhy =>
+      'Будь-хто в тій самій мережі Wi-Fi бачить пароль чи сесію і може увійти як користувач.';
+
+  @override
+  String get fdCleartext => 'Запити без шифрування';
+
+  @override
+  String get fdCleartextWhy =>
+      'Будь-хто в тій самій мережі Wi-Fi може їх читати й змінювати.';
+
+  @override
+  String get fdPersonalClear => 'Особисті дані без шифрування';
+
+  @override
+  String get fdPersonalClearWhy =>
+      'Будь-хто в тій самій мережі Wi-Fi може прочитати телефон, ім\'я чи дату народження користувача.';
+
+  @override
+  String get routesChip => 'З коду';
+
+  @override
+  String get rulesTitle => 'Правила безпеки';
+
+  @override
+  String get rulesBuiltin => 'Вбудовані правила';
+
+  @override
+  String get rulesBuiltinNote =>
+      'За цими правилами працює аналізатор. Торкніться правила, щоб побачити його повністю. Змінити їх не можна, але будь-яке можна вимкнути або зробити на його основі своє.';
+
+  @override
+  String get ruleNotReported =>
+      'Низький рівень: вимкнено, доки ви не ввімкнете.';
+
+  @override
+  String get rulesSearchHint => 'Назва, id, шаблон або поле';
+
+  @override
+  String get ruleDeleted => 'Правило видалено';
+
+  @override
+  String get ruleMakeOwn => 'Зробити своє на його основі';
+
+  @override
+  String get rulesNone => 'Правил ще немає';
+
+  @override
+  String get rulesNoneText =>
+      'Додайте правило або імпортуйте чужий набір, щоб перевіряти трафік за власними шаблонами.';
+
+  @override
+  String get ruleAdd => 'Додати правило';
+
+  @override
+  String get ruleEdit => 'Редагувати правило';
+
+  @override
+  String get ruleTitleLabel => 'Назва знахідки';
+
+  @override
+  String get ruleLevel => 'Рівень';
+
+  @override
+  String get rulePatternKind => 'Збіг';
+
+  @override
+  String get ruleContains => 'Містить';
+
+  @override
+  String get ruleRegex => 'Regex';
+
+  @override
+  String get ruleIgnoreCase => 'Ігнорувати регістр';
+
+  @override
+  String get ruleWhere => 'Де шукати';
+
+  @override
+  String get ruleWhereHint => 'Залиште порожнім, щоб шукати скрізь.';
+
+  @override
+  String get ruleWhereUrl => 'URL';
+
+  @override
+  String get ruleWhereReqHeader => 'Заголовки запиту';
+
+  @override
+  String get ruleWhereReqBody => 'Тіло запиту';
+
+  @override
+  String get ruleWhereRespHeader => 'Заголовки відповіді';
+
+  @override
+  String get ruleWhereRespBody => 'Тіло відповіді';
+
+  @override
+  String get ruleHost => 'Хост (необов\'язково)';
+
+  @override
+  String get ruleMethod => 'Метод (необов\'язково)';
+
+  @override
+  String get ruleWhyLabel => 'Чому це важливо (необов\'язково)';
+
+  @override
+  String get ruleFixLabel => 'Як виправити (необов\'язково)';
+
+  @override
+  String get ruleDelete => 'Видалити';
+
+  @override
+  String get ruleNeedsPattern => 'Правилу потрібні назва й шаблон';
+
+  @override
+  String get regexGroupUnclosed => 'Дужка ( не закрита';
+
+  @override
+  String get regexGroupUnopened => 'Зайва дужка )';
+
+  @override
+  String get regexClassUnclosed => 'Дужка [ не закрита';
+
+  @override
+  String get regexNothingToRepeat => 'Перед знаком повтору нічого немає';
+
+  @override
+  String get regexLookAround => '(?=…), (?!…) і (?<=…) не підтримуються';
+
+  @override
+  String get regexBackReference =>
+      'Посилання на групи, як-от \\1, не підтримуються';
+
+  @override
+  String get regexEscape => 'Невідома послідовність після \\';
+
+  @override
+  String get regexTooBig => 'Шаблон завеликий';
+
+  @override
+  String regexBad(String reason) {
+    return 'Помилка в regex: $reason';
+  }
+
+  @override
+  String regexAt(String what, int n) {
+    return '$what, символ $n';
+  }
+
+  @override
+  String get rulesMine => 'Мої правила';
+
+  @override
+  String rulesOnN(int n) {
+    return 'Увімкнені ($n)';
+  }
+
+  @override
+  String rulesOffN(int n) {
+    return 'Вимкнені ($n)';
+  }
+
+  @override
+  String rulesCount(int on, int n) {
+    return 'увімкнено $on з $n';
+  }
+
+  @override
+  String rulesShown(int n, int all) {
+    return '$n з $all';
+  }
+
+  @override
+  String rulesMoreN(int n) {
+    return 'Показати ще ($n)';
+  }
+
+  @override
+  String get rulesSort => 'Сортування';
+
+  @override
+  String get rulesSortId => 'За номером';
+
+  @override
+  String get rulesSortName => 'За назвою';
+
+  @override
+  String get rulesSortLevel => 'Спершу високий рівень';
+
+  @override
+  String ruleBasedOn(String id) {
+    return 'На основі $id';
+  }
+
+  @override
+  String get ruleBasedOnText =>
+      'Перевірка та сама, що й у вбудованому правилі, разом з умовами. Назва, рівень, хост, метод і списки нижче ваші.';
+
+  @override
+  String get ruleWordsHint => 'Через кому. Порожньо: як у вбудованому правилі.';
+
+  @override
+  String get ruleNeedsTitle => 'Правилу потрібна назва';
+
+  @override
+  String ruleBuiltinOn(String id) {
+    return '$id теж увімкнене й знайде те саме';
+  }
+
+  @override
+  String get ruleTurnOff => 'Вимкнути';
+
+  @override
+  String get rulesImport => 'Імпорт';
+
+  @override
+  String get rulesExport => 'Експорт';
+
+  @override
+  String get rulesBadFile => 'Це не список правил';
+
+  @override
+  String get settingsRules => 'Правила безпеки';
+
+  @override
+  String get settingsRulesText =>
+      'Власні правила й правила спільноти для перевірки трафіку';
+
+  @override
+  String rulesImported(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Додано $n правила',
+      many: 'Додано $n правил',
+      few: 'Додано $n правила',
+      one: 'Додано $n правило',
+      zero: 'Нових правил немає',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routesTitle => 'Роути з коду';
+
+  @override
+  String get routesPickApp => 'Обрати застосунок';
+
+  @override
+  String routesSummary(int routes, int hosts) {
+    return 'Роутів: $routes · Хостів: $hosts';
+  }
+
+  @override
+  String get routesSuspicious => 'підозрілі';
+
+  @override
+  String get routesUnseen => 'не бачили';
+
+  @override
+  String get routesNone => 'Роутів не знайдено';
+
+  @override
+  String get routesNoneText =>
+      'Не вдалося прочитати роути з коду цього застосунку.';
+
+  @override
+  String get route => 'Роут';
+
+  @override
+  String get routeWhereInCode => 'Де в коді';
+
+  @override
+  String get routeClass => 'Клас';
+
+  @override
+  String get routeMethod => 'Метод';
+
+  @override
+  String get routeHost => 'Хост';
+
+  @override
+  String get routeParams => 'Параметри';
+
+  @override
+  String get routeInTraffic => 'У трафіку';
+
+  @override
+  String routeSeenN(int n) {
+    return 'запитів: $n';
+  }
+
+  @override
+  String get routeNotSeen => 'не бачили';
+
+  @override
+  String get routeCheck => 'перевірити';
+
+  @override
+  String get routeFix => 'Як виправити';
+
+  @override
+  String get routeCompose => 'Створити запит';
+
+  @override
+  String get routeReasonInternal => 'Службовий роут';
+
+  @override
+  String get routeReasonAdmin => 'Адмінський роут';
+
+  @override
+  String get routeReasonDebug => 'Debug-роут';
+
+  @override
+  String get routeReasonTestServer => 'Тестовий сервер';
+
+  @override
+  String get routeReasonOldVersion => 'Стара версія';
+
+  @override
+  String get routeReasonCleartext => 'Без шифрування';
+
+  @override
+  String get routeWhyInternal =>
+      'Назва схожа на службову, а застосунок його не викликав. Якщо сервер не перевіряє права, його відкриє будь-хто.';
+
+  @override
+  String get routeWhyAdmin =>
+      'Адмінський роут у коді застосунку. Якщо сервер не перевіряє права, до нього може дістатися звичайний користувач.';
+
+  @override
+  String get routeWhyDebug =>
+      'Debug- або docs-роут. На живому сервері він може віддати дані чи налаштування.';
+
+  @override
+  String get routeWhyTestServer =>
+      'Роут на тестовому хості. Тестові сервери часто слабше захищені й містять справжні дані.';
+
+  @override
+  String get routeWhyOldVersion =>
+      'Стара версія API, хоча є новіша. Старі версії часто лишають без виправлень.';
+
+  @override
+  String get routeWhyCleartext =>
+      'Цей роут викликається по звичайному HTTP. Будь-хто в тій самій мережі може його прочитати й змінити.';
+
+  @override
+  String get routeFixAuthz =>
+      'Приберіть роут із застосунку, а на сервері закрийте його правами адміністратора.';
+
+  @override
+  String get routeFixDebug => 'Вимкніть роут усюди, крім debug-збірки.';
+
+  @override
+  String get routeFixTestServer =>
+      'Захистіть тестовий сервер як продакшн або не тримайте на ньому справжніх даних.';
+
+  @override
+  String get routeFixOldVersion =>
+      'Приберіть стару версію на сервері, щойно нею ніхто не користується.';
+
+  @override
+  String get routeFixCleartext =>
+      'Перейдіть на HTTPS і вимкніть звичайний HTTP.';
+
+  @override
+  String get fdCleartextFix =>
+      'Перейдіть на HTTPS і вимкніть звичайний HTTP у застосунку.';
+
+  @override
+  String get fdJwtUnsigned => 'Токен без підпису';
+
+  @override
+  String fdJwtGuessable(String key) {
+    return 'Токен із ключем, який легко вгадати: $key';
+  }
+
+  @override
+  String get fdJwtForgeWhy =>
+      'Будь-хто може зробити такий токен для будь-якого користувача й увійти з ним.';
+
+  @override
+  String get fdJwtForgeFix =>
+      'Підписуйте токени довгим випадковим ключем і не приймайте токени без підпису.';
+
+  @override
+  String fdJwtLong(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Токен діє $n дня',
+      many: 'Токен діє $n днів',
+      few: 'Токен діє $n дні',
+      one: 'Токен діє $n день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fdJwtForever => 'Токен діє безстроково';
+
+  @override
+  String get fdJwtLongWhy => 'Вкрадений токен працюватиме весь цей час.';
+
+  @override
+  String get fdJwtLongFix =>
+      'Видавайте токени на хвилини чи години й оновлюйте їх через refresh token.';
+
+  @override
+  String get fdPasswordAnswer => 'Пароль у відповіді';
+
+  @override
+  String get fdPasswordAnswerWhy =>
+      'Сервер не має повертати пароль, навіть як хеш: хеш можна підібрати.';
+
+  @override
+  String get fdPasswordAnswerFix => 'Приберіть це поле з відповіді.';
+
+  @override
+  String fdClientTrusted(String field) {
+    return 'Застосунок сам задає «$field»';
+  }
+
+  @override
+  String get fdClientTrustedWhy =>
+      'Якщо сервер цьому вірить, будь-хто підставить своє значення. Змініть його в запиті й подивіться, що зробить сервер.';
+
+  @override
+  String get fdClientTrustedFix =>
+      'Рахуйте значення на сервері й не зважайте на те, що прийшло.';
+
+  @override
+  String fdObjectId(String name) {
+    return 'Доступ за номером: $name';
+  }
+
+  @override
+  String get fdObjectIdWhy =>
+      'Якщо сервер не перевіряє власника, інший номер відкриє чужі дані. Перевірте на двох власних акаунтах.';
+
+  @override
+  String get fdObjectIdFix =>
+      'Перевіряйте на сервері, що запис належить користувачу.';
+
+  @override
+  String fdSharedLogin(String login) {
+    return 'Один логін на всіх: $login';
+  }
+
+  @override
+  String get fdSharedLoginWhy =>
+      'Застосунок входить від свого імені. Будь-хто може дістати цей пароль із застосунку й працювати із сервером замість нього.';
+
+  @override
+  String get fdSharedLoginFix =>
+      'Приберіть пароль із застосунку, змініть його на сервері й давайте доступ кожному користувачу окремо.';
+
+  @override
+  String get fdUrlPhone => 'Номер телефону в адресі запиту';
+
+  @override
+  String get fdUrlEmail => 'Пошта в адресі запиту';
+
+  @override
+  String get fdUrlPersonWhy =>
+      'Адреси запитів лишаються в логах серверів і проксі, а номер чи пошту легко підмінити. Перевірте на двох власних акаунтах, що відповість сервер.';
+
+  @override
+  String get fdUrlPersonFix =>
+      'Передавайте це в тілі запиту, а на сервері перевіряйте, хто питає.';
+
+  @override
+  String get fdLookupPhone => 'Пошук людини за номером телефону';
+
+  @override
+  String get fdLookupEmail => 'Пошук людини за поштою';
+
+  @override
+  String get fdLookupWhy =>
+      'Якщо сервер відповідає на будь-який номер чи адресу, чужі дані можна зібрати перебором. Перевірте на двох власних акаунтах.';
+
+  @override
+  String get fdLookupFix => 'Віддавайте лише дані користувача, який увійшов.';
+
+  @override
+  String fdServerError(String what) {
+    return 'Помилка видає внутрішні деталі: $what';
+  }
+
+  @override
+  String get fdServerErrorWhy =>
+      'Видно, як побудовано код і базу даних, а це полегшує атаку.';
+
+  @override
+  String get fdServerErrorFix =>
+      'Відповідайте загальним повідомленням, а деталі лишайте в журналі сервера.';
+
+  @override
+  String get fdInternal => 'Внутрішня адреса у відповіді';
+
+  @override
+  String get fdInternalWhy => 'Видно, як побудовано мережу за сервером.';
+
+  @override
+  String get fdInternalFix => 'Віддавайте лише публічні адреси.';
+
+  @override
+  String fdVersion(String version) {
+    return 'Сервер називає свою версію: $version';
+  }
+
+  @override
+  String get fdVersionWhy => 'Відомі вразливості цієї версії легко знайти.';
+
+  @override
+  String get fdVersionFix => 'Сховайте версію в налаштуваннях сервера.';
+
+  @override
+  String get fdCard => 'Повний номер картки у відповіді';
+
+  @override
+  String get fdCardWhy => 'Хто отримає відповідь, отримає й номер картки.';
+
+  @override
+  String get fdCardFix => 'Надсилайте лише останні чотири цифри.';
+
+  @override
+  String get fdTrackerEmail => 'Email іде в аналітику';
+
+  @override
+  String get fdTrackerPhone => 'Номер телефону йде в аналітику';
+
+  @override
+  String get fdTrackerLocation => 'Геолокація йде в аналітику';
+
+  @override
+  String get fdTrackerWhy =>
+      'Інша компанія отримує особисті дані користувача, часто без його відома.';
+
+  @override
+  String get fdTrackerFix =>
+      'Не надсилайте їх або замініть випадковим ідентифікатором.';
 }

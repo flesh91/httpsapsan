@@ -16,6 +16,13 @@ const _warmHead = ColorFilter.matrix([
   0, 0, 0, 1, 0, //
 ]);
 
+const _draculaHead = ColorFilter.matrix([
+  -0.001, 0.28, 0.693, 0, 0, //
+  0.22, 0.226, 0.526, 0, 0, //
+  0.621, -1.71, 2.037, 0, 0, //
+  0, 0, 0, 1, 0, //
+]);
+
 /// The room the brand gets in a header on a screen [width] wide: what the fullest one, on Traffic,
 /// leaves it. The same in every section, so the brand does not change its size between them.
 double brandRoom(double width) => math.max(width - 2 * NavigationToolbar.kMiddleSpacing - 5 * 48, 128);
@@ -62,7 +69,7 @@ class BrandHead extends StatelessWidget {
       height: height,
       filterQuality: FilterQuality.medium,
     );
-    return look == Look.warm ? ColorFiltered(colorFilter: _warmHead, child: head) : head;
+    return look.ownBrand ? ColorFiltered(colorFilter: look == Look.warm ? _warmHead : _draculaHead, child: head) : head;
   }
 }
 
@@ -99,7 +106,7 @@ class BrandTitle extends StatelessWidget {
                       TextSpan(
                         text: 'Sapsan',
                         style: TextStyle(
-                          color: look == Look.warm ? Theme.of(context).colorScheme.primary : brandBlue,
+                          color: look.ownBrand ? Theme.of(context).colorScheme.primary : brandBlue,
                           fontWeight: FontWeight.w800,
                         ),
                       ),

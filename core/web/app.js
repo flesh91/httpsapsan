@@ -57,6 +57,7 @@
       theme_light: 'Theme: light',
       theme_dark: 'Theme: dark',
       theme_warm: 'Theme: dark, warm',
+      theme_dracula: 'Theme: Dracula',
       appearance: 'Appearance: theme and language',
       themeHead: 'Theme',
       themePhone: 'As on the phone',
@@ -64,6 +65,7 @@
       themeLight: 'Light',
       themeDark: 'Dark',
       themeWarm: 'Dark, warm',
+      themeDracula: 'Dracula',
       langHead: 'Language',
       langAuto: 'Browser language',
       searchPh: 'Filter: method, host, path, status, app…',
@@ -642,6 +644,160 @@
       coAuth: 'Authorization: {a}',
       coNoValue: 'No value for: {v}. Set it in the collection’s variables.',
       coFiles: 'Files are not kept in a Postman collection: choose them again before sending.',
+      navFinds: 'Findings',
+      findingsOff: 'The search for findings is turned off in the settings of the app.',
+      findings: 'Security findings',
+      findingsNone: 'Nothing found',
+      findingsNoneText: 'Leaks and weak spots in the captured requests will show up here.',
+      findingsSaveFalse: 'Save false ones to a file',
+      findingsNoFalse: 'No finding is marked as false yet',
+      findingCheck: 'to check',
+      findingConfirmed: 'Confirmed',
+      findingFalse: 'False',
+      findingsFalse: 'False',
+      findingWhy: 'Why it matters',
+      findingFix: 'How to fix it',
+      findingRequests: 'Requests with this finding',
+      findingRequestHeader: 'Request header',
+      findingResponseHeader: 'Response header',
+      riskHigh: 'High',
+      riskMedium: 'Medium',
+      riskLow: 'Low',
+      findingsHigh: 'High',
+      findingsMedium: 'Medium',
+      findingsLow: 'Low',
+      bodyHint: 'Request body',
+      mockResponseBodyHint: 'Response body',
+      showValue: 'Show the value',
+      hideValue: 'Hide the value',
+      fdSecretSent: 'The app sends a secret {name} key',
+      fdSecretAnswer: 'Secret {name} key in a response',
+      fdSecretWhy: 'Anyone who sees this traffic can take the key and act on behalf of the service: read its data or spend its money.',
+      fdSecretFix: 'Revoke the key, issue a new one and keep it on the server only.',
+      fdTokenElsewhere: 'The {host} token goes to another site',
+      fdTokenElsewhereWhy: 'Whoever receives the token can sign in as the user.',
+      fdTokenElsewhereFix: 'Send the token only to the server that issued it.',
+      fdPasswordUrl: 'Password in the URL',
+      fdPasswordUrlWhy: 'URLs stay in server logs, and the password stays there with them.',
+      fdPasswordUrlFix: 'Send the password in the body of a POST request.',
+      fdTokenUrl: 'Access token in the URL',
+      fdTokenUrlWhy: 'URLs stay in logs and history. Whoever reads them there gets into the account.',
+      fdTokenUrlFix: 'Send the token in the Authorization header.',
+      fdCleartextLogin: 'Sign-in without encryption',
+      fdCleartextLoginWhy: 'Anyone on the same Wi-Fi sees the password or the session and can sign in as the user.',
+      fdCleartext: 'Requests without encryption',
+      fdCleartextWhy: 'Anyone on the same Wi-Fi can read and change them.',
+      fdPersonalClear: 'Personal data without encryption',
+      fdPersonalClearWhy: 'Anyone on the same Wi-Fi can read the user\'s phone, name or date of birth.',
+      fdCleartextFix: 'Move to HTTPS and turn off plain HTTP in the app.',
+      fdJwtUnsigned: 'Token without a signature',
+      fdJwtGuessable: 'Token with a guessable key: {key}',
+      fdJwtForgeWhy: 'Anyone can make such a token for any user and sign in with it.',
+      fdJwtForgeFix: 'Sign tokens with a long random key and refuse those without a signature.',
+      fdJwtLong: { one: 'The token is valid for {n} day', other: 'The token is valid for {n} days' },
+      fdJwtForever: 'The token never expires',
+      fdJwtLongWhy: 'A stolen token goes on working all that time.',
+      fdJwtLongFix: 'Issue tokens for minutes or hours and renew them with a refresh token.',
+      fdPasswordAnswer: 'Password in a response',
+      fdPasswordAnswerWhy: 'A password should never come back from the server, not even as a hash: a hash can be cracked.',
+      fdPasswordAnswerFix: 'Remove this field from the response.',
+      fdClientTrusted: 'The app sets “{field}” itself',
+      fdClientTrustedWhy: 'If the server believes it, anyone can put in their own value. Change it in the request and see what the server does.',
+      fdClientTrustedFix: 'Work the value out on the server and ignore the one that came.',
+      fdObjectId: 'Access by number: {name}',
+      fdObjectIdWhy: 'If the server does not check the owner, another number opens someone else\'s data. Try it with two accounts of your own.',
+      fdObjectIdFix: 'Check on the server that the record belongs to the user.',
+      fdSharedLogin: 'One login for every user: {login}',
+      fdSharedLoginWhy: 'The app signs in as itself. Anyone can take this password out of the app and use the server in its name.',
+      fdSharedLoginFix: 'Remove the password from the app, change it on the server and give access to each user separately.',
+      fdUrlPhone: 'Phone number in the URL',
+      fdUrlEmail: 'Email address in the URL',
+      fdUrlPersonWhy: 'URLs stay in the logs of servers and proxies, and another number or address is easy to put in. Check what the server answers to it, with two accounts of your own.',
+      fdUrlPersonFix: 'Send it in the request body and check on the server who is asking.',
+      fdLookupPhone: 'A person is looked up by phone number',
+      fdLookupEmail: 'A person is looked up by email',
+      fdLookupWhy: 'If the server answers for any number or address, other people\'s data can be collected by trying them. Try it with two accounts of your own.',
+      fdLookupFix: 'Return only the data of the user who is signed in.',
+      fdServerError: 'The error gives away inner details: {what}',
+      fdServerErrorWhy: 'It shows how the code and the database are built, which makes an attack easier.',
+      fdServerErrorFix: 'Answer with a general message and keep the details in the server log.',
+      fdInternal: 'Internal address in a response',
+      fdInternalWhy: 'It shows how the network behind the server is built.',
+      fdInternalFix: 'Give out public addresses only.',
+      fdVersion: 'The server tells its version: {version}',
+      fdVersionWhy: 'Known holes of that version are easy to look up.',
+      fdVersionFix: 'Hide the version in the server settings.',
+      fdCard: 'Full card number in a response',
+      fdCardWhy: 'Whoever gets the response gets the card number.',
+      fdCardFix: 'Send only the last four digits.',
+      fdTrackerEmail: 'E-mail address goes to analytics',
+      fdTrackerPhone: 'Phone number goes to analytics',
+      fdTrackerLocation: 'Location goes to analytics',
+      fdTrackerWhy: 'Another company gets the user\'s personal data, often without them knowing.',
+      fdTrackerFix: 'Leave it out or send a random identifier instead.',
+      secRulesTitle: 'Security rules',
+      secRulesNone: 'No rules yet',
+      rulesBuiltin: 'Built-in rules',
+      rulesBuiltinNote: 'What the analyzer runs by. They cannot be edited, but any can be turned off or taken as the start of your own.',
+      ruleNotReported: 'Low level: off until you turn it on.',
+      rulesSearchHint: 'Name, id, pattern or field',
+      ruleDeleted: 'Rule deleted',
+      copyIt: 'Copy',
+      ruleMakeOwn: 'Make my own from it',
+      rulesNoneText: 'Add a rule, or import a shared set, to check the traffic for your own patterns.',
+      ruleAdd: 'Add rule',
+      ruleTitleLabel: 'Finding title',
+      ruleLevel: 'Level',
+      rulePatternKind: 'Match',
+      ruleContains: 'Contains',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Ignore case',
+      ruleWhere: 'Where to look',
+      ruleWhereHint: 'Leave empty to search everywhere.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Request headers',
+      ruleWhereReqBody: 'Request body',
+      ruleWhereRespHeader: 'Response headers',
+      ruleWhereRespBody: 'Response body',
+      ruleHost: 'Host (optional)',
+      ruleMethod: 'Method (optional)',
+      ruleWhyLabel: 'Why it matters (optional)',
+      ruleFixLabel: 'How to fix (optional)',
+      ruleDelete: 'Delete',
+      ruleNeedsPattern: 'A rule needs a title and a pattern',
+      rulesMine: 'My rules',
+      rulesOnN: 'On ({n})',
+      rulesOffN: 'Off ({n})',
+      rulesCount: '{on} of {n} on',
+      rulesShown: '{n} of {all}',
+      rulesMoreN: 'Show more ({n})',
+      rulesSort: 'Sort',
+      rulesSortId: 'By number',
+      rulesSortName: 'By name',
+      rulesSortLevel: 'High level first',
+      ruleBasedOn: 'Based on {id}',
+      ruleBasedOnText: 'The check is the same as in the built-in rule, conditions included. The title, level, host, method and the lists below are yours.',
+      ruleWordsHint: 'Separated by commas. Empty: as in the built-in rule.',
+      ruleNeedsTitle: 'A rule needs a title',
+      ruleBuiltinOn: '{id} is still on and will find the same',
+      ruleTurnOff: 'Turn off',
+      rulesImport: 'Import',
+      rulesExport: 'Export',
+      rulesBadFile: 'That file is not a rules list',
+      rulesNoNew: 'No new rules',
+      rulesImported: { one: '{n} rule added', other: '{n} rules added' },
+      allHostsN: 'All ({n})',
+      noMatches: 'No matches',
+      regexGroupUnclosed: 'The bracket ( is not closed',
+      regexGroupUnopened: 'An extra bracket )',
+      regexClassUnclosed: 'The bracket [ is not closed',
+      regexNothingToRepeat: 'Nothing before it to repeat',
+      regexLookAround: '(?=…), (?!…) and (?<=…) are not supported',
+      regexBackReference: 'References to groups, as \\1, are not supported',
+      regexEscape: 'Unknown sequence after \\',
+      regexTooBig: 'The pattern is too big',
+      regexBad: 'A mistake in the regex: {reason}',
+      regexAt: '{what}, character {n}',
     },
     uk: {
       loginTitle: 'Десктоп-режим',
@@ -684,6 +840,7 @@
       theme_light: 'Тема: світла',
       theme_dark: 'Тема: темна',
       theme_warm: 'Тема: темна тепла',
+      theme_dracula: 'Тема: Дракула',
       appearance: 'Вигляд: тема і мова',
       themeHead: 'Тема',
       themePhone: 'Як у телефоні',
@@ -691,6 +848,7 @@
       themeLight: 'Світла',
       themeDark: 'Темна',
       themeWarm: 'Темна тепла',
+      themeDracula: 'Дракула',
       langHead: 'Мова',
       langAuto: 'Як у браузері',
       searchPh: 'Фільтр: метод, хост, шлях, статус, застосунок…',
@@ -1269,6 +1427,160 @@
       coAuth: 'Авторизація: {a}',
       coNoValue: 'Немає значення для: {v}. Задайте його у змінних колекції.',
       coFiles: 'Файли в колекції Postman не зберігаються: виберіть їх знову перед надсиланням.',
+      navFinds: 'Знахідки',
+      findingsOff: 'Пошук знахідок вимкнено в налаштуваннях застосунку.',
+      findings: 'Знахідки безпеки',
+      findingsNone: 'Нічого не знайдено',
+      findingsNoneText: 'Тут з\'являться витоки й слабкі місця з перехоплених запитів.',
+      findingsSaveFalse: 'Зберегти хибні у файл',
+      findingsNoFalse: 'Хибних знахідок ще немає',
+      findingCheck: 'перевірити',
+      findingConfirmed: 'Підтверджено',
+      findingFalse: 'Хибна',
+      findingsFalse: 'Хибні',
+      findingWhy: 'Чим це загрожує',
+      findingFix: 'Як виправити',
+      findingRequests: 'Запити з цією знахідкою',
+      findingRequestHeader: 'Заголовок запиту',
+      findingResponseHeader: 'Заголовок відповіді',
+      riskHigh: 'Високий',
+      riskMedium: 'Середній',
+      riskLow: 'Низький',
+      findingsHigh: 'Високі',
+      findingsMedium: 'Середні',
+      findingsLow: 'Низькі',
+      bodyHint: 'Тіло запиту',
+      mockResponseBodyHint: 'Тіло відповіді',
+      showValue: 'Показати значення',
+      hideValue: 'Сховати значення',
+      fdSecretSent: 'Застосунок надсилає секретний ключ {name}',
+      fdSecretAnswer: 'Секретний ключ {name} у відповіді',
+      fdSecretWhy: 'Хто побачить цей трафік, зможе взяти ключ і діяти від імені сервісу: читати його дані чи витрачати його гроші.',
+      fdSecretFix: 'Відкличте ключ, випустіть новий і тримайте його лише на сервері.',
+      fdTokenElsewhere: 'Токен {host} іде на інший сайт',
+      fdTokenElsewhereWhy: 'Хто отримає токен, зможе увійти як користувач.',
+      fdTokenElsewhereFix: 'Надсилайте токен лише серверу, який його видав.',
+      fdPasswordUrl: 'Пароль в адресі',
+      fdPasswordUrlWhy: 'Адреси лишаються в журналах сервера, а разом з ними й пароль.',
+      fdPasswordUrlFix: 'Надсилайте пароль у тілі запиту POST.',
+      fdTokenUrl: 'Токен доступу в адресі',
+      fdTokenUrlWhy: 'Адреси лишаються в журналах та історії. Хто прочитає їх там, потрапить в акаунт.',
+      fdTokenUrlFix: 'Надсилайте токен у заголовку Authorization.',
+      fdCleartextLogin: 'Вхід без шифрування',
+      fdCleartextLoginWhy: 'Будь-хто в тій самій мережі Wi-Fi бачить пароль чи сесію і може увійти як користувач.',
+      fdCleartext: 'Запити без шифрування',
+      fdCleartextWhy: 'Будь-хто в тій самій мережі Wi-Fi може їх читати й змінювати.',
+      fdPersonalClear: 'Особисті дані без шифрування',
+      fdPersonalClearWhy: 'Будь-хто в тій самій мережі Wi-Fi може прочитати телефон, ім\'я чи дату народження користувача.',
+      fdCleartextFix: 'Перейдіть на HTTPS і вимкніть звичайний HTTP у застосунку.',
+      fdJwtUnsigned: 'Токен без підпису',
+      fdJwtGuessable: 'Токен із ключем, який легко вгадати: {key}',
+      fdJwtForgeWhy: 'Будь-хто може зробити такий токен для будь-якого користувача й увійти з ним.',
+      fdJwtForgeFix: 'Підписуйте токени довгим випадковим ключем і не приймайте токени без підпису.',
+      fdJwtLong: { one: 'Токен діє {n} день', few: 'Токен діє {n} дні', many: 'Токен діє {n} днів', other: 'Токен діє {n} дня' },
+      fdJwtForever: 'Токен діє безстроково',
+      fdJwtLongWhy: 'Вкрадений токен працюватиме весь цей час.',
+      fdJwtLongFix: 'Видавайте токени на хвилини чи години й оновлюйте їх через refresh token.',
+      fdPasswordAnswer: 'Пароль у відповіді',
+      fdPasswordAnswerWhy: 'Сервер не має повертати пароль, навіть як хеш: хеш можна підібрати.',
+      fdPasswordAnswerFix: 'Приберіть це поле з відповіді.',
+      fdClientTrusted: 'Застосунок сам задає «{field}»',
+      fdClientTrustedWhy: 'Якщо сервер цьому вірить, будь-хто підставить своє значення. Змініть його в запиті й подивіться, що зробить сервер.',
+      fdClientTrustedFix: 'Рахуйте значення на сервері й не зважайте на те, що прийшло.',
+      fdObjectId: 'Доступ за номером: {name}',
+      fdObjectIdWhy: 'Якщо сервер не перевіряє власника, інший номер відкриє чужі дані. Перевірте на двох власних акаунтах.',
+      fdObjectIdFix: 'Перевіряйте на сервері, що запис належить користувачу.',
+      fdSharedLogin: 'Один логін на всіх: {login}',
+      fdSharedLoginWhy: 'Застосунок входить від свого імені. Будь-хто може дістати цей пароль із застосунку й працювати із сервером замість нього.',
+      fdSharedLoginFix: 'Приберіть пароль із застосунку, змініть його на сервері й давайте доступ кожному користувачу окремо.',
+      fdUrlPhone: 'Номер телефону в адресі запиту',
+      fdUrlEmail: 'Пошта в адресі запиту',
+      fdUrlPersonWhy: 'Адреси запитів лишаються в логах серверів і проксі, а номер чи пошту легко підмінити. Перевірте на двох власних акаунтах, що відповість сервер.',
+      fdUrlPersonFix: 'Передавайте це в тілі запиту, а на сервері перевіряйте, хто питає.',
+      fdLookupPhone: 'Пошук людини за номером телефону',
+      fdLookupEmail: 'Пошук людини за поштою',
+      fdLookupWhy: 'Якщо сервер відповідає на будь-який номер чи адресу, чужі дані можна зібрати перебором. Перевірте на двох власних акаунтах.',
+      fdLookupFix: 'Віддавайте лише дані користувача, який увійшов.',
+      fdServerError: 'Помилка видає внутрішні деталі: {what}',
+      fdServerErrorWhy: 'Видно, як побудовано код і базу даних, а це полегшує атаку.',
+      fdServerErrorFix: 'Відповідайте загальним повідомленням, а деталі лишайте в журналі сервера.',
+      fdInternal: 'Внутрішня адреса у відповіді',
+      fdInternalWhy: 'Видно, як побудовано мережу за сервером.',
+      fdInternalFix: 'Віддавайте лише публічні адреси.',
+      fdVersion: 'Сервер називає свою версію: {version}',
+      fdVersionWhy: 'Відомі вразливості цієї версії легко знайти.',
+      fdVersionFix: 'Сховайте версію в налаштуваннях сервера.',
+      fdCard: 'Повний номер картки у відповіді',
+      fdCardWhy: 'Хто отримає відповідь, отримає й номер картки.',
+      fdCardFix: 'Надсилайте лише останні чотири цифри.',
+      fdTrackerEmail: 'Email іде в аналітику',
+      fdTrackerPhone: 'Номер телефону йде в аналітику',
+      fdTrackerLocation: 'Геолокація йде в аналітику',
+      fdTrackerWhy: 'Інша компанія отримує особисті дані користувача, часто без його відома.',
+      fdTrackerFix: 'Не надсилайте їх або замініть випадковим ідентифікатором.',
+      secRulesTitle: 'Правила безпеки',
+      secRulesNone: 'Правил ще немає',
+      rulesBuiltin: 'Вбудовані правила',
+      rulesBuiltinNote: 'За цими правилами працює аналізатор. Змінити їх не можна, але будь-яке можна вимкнути або зробити на його основі своє.',
+      ruleNotReported: 'Низький рівень: вимкнено, доки ви не ввімкнете.',
+      rulesSearchHint: 'Назва, id, шаблон або поле',
+      ruleDeleted: 'Правило видалено',
+      copyIt: 'Копіювати',
+      ruleMakeOwn: 'Зробити своє на його основі',
+      rulesNoneText: 'Додайте правило або імпортуйте чужий набір, щоб перевіряти трафік за власними шаблонами.',
+      ruleAdd: 'Додати правило',
+      ruleTitleLabel: 'Назва знахідки',
+      ruleLevel: 'Рівень',
+      rulePatternKind: 'Збіг',
+      ruleContains: 'Містить',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Ігнорувати регістр',
+      ruleWhere: 'Де шукати',
+      ruleWhereHint: 'Залиште порожнім, щоб шукати скрізь.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Заголовки запиту',
+      ruleWhereReqBody: 'Тіло запиту',
+      ruleWhereRespHeader: 'Заголовки відповіді',
+      ruleWhereRespBody: 'Тіло відповіді',
+      ruleHost: 'Хост (необов\'язково)',
+      ruleMethod: 'Метод (необов\'язково)',
+      ruleWhyLabel: 'Чому це важливо (необов\'язково)',
+      ruleFixLabel: 'Як виправити (необов\'язково)',
+      ruleDelete: 'Видалити',
+      ruleNeedsPattern: 'Правилу потрібні назва й шаблон',
+      rulesMine: 'Мої правила',
+      rulesOnN: 'Увімкнені ({n})',
+      rulesOffN: 'Вимкнені ({n})',
+      rulesCount: 'увімкнено {on} з {n}',
+      rulesShown: '{n} з {all}',
+      rulesMoreN: 'Показати ще ({n})',
+      rulesSort: 'Сортування',
+      rulesSortId: 'За номером',
+      rulesSortName: 'За назвою',
+      rulesSortLevel: 'Спершу високий рівень',
+      ruleBasedOn: 'На основі {id}',
+      ruleBasedOnText: 'Перевірка та сама, що й у вбудованому правилі, разом з умовами. Назва, рівень, хост, метод і списки нижче ваші.',
+      ruleWordsHint: 'Через кому. Порожньо: як у вбудованому правилі.',
+      ruleNeedsTitle: 'Правилу потрібна назва',
+      ruleBuiltinOn: '{id} теж увімкнене й знайде те саме',
+      ruleTurnOff: 'Вимкнути',
+      rulesImport: 'Імпорт',
+      rulesExport: 'Експорт',
+      rulesBadFile: 'Це не список правил',
+      rulesNoNew: 'Нових правил немає',
+      rulesImported: { one: 'Додано {n} правило', few: 'Додано {n} правила', many: 'Додано {n} правил', other: 'Додано {n} правила' },
+      allHostsN: 'Усі ({n})',
+      noMatches: 'Збігів немає',
+      regexGroupUnclosed: 'Дужка ( не закрита',
+      regexGroupUnopened: 'Зайва дужка )',
+      regexClassUnclosed: 'Дужка [ не закрита',
+      regexNothingToRepeat: 'Перед знаком повтору нічого немає',
+      regexLookAround: '(?=…), (?!…) і (?<=…) не підтримуються',
+      regexBackReference: 'Посилання на групи, як-от \\1, не підтримуються',
+      regexEscape: 'Невідома послідовність після \\',
+      regexTooBig: 'Шаблон завеликий',
+      regexBad: 'Помилка в regex: {reason}',
+      regexAt: '{what}, символ {n}',
     },
     es: {
       loginTitle: 'Modo escritorio',
@@ -1311,6 +1623,7 @@
       theme_light: 'Tema: claro',
       theme_dark: 'Tema: oscuro',
       theme_warm: 'Tema: oscuro cálido',
+      theme_dracula: 'Tema: Dracula',
       appearance: 'Apariencia: tema e idioma',
       themeHead: 'Tema',
       themePhone: 'Como en el teléfono',
@@ -1318,6 +1631,7 @@
       themeLight: 'Claro',
       themeDark: 'Oscuro',
       themeWarm: 'Oscuro cálido',
+      themeDracula: 'Dracula',
       langHead: 'Idioma',
       langAuto: 'Idioma del navegador',
       searchPh: 'Filtrar: método, host, ruta, estado, app…',
@@ -1894,6 +2208,160 @@
       coAuth: 'Autorización: {a}',
       coNoValue: 'Sin valor para: {v}. Defínelo en las variables de la colección.',
       coFiles: 'Los archivos no se guardan en una colección de Postman: elígelos de nuevo antes de enviar.',
+      navFinds: 'Hallazgos',
+      findingsOff: 'La búsqueda de hallazgos está desactivada en los ajustes de la app.',
+      findings: 'Hallazgos de seguridad',
+      findingsNone: 'No se encontró nada',
+      findingsNoneText: 'Aquí aparecerán las fugas y los puntos débiles de las solicitudes capturadas.',
+      findingsSaveFalse: 'Guardar los falsos en un archivo',
+      findingsNoFalse: 'Aún no hay hallazgos marcados como falsos',
+      findingCheck: 'comprobar',
+      findingConfirmed: 'Confirmado',
+      findingFalse: 'Falso',
+      findingsFalse: 'Falsos',
+      findingWhy: 'Por qué importa',
+      findingFix: 'Cómo corregirlo',
+      findingRequests: 'Solicitudes con este hallazgo',
+      findingRequestHeader: 'Encabezado de la solicitud',
+      findingResponseHeader: 'Encabezado de la respuesta',
+      riskHigh: 'Alto',
+      riskMedium: 'Medio',
+      riskLow: 'Bajo',
+      findingsHigh: 'Altos',
+      findingsMedium: 'Medios',
+      findingsLow: 'Bajos',
+      bodyHint: 'Cuerpo de la solicitud',
+      mockResponseBodyHint: 'Cuerpo de la respuesta',
+      showValue: 'Mostrar el valor',
+      hideValue: 'Ocultar el valor',
+      fdSecretSent: 'La app envía una clave secreta de {name}',
+      fdSecretAnswer: 'Clave secreta de {name} en una respuesta',
+      fdSecretWhy: 'Quien vea este tráfico puede tomar la clave y actuar en nombre del servicio: leer sus datos o gastar su dinero.',
+      fdSecretFix: 'Revoca la clave, emite una nueva y guárdala solo en el servidor.',
+      fdTokenElsewhere: 'El token de {host} va a otro sitio',
+      fdTokenElsewhereWhy: 'Quien reciba el token puede entrar como el usuario.',
+      fdTokenElsewhereFix: 'Envía el token solo al servidor que lo emitió.',
+      fdPasswordUrl: 'Contraseña en la URL',
+      fdPasswordUrlWhy: 'Las URL quedan en los registros del servidor, y la contraseña con ellas.',
+      fdPasswordUrlFix: 'Envía la contraseña en el cuerpo de una solicitud POST.',
+      fdTokenUrl: 'Token de acceso en la URL',
+      fdTokenUrlWhy: 'Las URL quedan en registros e historiales. Quien las lea allí entra en la cuenta.',
+      fdTokenUrlFix: 'Envía el token en el encabezado Authorization.',
+      fdCleartextLogin: 'Inicio de sesión sin cifrar',
+      fdCleartextLoginWhy: 'Cualquiera en la misma red Wi-Fi ve la contraseña o la sesión y puede entrar como el usuario.',
+      fdCleartext: 'Solicitudes sin cifrar',
+      fdCleartextWhy: 'Cualquiera en la misma red Wi-Fi puede leerlas y cambiarlas.',
+      fdPersonalClear: 'Datos personales sin cifrar',
+      fdPersonalClearWhy: 'Cualquiera en la misma red Wi-Fi puede leer el teléfono, el nombre o la fecha de nacimiento del usuario.',
+      fdCleartextFix: 'Pasa a HTTPS y desactiva HTTP sin cifrar en la app.',
+      fdJwtUnsigned: 'Token sin firma',
+      fdJwtGuessable: 'Token con una clave fácil de adivinar: {key}',
+      fdJwtForgeWhy: 'Cualquiera puede crear un token así para cualquier usuario y entrar con él.',
+      fdJwtForgeFix: 'Firma los tokens con una clave larga y aleatoria y rechaza los que no tengan firma.',
+      fdJwtLong: { one: 'El token es válido {n} día', other: 'El token es válido {n} días' },
+      fdJwtForever: 'El token nunca caduca',
+      fdJwtLongWhy: 'Un token robado seguirá funcionando todo ese tiempo.',
+      fdJwtLongFix: 'Emite tokens de minutos u horas y renuévalos con un refresh token.',
+      fdPasswordAnswer: 'Contraseña en una respuesta',
+      fdPasswordAnswerWhy: 'El servidor nunca debería devolver una contraseña, ni siquiera como hash: un hash se puede descifrar.',
+      fdPasswordAnswerFix: 'Quita este campo de la respuesta.',
+      fdClientTrusted: 'La app decide «{field}» por sí misma',
+      fdClientTrustedWhy: 'Si el servidor se lo cree, cualquiera puede poner su propio valor. Cámbialo en la solicitud y mira qué hace el servidor.',
+      fdClientTrustedFix: 'Calcula el valor en el servidor e ignora el que llega.',
+      fdObjectId: 'Acceso por número: {name}',
+      fdObjectIdWhy: 'Si el servidor no comprueba el dueño, otro número abre datos ajenos. Pruébalo con dos cuentas tuyas.',
+      fdObjectIdFix: 'Comprueba en el servidor que el registro es del usuario.',
+      fdSharedLogin: 'Un mismo usuario para todos: {login}',
+      fdSharedLoginWhy: 'La app inicia sesión con su propia cuenta. Cualquiera puede sacar esta contraseña de la app y usar el servidor en su nombre.',
+      fdSharedLoginFix: 'Quita la contraseña de la app, cámbiala en el servidor y da acceso a cada usuario por separado.',
+      fdUrlPhone: 'Número de teléfono en la URL',
+      fdUrlEmail: 'Correo en la URL',
+      fdUrlPersonWhy: 'Las URL quedan en los registros de servidores y proxies, y es fácil poner otro número o correo. Comprueba con dos cuentas tuyas qué responde el servidor.',
+      fdUrlPersonFix: 'Envíalo en el cuerpo de la petición y comprueba en el servidor quién pregunta.',
+      fdLookupPhone: 'Se busca a una persona por teléfono',
+      fdLookupEmail: 'Se busca a una persona por correo',
+      fdLookupWhy: 'Si el servidor responde a cualquier número o correo, se pueden reunir datos ajenos probando. Pruébalo con dos cuentas tuyas.',
+      fdLookupFix: 'Devuelve solo los datos del usuario que inició sesión.',
+      fdServerError: 'El error revela detalles internos: {what}',
+      fdServerErrorWhy: 'Muestra cómo están hechos el código y la base de datos, y eso facilita un ataque.',
+      fdServerErrorFix: 'Responde con un mensaje general y deja los detalles en el registro del servidor.',
+      fdInternal: 'Dirección interna en una respuesta',
+      fdInternalWhy: 'Muestra cómo está hecha la red detrás del servidor.',
+      fdInternalFix: 'Entrega solo direcciones públicas.',
+      fdVersion: 'El servidor dice su versión: {version}',
+      fdVersionWhy: 'Los fallos conocidos de esa versión son fáciles de encontrar.',
+      fdVersionFix: 'Oculta la versión en la configuración del servidor.',
+      fdCard: 'Número de tarjeta completo en una respuesta',
+      fdCardWhy: 'Quien reciba la respuesta recibe el número de la tarjeta.',
+      fdCardFix: 'Envía solo los últimos cuatro dígitos.',
+      fdTrackerEmail: 'El correo electrónico va a analítica',
+      fdTrackerPhone: 'El número de teléfono va a analítica',
+      fdTrackerLocation: 'La ubicación va a analítica',
+      fdTrackerWhy: 'Otra empresa recibe datos personales del usuario, a menudo sin que lo sepa.',
+      fdTrackerFix: 'No los envíes o usa un identificador aleatorio en su lugar.',
+      secRulesTitle: 'Reglas de seguridad',
+      secRulesNone: 'Aún no hay reglas',
+      rulesBuiltin: 'Reglas integradas',
+      rulesBuiltinNote: 'Con estas reglas trabaja el analizador. No se pueden editar, pero puedes desactivarlas o crear la tuya a partir de cualquiera.',
+      ruleNotReported: 'Nivel bajo: desactivada hasta que la actives.',
+      rulesSearchHint: 'Nombre, id, patrón o campo',
+      ruleDeleted: 'Regla eliminada',
+      copyIt: 'Copiar',
+      ruleMakeOwn: 'Crear la mía a partir de ella',
+      rulesNoneText: 'Añade una regla o importa un conjunto compartido para revisar el tráfico con tus patrones.',
+      ruleAdd: 'Añadir regla',
+      ruleTitleLabel: 'Título del hallazgo',
+      ruleLevel: 'Nivel',
+      rulePatternKind: 'Coincidencia',
+      ruleContains: 'Contiene',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Ignorar mayúsculas',
+      ruleWhere: 'Dónde buscar',
+      ruleWhereHint: 'Déjalo vacío para buscar en todo.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Cabeceras de petición',
+      ruleWhereReqBody: 'Cuerpo de petición',
+      ruleWhereRespHeader: 'Cabeceras de respuesta',
+      ruleWhereRespBody: 'Cuerpo de respuesta',
+      ruleHost: 'Host (opcional)',
+      ruleMethod: 'Método (opcional)',
+      ruleWhyLabel: 'Por qué importa (opcional)',
+      ruleFixLabel: 'Cómo solucionarlo (opcional)',
+      ruleDelete: 'Eliminar',
+      ruleNeedsPattern: 'Una regla necesita título y patrón',
+      rulesMine: 'Mis reglas',
+      rulesOnN: 'Activas ({n})',
+      rulesOffN: 'Inactivas ({n})',
+      rulesCount: '{on} de {n} activas',
+      rulesShown: '{n} de {all}',
+      rulesMoreN: 'Mostrar más ({n})',
+      rulesSort: 'Ordenar',
+      rulesSortId: 'Por número',
+      rulesSortName: 'Por nombre',
+      rulesSortLevel: 'Primero nivel alto',
+      ruleBasedOn: 'Basada en {id}',
+      ruleBasedOnText: 'La comprobación es la misma que en la regla integrada, con sus condiciones. El título, el nivel, el host, el método y las listas de abajo son tuyos.',
+      ruleWordsHint: 'Separadas por comas. Vacío: como en la regla integrada.',
+      ruleNeedsTitle: 'Una regla necesita título',
+      ruleBuiltinOn: '{id} sigue activa y encontrará lo mismo',
+      ruleTurnOff: 'Desactivar',
+      rulesImport: 'Importar',
+      rulesExport: 'Exportar',
+      rulesBadFile: 'Ese archivo no es una lista de reglas',
+      rulesNoNew: 'Sin reglas nuevas',
+      rulesImported: { one: '{n} regla añadida', other: '{n} reglas añadidas' },
+      allHostsN: 'Todos ({n})',
+      noMatches: 'Sin coincidencias',
+      regexGroupUnclosed: 'El paréntesis ( no está cerrado',
+      regexGroupUnopened: 'Sobra un paréntesis )',
+      regexClassUnclosed: 'El corchete [ no está cerrado',
+      regexNothingToRepeat: 'No hay nada antes que repetir',
+      regexLookAround: '(?=…), (?!…) y (?<=…) no se admiten',
+      regexBackReference: 'Las referencias a grupos, como \\1, no se admiten',
+      regexEscape: 'Secuencia desconocida después de \\',
+      regexTooBig: 'El patrón es demasiado grande',
+      regexBad: 'Error en la regex: {reason}',
+      regexAt: '{what}, carácter {n}',
     },
     'pt-BR': {
       loginTitle: 'Modo desktop',
@@ -1936,6 +2404,7 @@
       theme_light: 'Tema: claro',
       theme_dark: 'Tema: escuro',
       theme_warm: 'Tema: escuro quente',
+      theme_dracula: 'Tema: Dracula',
       appearance: 'Aparência: tema e idioma',
       themeHead: 'Tema',
       themePhone: 'Como no celular',
@@ -1943,6 +2412,7 @@
       themeLight: 'Claro',
       themeDark: 'Escuro',
       themeWarm: 'Escuro quente',
+      themeDracula: 'Dracula',
       langHead: 'Idioma',
       langAuto: 'Idioma do navegador',
       searchPh: 'Filtro: método, host, caminho, status, app…',
@@ -2519,6 +2989,160 @@
       coAuth: 'Autorização: {a}',
       coNoValue: 'Sem valor para: {v}. Defina nas variáveis da coleção.',
       coFiles: 'Arquivos não ficam em uma coleção do Postman: escolha-os de novo antes de enviar.',
+      navFinds: 'Falhas',
+      findingsOff: 'A busca de falhas está desativada nas configurações do app.',
+      findings: 'Falhas de segurança',
+      findingsNone: 'Nada encontrado',
+      findingsNoneText: 'Os vazamentos e pontos fracos das requisições capturadas aparecerão aqui.',
+      findingsSaveFalse: 'Salvar as falsas em um arquivo',
+      findingsNoFalse: 'Nenhuma falha marcada como falsa ainda',
+      findingCheck: 'verificar',
+      findingConfirmed: 'Confirmada',
+      findingFalse: 'Falsa',
+      findingsFalse: 'Falsas',
+      findingWhy: 'Por que isso importa',
+      findingFix: 'Como corrigir',
+      findingRequests: 'Requisições com esta falha',
+      findingRequestHeader: 'Cabeçalho da requisição',
+      findingResponseHeader: 'Cabeçalho da resposta',
+      riskHigh: 'Alto',
+      riskMedium: 'Médio',
+      riskLow: 'Baixo',
+      findingsHigh: 'Altas',
+      findingsMedium: 'Médias',
+      findingsLow: 'Baixas',
+      bodyHint: 'Corpo da requisição',
+      mockResponseBodyHint: 'Corpo da resposta',
+      showValue: 'Mostrar o valor',
+      hideValue: 'Ocultar o valor',
+      fdSecretSent: 'O app envia uma chave secreta: {name}',
+      fdSecretAnswer: 'Chave secreta em uma resposta: {name}',
+      fdSecretWhy: 'Quem vê este tráfego pode pegar a chave e agir em nome do serviço: ler os dados ou gastar o dinheiro dele.',
+      fdSecretFix: 'Revogue a chave, emita uma nova e guarde-a só no servidor.',
+      fdTokenElsewhere: 'O token de {host} vai para outro site',
+      fdTokenElsewhereWhy: 'Quem recebe o token pode entrar como o usuário.',
+      fdTokenElsewhereFix: 'Envie o token só ao servidor que o emitiu.',
+      fdPasswordUrl: 'Senha na URL',
+      fdPasswordUrlWhy: 'As URLs ficam nos registros do servidor, e a senha fica com elas.',
+      fdPasswordUrlFix: 'Envie a senha no corpo de uma requisição POST.',
+      fdTokenUrl: 'Token de acesso na URL',
+      fdTokenUrlWhy: 'As URLs ficam em registros e históricos. Quem as lê ali entra na conta.',
+      fdTokenUrlFix: 'Envie o token no cabeçalho Authorization.',
+      fdCleartextLogin: 'Login sem criptografia',
+      fdCleartextLoginWhy: 'Qualquer pessoa no mesmo Wi-Fi vê a senha ou a sessão e pode entrar como o usuário.',
+      fdCleartext: 'Requisições sem criptografia',
+      fdCleartextWhy: 'Qualquer pessoa no mesmo Wi-Fi pode lê-las e alterá-las.',
+      fdPersonalClear: 'Dados pessoais sem criptografia',
+      fdPersonalClearWhy: 'Qualquer pessoa no mesmo Wi-Fi pode ler o telefone, o nome ou a data de nascimento do usuário.',
+      fdCleartextFix: 'Mude para HTTPS e desative o HTTP simples no app.',
+      fdJwtUnsigned: 'Token sem assinatura',
+      fdJwtGuessable: 'Token com chave fácil de adivinhar: {key}',
+      fdJwtForgeWhy: 'Qualquer pessoa pode criar um token assim para qualquer usuário e entrar com ele.',
+      fdJwtForgeFix: 'Assine os tokens com uma chave longa e aleatória e recuse os que não têm assinatura.',
+      fdJwtLong: { one: 'O token vale por {n} dia', other: 'O token vale por {n} dias' },
+      fdJwtForever: 'O token nunca expira',
+      fdJwtLongWhy: 'Um token roubado continua funcionando durante todo esse tempo.',
+      fdJwtLongFix: 'Emita tokens de minutos ou horas e renove-os com um refresh token.',
+      fdPasswordAnswer: 'Senha em uma resposta',
+      fdPasswordAnswerWhy: 'O servidor nunca deve devolver uma senha, nem como hash: um hash pode ser quebrado.',
+      fdPasswordAnswerFix: 'Remova este campo da resposta.',
+      fdClientTrusted: 'O app define “{field}” sozinho',
+      fdClientTrustedWhy: 'Se o servidor acreditar, qualquer pessoa pode colocar o próprio valor. Mude-o na requisição e veja o que o servidor faz.',
+      fdClientTrustedFix: 'Calcule o valor no servidor e ignore o que chegou.',
+      fdObjectId: 'Acesso por número: {name}',
+      fdObjectIdWhy: 'Se o servidor não verificar o dono, outro número abre os dados de outra pessoa. Teste com duas contas suas.',
+      fdObjectIdFix: 'Verifique no servidor se o registro pertence ao usuário.',
+      fdSharedLogin: 'Um só login para todos: {login}',
+      fdSharedLoginWhy: 'O app entra com a própria conta. Qualquer pessoa pode tirar essa senha do app e usar o servidor em nome dele.',
+      fdSharedLoginFix: 'Remova a senha do app, troque-a no servidor e dê acesso separado a cada usuário.',
+      fdUrlPhone: 'Número de telefone na URL',
+      fdUrlEmail: 'E-mail na URL',
+      fdUrlPersonWhy: 'As URLs ficam nos logs de servidores e proxies, e é fácil colocar outro número ou endereço. Verifique com duas contas suas o que o servidor responde.',
+      fdUrlPersonFix: 'Envie no corpo da requisição e verifique no servidor quem está pedindo.',
+      fdLookupPhone: 'Busca de pessoa por telefone',
+      fdLookupEmail: 'Busca de pessoa por e-mail',
+      fdLookupWhy: 'Se o servidor responde a qualquer número ou endereço, dá para coletar dados de outras pessoas por tentativa. Teste com duas contas suas.',
+      fdLookupFix: 'Devolva só os dados do usuário que entrou.',
+      fdServerError: 'O erro revela detalhes internos: {what}',
+      fdServerErrorWhy: 'Mostra como o código e o banco de dados são feitos, o que facilita um ataque.',
+      fdServerErrorFix: 'Responda com uma mensagem geral e deixe os detalhes no registro do servidor.',
+      fdInternal: 'Endereço interno em uma resposta',
+      fdInternalWhy: 'Mostra como é feita a rede por trás do servidor.',
+      fdInternalFix: 'Forneça só endereços públicos.',
+      fdVersion: 'O servidor informa a versão: {version}',
+      fdVersionWhy: 'As falhas conhecidas dessa versão são fáceis de achar.',
+      fdVersionFix: 'Oculte a versão nas configurações do servidor.',
+      fdCard: 'Número completo do cartão em uma resposta',
+      fdCardWhy: 'Quem recebe a resposta recebe o número do cartão.',
+      fdCardFix: 'Envie só os quatro últimos dígitos.',
+      fdTrackerEmail: 'O e-mail vai para a análise de dados',
+      fdTrackerPhone: 'O número de telefone vai para a análise de dados',
+      fdTrackerLocation: 'A localização vai para a análise de dados',
+      fdTrackerWhy: 'Outra empresa recebe dados pessoais do usuário, muitas vezes sem ele saber.',
+      fdTrackerFix: 'Não envie ou use um identificador aleatório no lugar.',
+      secRulesTitle: 'Regras de segurança',
+      secRulesNone: 'Ainda sem regras',
+      rulesBuiltin: 'Regras integradas',
+      rulesBuiltinNote: 'O analisador funciona com estas regras. Não podem ser editadas, mas qualquer uma pode ser desativada ou servir de base para a sua.',
+      ruleNotReported: 'Nível baixo: desativada até você ativar.',
+      rulesSearchHint: 'Nome, id, padrão ou campo',
+      ruleDeleted: 'Regra excluída',
+      copyIt: 'Copiar',
+      ruleMakeOwn: 'Criar a minha a partir dela',
+      rulesNoneText: 'Adicione uma regra ou importe um conjunto compartilhado para verificar o tráfego com seus padrões.',
+      ruleAdd: 'Adicionar regra',
+      ruleTitleLabel: 'Título do achado',
+      ruleLevel: 'Nível',
+      rulePatternKind: 'Correspondência',
+      ruleContains: 'Contém',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Ignorar maiúsculas',
+      ruleWhere: 'Onde procurar',
+      ruleWhereHint: 'Deixe vazio para procurar em tudo.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Cabeçalhos da requisição',
+      ruleWhereReqBody: 'Corpo da requisição',
+      ruleWhereRespHeader: 'Cabeçalhos da resposta',
+      ruleWhereRespBody: 'Corpo da resposta',
+      ruleHost: 'Host (opcional)',
+      ruleMethod: 'Método (opcional)',
+      ruleWhyLabel: 'Por que importa (opcional)',
+      ruleFixLabel: 'Como corrigir (opcional)',
+      ruleDelete: 'Excluir',
+      ruleNeedsPattern: 'Uma regra precisa de título e padrão',
+      rulesMine: 'Minhas regras',
+      rulesOnN: 'Ativas ({n})',
+      rulesOffN: 'Inativas ({n})',
+      rulesCount: '{on} de {n} ativas',
+      rulesShown: '{n} de {all}',
+      rulesMoreN: 'Mostrar mais ({n})',
+      rulesSort: 'Ordenar',
+      rulesSortId: 'Por número',
+      rulesSortName: 'Por nome',
+      rulesSortLevel: 'Nível alto primeiro',
+      ruleBasedOn: 'Baseada em {id}',
+      ruleBasedOnText: 'A verificação é a mesma da regra integrada, com as condições. O título, o nível, o host, o método e as listas abaixo são seus.',
+      ruleWordsHint: 'Separadas por vírgulas. Vazio: como na regra integrada.',
+      ruleNeedsTitle: 'Uma regra precisa de título',
+      ruleBuiltinOn: '{id} continua ativa e vai encontrar o mesmo',
+      ruleTurnOff: 'Desativar',
+      rulesImport: 'Importar',
+      rulesExport: 'Exportar',
+      rulesBadFile: 'Esse arquivo não é uma lista de regras',
+      rulesNoNew: 'Sem novas regras',
+      rulesImported: { one: '{n} regra adicionada', other: '{n} regras adicionadas' },
+      allHostsN: 'Todos ({n})',
+      noMatches: 'Nenhum resultado',
+      regexGroupUnclosed: 'O parêntese ( não está fechado',
+      regexGroupUnopened: 'Um parêntese ) a mais',
+      regexClassUnclosed: 'O colchete [ não está fechado',
+      regexNothingToRepeat: 'Não há nada antes para repetir',
+      regexLookAround: '(?=…), (?!…) e (?<=…) não são suportados',
+      regexBackReference: 'Referências a grupos, como \\1, não são suportadas',
+      regexEscape: 'Sequência desconhecida depois de \\',
+      regexTooBig: 'O padrão é grande demais',
+      regexBad: 'Erro na regex: {reason}',
+      regexAt: '{what}, caractere {n}',
     },
     de: {
       loginTitle: 'Desktop-Modus',
@@ -2561,6 +3185,7 @@
       theme_light: 'Design: hell',
       theme_dark: 'Design: dunkel',
       theme_warm: 'Design: dunkel, warm',
+      theme_dracula: 'Design: Dracula',
       appearance: 'Darstellung: Design und Sprache',
       themeHead: 'Design',
       themePhone: 'Wie auf dem Telefon',
@@ -2568,6 +3193,7 @@
       themeLight: 'Hell',
       themeDark: 'Dunkel',
       themeWarm: 'Dunkel, warm',
+      themeDracula: 'Dracula',
       langHead: 'Sprache',
       langAuto: 'Browsersprache',
       searchPh: 'Filter: Methode, Host, Pfad, Status, App…',
@@ -3144,6 +3770,160 @@
       coAuth: 'Autorisierung: {a}',
       coNoValue: 'Kein Wert für: {v}. Lege ihn in den Variablen der Sammlung fest.',
       coFiles: 'Dateien werden in einer Postman-Sammlung nicht gespeichert: Wähle sie vor dem Senden neu aus.',
+      navFinds: 'Befunde',
+      findingsOff: 'Die Suche nach Befunden ist in den Einstellungen der App ausgeschaltet.',
+      findings: 'Sicherheitsbefunde',
+      findingsNone: 'Nichts gefunden',
+      findingsNoneText: 'Hier erscheinen Lecks und Schwachstellen aus den aufgezeichneten Anfragen.',
+      findingsSaveFalse: 'Falsche in Datei speichern',
+      findingsNoFalse: 'Noch kein Befund ist als falsch markiert',
+      findingCheck: 'prüfen',
+      findingConfirmed: 'Bestätigt',
+      findingFalse: 'Falsch',
+      findingsFalse: 'Falsch',
+      findingWhy: 'Warum das wichtig ist',
+      findingFix: 'So beheben',
+      findingRequests: 'Anfragen mit diesem Befund',
+      findingRequestHeader: 'Anfrage-Header',
+      findingResponseHeader: 'Antwort-Header',
+      riskHigh: 'Hoch',
+      riskMedium: 'Mittel',
+      riskLow: 'Niedrig',
+      findingsHigh: 'Hoch',
+      findingsMedium: 'Mittel',
+      findingsLow: 'Niedrig',
+      bodyHint: 'Anfrage-Body',
+      mockResponseBodyHint: 'Antwort-Body',
+      showValue: 'Wert anzeigen',
+      hideValue: 'Wert ausblenden',
+      fdSecretSent: 'Die App sendet einen geheimen Schlüssel: {name}',
+      fdSecretAnswer: 'Geheimer Schlüssel in einer Antwort: {name}',
+      fdSecretWhy: 'Wer diesen Datenverkehr sieht, kann den Schlüssel nehmen und im Namen des Dienstes handeln: Daten lesen oder Geld ausgeben.',
+      fdSecretFix: 'Schlüssel widerrufen, einen neuen ausstellen und nur auf dem Server aufbewahren.',
+      fdTokenElsewhere: 'Das Token von {host} geht an eine andere Seite',
+      fdTokenElsewhereWhy: 'Wer das Token erhält, kann sich als der Nutzer anmelden.',
+      fdTokenElsewhereFix: 'Das Token nur an den Server senden, der es ausgestellt hat.',
+      fdPasswordUrl: 'Passwort in der URL',
+      fdPasswordUrlWhy: 'URLs bleiben in Serverprotokollen, und mit ihnen das Passwort.',
+      fdPasswordUrlFix: 'Das Passwort im Body einer POST-Anfrage senden.',
+      fdTokenUrl: 'Zugriffstoken in der URL',
+      fdTokenUrlWhy: 'URLs bleiben in Protokollen und im Verlauf. Wer sie dort liest, kommt ins Konto.',
+      fdTokenUrlFix: 'Das Token im Header Authorization senden.',
+      fdCleartextLogin: 'Anmeldung ohne Verschlüsselung',
+      fdCleartextLoginWhy: 'Jeder im selben WLAN sieht das Passwort oder die Sitzung und kann sich als der Nutzer anmelden.',
+      fdCleartext: 'Anfragen ohne Verschlüsselung',
+      fdCleartextWhy: 'Jeder im selben WLAN kann sie lesen und ändern.',
+      fdPersonalClear: 'Persönliche Daten ohne Verschlüsselung',
+      fdPersonalClearWhy: 'Jeder im selben WLAN kann Telefonnummer, Namen oder Geburtsdatum des Nutzers lesen.',
+      fdCleartextFix: 'Auf HTTPS umstellen und einfaches HTTP in der App abschalten.',
+      fdJwtUnsigned: 'Token ohne Signatur',
+      fdJwtGuessable: 'Token mit erratbarem Schlüssel: {key}',
+      fdJwtForgeWhy: 'Jeder kann so ein Token für jeden Nutzer erstellen und sich damit anmelden.',
+      fdJwtForgeFix: 'Tokens mit einem langen Zufallsschlüssel signieren und unsignierte ablehnen.',
+      fdJwtLong: { one: 'Das Token gilt {n} Tag', other: 'Das Token gilt {n} Tage' },
+      fdJwtForever: 'Das Token läuft nie ab',
+      fdJwtLongWhy: 'Ein gestohlenes Token funktioniert die ganze Zeit weiter.',
+      fdJwtLongFix: 'Tokens für Minuten oder Stunden ausstellen und mit einem Refresh-Token erneuern.',
+      fdPasswordAnswer: 'Passwort in einer Antwort',
+      fdPasswordAnswerWhy: 'Der Server sollte ein Passwort nie zurückgeben, auch nicht als Hash: Ein Hash lässt sich knacken.',
+      fdPasswordAnswerFix: 'Dieses Feld aus der Antwort entfernen.',
+      fdClientTrusted: 'Die App setzt „{field}“ selbst',
+      fdClientTrustedWhy: 'Wenn der Server das glaubt, kann jeder einen eigenen Wert einsetzen. Ändern Sie ihn in der Anfrage und sehen Sie, was der Server tut.',
+      fdClientTrustedFix: 'Den Wert auf dem Server berechnen und den gesendeten ignorieren.',
+      fdObjectId: 'Zugriff über Nummer: {name}',
+      fdObjectIdWhy: 'Prüft der Server den Besitzer nicht, öffnet eine andere Nummer fremde Daten. Testen Sie es mit zwei eigenen Konten.',
+      fdObjectIdFix: 'Auf dem Server prüfen, dass der Eintrag dem Nutzer gehört.',
+      fdSharedLogin: 'Ein Login für alle: {login}',
+      fdSharedLoginWhy: 'Die App meldet sich mit eigenem Konto an. Jeder kann dieses Passwort aus der App holen und den Server in ihrem Namen nutzen.',
+      fdSharedLoginFix: 'Passwort aus der App entfernen, auf dem Server ändern und jedem Nutzer eigenen Zugang geben.',
+      fdUrlPhone: 'Telefonnummer in der URL',
+      fdUrlEmail: 'E-Mail-Adresse in der URL',
+      fdUrlPersonWhy: 'URLs bleiben in den Logs von Servern und Proxys, und eine andere Nummer oder Adresse ist schnell eingesetzt. Prüfen Sie mit zwei eigenen Konten, was der Server antwortet.',
+      fdUrlPersonFix: 'Im Body der Anfrage senden und auf dem Server prüfen, wer fragt.',
+      fdLookupPhone: 'Personensuche per Telefonnummer',
+      fdLookupEmail: 'Personensuche per E-Mail',
+      fdLookupWhy: 'Antwortet der Server auf jede Nummer oder Adresse, lassen sich fremde Daten durch Ausprobieren sammeln. Testen Sie es mit zwei eigenen Konten.',
+      fdLookupFix: 'Nur Daten des angemeldeten Nutzers zurückgeben.',
+      fdServerError: 'Der Fehler verrät interne Details: {what}',
+      fdServerErrorWhy: 'Er zeigt, wie Code und Datenbank aufgebaut sind. Das erleichtert Angriffe.',
+      fdServerErrorFix: 'Allgemein antworten und die Details im Serverprotokoll lassen.',
+      fdInternal: 'Interne Adresse in einer Antwort',
+      fdInternalWhy: 'Sie zeigt, wie das Netz hinter dem Server aufgebaut ist.',
+      fdInternalFix: 'Nur öffentliche Adressen herausgeben.',
+      fdVersion: 'Der Server nennt seine Version: {version}',
+      fdVersionWhy: 'Bekannte Lücken dieser Version sind leicht zu finden.',
+      fdVersionFix: 'Die Version in den Servereinstellungen verbergen.',
+      fdCard: 'Volle Kartennummer in einer Antwort',
+      fdCardWhy: 'Wer die Antwort bekommt, bekommt die Kartennummer.',
+      fdCardFix: 'Nur die letzten vier Ziffern senden.',
+      fdTrackerEmail: 'E-Mail-Adresse geht an Analysedienst',
+      fdTrackerPhone: 'Telefonnummer geht an Analysedienst',
+      fdTrackerLocation: 'Standort geht an Analysedienst',
+      fdTrackerWhy: 'Eine andere Firma erhält persönliche Daten des Nutzers, oft ohne sein Wissen.',
+      fdTrackerFix: 'Weglassen oder stattdessen eine zufällige Kennung senden.',
+      secRulesTitle: 'Sicherheitsregeln',
+      secRulesNone: 'Noch keine Regeln',
+      rulesBuiltin: 'Eingebaute Regeln',
+      rulesBuiltinNote: 'Nach diesen Regeln arbeitet die Analyse. Ändern geht nicht, aber jede lässt sich ausschalten oder als Grundlage für eine eigene nehmen.',
+      ruleNotReported: 'Niedrige Stufe: aus, bis Sie sie einschalten.',
+      rulesSearchHint: 'Name, Id, Muster oder Feld',
+      ruleDeleted: 'Regel gelöscht',
+      copyIt: 'Kopieren',
+      ruleMakeOwn: 'Eigene Regel daraus machen',
+      rulesNoneText: 'Füge eine Regel hinzu oder importiere einen geteilten Satz, um den Verkehr nach eigenen Mustern zu prüfen.',
+      ruleAdd: 'Regel hinzufügen',
+      ruleTitleLabel: 'Titel des Fundes',
+      ruleLevel: 'Stufe',
+      rulePatternKind: 'Treffer',
+      ruleContains: 'Enthält',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Groß-/Kleinschreibung ignorieren',
+      ruleWhere: 'Wo suchen',
+      ruleWhereHint: 'Leer lassen, um überall zu suchen.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Anfrage-Header',
+      ruleWhereReqBody: 'Anfrage-Body',
+      ruleWhereRespHeader: 'Antwort-Header',
+      ruleWhereRespBody: 'Antwort-Body',
+      ruleHost: 'Host (optional)',
+      ruleMethod: 'Methode (optional)',
+      ruleWhyLabel: 'Warum wichtig (optional)',
+      ruleFixLabel: 'Behebung (optional)',
+      ruleDelete: 'Löschen',
+      ruleNeedsPattern: 'Eine Regel braucht Titel und Muster',
+      rulesMine: 'Meine Regeln',
+      rulesOnN: 'An ({n})',
+      rulesOffN: 'Aus ({n})',
+      rulesCount: '{on} von {n} an',
+      rulesShown: '{n} von {all}',
+      rulesMoreN: 'Mehr anzeigen ({n})',
+      rulesSort: 'Sortieren',
+      rulesSortId: 'Nach Nummer',
+      rulesSortName: 'Nach Name',
+      rulesSortLevel: 'Hohe Stufe zuerst',
+      ruleBasedOn: 'Auf Basis von {id}',
+      ruleBasedOnText: 'Die Prüfung ist dieselbe wie in der eingebauten Regel, samt Bedingungen. Titel, Stufe, Host, Methode und die Listen unten sind Ihre.',
+      ruleWordsHint: 'Durch Kommas getrennt. Leer: wie in der eingebauten Regel.',
+      ruleNeedsTitle: 'Eine Regel braucht einen Titel',
+      ruleBuiltinOn: '{id} ist weiter an und findet dasselbe',
+      ruleTurnOff: 'Ausschalten',
+      rulesImport: 'Importieren',
+      rulesExport: 'Exportieren',
+      rulesBadFile: 'Diese Datei ist keine Regelliste',
+      rulesNoNew: 'Keine neuen Regeln',
+      rulesImported: { one: '{n} Regel hinzugefügt', other: '{n} Regeln hinzugefügt' },
+      allHostsN: 'Alle ({n})',
+      noMatches: 'Keine Treffer',
+      regexGroupUnclosed: 'Die Klammer ( ist nicht geschlossen',
+      regexGroupUnopened: 'Eine Klammer ) zu viel',
+      regexClassUnclosed: 'Die Klammer [ ist nicht geschlossen',
+      regexNothingToRepeat: 'Davor steht nichts zum Wiederholen',
+      regexLookAround: '(?=…), (?!…) und (?<=…) werden nicht unterstützt',
+      regexBackReference: 'Verweise auf Gruppen wie \\1 werden nicht unterstützt',
+      regexEscape: 'Unbekannte Folge nach \\',
+      regexTooBig: 'Das Muster ist zu groß',
+      regexBad: 'Fehler im Regex: {reason}',
+      regexAt: '{what}, Zeichen {n}',
     },
     fr: {
       loginTitle: 'Mode bureau',
@@ -3186,6 +3966,7 @@
       theme_light: 'Thème : clair',
       theme_dark: 'Thème : sombre',
       theme_warm: 'Thème : sombre chaud',
+      theme_dracula: 'Thème : Dracula',
       appearance: 'Apparence : thème et langue',
       themeHead: 'Thème',
       themePhone: 'Comme sur le téléphone',
@@ -3193,6 +3974,7 @@
       themeLight: 'Clair',
       themeDark: 'Sombre',
       themeWarm: 'Sombre chaud',
+      themeDracula: 'Dracula',
       langHead: 'Langue',
       langAuto: 'Langue du navigateur',
       searchPh: 'Filtrer : méthode, hôte, chemin, statut, appli…',
@@ -3769,6 +4551,160 @@
       coAuth: 'Autorisation : {a}',
       coNoValue: 'Pas de valeur pour : {v}. Définissez-la dans les variables de la collection.',
       coFiles: 'Les fichiers ne sont pas conservés dans une collection Postman : choisissez-les à nouveau avant l’envoi.',
+      navFinds: 'Failles',
+      findingsOff: 'La recherche de failles est désactivée dans les réglages de l\'app.',
+      findings: 'Failles de sécurité',
+      findingsNone: 'Rien trouvé',
+      findingsNoneText: 'Les fuites et les points faibles des requêtes capturées apparaîtront ici.',
+      findingsSaveFalse: 'Enregistrer les fausses dans un fichier',
+      findingsNoFalse: 'Aucune faille n\'est encore marquée comme fausse',
+      findingCheck: 'à vérifier',
+      findingConfirmed: 'Confirmée',
+      findingFalse: 'Fausse',
+      findingsFalse: 'Fausses',
+      findingWhy: 'Pourquoi c\'est important',
+      findingFix: 'Comment corriger',
+      findingRequests: 'Requêtes avec cette faille',
+      findingRequestHeader: 'En-tête de la requête',
+      findingResponseHeader: 'En-tête de la réponse',
+      riskHigh: 'Élevé',
+      riskMedium: 'Moyen',
+      riskLow: 'Faible',
+      findingsHigh: 'Élevées',
+      findingsMedium: 'Moyennes',
+      findingsLow: 'Faibles',
+      bodyHint: 'Corps de la requête',
+      mockResponseBodyHint: 'Corps de la réponse',
+      showValue: 'Afficher la valeur',
+      hideValue: 'Masquer la valeur',
+      fdSecretSent: 'L\'application envoie une clé secrète {name}',
+      fdSecretAnswer: 'Clé secrète {name} dans une réponse',
+      fdSecretWhy: 'Quiconque voit ce trafic peut prendre la clé et agir au nom du service : lire ses données ou dépenser son argent.',
+      fdSecretFix: 'Révoquez la clé, créez-en une nouvelle et gardez-la uniquement sur le serveur.',
+      fdTokenElsewhere: 'Le jeton de {host} part vers un autre site',
+      fdTokenElsewhereWhy: 'Celui qui reçoit le jeton peut se connecter à la place de l\'utilisateur.',
+      fdTokenElsewhereFix: 'N\'envoyez le jeton qu\'au serveur qui l\'a émis.',
+      fdPasswordUrl: 'Mot de passe dans l\'URL',
+      fdPasswordUrlWhy: 'Les URL restent dans les journaux du serveur, et le mot de passe avec elles.',
+      fdPasswordUrlFix: 'Envoyez le mot de passe dans le corps d\'une requête POST.',
+      fdTokenUrl: 'Jeton d\'accès dans l\'URL',
+      fdTokenUrlWhy: 'Les URL restent dans les journaux et l\'historique. Celui qui les y lit entre dans le compte.',
+      fdTokenUrlFix: 'Envoyez le jeton dans l\'en-tête Authorization.',
+      fdCleartextLogin: 'Connexion sans chiffrement',
+      fdCleartextLoginWhy: 'Toute personne sur le même Wi-Fi voit le mot de passe ou la session et peut se connecter à la place de l\'utilisateur.',
+      fdCleartext: 'Requêtes sans chiffrement',
+      fdCleartextWhy: 'Toute personne sur le même Wi-Fi peut les lire et les modifier.',
+      fdPersonalClear: 'Données personnelles sans chiffrement',
+      fdPersonalClearWhy: 'Toute personne sur le même Wi-Fi peut lire le téléphone, le nom ou la date de naissance de l\'utilisateur.',
+      fdCleartextFix: 'Passez à HTTPS et désactivez le HTTP simple dans l\'application.',
+      fdJwtUnsigned: 'Jeton sans signature',
+      fdJwtGuessable: 'Jeton avec une clé facile à deviner : {key}',
+      fdJwtForgeWhy: 'N\'importe qui peut créer un tel jeton pour n\'importe quel utilisateur et se connecter avec.',
+      fdJwtForgeFix: 'Signez les jetons avec une longue clé aléatoire et refusez ceux sans signature.',
+      fdJwtLong: { one: 'Le jeton est valable {n} jour', other: 'Le jeton est valable {n} jours' },
+      fdJwtForever: 'Le jeton n\'expire jamais',
+      fdJwtLongWhy: 'Un jeton volé fonctionne pendant tout ce temps.',
+      fdJwtLongFix: 'Émettez des jetons de quelques minutes ou heures et renouvelez-les avec un refresh token.',
+      fdPasswordAnswer: 'Mot de passe dans une réponse',
+      fdPasswordAnswerWhy: 'Le serveur ne devrait jamais renvoyer un mot de passe, même haché : un hachage peut être cassé.',
+      fdPasswordAnswerFix: 'Retirez ce champ de la réponse.',
+      fdClientTrusted: 'L\'application fixe « {field} » elle-même',
+      fdClientTrustedWhy: 'Si le serveur y croit, chacun peut mettre sa propre valeur. Modifiez-la dans la requête et voyez ce que fait le serveur.',
+      fdClientTrustedFix: 'Calculez la valeur sur le serveur et ignorez celle reçue.',
+      fdObjectId: 'Accès par numéro : {name}',
+      fdObjectIdWhy: 'Si le serveur ne vérifie pas le propriétaire, un autre numéro ouvre les données d\'autrui. Essayez avec deux comptes à vous.',
+      fdObjectIdFix: 'Vérifiez sur le serveur que l\'élément appartient à l\'utilisateur.',
+      fdSharedLogin: 'Un seul identifiant pour tous : {login}',
+      fdSharedLoginWhy: 'L\'application se connecte avec son propre compte. N\'importe qui peut en extraire ce mot de passe et utiliser le serveur en son nom.',
+      fdSharedLoginFix: 'Retirez le mot de passe de l\'application, changez-le sur le serveur et donnez un accès propre à chaque utilisateur.',
+      fdUrlPhone: 'Numéro de téléphone dans l\'URL',
+      fdUrlEmail: 'Adresse e-mail dans l\'URL',
+      fdUrlPersonWhy: 'Les URL restent dans les journaux des serveurs et des proxys, et il est facile d\'y mettre un autre numéro ou une autre adresse. Vérifiez la réponse du serveur avec deux comptes à vous.',
+      fdUrlPersonFix: 'Envoyez-le dans le corps de la requête et vérifiez sur le serveur qui demande.',
+      fdLookupPhone: 'Recherche d\'une personne par téléphone',
+      fdLookupEmail: 'Recherche d\'une personne par e-mail',
+      fdLookupWhy: 'Si le serveur répond à tout numéro ou adresse, on peut collecter les données d\'autrui en les essayant. Essayez avec deux comptes à vous.',
+      fdLookupFix: 'Ne renvoyez que les données de l\'utilisateur connecté.',
+      fdServerError: 'L\'erreur révèle des détails internes : {what}',
+      fdServerErrorWhy: 'Elle montre comment sont faits le code et la base de données, ce qui facilite une attaque.',
+      fdServerErrorFix: 'Répondez par un message général et gardez les détails dans le journal du serveur.',
+      fdInternal: 'Adresse interne dans une réponse',
+      fdInternalWhy: 'Elle montre comment est fait le réseau derrière le serveur.',
+      fdInternalFix: 'Ne donnez que des adresses publiques.',
+      fdVersion: 'Le serveur annonce sa version : {version}',
+      fdVersionWhy: 'Les failles connues de cette version sont faciles à trouver.',
+      fdVersionFix: 'Masquez la version dans les réglages du serveur.',
+      fdCard: 'Numéro de carte complet dans une réponse',
+      fdCardWhy: 'Celui qui reçoit la réponse reçoit le numéro de carte.',
+      fdCardFix: 'N\'envoyez que les quatre derniers chiffres.',
+      fdTrackerEmail: 'L\'adresse e-mail part vers l\'analytique',
+      fdTrackerPhone: 'Le numéro de téléphone part vers l\'analytique',
+      fdTrackerLocation: 'La position part vers l\'analytique',
+      fdTrackerWhy: 'Une autre entreprise reçoit les données personnelles de l\'utilisateur, souvent à son insu.',
+      fdTrackerFix: 'Ne les envoyez pas ou remplacez-les par un identifiant aléatoire.',
+      secRulesTitle: 'Règles de sécurité',
+      secRulesNone: 'Pas encore de règles',
+      rulesBuiltin: 'Règles intégrées',
+      rulesBuiltinNote: 'L\'analyse suit ces règles. Elles ne se modifient pas, mais chacune peut être désactivée ou servir de base à la vôtre.',
+      ruleNotReported: 'Niveau faible : désactivée tant que vous ne l\'activez pas.',
+      rulesSearchHint: 'Nom, id, motif ou champ',
+      ruleDeleted: 'Règle supprimée',
+      copyIt: 'Copier',
+      ruleMakeOwn: 'Créer la mienne à partir d\'elle',
+      rulesNoneText: 'Ajoute une règle ou importe un jeu partagé pour vérifier le trafic selon tes motifs.',
+      ruleAdd: 'Ajouter une règle',
+      ruleTitleLabel: 'Titre du constat',
+      ruleLevel: 'Niveau',
+      rulePatternKind: 'Correspondance',
+      ruleContains: 'Contient',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Ignorer la casse',
+      ruleWhere: 'Où chercher',
+      ruleWhereHint: 'Laisse vide pour chercher partout.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'En-têtes de requête',
+      ruleWhereReqBody: 'Corps de requête',
+      ruleWhereRespHeader: 'En-têtes de réponse',
+      ruleWhereRespBody: 'Corps de réponse',
+      ruleHost: 'Hôte (facultatif)',
+      ruleMethod: 'Méthode (facultatif)',
+      ruleWhyLabel: 'Pourquoi c\'est important (facultatif)',
+      ruleFixLabel: 'Comment corriger (facultatif)',
+      ruleDelete: 'Supprimer',
+      ruleNeedsPattern: 'Une règle a besoin d\'un titre et d\'un motif',
+      rulesMine: 'Mes règles',
+      rulesOnN: 'Activées ({n})',
+      rulesOffN: 'Désactivées ({n})',
+      rulesCount: '{on} sur {n} activées',
+      rulesShown: '{n} sur {all}',
+      rulesMoreN: 'Afficher plus ({n})',
+      rulesSort: 'Trier',
+      rulesSortId: 'Par numéro',
+      rulesSortName: 'Par nom',
+      rulesSortLevel: 'Niveau élevé d\'abord',
+      ruleBasedOn: 'Basée sur {id}',
+      ruleBasedOnText: 'La vérification est celle de la règle intégrée, conditions comprises. Le titre, le niveau, l\'hôte, la méthode et les listes ci-dessous sont à vous.',
+      ruleWordsHint: 'Séparés par des virgules. Vide : comme dans la règle intégrée.',
+      ruleNeedsTitle: 'Une règle a besoin d\'un titre',
+      ruleBuiltinOn: '{id} reste activée et trouvera la même chose',
+      ruleTurnOff: 'Désactiver',
+      rulesImport: 'Importer',
+      rulesExport: 'Exporter',
+      rulesBadFile: 'Ce fichier n\'est pas une liste de règles',
+      rulesNoNew: 'Aucune nouvelle règle',
+      rulesImported: { one: '{n} règle ajoutée', other: '{n} règles ajoutées' },
+      allHostsN: 'Tous ({n})',
+      noMatches: 'Aucun résultat',
+      regexGroupUnclosed: 'La parenthèse ( n\'est pas fermée',
+      regexGroupUnopened: 'Une parenthèse ) en trop',
+      regexClassUnclosed: 'Le crochet [ n\'est pas fermé',
+      regexNothingToRepeat: 'Rien avant à répéter',
+      regexLookAround: '(?=…), (?!…) et (?<=…) ne sont pas pris en charge',
+      regexBackReference: 'Les références aux groupes, comme \\1, ne sont pas prises en charge',
+      regexEscape: 'Séquence inconnue après \\',
+      regexTooBig: 'Le motif est trop grand',
+      regexBad: 'Erreur dans la regex : {reason}',
+      regexAt: '{what}, caractère {n}',
     },
     tr: {
       loginTitle: 'Masaüstü modu',
@@ -3811,6 +4747,7 @@
       theme_light: 'Tema: açık',
       theme_dark: 'Tema: koyu',
       theme_warm: 'Tema: koyu, sıcak',
+      theme_dracula: 'Tema: Dracula',
       appearance: 'Görünüm: tema ve dil',
       themeHead: 'Tema',
       themePhone: 'Telefondaki gibi',
@@ -3818,6 +4755,7 @@
       themeLight: 'Açık',
       themeDark: 'Koyu',
       themeWarm: 'Koyu, sıcak',
+      themeDracula: 'Dracula',
       langHead: 'Dil',
       langAuto: 'Tarayıcı dili',
       searchPh: 'Filtre: yöntem, host, yol, durum, uygulama…',
@@ -4394,6 +5332,160 @@
       coAuth: 'Yetkilendirme: {a}',
       coNoValue: 'Değeri yok: {v}. Koleksiyon değişkenlerinde belirleyin.',
       coFiles: 'Dosyalar Postman koleksiyonunda saklanmaz: göndermeden önce yeniden seçin.',
+      navFinds: 'Bulgular',
+      findingsOff: 'Bulgu arama, uygulamanın ayarlarında kapalı.',
+      findings: 'Güvenlik bulguları',
+      findingsNone: 'Hiçbir şey bulunamadı',
+      findingsNoneText: 'Yakalanan isteklerdeki sızıntılar ve zayıf noktalar burada görünecek.',
+      findingsSaveFalse: 'Yanlışları dosyaya kaydet',
+      findingsNoFalse: 'Henüz yanlış olarak işaretlenen bulgu yok',
+      findingCheck: 'kontrol et',
+      findingConfirmed: 'Doğrulandı',
+      findingFalse: 'Yanlış',
+      findingsFalse: 'Yanlış',
+      findingWhy: 'Neden önemli',
+      findingFix: 'Nasıl düzeltilir',
+      findingRequests: 'Bu bulgunun olduğu istekler',
+      findingRequestHeader: 'İstek başlığı',
+      findingResponseHeader: 'Yanıt başlığı',
+      riskHigh: 'Yüksek',
+      riskMedium: 'Orta',
+      riskLow: 'Düşük',
+      findingsHigh: 'Yüksek',
+      findingsMedium: 'Orta',
+      findingsLow: 'Düşük',
+      bodyHint: 'İstek gövdesi',
+      mockResponseBodyHint: 'Yanıt gövdesi',
+      showValue: 'Değeri göster',
+      hideValue: 'Değeri gizle',
+      fdSecretSent: 'Uygulama gizli anahtar gönderiyor: {name}',
+      fdSecretAnswer: 'Yanıtta gizli anahtar: {name}',
+      fdSecretWhy: 'Bu trafiği gören herkes anahtarı alıp hizmet adına işlem yapabilir: verilerini okuyabilir veya parasını harcayabilir.',
+      fdSecretFix: 'Anahtarı iptal edin, yenisini oluşturun ve yalnızca sunucuda tutun.',
+      fdTokenElsewhere: '{host} jetonu başka bir siteye gidiyor',
+      fdTokenElsewhereWhy: 'Jetonu alan kişi kullanıcı olarak giriş yapabilir.',
+      fdTokenElsewhereFix: 'Jetonu yalnızca onu veren sunucuya gönderin.',
+      fdPasswordUrl: 'URL\'de parola',
+      fdPasswordUrlWhy: 'URL\'ler sunucu günlüklerinde kalır, parola da onlarla birlikte.',
+      fdPasswordUrlFix: 'Parolayı POST isteğinin gövdesinde gönderin.',
+      fdTokenUrl: 'URL\'de erişim jetonu',
+      fdTokenUrlWhy: 'URL\'ler günlüklerde ve geçmişte kalır. Orada okuyan kişi hesaba girer.',
+      fdTokenUrlFix: 'Jetonu Authorization başlığında gönderin.',
+      fdCleartextLogin: 'Şifrelenmemiş giriş',
+      fdCleartextLoginWhy: 'Aynı Wi-Fi ağındaki herkes parolayı veya oturumu görür ve kullanıcı olarak giriş yapabilir.',
+      fdCleartext: 'Şifrelenmemiş istekler',
+      fdCleartextWhy: 'Aynı Wi-Fi ağındaki herkes bunları okuyup değiştirebilir.',
+      fdPersonalClear: 'Şifrelenmemiş kişisel veriler',
+      fdPersonalClearWhy: 'Aynı Wi-Fi ağındaki herkes kullanıcının telefonunu, adını veya doğum tarihini okuyabilir.',
+      fdCleartextFix: 'HTTPS\'ye geçin ve uygulamada düz HTTP\'yi kapatın.',
+      fdJwtUnsigned: 'İmzasız jeton',
+      fdJwtGuessable: 'Kolay tahmin edilen anahtarlı jeton: {key}',
+      fdJwtForgeWhy: 'Herkes herhangi bir kullanıcı için böyle bir jeton oluşturup giriş yapabilir.',
+      fdJwtForgeFix: 'Jetonları uzun ve rastgele bir anahtarla imzalayın, imzasız olanları reddedin.',
+      fdJwtLong: { one: 'Jeton {n} gün geçerli', other: 'Jeton {n} gün geçerli' },
+      fdJwtForever: 'Jetonun süresi hiç dolmuyor',
+      fdJwtLongWhy: 'Çalınan bir jeton bu süre boyunca çalışmaya devam eder.',
+      fdJwtLongFix: 'Jetonları dakikalar veya saatler için verin ve refresh token ile yenileyin.',
+      fdPasswordAnswer: 'Yanıtta parola',
+      fdPasswordAnswerWhy: 'Sunucu parolayı asla geri göndermemeli, özet olarak bile: özet kırılabilir.',
+      fdPasswordAnswerFix: 'Bu alanı yanıttan kaldırın.',
+      fdClientTrusted: '“{field}” değerini uygulama belirliyor',
+      fdClientTrustedWhy: 'Sunucu buna inanırsa herkes kendi değerini koyabilir. İstekte değiştirin ve sunucunun ne yaptığına bakın.',
+      fdClientTrustedFix: 'Değeri sunucuda hesaplayın ve geleni yok sayın.',
+      fdObjectId: 'Numarayla erişim: {name}',
+      fdObjectIdWhy: 'Sunucu sahibini kontrol etmezse başka bir numara başkasının verilerini açar. Kendi iki hesabınızla deneyin.',
+      fdObjectIdFix: 'Kaydın kullanıcıya ait olduğunu sunucuda kontrol edin.',
+      fdSharedLogin: 'Herkes için tek giriş: {login}',
+      fdSharedLoginWhy: 'Uygulama kendi adına giriş yapıyor. Herkes bu parolayı uygulamadan çıkarıp sunucuyu onun adına kullanabilir.',
+      fdSharedLoginFix: 'Parolayı uygulamadan kaldırın, sunucuda değiştirin ve her kullanıcıya ayrı erişim verin.',
+      fdUrlPhone: 'URL\'de telefon numarası',
+      fdUrlEmail: 'URL\'de e-posta adresi',
+      fdUrlPersonWhy: 'URL\'ler sunucu ve proxy günlüklerinde kalır, başka bir numara veya adres yazmak kolaydır. Sunucunun ne yanıt verdiğini kendi iki hesabınızla kontrol edin.',
+      fdUrlPersonFix: 'Bunu istek gövdesinde gönderin ve kimin sorduğunu sunucuda kontrol edin.',
+      fdLookupPhone: 'Telefon numarasıyla kişi arama',
+      fdLookupEmail: 'E-postayla kişi arama',
+      fdLookupWhy: 'Sunucu her numaraya veya adrese yanıt veriyorsa başkalarının verileri denenerek toplanabilir. Kendi iki hesabınızla deneyin.',
+      fdLookupFix: 'Yalnızca giriş yapan kullanıcının verilerini döndürün.',
+      fdServerError: 'Hata iç ayrıntıları gösteriyor: {what}',
+      fdServerErrorWhy: 'Kodun ve veritabanının nasıl kurulduğu görünür, bu da saldırıyı kolaylaştırır.',
+      fdServerErrorFix: 'Genel bir iletiyle yanıt verin, ayrıntıları sunucu günlüğünde tutun.',
+      fdInternal: 'Yanıtta iç adres',
+      fdInternalWhy: 'Sunucunun arkasındaki ağın nasıl kurulduğu görünür.',
+      fdInternalFix: 'Yalnızca genel adresleri verin.',
+      fdVersion: 'Sunucu sürümünü söylüyor: {version}',
+      fdVersionWhy: 'Bu sürümün bilinen açıklarını bulmak kolaydır.',
+      fdVersionFix: 'Sürümü sunucu ayarlarında gizleyin.',
+      fdCard: 'Yanıtta tam kart numarası',
+      fdCardWhy: 'Yanıtı alan kişi kart numarasını da alır.',
+      fdCardFix: 'Yalnızca son dört haneyi gönderin.',
+      fdTrackerEmail: 'E-posta adresi analize gidiyor',
+      fdTrackerPhone: 'Telefon numarası analize gidiyor',
+      fdTrackerLocation: 'Konum analize gidiyor',
+      fdTrackerWhy: 'Başka bir şirket, çoğu zaman kullanıcının haberi olmadan kişisel verilerini alır.',
+      fdTrackerFix: 'Göndermeyin veya yerine rastgele bir kimlik kullanın.',
+      secRulesTitle: 'Güvenlik kuralları',
+      secRulesNone: 'Henüz kural yok',
+      rulesBuiltin: 'Yerleşik kurallar',
+      rulesBuiltinNote: 'Analiz bu kurallara göre çalışır. Düzenlenemez, ama her biri kapatılabilir ya da kendi kuralınıza temel olabilir.',
+      ruleNotReported: 'Düşük düzey: siz açana kadar kapalı.',
+      rulesSearchHint: 'Ad, id, kalıp veya alan',
+      ruleDeleted: 'Kural silindi',
+      copyIt: 'Kopyala',
+      ruleMakeOwn: 'Bundan kendi kuralımı oluştur',
+      rulesNoneText: 'Trafiği kendi kalıplarınla denetlemek için bir kural ekle ya da paylaşılan bir seti içe aktar.',
+      ruleAdd: 'Kural ekle',
+      ruleTitleLabel: 'Bulgu başlığı',
+      ruleLevel: 'Düzey',
+      rulePatternKind: 'Eşleşme',
+      ruleContains: 'İçerir',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Büyük/küçük harf yok say',
+      ruleWhere: 'Nerede aranacak',
+      ruleWhereHint: 'Her yerde aramak için boş bırak.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'İstek başlıkları',
+      ruleWhereReqBody: 'İstek gövdesi',
+      ruleWhereRespHeader: 'Yanıt başlıkları',
+      ruleWhereRespBody: 'Yanıt gövdesi',
+      ruleHost: 'Host (isteğe bağlı)',
+      ruleMethod: 'Metot (isteğe bağlı)',
+      ruleWhyLabel: 'Neden önemli (isteğe bağlı)',
+      ruleFixLabel: 'Nasıl düzeltilir (isteğe bağlı)',
+      ruleDelete: 'Sil',
+      ruleNeedsPattern: 'Kural için başlık ve kalıp gerekir',
+      rulesMine: 'Kurallarım',
+      rulesOnN: 'Açık ({n})',
+      rulesOffN: 'Kapalı ({n})',
+      rulesCount: '{n} kuraldan {on} açık',
+      rulesShown: '{n} / {all}',
+      rulesMoreN: 'Daha fazla göster ({n})',
+      rulesSort: 'Sırala',
+      rulesSortId: 'Numaraya göre',
+      rulesSortName: 'Ada göre',
+      rulesSortLevel: 'Önce yüksek düzey',
+      ruleBasedOn: '{id} temelinde',
+      ruleBasedOnText: 'Denetim, koşullarıyla birlikte yerleşik kuraldakiyle aynıdır. Başlık, düzey, ana makine, yöntem ve aşağıdaki listeler sizindir.',
+      ruleWordsHint: 'Virgülle ayrılır. Boşsa yerleşik kuraldaki gibi.',
+      ruleNeedsTitle: 'Kural için başlık gerekir',
+      ruleBuiltinOn: '{id} hâlâ açık ve aynısını bulacak',
+      ruleTurnOff: 'Kapat',
+      rulesImport: 'İçe aktar',
+      rulesExport: 'Dışa aktar',
+      rulesBadFile: 'Bu dosya bir kural listesi değil',
+      rulesNoNew: 'Yeni kural yok',
+      rulesImported: { one: '{n} kural eklendi', other: '{n} kural eklendi' },
+      allHostsN: 'Tümü ({n})',
+      noMatches: 'Eşleşme yok',
+      regexGroupUnclosed: '( parantezi kapatılmamış',
+      regexGroupUnopened: 'Fazladan ) parantezi',
+      regexClassUnclosed: '[ parantezi kapatılmamış',
+      regexNothingToRepeat: 'Öncesinde yinelenecek bir şey yok',
+      regexLookAround: '(?=…), (?!…) ve (?<=…) desteklenmez',
+      regexBackReference: '\\1 gibi grup başvuruları desteklenmez',
+      regexEscape: '\\ işaretinden sonra bilinmeyen dizi',
+      regexTooBig: 'Kalıp çok büyük',
+      regexBad: 'Regex hatası: {reason}',
+      regexAt: '{what}, {n}. karakter',
     },
     id: {
       loginTitle: 'Mode desktop',
@@ -4436,6 +5528,7 @@
       theme_light: 'Tema: terang',
       theme_dark: 'Tema: gelap',
       theme_warm: 'Tema: gelap hangat',
+      theme_dracula: 'Tema: Dracula',
       appearance: 'Tampilan: tema dan bahasa',
       themeHead: 'Tema',
       themePhone: 'Seperti di ponsel',
@@ -4443,6 +5536,7 @@
       themeLight: 'Terang',
       themeDark: 'Gelap',
       themeWarm: 'Gelap hangat',
+      themeDracula: 'Dracula',
       langHead: 'Bahasa',
       langAuto: 'Bahasa browser',
       searchPh: 'Filter: metode, host, jalur, status, aplikasi…',
@@ -5019,6 +6113,160 @@
       coAuth: 'Otorisasi: {a}',
       coNoValue: 'Tidak ada nilai untuk: {v}. Atur di variabel koleksi.',
       coFiles: 'File tidak disimpan dalam koleksi Postman: pilih lagi sebelum mengirim.',
+      navFinds: 'Temuan',
+      findingsOff: 'Pencarian temuan dimatikan di pengaturan aplikasi.',
+      findings: 'Temuan keamanan',
+      findingsNone: 'Tidak ada temuan',
+      findingsNoneText: 'Kebocoran dan titik lemah dari permintaan yang ditangkap akan muncul di sini.',
+      findingsSaveFalse: 'Simpan yang salah ke berkas',
+      findingsNoFalse: 'Belum ada temuan yang ditandai salah',
+      findingCheck: 'periksa',
+      findingConfirmed: 'Terbukti',
+      findingFalse: 'Salah',
+      findingsFalse: 'Salah',
+      findingWhy: 'Mengapa penting',
+      findingFix: 'Cara memperbaiki',
+      findingRequests: 'Permintaan dengan temuan ini',
+      findingRequestHeader: 'Header permintaan',
+      findingResponseHeader: 'Header respons',
+      riskHigh: 'Tinggi',
+      riskMedium: 'Sedang',
+      riskLow: 'Rendah',
+      findingsHigh: 'Tinggi',
+      findingsMedium: 'Sedang',
+      findingsLow: 'Rendah',
+      bodyHint: 'Body permintaan',
+      mockResponseBodyHint: 'Body respons',
+      showValue: 'Tampilkan nilai',
+      hideValue: 'Sembunyikan nilai',
+      fdSecretSent: 'Aplikasi mengirim kunci rahasia {name}',
+      fdSecretAnswer: 'Kunci rahasia {name} di respons',
+      fdSecretWhy: 'Siapa pun yang melihat lalu lintas ini bisa mengambil kunci dan bertindak atas nama layanan: membaca datanya atau memakai uangnya.',
+      fdSecretFix: 'Cabut kuncinya, terbitkan yang baru, dan simpan hanya di server.',
+      fdTokenElsewhere: 'Token {host} dikirim ke situs lain',
+      fdTokenElsewhereWhy: 'Siapa pun yang menerima token bisa masuk sebagai pengguna.',
+      fdTokenElsewhereFix: 'Kirim token hanya ke server yang menerbitkannya.',
+      fdPasswordUrl: 'Kata sandi di URL',
+      fdPasswordUrlWhy: 'URL tersimpan di log server, beserta kata sandinya.',
+      fdPasswordUrlFix: 'Kirim kata sandi di isi permintaan POST.',
+      fdTokenUrl: 'Token akses di URL',
+      fdTokenUrlWhy: 'URL tersimpan di log dan riwayat. Siapa pun yang membacanya di sana bisa masuk ke akun.',
+      fdTokenUrlFix: 'Kirim token di header Authorization.',
+      fdCleartextLogin: 'Masuk tanpa enkripsi',
+      fdCleartextLoginWhy: 'Siapa pun di Wi-Fi yang sama melihat kata sandi atau sesi dan bisa masuk sebagai pengguna.',
+      fdCleartext: 'Permintaan tanpa enkripsi',
+      fdCleartextWhy: 'Siapa pun di Wi-Fi yang sama bisa membaca dan mengubahnya.',
+      fdPersonalClear: 'Data pribadi tanpa enkripsi',
+      fdPersonalClearWhy: 'Siapa pun di Wi-Fi yang sama bisa membaca nomor telepon, nama, atau tanggal lahir pengguna.',
+      fdCleartextFix: 'Beralih ke HTTPS dan matikan HTTP biasa di aplikasi.',
+      fdJwtUnsigned: 'Token tanpa tanda tangan',
+      fdJwtGuessable: 'Token dengan kunci yang mudah ditebak: {key}',
+      fdJwtForgeWhy: 'Siapa pun bisa membuat token seperti itu untuk pengguna mana pun dan masuk dengannya.',
+      fdJwtForgeFix: 'Tanda tangani token dengan kunci acak yang panjang dan tolak yang tanpa tanda tangan.',
+      fdJwtLong: { other: 'Token berlaku {n} hari' },
+      fdJwtForever: 'Token tidak pernah kedaluwarsa',
+      fdJwtLongWhy: 'Token yang dicuri tetap berfungsi selama itu.',
+      fdJwtLongFix: 'Terbitkan token untuk hitungan menit atau jam dan perbarui dengan refresh token.',
+      fdPasswordAnswer: 'Kata sandi di respons',
+      fdPasswordAnswerWhy: 'Server tidak boleh mengembalikan kata sandi, bahkan sebagai hash: hash bisa dipecahkan.',
+      fdPasswordAnswerFix: 'Hapus kolom ini dari respons.',
+      fdClientTrusted: 'Aplikasi menentukan “{field}” sendiri',
+      fdClientTrustedWhy: 'Jika server memercayainya, siapa pun bisa memasukkan nilainya sendiri. Ubah di permintaan dan lihat apa yang dilakukan server.',
+      fdClientTrustedFix: 'Hitung nilainya di server dan abaikan yang dikirim.',
+      fdObjectId: 'Akses lewat nomor: {name}',
+      fdObjectIdWhy: 'Jika server tidak memeriksa pemiliknya, nomor lain membuka data orang lain. Coba dengan dua akun Anda sendiri.',
+      fdObjectIdFix: 'Periksa di server bahwa data itu milik pengguna.',
+      fdSharedLogin: 'Satu login untuk semua: {login}',
+      fdSharedLoginWhy: 'Aplikasi masuk atas namanya sendiri. Siapa pun bisa mengambil sandi ini dari aplikasi dan memakai server atas namanya.',
+      fdSharedLoginFix: 'Hapus sandi dari aplikasi, ganti di server, dan beri akses terpisah untuk tiap pengguna.',
+      fdUrlPhone: 'Nomor telepon di URL',
+      fdUrlEmail: 'Alamat email di URL',
+      fdUrlPersonWhy: 'URL tersimpan di log server dan proksi, dan nomor atau alamat lain mudah dimasukkan. Periksa jawaban server dengan dua akun Anda sendiri.',
+      fdUrlPersonFix: 'Kirim di isi permintaan dan periksa di server siapa yang meminta.',
+      fdLookupPhone: 'Orang dicari lewat nomor telepon',
+      fdLookupEmail: 'Orang dicari lewat email',
+      fdLookupWhy: 'Jika server menjawab nomor atau alamat apa pun, data orang lain bisa dikumpulkan dengan mencobanya. Coba dengan dua akun Anda sendiri.',
+      fdLookupFix: 'Kembalikan hanya data pengguna yang sudah masuk.',
+      fdServerError: 'Kesalahan membocorkan detail internal: {what}',
+      fdServerErrorWhy: 'Terlihat cara kode dan basis data dibuat, dan itu memudahkan serangan.',
+      fdServerErrorFix: 'Jawab dengan pesan umum dan simpan detailnya di log server.',
+      fdInternal: 'Alamat internal di respons',
+      fdInternalWhy: 'Terlihat cara jaringan di balik server dibuat.',
+      fdInternalFix: 'Berikan hanya alamat publik.',
+      fdVersion: 'Server memberi tahu versinya: {version}',
+      fdVersionWhy: 'Celah yang diketahui dari versi itu mudah dicari.',
+      fdVersionFix: 'Sembunyikan versi di pengaturan server.',
+      fdCard: 'Nomor kartu lengkap di respons',
+      fdCardWhy: 'Siapa pun yang menerima respons mendapat nomor kartunya.',
+      fdCardFix: 'Kirim hanya empat digit terakhir.',
+      fdTrackerEmail: 'Alamat email dikirim ke analitik',
+      fdTrackerPhone: 'Nomor telepon dikirim ke analitik',
+      fdTrackerLocation: 'Lokasi dikirim ke analitik',
+      fdTrackerWhy: 'Perusahaan lain menerima data pribadi pengguna, sering kali tanpa sepengetahuannya.',
+      fdTrackerFix: 'Jangan kirim, atau ganti dengan pengenal acak.',
+      secRulesTitle: 'Aturan keamanan',
+      secRulesNone: 'Belum ada aturan',
+      rulesBuiltin: 'Aturan bawaan',
+      rulesBuiltinNote: 'Penganalisis bekerja dengan aturan ini. Tidak bisa diedit, tetapi bisa dimatikan atau dijadikan dasar aturan Anda.',
+      ruleNotReported: 'Tingkat rendah: mati sampai Anda menyalakannya.',
+      rulesSearchHint: 'Nama, id, pola, atau kolom',
+      ruleDeleted: 'Aturan dihapus',
+      copyIt: 'Salin',
+      ruleMakeOwn: 'Buat milik saya dari ini',
+      rulesNoneText: 'Tambah aturan atau impor set bersama untuk memeriksa lalu lintas dengan polamu sendiri.',
+      ruleAdd: 'Tambah aturan',
+      ruleTitleLabel: 'Judul temuan',
+      ruleLevel: 'Tingkat',
+      rulePatternKind: 'Kecocokan',
+      ruleContains: 'Mengandung',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Abaikan huruf besar/kecil',
+      ruleWhere: 'Di mana dicari',
+      ruleWhereHint: 'Kosongkan untuk mencari di mana saja.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Header permintaan',
+      ruleWhereReqBody: 'Isi permintaan',
+      ruleWhereRespHeader: 'Header respons',
+      ruleWhereRespBody: 'Isi respons',
+      ruleHost: 'Host (opsional)',
+      ruleMethod: 'Metode (opsional)',
+      ruleWhyLabel: 'Kenapa penting (opsional)',
+      ruleFixLabel: 'Cara memperbaiki (opsional)',
+      ruleDelete: 'Hapus',
+      ruleNeedsPattern: 'Aturan perlu judul dan pola',
+      rulesMine: 'Aturan saya',
+      rulesOnN: 'Aktif ({n})',
+      rulesOffN: 'Nonaktif ({n})',
+      rulesCount: '{on} dari {n} aktif',
+      rulesShown: '{n} dari {all}',
+      rulesMoreN: 'Tampilkan lagi ({n})',
+      rulesSort: 'Urutkan',
+      rulesSortId: 'Menurut nomor',
+      rulesSortName: 'Menurut nama',
+      rulesSortLevel: 'Tingkat tinggi dulu',
+      ruleBasedOn: 'Berdasarkan {id}',
+      ruleBasedOnText: 'Pemeriksaannya sama dengan aturan bawaan, termasuk syaratnya. Judul, tingkat, host, metode, dan daftar di bawah milik Anda.',
+      ruleWordsHint: 'Pisahkan dengan koma. Kosong: seperti aturan bawaan.',
+      ruleNeedsTitle: 'Aturan perlu judul',
+      ruleBuiltinOn: '{id} masih aktif dan akan menemukan hal yang sama',
+      ruleTurnOff: 'Matikan',
+      rulesImport: 'Impor',
+      rulesExport: 'Ekspor',
+      rulesBadFile: 'Berkas itu bukan daftar aturan',
+      rulesNoNew: 'Tidak ada aturan baru',
+      rulesImported: { other: '{n} aturan ditambahkan' },
+      allHostsN: 'Semua ({n})',
+      noMatches: 'Tidak ada hasil',
+      regexGroupUnclosed: 'Kurung ( belum ditutup',
+      regexGroupUnopened: 'Kurung ) berlebih',
+      regexClassUnclosed: 'Kurung [ belum ditutup',
+      regexNothingToRepeat: 'Tidak ada yang bisa diulang sebelumnya',
+      regexLookAround: '(?=…), (?!…) dan (?<=…) tidak didukung',
+      regexBackReference: 'Rujukan ke grup, seperti \\1, tidak didukung',
+      regexEscape: 'Urutan tidak dikenal setelah \\',
+      regexTooBig: 'Pola terlalu besar',
+      regexBad: 'Kesalahan regex: {reason}',
+      regexAt: '{what}, karakter {n}',
     },
     pl: {
       loginTitle: 'Tryb desktopowy',
@@ -5061,6 +6309,7 @@
       theme_light: 'Motyw: jasny',
       theme_dark: 'Motyw: ciemny',
       theme_warm: 'Motyw: ciemny ciepły',
+      theme_dracula: 'Motyw: Dracula',
       appearance: 'Wygląd: motyw i język',
       themeHead: 'Motyw',
       themePhone: 'Jak w telefonie',
@@ -5068,6 +6317,7 @@
       themeLight: 'Jasny',
       themeDark: 'Ciemny',
       themeWarm: 'Ciemny ciepły',
+      themeDracula: 'Dracula',
       langHead: 'Język',
       langAuto: 'Język przeglądarki',
       searchPh: 'Filtr: metoda, host, ścieżka, status, aplikacja…',
@@ -5644,6 +6894,160 @@
       coAuth: 'Autoryzacja: {a}',
       coNoValue: 'Brak wartości dla: {v}. Ustaw ją w zmiennych kolekcji.',
       coFiles: 'Pliki nie są przechowywane w kolekcji Postmana: wybierz je ponownie przed wysłaniem.',
+      navFinds: 'Problemy',
+      findingsOff: 'Wyszukiwanie problemów jest wyłączone w ustawieniach aplikacji.',
+      findings: 'Problemy bezpieczeństwa',
+      findingsNone: 'Nic nie znaleziono',
+      findingsNoneText: 'Tu pojawią się wycieki i słabe miejsca z przechwyconych żądań.',
+      findingsSaveFalse: 'Zapisz fałszywe do pliku',
+      findingsNoFalse: 'Żaden problem nie jest jeszcze oznaczony jako fałszywy',
+      findingCheck: 'sprawdź',
+      findingConfirmed: 'Potwierdzony',
+      findingFalse: 'Fałszywy',
+      findingsFalse: 'Fałszywe',
+      findingWhy: 'Czym to grozi',
+      findingFix: 'Jak naprawić',
+      findingRequests: 'Żądania z tym problemem',
+      findingRequestHeader: 'Nagłówek żądania',
+      findingResponseHeader: 'Nagłówek odpowiedzi',
+      riskHigh: 'Wysoki',
+      riskMedium: 'Średni',
+      riskLow: 'Niski',
+      findingsHigh: 'Wysokie',
+      findingsMedium: 'Średnie',
+      findingsLow: 'Niskie',
+      bodyHint: 'Treść żądania',
+      mockResponseBodyHint: 'Treść odpowiedzi',
+      showValue: 'Pokaż wartość',
+      hideValue: 'Ukryj wartość',
+      fdSecretSent: 'Aplikacja wysyła tajny klucz {name}',
+      fdSecretAnswer: 'Tajny klucz {name} w odpowiedzi',
+      fdSecretWhy: 'Kto zobaczy ten ruch, może wziąć klucz i działać w imieniu usługi: czytać jej dane lub wydawać jej pieniądze.',
+      fdSecretFix: 'Unieważnij klucz, wydaj nowy i trzymaj go tylko na serwerze.',
+      fdTokenElsewhere: 'Token {host} trafia do innej witryny',
+      fdTokenElsewhereWhy: 'Kto dostanie token, może zalogować się jako użytkownik.',
+      fdTokenElsewhereFix: 'Wysyłaj token tylko do serwera, który go wydał.',
+      fdPasswordUrl: 'Hasło w adresie URL',
+      fdPasswordUrlWhy: 'Adresy zostają w dziennikach serwera, a z nimi hasło.',
+      fdPasswordUrlFix: 'Wysyłaj hasło w treści żądania POST.',
+      fdTokenUrl: 'Token dostępu w adresie URL',
+      fdTokenUrlWhy: 'Adresy zostają w dziennikach i historii. Kto je tam przeczyta, wejdzie na konto.',
+      fdTokenUrlFix: 'Wysyłaj token w nagłówku Authorization.',
+      fdCleartextLogin: 'Logowanie bez szyfrowania',
+      fdCleartextLoginWhy: 'Każdy w tej samej sieci Wi-Fi widzi hasło lub sesję i może zalogować się jako użytkownik.',
+      fdCleartext: 'Żądania bez szyfrowania',
+      fdCleartextWhy: 'Każdy w tej samej sieci Wi-Fi może je czytać i zmieniać.',
+      fdPersonalClear: 'Dane osobowe bez szyfrowania',
+      fdPersonalClearWhy: 'Każdy w tej samej sieci Wi-Fi może odczytać telefon, imię lub datę urodzenia użytkownika.',
+      fdCleartextFix: 'Przejdź na HTTPS i wyłącz zwykły HTTP w aplikacji.',
+      fdJwtUnsigned: 'Token bez podpisu',
+      fdJwtGuessable: 'Token z łatwym do odgadnięcia kluczem: {key}',
+      fdJwtForgeWhy: 'Każdy może zrobić taki token dla dowolnego użytkownika i się nim zalogować.',
+      fdJwtForgeFix: 'Podpisuj tokeny długim losowym kluczem i odrzucaj te bez podpisu.',
+      fdJwtLong: { one: 'Token jest ważny {n} dzień', few: 'Token jest ważny {n} dni', many: 'Token jest ważny {n} dni', other: 'Token jest ważny {n} dnia' },
+      fdJwtForever: 'Token nigdy nie wygasa',
+      fdJwtLongWhy: 'Skradziony token będzie działał przez cały ten czas.',
+      fdJwtLongFix: 'Wydawaj tokeny na minuty lub godziny i odnawiaj je przez refresh token.',
+      fdPasswordAnswer: 'Hasło w odpowiedzi',
+      fdPasswordAnswerWhy: 'Serwer nie powinien zwracać hasła, nawet jako skrótu: skrót można złamać.',
+      fdPasswordAnswerFix: 'Usuń to pole z odpowiedzi.',
+      fdClientTrusted: 'Aplikacja sama ustawia „{field}”',
+      fdClientTrustedWhy: 'Jeśli serwer w to wierzy, każdy może wstawić swoją wartość. Zmień ją w żądaniu i zobacz, co zrobi serwer.',
+      fdClientTrustedFix: 'Obliczaj wartość na serwerze i ignoruj tę, która przyszła.',
+      fdObjectId: 'Dostęp po numerze: {name}',
+      fdObjectIdWhy: 'Jeśli serwer nie sprawdza właściciela, inny numer otworzy cudze dane. Sprawdź na dwóch własnych kontach.',
+      fdObjectIdFix: 'Sprawdzaj na serwerze, czy wpis należy do użytkownika.',
+      fdSharedLogin: 'Jeden login dla wszystkich: {login}',
+      fdSharedLoginWhy: 'Aplikacja loguje się we własnym imieniu. Każdy może wyjąć to hasło z aplikacji i korzystać z serwera zamiast niej.',
+      fdSharedLoginFix: 'Usuń hasło z aplikacji, zmień je na serwerze i dawaj dostęp każdemu użytkownikowi osobno.',
+      fdUrlPhone: 'Numer telefonu w adresie URL',
+      fdUrlEmail: 'E-mail w adresie URL',
+      fdUrlPersonWhy: 'Adresy URL zostają w logach serwerów i proxy, a inny numer lub e-mail łatwo podstawić. Sprawdź na dwóch własnych kontach, co odpowie serwer.',
+      fdUrlPersonFix: 'Wysyłaj to w treści żądania i sprawdzaj na serwerze, kto pyta.',
+      fdLookupPhone: 'Wyszukiwanie osoby po numerze telefonu',
+      fdLookupEmail: 'Wyszukiwanie osoby po e-mailu',
+      fdLookupWhy: 'Jeśli serwer odpowiada na każdy numer lub adres, cudze dane można zebrać, próbując kolejnych. Sprawdź na dwóch własnych kontach.',
+      fdLookupFix: 'Zwracaj tylko dane zalogowanego użytkownika.',
+      fdServerError: 'Błąd zdradza szczegóły wewnętrzne: {what}',
+      fdServerErrorWhy: 'Widać, jak zbudowany jest kod i baza danych, a to ułatwia atak.',
+      fdServerErrorFix: 'Odpowiadaj ogólnym komunikatem, a szczegóły zostaw w dzienniku serwera.',
+      fdInternal: 'Adres wewnętrzny w odpowiedzi',
+      fdInternalWhy: 'Widać, jak zbudowana jest sieć za serwerem.',
+      fdInternalFix: 'Podawaj tylko adresy publiczne.',
+      fdVersion: 'Serwer podaje swoją wersję: {version}',
+      fdVersionWhy: 'Znane luki tej wersji łatwo znaleźć.',
+      fdVersionFix: 'Ukryj wersję w ustawieniach serwera.',
+      fdCard: 'Pełny numer karty w odpowiedzi',
+      fdCardWhy: 'Kto dostanie odpowiedź, dostanie numer karty.',
+      fdCardFix: 'Wysyłaj tylko cztery ostatnie cyfry.',
+      fdTrackerEmail: 'Adres e-mail trafia do analityki',
+      fdTrackerPhone: 'Numer telefonu trafia do analityki',
+      fdTrackerLocation: 'Lokalizacja trafia do analityki',
+      fdTrackerWhy: 'Inna firma dostaje dane osobowe użytkownika, często bez jego wiedzy.',
+      fdTrackerFix: 'Nie wysyłaj ich lub zastąp losowym identyfikatorem.',
+      secRulesTitle: 'Reguły bezpieczeństwa',
+      secRulesNone: 'Brak reguł',
+      rulesBuiltin: 'Reguły wbudowane',
+      rulesBuiltinNote: 'Według tych reguł działa analizator. Nie można ich edytować, ale każdą można wyłączyć lub zrobić z niej własną.',
+      ruleNotReported: 'Niski poziom: wyłączona, dopóki jej nie włączysz.',
+      rulesSearchHint: 'Nazwa, id, wzorzec lub pole',
+      ruleDeleted: 'Reguła usunięta',
+      copyIt: 'Kopiuj',
+      ruleMakeOwn: 'Utwórz własną na jej podstawie',
+      rulesNoneText: 'Dodaj regułę lub zaimportuj udostępniony zestaw, aby sprawdzać ruch własnymi wzorcami.',
+      ruleAdd: 'Dodaj regułę',
+      ruleTitleLabel: 'Tytuł znaleziska',
+      ruleLevel: 'Poziom',
+      rulePatternKind: 'Dopasowanie',
+      ruleContains: 'Zawiera',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Ignoruj wielkość liter',
+      ruleWhere: 'Gdzie szukać',
+      ruleWhereHint: 'Zostaw puste, aby szukać wszędzie.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Nagłówki żądania',
+      ruleWhereReqBody: 'Treść żądania',
+      ruleWhereRespHeader: 'Nagłówki odpowiedzi',
+      ruleWhereRespBody: 'Treść odpowiedzi',
+      ruleHost: 'Host (opcjonalnie)',
+      ruleMethod: 'Metoda (opcjonalnie)',
+      ruleWhyLabel: 'Dlaczego to ważne (opcjonalnie)',
+      ruleFixLabel: 'Jak naprawić (opcjonalnie)',
+      ruleDelete: 'Usuń',
+      ruleNeedsPattern: 'Reguła potrzebuje tytułu i wzorca',
+      rulesMine: 'Moje reguły',
+      rulesOnN: 'Włączone ({n})',
+      rulesOffN: 'Wyłączone ({n})',
+      rulesCount: 'włączone {on} z {n}',
+      rulesShown: '{n} z {all}',
+      rulesMoreN: 'Pokaż więcej ({n})',
+      rulesSort: 'Sortowanie',
+      rulesSortId: 'Według numeru',
+      rulesSortName: 'Według nazwy',
+      rulesSortLevel: 'Najpierw wysoki poziom',
+      ruleBasedOn: 'Na podstawie {id}',
+      ruleBasedOnText: 'Sprawdzenie jest takie samo jak we wbudowanej regule, razem z warunkami. Tytuł, poziom, host, metoda i listy poniżej są Twoje.',
+      ruleWordsHint: 'Po przecinku. Puste: jak we wbudowanej regule.',
+      ruleNeedsTitle: 'Reguła potrzebuje tytułu',
+      ruleBuiltinOn: '{id} nadal działa i znajdzie to samo',
+      ruleTurnOff: 'Wyłącz',
+      rulesImport: 'Importuj',
+      rulesExport: 'Eksportuj',
+      rulesBadFile: 'Ten plik to nie lista reguł',
+      rulesNoNew: 'Brak nowych reguł',
+      rulesImported: { one: 'Dodano {n} regułę', few: 'Dodano {n} reguły', many: 'Dodano {n} reguł', other: 'Dodano {n} reguły' },
+      allHostsN: 'Wszystkie ({n})',
+      noMatches: 'Brak dopasowań',
+      regexGroupUnclosed: 'Nawias ( nie jest zamknięty',
+      regexGroupUnopened: 'Zbędny nawias )',
+      regexClassUnclosed: 'Nawias [ nie jest zamknięty',
+      regexNothingToRepeat: 'Nie ma przed nim nic do powtórzenia',
+      regexLookAround: '(?=…), (?!…) i (?<=…) nie są obsługiwane',
+      regexBackReference: 'Odwołania do grup, jak \\1, nie są obsługiwane',
+      regexEscape: 'Nieznana sekwencja po \\',
+      regexTooBig: 'Wzorzec jest zbyt duży',
+      regexBad: 'Błąd w regex: {reason}',
+      regexAt: '{what}, znak {n}',
     },
     ru: {
       loginTitle: 'Десктоп-режим',
@@ -5686,6 +7090,7 @@
       theme_light: 'Тема: светлая',
       theme_dark: 'Тема: тёмная',
       theme_warm: 'Тема: тёмная тёплая',
+      theme_dracula: 'Тема: Дракула',
       appearance: 'Оформление: тема и язык',
       themeHead: 'Тема',
       themePhone: 'Как в телефоне',
@@ -5693,6 +7098,7 @@
       themeLight: 'Светлая',
       themeDark: 'Тёмная',
       themeWarm: 'Тёмная тёплая',
+      themeDracula: 'Дракула',
       langHead: 'Язык',
       langAuto: 'Язык браузера',
       searchPh: 'Фильтр: метод, хост, путь, статус, приложение…',
@@ -6269,6 +7675,160 @@
       coAuth: 'Авторизация: {a}',
       coNoValue: 'Нет значения для: {v}. Задайте его в переменных коллекции.',
       coFiles: 'Файлы в коллекции Postman не хранятся: выберите их снова перед отправкой.',
+      navFinds: 'Находки',
+      findingsOff: 'Поиск находок выключен в настройках приложения.',
+      findings: 'Находки безопасности',
+      findingsNone: 'Ничего не найдено',
+      findingsNoneText: 'Здесь появятся утечки и слабые места из перехваченных запросов.',
+      findingsSaveFalse: 'Сохранить ложные в файл',
+      findingsNoFalse: 'Ложных находок пока нет',
+      findingCheck: 'проверить',
+      findingConfirmed: 'Подтверждено',
+      findingFalse: 'Ложная',
+      findingsFalse: 'Ложные',
+      findingWhy: 'Чем это опасно',
+      findingFix: 'Как исправить',
+      findingRequests: 'Запросы с этой находкой',
+      findingRequestHeader: 'Заголовок запроса',
+      findingResponseHeader: 'Заголовок ответа',
+      riskHigh: 'Высокий',
+      riskMedium: 'Средний',
+      riskLow: 'Низкий',
+      findingsHigh: 'Высокие',
+      findingsMedium: 'Средние',
+      findingsLow: 'Низкие',
+      bodyHint: 'Тело запроса',
+      mockResponseBodyHint: 'Тело ответа',
+      showValue: 'Показать значение',
+      hideValue: 'Скрыть значение',
+      fdSecretSent: 'Приложение отправляет секретный ключ {name}',
+      fdSecretAnswer: 'Секретный ключ {name} в ответе',
+      fdSecretWhy: 'Кто увидит этот трафик, сможет взять ключ и действовать от имени сервиса: читать его данные или тратить его деньги.',
+      fdSecretFix: 'Отзовите ключ, выпустите новый и держите его только на сервере.',
+      fdTokenElsewhere: 'Токен {host} уходит на другой сайт',
+      fdTokenElsewhereWhy: 'Кто получит токен, сможет войти как пользователь.',
+      fdTokenElsewhereFix: 'Отправляйте токен только серверу, который его выдал.',
+      fdPasswordUrl: 'Пароль в адресе',
+      fdPasswordUrlWhy: 'Адреса остаются в журналах сервера, а вместе с ними и пароль.',
+      fdPasswordUrlFix: 'Отправляйте пароль в теле запроса POST.',
+      fdTokenUrl: 'Токен доступа в адресе',
+      fdTokenUrlWhy: 'Адреса остаются в журналах и истории. Кто прочитает их там, попадёт в аккаунт.',
+      fdTokenUrlFix: 'Отправляйте токен в заголовке Authorization.',
+      fdCleartextLogin: 'Вход без шифрования',
+      fdCleartextLoginWhy: 'Любой в той же сети Wi-Fi видит пароль или сессию и может войти как пользователь.',
+      fdCleartext: 'Запросы без шифрования',
+      fdCleartextWhy: 'Любой в той же сети Wi-Fi может их читать и менять.',
+      fdPersonalClear: 'Личные данные без шифрования',
+      fdPersonalClearWhy: 'Любой в той же сети Wi-Fi может прочитать телефон, имя или дату рождения пользователя.',
+      fdCleartextFix: 'Перейдите на HTTPS и отключите обычный HTTP в приложении.',
+      fdJwtUnsigned: 'Токен без подписи',
+      fdJwtGuessable: 'Токен с ключом, который легко угадать: {key}',
+      fdJwtForgeWhy: 'Любой может сделать такой токен для любого пользователя и войти с ним.',
+      fdJwtForgeFix: 'Подписывайте токены длинным случайным ключом и не принимайте токены без подписи.',
+      fdJwtLong: { one: 'Токен действует {n} день', few: 'Токен действует {n} дня', many: 'Токен действует {n} дней', other: 'Токен действует {n} дня' },
+      fdJwtForever: 'Токен действует бессрочно',
+      fdJwtLongWhy: 'Украденный токен будет работать всё это время.',
+      fdJwtLongFix: 'Выдавайте токены на минуты или часы и обновляйте их через refresh token.',
+      fdPasswordAnswer: 'Пароль в ответе',
+      fdPasswordAnswerWhy: 'Сервер не должен возвращать пароль, даже в виде хеша: хеш можно подобрать.',
+      fdPasswordAnswerFix: 'Уберите это поле из ответа.',
+      fdClientTrusted: 'Приложение само задаёт «{field}»',
+      fdClientTrustedWhy: 'Если сервер этому верит, любой подставит своё значение. Измените его в запросе и посмотрите, что сделает сервер.',
+      fdClientTrustedFix: 'Считайте значение на сервере и не учитывайте то, что пришло.',
+      fdObjectId: 'Доступ по номеру: {name}',
+      fdObjectIdWhy: 'Если сервер не проверяет владельца, другой номер откроет чужие данные. Проверьте на двух своих аккаунтах.',
+      fdObjectIdFix: 'Проверяйте на сервере, что запись принадлежит пользователю.',
+      fdSharedLogin: 'Один логин на всех: {login}',
+      fdSharedLoginWhy: 'Приложение входит от своего имени. Любой может достать этот пароль из приложения и работать с сервером вместо него.',
+      fdSharedLoginFix: 'Уберите пароль из приложения, смените его на сервере и давайте доступ каждому пользователю отдельно.',
+      fdUrlPhone: 'Номер телефона в адресе запроса',
+      fdUrlEmail: 'Почта в адресе запроса',
+      fdUrlPersonWhy: 'Адреса запросов остаются в логах серверов и прокси, а номер или почту легко подменить. Проверьте на двух своих аккаунтах, что ответит сервер.',
+      fdUrlPersonFix: 'Передавайте это в теле запроса, а на сервере проверяйте, кто спрашивает.',
+      fdLookupPhone: 'Поиск человека по номеру телефона',
+      fdLookupEmail: 'Поиск человека по почте',
+      fdLookupWhy: 'Если сервер отвечает на любой номер или адрес, чужие данные можно собрать перебором. Проверьте на двух своих аккаунтах.',
+      fdLookupFix: 'Отдавайте только данные вошедшего пользователя.',
+      fdServerError: 'Ошибка выдаёт внутренние детали: {what}',
+      fdServerErrorWhy: 'Видно, как устроены код и база данных, а это облегчает атаку.',
+      fdServerErrorFix: 'Отвечайте общим сообщением, а детали оставляйте в журнале сервера.',
+      fdInternal: 'Внутренний адрес в ответе',
+      fdInternalWhy: 'Видно, как устроена сеть за сервером.',
+      fdInternalFix: 'Отдавайте только публичные адреса.',
+      fdVersion: 'Сервер называет свою версию: {version}',
+      fdVersionWhy: 'Известные уязвимости этой версии легко найти.',
+      fdVersionFix: 'Скройте версию в настройках сервера.',
+      fdCard: 'Полный номер карты в ответе',
+      fdCardWhy: 'Кто получит ответ, получит и номер карты.',
+      fdCardFix: 'Отправляйте только последние четыре цифры.',
+      fdTrackerEmail: 'Email уходит в аналитику',
+      fdTrackerPhone: 'Номер телефона уходит в аналитику',
+      fdTrackerLocation: 'Геолокация уходит в аналитику',
+      fdTrackerWhy: 'Другая компания получает личные данные пользователя, часто без его ведома.',
+      fdTrackerFix: 'Не отправляйте их или замените случайным идентификатором.',
+      secRulesTitle: 'Правила безопасности',
+      secRulesNone: 'Правил пока нет',
+      rulesBuiltin: 'Встроенные правила',
+      rulesBuiltinNote: 'По этим правилам работает анализатор. Изменить их нельзя, но любое можно выключить или сделать на его основе своё.',
+      ruleNotReported: 'Низкий уровень: выключено, пока вы не включите.',
+      rulesSearchHint: 'Название, id, шаблон или поле',
+      ruleDeleted: 'Правило удалено',
+      copyIt: 'Копировать',
+      ruleMakeOwn: 'Сделать своё на его основе',
+      rulesNoneText: 'Добавь правило или импортируй чужой набор, чтобы проверять трафик по своим шаблонам.',
+      ruleAdd: 'Добавить правило',
+      ruleTitleLabel: 'Название находки',
+      ruleLevel: 'Уровень',
+      rulePatternKind: 'Совпадение',
+      ruleContains: 'Содержит',
+      ruleRegex: 'Regex',
+      ruleIgnoreCase: 'Игнорировать регистр',
+      ruleWhere: 'Где искать',
+      ruleWhereHint: 'Оставь пустым, чтобы искать везде.',
+      ruleWhereUrl: 'URL',
+      ruleWhereReqHeader: 'Заголовки запроса',
+      ruleWhereReqBody: 'Тело запроса',
+      ruleWhereRespHeader: 'Заголовки ответа',
+      ruleWhereRespBody: 'Тело ответа',
+      ruleHost: 'Хост (необязательно)',
+      ruleMethod: 'Метод (необязательно)',
+      ruleWhyLabel: 'Почему это важно (необязательно)',
+      ruleFixLabel: 'Как исправить (необязательно)',
+      ruleDelete: 'Удалить',
+      ruleNeedsPattern: 'Правилу нужны название и шаблон',
+      rulesMine: 'Мои правила',
+      rulesOnN: 'Включённые ({n})',
+      rulesOffN: 'Выключенные ({n})',
+      rulesCount: 'включено {on} из {n}',
+      rulesShown: '{n} из {all}',
+      rulesMoreN: 'Показать ещё ({n})',
+      rulesSort: 'Сортировка',
+      rulesSortId: 'По номеру',
+      rulesSortName: 'По названию',
+      rulesSortLevel: 'Сначала высокий уровень',
+      ruleBasedOn: 'На основе {id}',
+      ruleBasedOnText: 'Проверка та же, что и у встроенного правила, вместе с условиями. Название, уровень, хост, метод и списки ниже ваши.',
+      ruleWordsHint: 'Через запятую. Пусто: как во встроенном правиле.',
+      ruleNeedsTitle: 'Правилу нужно название',
+      ruleBuiltinOn: '{id} тоже включено и найдёт то же самое',
+      ruleTurnOff: 'Выключить',
+      rulesImport: 'Импорт',
+      rulesExport: 'Экспорт',
+      rulesBadFile: 'Это не список правил',
+      rulesNoNew: 'Новых правил нет',
+      rulesImported: { one: 'Добавлено {n} правило', few: 'Добавлено {n} правила', many: 'Добавлено {n} правил', other: 'Добавлено {n} правила' },
+      allHostsN: 'Все ({n})',
+      noMatches: 'Нет совпадений',
+      regexGroupUnclosed: 'Скобка ( не закрыта',
+      regexGroupUnopened: 'Лишняя скобка )',
+      regexClassUnclosed: 'Скобка [ не закрыта',
+      regexNothingToRepeat: 'Перед знаком повтора ничего нет',
+      regexLookAround: '(?=…), (?!…) и (?<=…) не поддерживаются',
+      regexBackReference: 'Ссылки на группы, например \\1, не поддерживаются',
+      regexEscape: 'Неизвестная последовательность после \\',
+      regexTooBig: 'Шаблон слишком большой',
+      regexBad: 'Ошибка в regex: {reason}',
+      regexAt: '{what}, символ {n}',
     },
   };
 
@@ -6561,6 +8121,8 @@
     heldNotify: $('held-notify'), heldRules: $('held-rules'), heldAll: $('held-all'), heldList: $('held-list'), heldEmpty: $('held-empty'), hcard: $('hcard'), hcardSay: $('hcard-say'),
     vColls: $('v-colls'), coNew: $('co-new'), coImport: $('co-import'), coSearch: $('co-search'), coQ: $('co-q'), coList: $('co-list'), coEmpty: $('co-empty'),
     coDlg: $('co-dlg'), coTitle: $('co-title'), coForm: $('co-form'), coOk: $('co-ok'), coCancel: $('co-cancel'),
+    vFinds: $('v-finds'), fiN: $('fi-n'), fiBtn: $('fi-n').parentElement, fiRules: $('fi-rules'), fiMore: $('fi-more'), fiChips: $('fi-chips'), fiList: $('fi-list'), fiEmpty: $('fi-empty'), infoPane: $('info-pane'),
+    ruDlg: $('ru-dlg'), ruTitle: $('ru-title'), ruMore: $('ru-more'), ruX: $('ru-x'), ruNew: $('ru-new'), ruSort: $('ru-sort'), ruQ: $('ru-q'), ruChips: $('ru-chips'), ruList: $('ru-list'), ruEd: $('ru-ed'),
     vDrafts: $('v-drafts'), draftN: $('draft-n'), drList: $('dr-list'), drEmpty: $('dr-empty'),
     mkOnDot: $('mk-on-dot'), mkBtn: $('mk-btn'), mkDlg: $('mk-dlg'), mkTitle: $('mk-title'), mkState: $('mk-state'),
     mkOn: $('mk-on'), mkOnL: $('mk-on-l'), mkOnWrap: $('mk-on-wrap'), mkMore: $('mk-more'), mkX: $('mk-x'),
@@ -6592,7 +8154,7 @@
   };
 
   // 'phone' is the look of the app on the phone, which the server put on the page; 'auto' the browser's.
-  const THEMES = ['phone', 'auto', 'light', 'dark', 'warm'], LOOKS = ['light', 'dark', 'warm'];
+  const THEMES = ['phone', 'auto', 'light', 'dark', 'warm', 'dracula'], LOOKS = ['light', 'dark', 'warm', 'dracula'];
   let theme = THEMES.includes(pref.get('theme')) ? pref.get('theme') : 'phone';
   let phoneLook = document.documentElement.dataset.phone;
   function applyTheme() {
@@ -6616,6 +8178,7 @@
       radio(t('themeLight'), theme === 'light', () => setTheme('light')),
       radio(t('themeDark'), theme === 'dark', () => setTheme('dark')),
       radio(t('themeWarm'), theme === 'warm', () => setTheme('warm')),
+      radio(t('themeDracula'), theme === 'dracula', () => setTheme('dracula')),
       { sep: true },
       { head: t('langHead') },
       ...langChoices().map(([v, label]) => radio(label, langPref === v, () => setLang(v))),
@@ -6675,9 +8238,12 @@
     newAbove: 0,
     sel: new Set(),     // rows picked with Ctrl/Cmd or Shift
   };
+  // The levels of the core (RiskLevel): what the page calls each and the tone of its badge.
+  const RISKS = { __proto__: null, High: { k: 'high', name: 'riskHigh', many: 'findingsHigh', tone: 't-bad' }, Medium: { k: 'medium', name: 'riskMedium', many: 'findingsMedium', tone: 't-warn' },
+    Low: { k: 'low', name: 'riskLow', many: 'findingsLow', tone: 't-neu' } };
   // app, host and ep narrow the list to a node of the app tree (ep is "METHOD /path").
   const SENT_KEY = '\u0001sent';
-  const filter = { terms: [], methods: new Set(), statuses: new Set(), tags: new Set(), types: new Set(), app: null, host: null, ep: null, decrypted: false };
+  const filter = { terms: [], methods: new Set(), statuses: new Set(), tags: new Set(), types: new Set(), app: null, host: null, ep: null, decrypted: false, risky: false };
 
   function prep(f) {
     const a = f.app && typeof f.app === 'object' ? f.app : null;
@@ -6747,6 +8313,7 @@
 
   function matches(f) {
     if (filter.decrypted && !f._http) return false;
+    if (filter.risky && !RISKS[f.risk]) return false;
     if (filter.methods.size && !filter.methods.has(f.method.toUpperCase())) return false;
     if (filter.statuses.size && !filter.statuses.has(f._sc)) return false;
     if (filter.types.size && !filter.types.has(f._kind)) return false;
@@ -6774,7 +8341,7 @@
     return -1;
   }
   const filtering = () => filter.terms.length || filter.methods.size || filter.statuses.size || filter.tags.size || filter.types.size ||
-    filter.app !== null || filter.host !== null || filter.ep !== null || filter.decrypted;
+    filter.app !== null || filter.host !== null || filter.ep !== null || filter.decrypted || filter.risky;
 
   // ---------- Virtual list ----------
   //
@@ -6787,8 +8354,9 @@
   function makeRow() {
     const r = h('div', 'row');
     const c = { m: h('span', 'badge'), path: h('span', 'c-path'), st: h('span', 'badge'), sub: h('span', 'c-sub'), host: h('span', 'c-host'),
-      tag: h('span', 'tag'), mk: h('span', 'tag mk'), dur: h('span', 'c-dur') };
-    c.sub.append(c.host, c.mk, c.tag);
+      tag: h('span', 'tag'), mk: h('span', 'tag mk'), dur: h('span', 'c-dur'), rk: h('span', 'c-rk') };
+    c.rk.append(icon('bug'));
+    c.sub.append(c.rk, c.host, c.mk, c.tag);
     r._g = h('span', 'glabel');
     r.append(c.m, c.path, c.st, c.sub, c.dur, r._g);
     r._c = c;
@@ -6819,10 +8387,15 @@
     c.st.textContent = it.hold ? t('stHeld') : statusText(it);
     c.st.className = 'badge ' + (it.hold ? 't-held' : TONE[it._sc]);
     c.dur.textContent = fmtDur(it.durationMs);
+    // A finding to look at; a low one only where the user turned its rule on, and the list says so.
+    const risk = RISKS[it.risk];
+    c.rk.hidden = !risk;
+    c.rk.className = 'c-rk' + (risk ? ' r-' + risk.k : '');
     const ik = it.state === 'error' ? 'err' : it._kind;
     r.title = [`${vis(m)} ${vis(it._hostKey)}${named ? vis(it.path) : ''}`.slice(0, 600), it.state === 'error' && it.error ? errText(it.error) : '',
       [it._t, vis(it._appName), ik && ik !== 'err' ? kindName(ik) : ''].filter(Boolean).join(' · '),
-      `↑ ${fmtSize(it.requestSize)}  ↓ ${fmtSize(it.responseSize)}`, it.mock ? mkTagTitle(it.mock) : ''].filter(Boolean).join('\n');
+      `↑ ${fmtSize(it.requestSize)}  ↓ ${fmtSize(it.responseSize)}`, it.mock ? mkTagTitle(it.mock) : '',
+      risk ? `${t('findings')}: ${t(risk.name)}` : ''].filter(Boolean).join('\n');
   }
   function renderRows() {
     rafPending = false;
@@ -6980,7 +8553,7 @@
     const picked = (list, set) => list.filter((x) => set.has(x.k)).map((x) => x.name());
     paint(els.typeBtn, 'colType', picked(TYPES, filter.types));
     paint(els.methodBtn, 'colMethod', picked(filterMethods(), filter.methods));
-    paint(els.statusBtn, 'colStatus', [...picked(STATUSES, filter.statuses), ...picked(TAGS, filter.tags), ...(filter.decrypted ? [t('onlyDecrypted')] : [])]);
+    paint(els.statusBtn, 'colStatus', [...picked(STATUSES, filter.statuses), ...picked(TAGS, filter.tags), ...(filter.decrypted ? [t('onlyDecrypted')] : []), ...(filter.risky ? [t('findings')] : [])]);
     els.resetFilters.setAttribute('aria-pressed', String(!filtering()));
     els.resetFilters.title = filtering() ? t('resetFilters') : '';
     paintScope();
@@ -7004,7 +8577,8 @@
     [els.typeBtn, () => TYPES.map(inSet(filter.types))],
     [els.methodBtn, () => filterMethods().map(inSet(filter.methods))],
     [els.statusBtn, () => [...STATUSES.map(inSet(filter.statuses)), { sep: true }, ...TAGS.map(inSet(filter.tags)), { sep: true },
-      { name: t('onlyDecrypted'), on: filter.decrypted, set: (on) => { filter.decrypted = on; } }]],
+      { name: t('onlyDecrypted'), on: filter.decrypted, set: (on) => { filter.decrypted = on; } },
+      { name: t('findings'), on: filter.risky, set: (on) => { filter.risky = on; } }]],
   ]) {
     b.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -7020,7 +8594,7 @@
     filter.tags.clear();
     filter.types.clear();
     filter.app = filter.host = filter.ep = null;
-    filter.decrypted = false;
+    filter.decrypted = filter.risky = false;
     onFilterChange();
   }
   els.resetFilters.addEventListener('click', resetFilters);
@@ -7051,6 +8625,7 @@
     st.caStore = typeof s.caStore === 'string' ? s.caStore : 'unknown';
     if (LOOKS.includes(s.look) && s.look !== phoneLook) { phoneLook = s.look; applyTheme(); }
     coStatus(s.collectionsRevision);
+    fiStatus(s.security);
     mkStatus(!!s.mocksActive, Number.isSafeInteger(s.mocksRevision) ? s.mocksRevision : null);
     if (capturing !== st.capturing || version !== st.version) {
       st.capturing = capturing;
@@ -7096,6 +8671,7 @@
           st.seq = d.seq;
         }
         coStatus(d.collectionsRevision);
+        fiStatus(d.security);
       }
       if (ticks++ % 6 === 0) await refreshStatus();
       if (gen !== authGen) return;
@@ -7147,6 +8723,8 @@
       }
     }
     tryReveal();
+    // Its requests may have come later than the finding, or gone.
+    if (info && info.finding) renderInfoPane();
   }
 
   // ---------- Login ----------
@@ -7185,10 +8763,12 @@
     forgetOpenNodes();
     icReset();
     mkReset();
+    fiReset();
+    ruReset();
     clearDrafts();
     draftsRestored = true;
     resetFilters();
-    setPart(false);
+    setPart('list');
     setView('traffic');
   }
   let started = false; // this page was signed in once already
@@ -9693,6 +11273,8 @@
     d.mode = ct.includes('json') || looksJson(d.text) ? 'json' : ct.includes('x-www-form-urlencoded') ? 'form' : 'text';
     return d;
   }
+  // What is shown in place of the open tab, a finding for one: see "What was found".
+  let info = null;
   const activeDraft = () => cmp.drafts.find((x) => x.id === cmp.active) || null;
 
   // ----- Persistence (sessionStorage only) -----
@@ -9912,7 +11494,7 @@
   function renderDraftTabs(scroll) {
     const list = openTabs();
     const tabs = list.map((d) => {
-      const on = d.id === cmp.active;
+      const on = d.id === cmp.active && !info;
       const tab = h('div', 'dtab' + (on ? ' on' : '') + (d.busy ? ' busy' : '') + (d.preview ? ' preview' : '') + (d.held ? ' held' + (d.held.state === 'held' ? '' : ' ended') : ''));
       const main = h('button', 'dtab-btn');
       main.type = 'button';
@@ -9925,7 +11507,7 @@
       const label = d.name ? routeName(d.name, m) : f && !f._http ? vis(f._hostKey) : d.url.replace(/^https?:\/\//i, '') ? vis(draftPath(d)) : t('newRequest');
       main.append(h('span', 'badge ' + (f && !f._http ? 'proto' : methodCls(m)), vis(m).slice(0, 10)), h('span', 'dtab-l', label));
       if (d.edited && d.src) { const u = h('span', 'dtab-dot'); u.title = t('changedMark'); main.append(u); }
-      main.addEventListener('click', () => { if (cmp.active !== d.id) showDraft(d.id); });
+      main.addEventListener('click', () => { if (cmp.active !== d.id || info) showDraft(d.id); });
       main.addEventListener('dblclick', () => pinTab(d));
       const x = h('button', 'dtab-x');
       x.type = 'button';
@@ -9958,6 +11540,7 @@
     if (!d) return;
     d.open = true;
     cmp.active = id;
+    info = null;
     renderWork();
     saveSoon();
   }
@@ -10142,8 +11725,9 @@
     const d = activeDraft();
     renderDraftTabs(true);
     renderHeldCard();
-    els.wEmpty.hidden = !!d;
-    els.wMain.hidden = !d;
+    els.wEmpty.hidden = !!d || !!info;
+    els.wMain.hidden = !d || !!info;
+    renderInfoPane();
     cmp.ui = null;
     if (!d) {
       els.wTop.replaceChildren();
@@ -11443,7 +13027,8 @@
   function renderHeldCard() {
     const card = els.hcard;
     for (const hid of ic.hushed) if (!ic.held.some((x) => x.hid === hid)) ic.hushed.delete(hid);
-    const a = activeDraft();
+    // Under a finding the editor is not seen: then its request is in the card as well.
+    const a = info ? null : activeDraft();
     const x = ic.held
       .filter((y) => !ic.hushed.has(y.hid) && !(a && a.held && a.held.hid === y.hid))
       .reduce((m, y) => (m && m.deadlineMs <= y.deadlineMs ? m : y), null);
@@ -11526,7 +13111,7 @@
     paintCountdown(p.c, x, true);
     const busy = ic.busy.has(x.hid);
     r.classList.toggle('busy', busy);
-    const a = activeDraft();
+    const a = info ? null : activeDraft();
     r.classList.toggle('open', !!a && !!a.held && a.held.hid === x.hid);
     p.fw.lastChild.textContent = t('heldForward');
     p.dr.lastChild.textContent = t('heldDrop');
@@ -13280,7 +14865,7 @@
       filter.ep = n.kind >= 2 ? n.path[2] : null;
     }
     onFilterChange();
-    if (filter.app !== null) setPart(false);
+    if (filter.app !== null) setPart('list');
   }
   // A click: an endpoint opens its newest request, an app or a host folds.
   function clickNode(n) {
@@ -13869,10 +15454,859 @@
     if (v && await coPost(`/${encodeURIComponent(c.id)}/variables`, { variables: v })) { toast(t('coSaved')); coLoad(); }
   }
 
+  // ---------- What was found ----------
+  //
+  // The security findings of the core (findings.rs): a list in the panel, and one of them in the
+  // work area in place of the open tab. The app says the same of each (app/lib/findings.dart).
+
+  const FI_PAGE = 200;
+  const fi = { on: true, rev: null, list: [], loaded: false, busy: false, at: 0, chip: 'all', key: null, shown: FI_PAGE };
+  const FI_TEXT = { __proto__: null,
+    SecretKey: 'fdSecret', TokenElsewhere: 'fdTokenElsewhere', PasswordInUrl: 'fdPasswordUrl', TokenInUrl: 'fdTokenUrl', CleartextLogin: 'fdCleartextLogin',
+    Cleartext: 'fdCleartext', JwtForgeable: 'fdJwtForge', JwtLong: 'fdJwtLong', PasswordInResponse: 'fdPasswordAnswer', ClientTrusted: 'fdClientTrusted',
+    ObjectId: 'fdObjectId', ServerError: 'fdServerError', InternalAddress: 'fdInternal', ServerVersion: 'fdVersion', CardNumber: 'fdCard', PersonalToTracker: 'fdTracker',
+    SharedLogin: 'fdSharedLogin', PersonLookup: 'fdLookup', PersonalInUrl: 'fdUrlPerson', PersonalCleartext: 'fdPersonalClear' };
+  // OWASP API Security Top 10 (2023), OWASP MASVS and CWE.
+  const FI_REFS = { __proto__: null,
+    SecretKey: 'CWE-798', TokenElsewhere: 'CWE-201', PasswordInUrl: 'CWE-598', TokenInUrl: 'OWASP API2 · CWE-598', CleartextLogin: 'MASVS-NETWORK-1 · CWE-319',
+    Cleartext: 'MASVS-NETWORK-1 · CWE-319', JwtForgeable: 'OWASP API2 · CWE-347', JwtLong: 'OWASP API2 · CWE-613', PasswordInResponse: 'OWASP API3 · CWE-200',
+    ClientTrusted: 'OWASP API3 · CWE-915', ObjectId: 'OWASP API1 · CWE-639', ServerError: 'OWASP API8 · CWE-209', InternalAddress: 'OWASP API8 · CWE-200',
+    ServerVersion: 'OWASP API8 · CWE-200', CardNumber: 'OWASP API3 · CWE-359', PersonalToTracker: 'MASVS-PRIVACY-1 · CWE-359', SharedLogin: 'OWASP API2 · CWE-798',
+    PersonLookup: 'OWASP API1 · CWE-639', PersonalInUrl: 'CWE-598', PersonalCleartext: 'MASVS-NETWORK-1 · CWE-319' };
+  const FI_PLACES = { __proto__: null, Url: 'ruleWhereUrl', RequestHeader: 'findingRequestHeader', RequestBody: 'bodyHint', ResponseHeader: 'findingResponseHeader', ResponseBody: 'mockResponseBodyHint' };
+  function fiTitle(f) {
+    const s = vis(f.subject);
+    switch (f.rule) {
+      case 'SecretKey': return t(f.place === 'ResponseBody' || f.place === 'ResponseHeader' ? 'fdSecretAnswer' : 'fdSecretSent', { name: s });
+      case 'TokenElsewhere': return t('fdTokenElsewhere', { host: s });
+      case 'JwtForgeable': return s.startsWith('alg') ? t('fdJwtUnsigned') : t('fdJwtGuessable', { key: s });
+      case 'JwtLong': return /^\d+$/.test(s) ? plural('fdJwtLong', Number(s)) : t('fdJwtForever');
+      case 'ClientTrusted': return t('fdClientTrusted', { field: s });
+      case 'ObjectId': return t('fdObjectId', { name: s });
+      case 'ServerError': return t('fdServerError', { what: s });
+      case 'ServerVersion': return t('fdVersion', { version: s });
+      case 'PersonalToTracker': return t(s === 'phone' ? 'fdTrackerPhone' : s === 'location' ? 'fdTrackerLocation' : 'fdTrackerEmail');
+      case 'SharedLogin': return t('fdSharedLogin', { login: s });
+      case 'PersonalInUrl': return t(s === 'phone' ? 'fdUrlPhone' : 'fdUrlEmail');
+      case 'PersonLookup': return t(s === 'phone' ? 'fdLookupPhone' : 'fdLookupEmail');
+      case 'Custom': return vis(f.custom && f.custom.title);
+      default: return FI_TEXT[f.rule] ? t(FI_TEXT[f.rule]) : vis(f.rule);
+    }
+  }
+  // A rule of the user's that runs a built-in check says what that check says, unless it has its own words.
+  function fiSays(f, what) {
+    const own = f.rule === 'Custom' ? f.custom || {} : null;
+    if (own && own[what]) return vis(own[what]);
+    const rule = own ? own.base : f.rule;
+    if (what === 'refs') return rule === 'SecretKey' && f.place === 'ResponseBody' ? 'OWASP API3 · CWE-200' : FI_REFS[rule] || '';
+    if (!FI_TEXT[rule]) return '';
+    if (what === 'why') return t(FI_TEXT[rule] + 'Why');
+    return t((rule === 'CleartextLogin' || rule === 'PersonalCleartext' ? 'fdCleartext' : FI_TEXT[rule]) + 'Fix');
+  }
+  const riskOf = (level) => RISKS[level] || RISKS.Low;
+  function riskBadge(level) { const r = riskOf(level); return h('span', 'badge lv ' + r.tone, t(r.name)); }
+  const visLines = (s) => s.split('\n').map(vis).join('\n');
+  const methodBadge = (m) => h('span', 'badge ' + methodCls(m), vis(m).slice(0, 10));
+  // What is not proven by the traffic alone, and what the user said of it.
+  function fiState(f) {
+    if (f.verdict === 'Confirmed') return h('span', 'badge lv t-ok', t('findingConfirmed'));
+    if (f.verdict === 'FalsePositive') return h('span', 'badge lv t-neu', t('findingFalse'));
+    return f.found.unproven ? h('span', 'pill', t('findingCheck')) : null;
+  }
+
+  // Told by every poll: the list is read again when it may have changed, at most once a second.
+  function fiStatus(s) {
+    const none = !s || typeof s !== 'object';
+    // A phone app that does not have them: no button for them either.
+    els.fiBtn.hidden = none;
+    if (none) return;
+    if ((s.revision !== fi.rev || (s.on !== false) !== fi.on) && Date.now() - fi.at > 1000) fiLoad();
+    if (els.ruDlg.open && s.rules !== ru.state && !ru.busy && !ru.reading) ruFetch().then((ok) => { if (ok) renderRu(); });
+  }
+  async function fiLoad() {
+    if (fi.busy) return;
+    const gen = authGen;
+    fi.busy = true;
+    try {
+      const d = await apiJson('/api/findings');
+      if (gen === authGen) fiApply(d);
+    } catch { /* the next poll asks again */ } finally { if (gen === authGen) { fi.busy = false; fi.at = Date.now(); } }
+  }
+  function fiApply(d) {
+    fi.rev = d.state.revision;
+    fi.on = d.state.on !== false;
+    fi.list = (Array.isArray(d.findings) ? d.findings : []).filter((f) => f && typeof f.key === 'string' && f.found);
+    fi.loaded = true;
+    if (info && info.finding) info.finding = fi.list.find((f) => f.key === info.finding.key) || { ...info.finding, flows: [] };
+    renderFinds();
+    renderInfoPane();
+  }
+  function fiReset() {
+    Object.assign(fi, { on: true, rev: null, list: [], loaded: false, busy: false, at: 0, chip: 'all', key: null, shown: FI_PAGE });
+    info = null;
+    els.fiList.replaceChildren();
+    els.fiChips.replaceChildren();
+    els.infoPane.replaceChildren();
+    els.infoPane.hidden = true;
+    renderFinds();
+  }
+
+  // The chips over a list: [key, label] of each; a click on the chosen one goes back to all.
+  function paintChips(box, chips, on, pick) {
+    const at = [...box.children].indexOf(document.activeElement);
+    const next = (chips.map(([key, label, title]) => {
+      const b = h('button', 'fbtn', label);
+      b.type = 'button';
+      if (title) b.title = title;
+      b.setAttribute('aria-pressed', String(on(key)));
+      b.addEventListener('click', () => pick(key));
+      return b;
+    }));
+    if (next.length === box.children.length && next.every((b, i) => b.isEqualNode(box.children[i]))) return;
+    box.replaceChildren(...next);
+    if (at >= 0 && box.children[at]) box.children[at].focus();
+  }
+  // Draws a list anew under the same scroll and the same focus. The cards that say the same stay
+  // as they are: the traffic moves the list every second, and a click or a selection in it is not
+  // to be lost. What a card stands for is in its _x, not in its handlers.
+  function repaint(box, kids) {
+    const a = document.activeElement, key = box.contains(a) ? a.dataset.key : null, top = box.scrollTop;
+    const old = new Map([...box.children].filter((e) => e._x).map((e) => [e.dataset.key, e]));
+    kids = kids.map((k) => {
+      const o = k._x && old.get(k.dataset.key);
+      if (!o || !o.isEqualNode(k)) return k;
+      o._x = k._x;
+      return o;
+    });
+    const stay = new Set(kids);
+    for (const e of [...box.children]) if (!stay.has(e)) e.remove();
+    let at = box.firstChild;
+    for (const k of kids) if (k === at) at = at.nextSibling; else box.insertBefore(k, at);
+    box.scrollTop = top;
+    if (key != null) { const b = [...box.querySelectorAll('[data-key]')].find((x) => x.dataset.key === key); if (b) b.focus({ preventScroll: true }); }
+  }
+
+  function renderFinds() {
+    const isFalse = (f) => f.verdict === 'FalsePositive';
+    const open = fi.list.filter((f) => !isFalse(f)), wrong = fi.list.filter(isFalse), sure = fi.list.filter((f) => f.verdict === 'Confirmed');
+    const worst = open.some((f) => f.found.level === 'High') ? ' bad' : open.some((f) => f.found.level === 'Medium') ? '' : ' calm';
+    els.fiN.hidden = !open.length;
+    els.fiN.textContent = open.length > 99 ? '99+' : String(open.length);
+    els.fiN.className = 'n' + worst;
+    if (view !== 'finds') return;
+    els.fiMore.title = t('findingsSaveFalse');
+    els.fiMore.setAttribute('aria-label', els.fiMore.title);
+    const sets = { all: open, sure, wrong };
+    for (const l of ['High', 'Medium', 'Low']) sets[l] = open.filter((f) => riskOf(f.found.level) === RISKS[l]);
+    // The last one of a chip was marked: back to all.
+    if (fi.chip !== 'all' && !sets[fi.chip].length) fi.chip = 'all';
+    const chips = [['all', `${t('typeAll')} ${num(open.length)}`]];
+    for (const l of ['High', 'Medium', 'Low']) if (sets[l].length) chips.push([l, `${t(RISKS[l].many)} ${num(sets[l].length)}`]);
+    if (sure.length) chips.push(['sure', `${t('findingConfirmed')} ${num(sure.length)}`]);
+    if (wrong.length) chips.push(['wrong', `${t('findingsFalse')} ${num(wrong.length)}`]);
+    paintChips(els.fiChips, fi.list.length ? chips : [], (k) => k === fi.chip, (k) => { fi.chip = k === fi.chip ? 'all' : k; fi.shown = FI_PAGE; els.fiList.scrollTop = 0; renderFinds(); });
+    const list = sets[fi.chip];
+    const kids = list.slice(0, fi.shown).map(fiCard);
+    if (list.length > fi.shown) kids.push(restBtn(list.length - fi.shown, 'fi-more', () => { fi.shown += FI_PAGE; renderFinds(); }));
+    repaint(els.fiList, kids);
+    els.fiEmpty.hidden = !!fi.list.length;
+    if (!fi.list.length) {
+      els.fiEmpty.replaceChildren(...(!fi.loaded ? [t('loading')] : fi.on ? [h('div', 't', t('findingsNone')), t('findingsNoneText')] : [t('findingsOff')]));
+    }
+  }
+  function restBtn(n, cls, onClick) {
+    const b = btn(t('rulesMoreN', { n: num(n) }), cls, onClick);
+    b.dataset.key = 'more';
+    return b;
+  }
+  function fiCard(f) {
+    const b = h('button', 'fi-card' + (f.key === fi.key ? ' on' : ''));
+    b.type = 'button';
+    b.dataset.key = f.key;
+    b._x = f;
+    const one = h('span', 'fi-1'), two = h('span', 'fi-2');
+    one.append(h('span', null, fiTitle(f.found)), riskBadge(f.found.level));
+    if (f.path) two.append(methodBadge(f.method));
+    const u = h('span', 'fi-u', vis(f.host + f.path));
+    u.title = u.textContent;
+    two.append(u);
+    const state = f.verdict === 'FalsePositive' ? null : fiState(f);
+    if (state) two.append(state);
+    if (f.flows.length > 1) two.append(h('span', 'fi-n', '×' + num(f.flows.length)));
+    b.append(one, two);
+    b.addEventListener('click', () => { fi.key = b._x.key; showInfo({ finding: b._x, reveal: false, shown: 20 }); renderFinds(); });
+    return b;
+  }
+
+  // ----- One finding, in the work area -----
+
+  function showInfo(x) {
+    info = x;
+    els.infoPane.scrollTop = 0;
+    renderWork();
+  }
+  function renderInfoPane() {
+    els.infoPane.hidden = !info;
+    if (!info) { els.infoPane.replaceChildren(); return; }
+    const box = h('div', 'info-in');
+    if (info.finding) fiInfo(box, info.finding);
+    const was = els.infoPane.firstChild;
+    if (was && was._info === info && was.isEqualNode(box)) return;
+    box._info = info;
+    repaint(els.infoPane, [box]);
+  }
+  function infoHead(box, title, before, meta, mono) {
+    const head = h('div', 'info-h');
+    if (before) head.append(before);
+    const x = iconBtn('close', t('close'), () => showInfo(null), 'ghost');
+    x.dataset.key = 'close';
+    head.append(h('h2', mono ? 'mono' : '', title), x);
+    const m = h('div', 'info-m');
+    m.append(...meta.filter(Boolean));
+    box.append(head, m);
+  }
+  function infoPart(box, title, text) {
+    if (!text) return;
+    const s = h('div', 'info-s');
+    s.append(h('h3', null, title), h('p', null, text));
+    box.append(s);
+  }
+  // A secret as it is shown until asked for: its start tells what it is, dots stand for the rest.
+  const masked = (s) => s.slice(0, s.length >= 24 ? 8 : s.length >= 12 ? 3 : 0) + '••••••••';
+  function fiInfo(box, f) {
+    const x = f.found, text = String(x.text || ''), secret = x.secret ? String(x.secret) : '', at = secret ? text.indexOf(secret) : -1;
+    infoHead(box, fiTitle(x), null, [riskBadge(x.level), fiState(f), h('span', null, fiSays(x, 'refs'))]);
+
+    const card = h('div', 'card'), head = h('div', 'card-h');
+    if (f.path) head.append(methodBadge(f.method));
+    head.append(h('span', 'fi-u', vis(f.host + f.path)));
+    if (at >= 0) {
+      const eye = iconBtn('eye', t(info.reveal ? 'hideValue' : 'showValue'), () => { info.reveal = !info.reveal; renderInfoPane(); }, 'ghost');
+      eye.dataset.key = 'eye';
+      eye.setAttribute('aria-pressed', String(info.reveal));
+      head.append(eye);
+    }
+    const ev = h('div', 'fi-ev');
+    if (at < 0) ev.textContent = visLines(text);
+    else ev.append(visLines(text.slice(0, at)), h('mark', riskOf(x.level).tone, visLines(info.reveal ? secret : masked(secret))), visLines(text.slice(at + secret.length)));
+    card.append(head, ev, h('div', 'fi-pl', FI_PLACES[x.place] ? t(FI_PLACES[x.place]) : ''));
+    box.append(card);
+
+    infoPart(box, t('findingWhy'), fiSays(x, 'why'));
+    infoPart(box, t('findingFix'), fiSays(x, 'fix'));
+
+    const ids = f.flows.filter((id) => st.byId.has(id)).reverse();
+    if (ids.length) {
+      const s = h('div', 'info-s'), list = h('div', 'card');
+      for (const id of ids.slice(0, info.shown)) list.append(fiReq(st.byId.get(id)));
+      if (ids.length > info.shown) list.append(restBtn(ids.length - info.shown, 'ghost fi-more', () => { info.shown += 100; renderInfoPane(); }));
+      s.append(h('h3', null, `${t('findingRequests')} · ${num(ids.length)}`), list);
+      box.append(s);
+    }
+
+    const acts = h('div', 'info-b');
+    for (const [v, label, cls, ico] of [['Confirmed', 'findingConfirmed', 'ok', 'check'], ['FalsePositive', 'findingFalse', 'no', 'close']]) {
+      const b = btn(t(label), cls, () => fiMark(f, f.verdict === v ? null : v), ico);
+      b.dataset.key = v;
+      b.setAttribute('aria-pressed', String(f.verdict === v));
+      // Its requests are gone: there is nothing to say of it any more.
+      b.disabled = !!info.busy || !f.flows.length;
+      acts.append(b);
+    }
+    box.append(acts);
+  }
+  function fiReq(f) {
+    const b = h('button', 'fi-req');
+    b.type = 'button';
+    b.dataset.key = 'r' + f.id;
+    b.append(methodBadge(f.method.toUpperCase()), h('span', 'fi-u', vis(f.host + f.path)), h('span', 'badge ' + TONE[f._sc], statusText(f)), h('span', 'c-dur', f._t));
+    b.addEventListener('click', () => openDetail(f.id));
+    return b;
+  }
+  async function fiMark(f, verdict) {
+    if (info.busy) return;
+    const gen = authGen, at = info;
+    at.busy = true;
+    try {
+      const res = await postJson('/api/findings/mark', JSON.stringify({ key: f.key, verdict }));
+      if (gen !== authGen || res.status === 401) return;
+      const d = res.ok ? await res.json() : null, bad = d ? '' : await errorOf(res);
+      if (gen !== authGen) return;
+      // Before it is drawn: a button that is off cannot take the focus back.
+      at.busy = false;
+      if (d) fiApply(d); else toast(bad, true);
+    } catch { if (gen === authGen) toast(t('noConn'), true); } finally {
+      at.busy = false;
+      if (gen === authGen) renderInfoPane();
+    }
+  }
+  // The false ones to a file, for tuning the rules: the core keeps an example of each.
+  async function fiSaveFalse() {
+    const gen = authGen;
+    try {
+      const text = await (await api('/api/findings/false')).text();
+      if (gen !== authGen) return;
+      if (!JSON.parse(text).examples.length) { toast(t('findingsNoFalse')); return; }
+      saveBlob(new Blob([text], { type: 'application/json' }), `httpsapsan-false-${stamp()}.json`);
+    } catch (e) { if (gen === authGen && !is401(e)) toast(e instanceof HttpError ? unavailableOr({ status: e.status }, 'sendHttp') : t('noConn'), true); }
+  }
+  els.fiMore.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (pop.anchor === els.fiMore) { closePop(); return; }
+    const r = els.fiMore.getBoundingClientRect();
+    openPop([{ label: t('findingsSaveFalse'), icon: 'down', onClick: fiSaveFalse }], r.right - 240, r.bottom + 4, els.fiMore);
+  });
+
+  // ---------- Security rules ----------
+  //
+  // The rules the findings are made by: the built-in ones, read only but for their switch, and the
+  // user's own with an editor (security_rules.rs; the same screen is app/lib/screens/security_rules.dart).
+
+  const RU_PAGE = 20, RU_MAX = 200;
+  // The lists of a built-in rule that one's own rule may have in its own words.
+  const RU_WORDS = ['fields', 'values', 'value_parts', 'objects', 'headers', 'name_contains', 'path_without'];
+  const RU_PLACES = [['url', 'ruleWhereUrl'], ['request_header', 'ruleWhereReqHeader'], ['request_body', 'ruleWhereReqBody'], ['response_header', 'ruleWhereRespHeader'], ['response_body', 'ruleWhereRespBody']];
+  const RU_LEVELS = { __proto__: null, high: RISKS.High, medium: RISKS.Medium, low: RISKS.Low };
+  // sel: the id of the rule on the right, '' for a new one, null for none. draft: the copy of one's own rule in the editor.
+  const ru = { loaded: false, busy: false, reading: false, state: null, builtin: [], words: new Map(), switches: {}, mine: [], q: '', on: null, level: null, sort: 'id', shown: [RU_PAGE, RU_PAGE],
+    sel: null, draft: null, base: '', fault: '', msg: null, typing: 0 };
+  const ruBadge = (level) => { const r = RU_LEVELS[level] || RISKS.Medium; return h('span', 'badge lv ' + r.tone, t(r.name)); };
+  const ruMine = (id) => ru.mine.find((r) => r.id === id);
+  const ruBuiltin = (id) => ru.builtin.find((r) => r.id === id);
+  // Low built-in rules are off until turned on.
+  const ruOn = (r, mine) => (mine ? r.enabled !== false : typeof ru.switches[r.id] === 'boolean' ? ru.switches[r.id] : r.level !== 'low');
+
+  async function ruFetch() {
+    const gen = authGen;
+    ru.reading = true;
+    try {
+      const d = await apiJson('/api/rules');
+      if (gen !== authGen) return false;
+      // The first read failed and was said so: now it is there.
+      if (!ru.loaded) ruSay('');
+      ruApply(d);
+      return true;
+    } catch (e) {
+      if (gen === authGen && !is401(e)) ruSay(e instanceof HttpError ? unavailableOr({ status: e.status }, 'sendHttp') : t('noConn'), true);
+      return false;
+    } finally { if (gen === authGen) ru.reading = false; }
+  }
+  function ruApply(d) {
+    ru.state = d.state.rules;
+    ru.switches = d.switches || {};
+    ru.mine = Array.isArray(d.mine) ? d.mine : [];
+    if (!ru.loaded) {
+      // The lists they name ($password_fields) are put in their place.
+      const { lists, rules } = d.builtin;
+      const named = (x) => typeof x === 'string' && x.startsWith('$');
+      ru.builtin = rules.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? v.flatMap((x) => (named(x) ? lists[x.slice(1)] : [x])) : v])));
+      // Those of its lists that can be changed: made only of the file's lists, as the core wants them.
+      ru.words = new Map(rules.map((r) => [r.id, RU_WORDS.filter((k) => Array.isArray(r[k]) && r[k].every(named))]));
+      ru.loaded = true;
+    }
+    // One's own rule changed or gone meanwhile (on the phone, in another tab).
+    if (ru.sel && ru.draft && !ruDirty()) { const r = ruMine(ru.sel); ruEdit(r ? r.id : null, r); }
+  }
+  function ruSay(text, bad) { ru.msg = text ? { text, bad: !!bad } : null; if (els.ruDlg.open) ruPaintMsg(); }
+  function ruPaintMsg() {
+    const m = els.ruEd.querySelector('.mk-msg');
+    if (!m) return;
+    m.className = 'mk-msg' + (ru.msg ? (ru.msg.bad ? ' bad' : ' ok') : '');
+    m.textContent = ru.msg ? ru.msg.text : '';
+  }
+  // Saves one's own rules as a whole: fn makes the new list from the one the phone has now.
+  async function ruMutate(fn) {
+    if (ru.busy) return false;
+    const gen = authGen;
+    ru.busy = true;
+    ruPaintBusy();
+    try {
+      for (let i = 0; i < 4; i++) {
+        const next = fn(ru.mine.slice());
+        if (next.length > RU_MAX) { ruSay(t('me_maxRules', { n: num(RU_MAX) }), true); return false; }
+        const res = await fetch('/api/rules', { method: 'PUT', credentials: 'same-origin', cache: 'no-store',
+          headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ state: ru.state, mine: next }) });
+        if (gen !== authGen) return false;
+        if (res.status === 401) { showLogin(); return false; }
+        // Changed on the phone or in another tab since they were read: once more over what is there.
+        if (res.status === 409) { if (!(await ruFetch())) return false; continue; }
+        if (!res.ok) { ruSay(await errorOf(res), true); return false; }
+        const d = await res.json();
+        if (gen !== authGen) return false;
+        ruApply(d);
+        return true;
+      }
+      ruSay(t('unavailable'), true);
+      return false;
+    } catch { if (gen === authGen) ruSay(t('noConn'), true); return false; } finally { if (gen === authGen) { ru.busy = false; ruPaintBusy(); } }
+  }
+  function ruPaintBusy() {
+    els.ruDlg.classList.toggle('busy', ru.busy);
+    for (const e of els.ruDlg.querySelectorAll('.ru-lock')) e.disabled = ru.busy;
+    if (ru.draft) ruPaintSave();
+  }
+  async function ruTurn(r, on, mine) {
+    // The box is off while it is saved, and loses the focus.
+    const a = document.activeElement, key = els.ruDlg.contains(a) ? a.dataset.key : null;
+    ruSay('');
+    if (mine) {
+      if (await ruMutate((all) => all.map((x) => (x.id === r.id ? { ...x, enabled: on } : x))) && ru.draft && ru.draft.id === r.id) {
+        // The switch is saved apart from what is being changed in the editor.
+        ru.draft.enabled = on;
+        ru.base = JSON.stringify({ ...JSON.parse(ru.base), enabled: on ? undefined : false });
+      }
+    } else if (!ru.busy) {
+      const gen = authGen;
+      ru.busy = true;
+      ruPaintBusy();
+      try {
+        const res = await postJson('/api/rules/switch', JSON.stringify({ id: r.id, enabled: on }));
+        if (gen !== authGen || res.status === 401) return;
+        const d = res.ok ? await res.json() : null, bad = d ? '' : await errorOf(res);
+        if (gen !== authGen) return;
+        if (d) ruApply(d); else ruSay(bad, true);
+      } catch { if (gen === authGen) ruSay(t('noConn'), true); } finally { if (gen === authGen) { ru.busy = false; ruPaintBusy(); } }
+    }
+    renderRu();
+    const b = key && document.activeElement === document.body && [...els.ruList.querySelectorAll('[data-key]')].find((x) => x.dataset.key === key);
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  // ----- The dialog -----
+
+  async function ruOpen() {
+    if (els.ruDlg.open) return;
+    closePop();
+    setMenu(false);
+    ru.msg = null;
+    els.ruDlg.showModal();
+    // The menus and the toast must sit in the dialog (the top layer) to be seen over it.
+    els.ruDlg.append(els.pop, els.toast);
+    renderRu();
+    await ruFetch();
+    renderRu();
+  }
+  const ruAskDiscard = () => confirmDlg(() => [t('mkDiscardTitle'), t('mkDiscardText'), t('mkDiscard')]);
+  async function ruClose() {
+    if (ruDirty() && !(await ruAskDiscard())) return;
+    ruEdit(null);
+    if (els.ruDlg.open) els.ruDlg.close();
+  }
+  els.ruDlg.addEventListener('close', () => { closePop(); document.body.append(els.pop, els.toast); });
+  els.ruDlg.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    if (!els.pop.hidden) { closePop(); return; }
+    ruClose();
+  });
+  els.ruX.addEventListener('click', ruClose);
+  els.fiRules.addEventListener('click', ruOpen);
+  function ruReset() {
+    clearTimeout(ru.typing);
+    if (els.ruDlg.open) els.ruDlg.close();
+    Object.assign(ru, { loaded: false, busy: false, reading: false, state: null, builtin: [], words: new Map(), switches: {}, mine: [], q: '', on: null, level: null, shown: [RU_PAGE, RU_PAGE],
+      sel: null, draft: null, base: '', fault: '', msg: null });
+    els.ruQ.value = '';
+    els.ruList.replaceChildren();
+    els.ruEd.replaceChildren();
+  }
+
+  // ----- The list -----
+
+  // The rule in short: what it looks by.
+  function ruGist(r, mine) {
+    const words = (k) => `${k}: ${r[k].join(', ')}`;
+    if (mine && r.based_on) return [r.based_on, ...RU_WORDS.filter((k) => Array.isArray(r[k])).map(words)].join(' · ');
+    if (r.regex) return 'regex: ' + r.regex;
+    if (mine) return `${t('ruleContains')}: ${r.contains || ''}`;
+    const k = ['fields', 'objects', 'name_contains', 'headers'].find((x) => Array.isArray(r[x]));
+    return k ? words(k) : (r.conditions || []).join('; ');
+  }
+  // By the title, the id and all that is in the rule: "stripe", "HS-13", "username".
+  function ruFound(rules) {
+    const q = ru.q.trim().toLowerCase();
+    return q ? rules.filter((r) => Object.values(r).some((v) => (Array.isArray(v) ? v.join(', ') : String(v)).toLowerCase().includes(q))) : rules;
+  }
+  // Those the chips leave, in the chosen order. One's own have no numbers: they stay as added.
+  function ruChosen(rules, mine) {
+    const out = ruFound(rules).filter((r) => (ru.on == null || ruOn(r, mine) === ru.on) && (ru.level == null || r.level === ru.level));
+    if (ru.sort === 'name') out.sort((a, b) => String(a.title).localeCompare(String(b.title), LOCALE));
+    if (ru.sort === 'level') { const at = ['high', 'medium', 'low']; out.sort((a, b) => at.indexOf(a.level) - at.indexOf(b.level)); }
+    return out;
+  }
+  function renderRu() {
+    if (!els.ruDlg.open) return;
+    els.ruX.title = t('close');
+    els.ruX.setAttribute('aria-label', t('close'));
+    els.ruMore.title = `${t('rulesImport')} · ${t('rulesExport')}`;
+    els.ruMore.setAttribute('aria-label', els.ruMore.title);
+    renderRuList();
+    renderRuEd();
+    ruPaintBusy();
+  }
+  // Another choice of rules starts from its first page.
+  function ruChoose(fn) { fn(); ru.shown = [RU_PAGE, RU_PAGE]; els.ruList.scrollTop = 0; renderRuList(); }
+  function renderRuList() {
+    if (!ru.loaded) { els.ruChips.replaceChildren(); els.ruList.replaceChildren(h('div', 'mk-empty', ru.msg ? ru.msg.text : t('loading'))); return; }
+    const found = [...ruFound(ru.mine).map((r) => ruOn(r, true)), ...ruFound(ru.builtin).map((r) => ruOn(r, false))], on = found.filter(Boolean).length;
+    paintChips(els.ruChips, [['all', t('allHostsN', { n: num(found.length) })], ['on', t('rulesOnN', { n: num(on) })], ['off', t('rulesOffN', { n: num(found.length - on) })],
+      ...['high', 'medium', 'low'].map((l) => [l, t(RU_LEVELS[l].name)])],
+    (k) => (k === 'all' ? ru.on == null : k === 'on' ? ru.on === true : k === 'off' ? ru.on === false : ru.level === k),
+    (k) => ruChoose(() => { if (k === 'all') ru.on = null; else if (k === 'on' || k === 'off') ru.on = ru.on === (k === 'on') ? null : k === 'on'; else ru.level = ru.level === k ? null : k; }));
+    const asked = !!ru.q.trim() || ru.on != null || ru.level != null;
+    const mine = ruChosen(ru.mine, true), builtin = ruChosen(ru.builtin, false), kids = [];
+    const head = (title, all, left, own) => {
+      const e = h('div', 'ru-h', title);
+      e.append(h('span', null, asked ? t('rulesShown', { n: num(left), all: num(all.length) }) : t('rulesCount', { on: num(all.filter((r) => ruOn(r, own)).length), n: num(all.length) })));
+      return e;
+    };
+    const page = (rules, own) => {
+      const i = own ? 0 : 1;
+      kids.push(...rules.slice(0, ru.shown[i]).map((r) => ruRow(r, own)));
+      if (rules.length > ru.shown[i]) kids.push(btn(t('rulesMoreN', { n: num(rules.length - ru.shown[i]) }), 'fi-more', () => { ru.shown[i] += RU_PAGE; renderRuList(); }));
+    };
+    if (asked && !mine.length && !builtin.length) kids.push(h('div', 'mk-empty', t('noMatches')));
+    if (mine.length) kids.push(head(t('rulesMine'), ru.mine, mine.length, true));
+    if (!ru.mine.length && !asked) kids.push(h('div', 'ru-note', t('rulesNoneText')));
+    page(mine, true);
+    if (builtin.length) kids.push(head(t('rulesBuiltin'), ru.builtin, builtin.length, false));
+    if (!asked) kids.push(h('div', 'ru-note', t('rulesBuiltinNote')));
+    page(builtin, false);
+    repaint(els.ruList, kids);
+  }
+  function ruRow(r, mine) {
+    const on = ruOn(r, mine), row = h('div', 'mk-row' + (ru.sel === r.id ? ' on' : '') + (on ? '' : ' off'));
+    const cb = h('input', 'ru-lock');
+    cb.type = 'checkbox';
+    cb.checked = on;
+    cb.disabled = ru.busy;
+    cb.dataset.key = 'c' + r.id;
+    cb.setAttribute('aria-label', vis(r.title));
+    cb.addEventListener('change', () => ruTurn(r, cb.checked, mine));
+    const main = h('button', 'mk-rmain');
+    main.type = 'button';
+    main.dataset.key = 'm' + r.id;
+    const one = h('span', 'mk-r1 ru-r1');
+    one.append(h('span', 'mk-rn', vis(r.title)), ruBadge(r.level));
+    const gist = vis(ruGist(r, mine));
+    const two = h('span', 'mk-r2', mine ? gist : `${r.id} · ${gist}`);
+    two.title = gist.slice(0, 600);
+    main.append(one, two);
+    main.addEventListener('click', () => ruPick(r.id));
+    row.append(cb, main);
+    return row;
+  }
+  async function ruPick(id) {
+    if (id === ru.sel && id) return;
+    if (ruDirty() && !(await ruAskDiscard())) return;
+    ruSay('');
+    ruEdit(id, ruMine(id));
+    renderRu();
+    ruTop();
+  }
+  els.ruQ.addEventListener('input', () => ruChoose(() => { ru.q = els.ruQ.value; }));
+  els.ruNew.addEventListener('click', async () => {
+    if (ruDirty() && !(await ruAskDiscard())) return;
+    ruSay('');
+    ruEdit('', { level: 'medium', unproven: true });
+    renderRu();
+    ruFocus();
+  });
+  els.ruSort.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (pop.anchor === els.ruSort) { closePop(); return; }
+    const r = els.ruSort.getBoundingClientRect();
+    openPop([['id', 'rulesSortId'], ['name', 'rulesSortName'], ['level', 'rulesSortLevel']].map(([v, key]) => (
+      { radio: true, label: t(key), checked: ru.sort === v, onClick: () => ruChoose(() => { ru.sort = v; }) })), r.right - 200, r.bottom + 4, els.ruSort);
+  });
+  els.ruMore.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (pop.anchor === els.ruMore) { closePop(); return; }
+    const r = els.ruMore.getBoundingClientRect();
+    openPop([
+      { label: t('rulesImport'), icon: 'plus', onClick: ruImport },
+      { label: t('rulesExport'), icon: 'down', disabled: !ru.mine.length, onClick: () => saveBlob(new Blob([JSON.stringify(ru.mine)], { type: 'application/json' }), 'httpsapsan-rules.json') },
+    ], r.right - 200, r.bottom + 4, els.ruMore);
+  });
+  function ruImport() {
+    pickFiles(false, async (files) => {
+      let add;
+      try {
+        if (files[0].size > 4 << 20) throw new Error();
+        add = JSON.parse(await files[0].text());
+        if (!Array.isArray(add) || !add.every((r) => r && typeof r === 'object' && typeof r.id === 'string')) throw new Error();
+      } catch { toast(t('rulesBadFile'), true); return; }
+      let n = 0;
+      ru.msg = null;
+      const ok = await ruMutate((all) => {
+        const have = new Set(all.map((r) => r.id)), fresh = add.filter((r) => !have.has(r.id));
+        n = fresh.length;
+        return [...all, ...fresh];
+      });
+      renderRu();
+      if (ok) toast(n ? plural('rulesImported', n) : t('rulesNoNew'));
+      else if (ru.msg) toast(ru.msg.text, true);
+    });
+  }
+
+  // ----- The editor -----
+
+  // The editor's copy of a rule. id '' is a new one, r its first fields; a built-in rule has no copy.
+  function ruEdit(id, r) {
+    clearTimeout(ru.typing);
+    ru.sel = id;
+    ru.fault = '';
+    ru.draft = null;
+    ru.base = '';
+    if (!r || id == null) return;
+    const base = r.based_on ? ruBuiltin(r.based_on) || { id: r.based_on } : null;
+    ru.draft = { id, title: r.title || '', level: r.level || 'medium', unproven: r.unproven !== false, why: r.why || '', fix: r.fix || '', host: r.host || '', method: r.method || '',
+      isRegex: !!r.regex, pattern: r.regex || r.contains || '', ignoreCase: r.ignore_case === true, places: new Set(r.places || []), enabled: r.enabled !== false, based: base,
+      words: base ? Object.fromEntries((ru.words.get(base.id) || []).map((k) => [k, (r[k] || base[k]).join(', ')])) : {} };
+    ru.base = JSON.stringify(ruRule(ru.draft));
+  }
+  // The rule as it is saved.
+  function ruRule(d) {
+    const s = (v) => v.trim(), out = { id: d.id, title: s(d.title), level: d.level, unproven: d.unproven };
+    for (const k of ['why', 'fix', 'host']) if (s(d[k])) out[k] = s(d[k]);
+    if (s(d.method)) out.method = s(d.method).toUpperCase();
+    if (d.based) {
+      out.based_on = d.based.id;
+      for (const [k, v] of Object.entries(d.words)) {
+        // The same words as in the built-in rule are not written: then its own go on, with what later versions add.
+        const words = v.split(/[,\n]/).map((w) => w.trim()).filter(Boolean);
+        if (words.length && words.join() !== d.based[k].join()) out[k] = words;
+      }
+    } else Object.assign(out, { places: RU_PLACES.map(([p]) => p).filter((p) => d.places.has(p)), [d.isRegex ? 'regex' : 'contains']: d.pattern, ignore_case: d.ignoreCase });
+    if (!d.enabled) out.enabled = false;
+    return out;
+  }
+  const ruDirty = () => !!ru.draft && JSON.stringify(ruRule(ru.draft)) !== ru.base;
+  // The start of one's own rule from a built-in one: its pattern where that is all there is to it, else its check.
+  const ruOwnFrom = (r) => (r.regex && !r.conditions && !r.headers ? { title: r.title, level: r.level, regex: r.regex, places: r.places } : { title: r.title, level: r.level, based_on: r.id });
+  function ruCopy(r) {
+    ruSay('');
+    // What was changed in the editor goes on in the copy, and is asked about before it is lost.
+    const dirty = ruDirty();
+    ruEdit('', { ...r, enabled: true });
+    if (dirty) ru.base = '';
+    renderRu();
+    ruFocus();
+  }
+  // The part of the editor that scrolls is made anew with its scroll: another rule starts from the top.
+  function ruTop() { if (els.ruEd.firstElementChild) els.ruEd.firstElementChild.scrollTop = 0; }
+  function ruFocus() { const i = els.ruEd.querySelector('input'); if (i) i.focus(); ruTop(); }
+  // A mistake in a regex in the user's language, with its place.
+  function ruFault(f) {
+    const key = { GroupUnclosed: 1, GroupUnopened: 1, ClassUnclosed: 1, NothingToRepeat: 1, LookAround: 1, BackReference: 1, Escape: 1, TooBig: 1 }[f.kind] ? 'regex' + f.kind : '';
+    const what = key ? t(key) : f.kind === 'Regex' ? t('regexBad', { reason: vis(f.reason) }) : vis(f.reason);
+    return f.at == null ? what : t('regexAt', { what, n: num(f.at) });
+  }
+  // What is wrong with a rule by the core, or null; undefined when it could not be asked.
+  async function ruCheck(rule) {
+    const gen = authGen;
+    try {
+      const res = await postJson('/api/rules/check', JSON.stringify({ rule }));
+      if (gen !== authGen || res.status === 401) return undefined;
+      if (res.ok) return (await res.json()).fault;
+      ruSay(await errorOf(res), true);
+    } catch { if (gen === authGen) ruSay(t('noConn'), true); }
+    return undefined;
+  }
+  // Checked a moment after the last letter: half a regex is a mistake while it is being typed.
+  function ruTyped() {
+    clearTimeout(ru.typing);
+    ru.typing = setTimeout(async () => {
+      const d = ru.draft;
+      if (!d) return;
+      const pattern = d.pattern;
+      const f = d.isRegex && pattern ? await ruCheck({ id: 'r', title: 'r', level: 'low', regex: pattern }) : null;
+      if (ru.draft !== d || d.pattern !== pattern || f === undefined) return;
+      ru.fault = f ? ruFault(f) : '';
+      ruPaintFault();
+    }, ru.fault ? 200 : 700);
+  }
+  function ruPaintFault() {
+    const e = els.ruEd.querySelector('.ru-fault');
+    if (!e) return;
+    e.textContent = ru.fault;
+    e.hidden = !ru.fault;
+    const i = els.ruEd.querySelector('.ru-pattern');
+    i.classList.toggle('invalid', !!ru.fault);
+    i.setAttribute('aria-invalid', String(!!ru.fault));
+  }
+  // The rule as the phone has it with what was changed in the editor: the rest of it may have been
+  // changed on the phone meanwhile. The two kinds of a pattern go together.
+  function ruMerge(now, from, to) {
+    const out = { ...now }, same = (k) => JSON.stringify(from[k]) === JSON.stringify(to[k]);
+    for (const ks of [['contains', 'regex'], ...Object.keys({ ...from, ...to }).filter((k) => k !== 'contains' && k !== 'regex').map((k) => [k])]) {
+      if (!ks.every(same)) for (const k of ks) if (k in to) out[k] = to[k]; else delete out[k];
+    }
+    return out;
+  }
+  async function ruSave() {
+    const d = ru.draft;
+    if (!d || ru.busy) return;
+    if (!d.title.trim() || (!d.based && !d.pattern)) { ruSay(t(d.based ? 'ruleNeedsTitle' : 'ruleNeedsPattern'), true); return; }
+    ruSay('');
+    const rule = ruRule(d);
+    if (!rule.id) rule.id = 'r' + Date.now() * 1000;
+    const f = await ruCheck(rule);
+    if (f === undefined || ru.draft !== d) return;
+    // With a mistake the editor stays with all that was typed.
+    if (f) {
+      if (f.kind === 'Rule') ruSay(vis(f.reason), true);
+      else { ru.fault = ruFault(f); ruPaintFault(); els.ruEd.querySelector('.ru-pattern').focus(); }
+      return;
+    }
+    const from = ru.base ? JSON.parse(ru.base) : {};
+    const ok = await ruMutate((all) => {
+      const i = all.findIndex((x) => x.id === rule.id);
+      if (i < 0) return [...all, rule];
+      all[i] = ruMerge(all[i], from, rule);
+      return all;
+    });
+    if (!ok) return;
+    // What was typed while it was being saved stays in the editor.
+    if (ru.draft === d) {
+      if (JSON.stringify(ruRule({ ...d, id: rule.id })) === JSON.stringify(rule)) ruEdit(rule.id, ruMine(rule.id));
+      else { d.id = ru.sel = rule.id; ru.base = JSON.stringify(rule); }
+    }
+    ru.msg = { text: t('mkSaved'), bad: false };
+    renderRu();
+  }
+  async function ruDelete() {
+    const d = ru.draft;
+    if (!d || !d.id) return;
+    const r = ruMine(d.id);
+    if (!(await confirmDlg(() => [t('mkDelTitle'), vis(r ? r.title : d.title), t('ruleDelete')]))) return;
+    if (!(await ruMutate((all) => all.filter((x) => x.id !== d.id)))) return;
+    ruEdit(null);
+    renderRu();
+    toast(t('ruleDeleted'));
+  }
+
+  function renderRuEd() {
+    const scroll = els.ruEd.firstElementChild ? els.ruEd.firstElementChild.scrollTop : 0;
+    const d = ru.draft, r = !d && ru.sel ? ruBuiltin(ru.sel) : null;
+    if (!d && !r) {
+      const e = h('div', 'det-empty');
+      e.append(h('div', 'mk-msg'));
+      els.ruEd.replaceChildren(e);
+      ruPaintMsg();
+      return;
+    }
+    const a = document.activeElement, key = els.ruEd.contains(a) ? a.dataset.key : null;
+    const sel = key && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+    const box = h('div', 'mk-scroll'), foot = h('div', 'mk-foot');
+    foot.append(h('span', 'mk-msg'));
+    if (r) ruView(box, foot, r); else ruForm(box, foot, d);
+    els.ruEd.replaceChildren(box, foot);
+    box.scrollTop = scroll;
+    ruPaintMsg();
+    if (d) { ruPaintFault(); ruPaintSave(); }
+    if (key) { const b = [...els.ruEd.querySelectorAll('[data-key]')].find((x) => x.dataset.key === key); if (b) { b.focus({ preventScroll: true }); if (sel) b.setSelectionRange(...sel); } }
+  }
+  // A built-in rule as it is written, read only.
+  function ruView(box, foot, r) {
+    const m = h('div', 'info-m');
+    m.style.marginTop = '-4px';
+    m.append(ruBadge(r.level), h('span', null, r.id));
+    box.append(h('div', 'ru-t', vis(r.title)), m);
+    if (r.level === 'low') box.append(h('div', 'dlg-hint', t('ruleNotReported')));
+    // As it is in the file, what it is about first: the phone gives the fields by the alphabet.
+    const text = JSON.stringify(Object.assign({}, ...['id', 'rule', 'title', 'level', 'places', 'subject'].map((k) => (k in r ? { [k]: r[k] } : {})), r), null, 2);
+    box.append(h('pre', 'ru-json', visLines(text)));
+    foot.append(btn(t('copyIt'), 'ghost', () => copyText(text), 'copy'), btn(t('ruleMakeOwn'), 'primary', () => ruCopy(ruOwnFrom(r)), 'plus'));
+  }
+  function ruPaintSave() {
+    const b = els.ruEd.querySelector('.ru-save'), n = els.ruEd.querySelector('.ru-revert');
+    if (!b) return;
+    const dirty = ruDirty();
+    b.disabled = ru.busy || (!dirty && ru.sel !== '');
+    n.hidden = !dirty || ru.sel === '';
+  }
+  function ruForm(box, foot, d) {
+    const text = (k, label, ph, lines) => {
+      const e = h(lines ? 'textarea' : 'input', 'input' + (lines ? ' ru-dlg-ta' : ''));
+      if (!lines) e.type = 'text';
+      else e.rows = lines;
+      e.spellcheck = k === 'why' || k === 'fix';
+      e.autocomplete = 'off';
+      e.value = d[k];
+      e.dataset.key = k;
+      if (ph) e.placeholder = ph;
+      e.addEventListener('input', () => { d[k] = e.value; ruSay(''); ruPaintSave(); });
+      return mkFld(label, e);
+    };
+    const pick = (label, values, cur, set) => {
+      const f = h('div', 'mk-f'), seg = mkSeg(values, cur, label, (v) => { set(v); renderRuEd(); });
+      seg.setAttribute('aria-label', label);
+      [...seg.children].forEach((b, i) => { b.dataset.key = label + i; });
+      f.append(h('span', 'mk-l', label), seg);
+      return f;
+    };
+    // Both would find the same: that is said, with a way out.
+    const twin = d.id && d.enabled ? ru.builtin.find((b) => (d.based ? b.id === d.based.id : d.isRegex && b.regex === d.pattern)) : null;
+    if (twin && ruOn(twin, false)) {
+      const w = h('div', 'ru-warn', t('ruleBuiltinOn', { id: twin.id }));
+      w.append(btn(t('ruleTurnOff'), 'sm ru-lock', () => ruTurn(twin, false, false)));
+      box.append(w);
+    }
+    box.append(text('title', t('ruleTitleLabel')));
+    box.append(pick(t('ruleLevel'), ['low', 'medium', 'high'].map((l) => [l, t(RU_LEVELS[l].name)]), d.level, (v) => { d.level = v; }));
+    if (d.based) {
+      const f = h('div', 'mk-f');
+      f.append(h('span', 'mk-l', t('ruleBasedOn', { id: vis(d.based.id) })), h('span', 'mk-hint', t('ruleBasedOnText')));
+      if (Array.isArray(d.based.conditions)) { const l = h('ul', 'ru-c'); l.append(...d.based.conditions.map((c) => h('li', null, vis(c)))); f.append(l); }
+      box.append(f);
+      for (const k of Object.keys(d.words)) {
+        const e = h('textarea', 'input ru-dlg-ta mono');
+        e.rows = 2;
+        e.spellcheck = false;
+        e.value = d.words[k];
+        e.dataset.key = 'w' + k;
+        e.addEventListener('input', () => { d.words[k] = e.value; ruSay(''); ruPaintSave(); });
+        box.append(mkFld(k, e, t('ruleWordsHint')));
+      }
+    } else {
+      box.append(pick(t('rulePatternKind'), [[false, t('ruleContains')], [true, t('ruleRegex')]], d.isRegex, (v) => { d.isRegex = v; ru.fault = ''; ruTyped(); }));
+      const e = h('textarea', 'input ru-dlg-ta mono ru-pattern');
+      e.rows = 2;
+      e.spellcheck = false;
+      e.value = d.pattern;
+      e.dataset.key = 'pattern';
+      // A line break is no part of a pattern.
+      e.addEventListener('input', () => { d.pattern = e.value.replace(/[\r\n]+/g, ''); if (d.pattern !== e.value) e.value = d.pattern; ruSay(''); ruPaintSave(); ruTyped(); });
+      const f = mkFld(t(d.isRegex ? 'ruleRegex' : 'ruleContains'), e), bad = h('span', 'mk-hint bad ru-fault');
+      bad.setAttribute('role', 'alert');
+      f.append(bad);
+      box.append(f);
+      const check = (label, on, set, k) => {
+        const l = h('label', 'check'), i = h('input');
+        i.type = 'checkbox';
+        i.checked = on;
+        i.dataset.key = k;
+        i.addEventListener('change', () => { set(i.checked); ruPaintSave(); });
+        l.append(i, h('span', null, label));
+        return l;
+      };
+      box.append(check(t('ruleIgnoreCase'), d.ignoreCase, (v) => { d.ignoreCase = v; }, 'case'));
+      const w = h('div', 'mk-f'), places = h('div', 'ru-places');
+      places.append(...RU_PLACES.map(([p, label]) => check(t(label), d.places.has(p), (v) => { if (v) d.places.add(p); else d.places.delete(p); }, p)));
+      w.append(h('span', 'mk-l', t('ruleWhere')), places, h('span', 'mk-hint', t('ruleWhereHint')));
+      box.append(w);
+    }
+    const grid = h('div', 'mk-grid');
+    grid.append(text('host', t('ruleHost'), '*.example.com'), text('method', t('ruleMethod'), 'GET / POST'));
+    box.append(grid, text('why', t('ruleWhyLabel'), '', 2), text('fix', t('ruleFixLabel'), '', 2));
+    if (d.id) foot.append(btn(t('ruleDelete'), 'ghost mk-del ru-lock', ruDelete, 'trash'), btn(t('ruleMakeOwn'), 'ghost', () => ruCopy(ruRule(d)), 'clone'));
+    foot.append(btn(t('mkRevert'), 'ghost ru-revert', () => { ruSay(''); ruEdit(d.id, ruMine(d.id)); renderRu(); }), btn(t('mkSave'), 'primary ru-save', ruSave));
+  }
+
   // ---------- The rail and the panel ----------
 
-  const VIEWS = { traffic: 'vTraffic', held: 'held', colls: 'vColls', drafts: 'vDrafts' };
-  let view = 'traffic';
+  const VIEWS = { traffic: 'vTraffic', held: 'held', colls: 'vColls', finds: 'vFinds', drafts: 'vDrafts' };
+  let view = 'traffic', part = 'list';
   function setView(v, focus) {
     view = v;
     for (const b of els.rail.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
@@ -13880,6 +16314,7 @@
     if (v === 'traffic') { scheduleRows(); scheduleTree(); }
     else if (v === 'held') renderIc();
     else if (v === 'drafts') renderDraftList();
+    else if (v === 'finds') renderFinds();
     else { renderColls(); if (!co.loaded) coLoad(); }
     renderHeldCard();
     if (focus && v === 'traffic') els.scroller.focus({ preventScroll: true });
@@ -13887,14 +16322,15 @@
   els.rail.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
   els.heldBar.addEventListener('click', () => setView('held'));
   // The list of requests, or the same traffic by app, host and endpoint.
-  function setPart(apps) {
-    tree.open = apps;
-    for (const b of els.trafficSeg.children) b.setAttribute('aria-pressed', String((b.dataset.part === 'apps') === apps));
+  function setPart(p) {
+    part = p;
+    const apps = tree.open = p === 'apps';
+    for (const b of els.trafficSeg.children) b.setAttribute('aria-pressed', String(b.dataset.part === p));
     els.treePane.hidden = !apps;
-    els.listPane.hidden = apps;
+    els.listPane.hidden = p !== 'list';
     if (apps) { tree.struct = true; scheduleTree(); } else scheduleRows();
   }
-  els.trafficSeg.addEventListener('click', (e) => { const b = e.target.closest('[data-part]'); if (b) setPart(b.dataset.part === 'apps'); });
+  els.trafficSeg.addEventListener('click', (e) => { const b = e.target.closest('[data-part]'); if (b) setPart(b.dataset.part); });
 
   // ---------- Selection, delete, clear ----------
   //
@@ -14114,7 +16550,7 @@
   // ---------- Keyboard ----------
 
   document.addEventListener('keydown', (e) => {
-    if (!els.login.hidden || els.pmDlg.open || els.cfDlg.open || els.mkDlg.open || els.coDlg.open) return;
+    if (!els.login.hidden || els.pmDlg.open || els.cfDlg.open || els.mkDlg.open || els.coDlg.open || els.ruDlg.open) return;
     if (e.key === 'Escape' && !els.pop.hidden) {
       const a = pop.anchor;
       closePop();
@@ -14124,12 +16560,12 @@
     // Ctrl only: Cmd+F and Cmd+D stay the browser's on macOS (the hints say Ctrl).
     if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && heldKey(e)) return;
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey) {
-      const d = activeDraft();
+      const d = info ? null : activeDraft();
       if (d) { e.preventDefault(); sendDraft(d); }
       return;
     }
     if (e.code === 'KeyS' && (IS_MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && !e.altKey && !e.shiftKey) {
-      const d = activeDraft();
+      const d = info ? null : activeDraft();
       if (d && !d.held && !d.ro) { e.preventDefault(); saveToItem(d); }
       return;
     }
@@ -14139,18 +16575,19 @@
     if (e.key === 'Escape') {
       if (!els.harMenu.hidden) { setMenu(false); els.harBtn.focus(); } else if (typing) tg.blur();
       else if (st.sel.size) clearSel();
+      else if (info) showInfo(null);
       else { const d = activeDraft(); if (d && d.preview) closeDraft(d.id); }
       return;
     }
     if (typing || els.work.contains(tg) || els.harMenu.contains(tg) || els.pop.contains(tg) || els.treePane.contains(tg) ||
-      els.vColls.contains(tg) || els.held.contains(tg) || els.vDrafts.contains(tg) || tg === els.splitter) return;
+      els.vColls.contains(tg) || els.held.contains(tg) || els.vDrafts.contains(tg) || els.vFinds.contains(tg) || tg === els.splitter) return;
     if (e.key === '/') {
       const q = view === 'colls' && co.list.length ? els.coQ : view === 'traffic' && tree.open ? els.treeQ : els.q;
       e.preventDefault();
-      if (q === els.q) { setView('traffic'); setPart(false); }
+      if (q === els.q) { setView('traffic'); setPart('list'); }
       q.focus();
       q.select();
-    } else if (view !== 'traffic' || tree.open) return;
+    } else if (view !== 'traffic' || part !== 'list') return;
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); moveCursor(e.key === 'ArrowDown' ? 1 : -1); }
     else if (e.key === 'Enter' && st.cursor != null && tg.tagName !== 'BUTTON') { e.preventDefault(); openDetail(st.cursor); }
     else if (e.key === 'Home') { e.preventDefault(); els.scroller.scrollTop = 0; st.cursor = null; moveCursor(1); }
@@ -14169,7 +16606,7 @@
     const k = e.code === 'KeyF' ? 'f' : e.code === 'KeyD' ? 'd' : e.key === 'Enter' ? 'enter' : '';
     if (!k) return false;
     const inComposer = els.work.contains(document.activeElement);
-    const d = inComposer ? activeDraft() : null;
+    const d = inComposer && !info ? activeDraft() : null;
     if (d && d.held) {
       if (d.held.state !== 'held') { if (k === 'enter') e.preventDefault(); return k === 'enter'; }
       e.preventDefault();
@@ -14224,6 +16661,8 @@
     if (els.pmDlg.open && pm.texts) pm.texts();
     renderIc();
     renderMk();
+    renderFinds();
+    renderRu();
   }
 
   // ---------- Start ----------

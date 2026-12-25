@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     Look look() => Theme.of(tester.element(find.byKey(const ValueKey('settings-theme')))).look;
     expect(look(), Look.light);
-    for (final (name, want) in [('warm', Look.warm), ('dark', Look.dark), ('light', Look.light)]) {
+    for (final (name, want) in [('warm', Look.warm), ('dracula', Look.dracula), ('dark', Look.dark), ('light', Look.light)]) {
       await tester.tap(find.descendant(of: find.byKey(const ValueKey('settings-theme')), matching: find.byType(DropdownButton<String>)));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.themeName(name)).last);
@@ -167,8 +167,9 @@ void main() {
       expect(ThemeChoice.light.now(phone), Look.light);
       expect(ThemeChoice.dark.now(phone), Look.dark);
       expect(ThemeChoice.warm.now(phone), Look.warm);
+      expect(ThemeChoice.dracula.now(phone), Look.dracula);
     }
     // The names are the web page's: another one it would ignore.
-    expect(Look.values.map((l) => l.name), unorderedEquals(['light', 'dark', 'warm']));
+    expect(Look.values.map((l) => l.name), unorderedEquals(['light', 'dark', 'warm', 'dracula']));
   });
 }

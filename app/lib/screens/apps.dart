@@ -27,16 +27,34 @@ class _AppsScreenState extends State<AppsScreen> {
   _Kind _kind = _Kind.user;
   String _query = '';
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
-    Host.listApps().then((a) async {
-      if (!mounted) return;
-      setState(() => _apps = a);
-      // Those of the first list; the system's own are looked at only when they are shown.
-      final users = [for (final x in a) if (_isUser(x, const {})) x.package];
-      unawaited(capture.checkForecasts(users).then((_) => mounted ? setState(() {}) : null));
-    });
+    // The last known list at once, the phone's own a moment later.
+    _apps = Host.knownApps;
+    _load();
+    // Back from the store with a new app: the open list shows it too.
+    _lifecycle = AppLifecycleListener(onResume: _load);
+  }
+
+  int _loads = 0;
+
+  Future<void> _load() async {
+    final load = ++_loads;
+    final List<InstalledApp> a;
+    try {
+      a = await Host.listApps(refresh: true);
+    } catch (e) {
+      debugPrint('apps: $e');
+      return;
+    }
+    if (!mounted || load != _loads) return;
+    setState(() => _apps = a);
+    // Those of the first list; the system's own are looked at only when they are shown.
+    final users = [for (final x in a) if (_isUser(x, const {})) x.package];
+    unawaited(capture.checkForecasts(users).then((_) => mounted ? setState(() {}) : null));
   }
 
   /// Apps taken out here whose requests wait to be deleted: hidden until the screen closes, so a
@@ -52,6 +70,7 @@ class _AppsScreenState extends State<AppsScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     // The removal note speaks of this screen's taps: it goes with it.
     _messenger?.hideCurrentSnackBar();
     for (final e in _removed.entries) {

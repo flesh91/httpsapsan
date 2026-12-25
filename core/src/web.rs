@@ -49,7 +49,7 @@ use crate::postman_request::{SavedHeader, SavedRequest};
 const INDEX_HTML: &str = include_str!("../web/index.html");
 /// The start of the page, which [`index_html`] gives the look of the phone's app.
 const HTML_TAG: &str = "<html lang=\"en\">";
-const LOOKS: [&str; 3] = ["light", "dark", "warm"];
+const LOOKS: [&str; 4] = ["light", "dark", "warm", "dracula"];
 /// The look of the phone's app: a place in [`LOOKS`], or past its end until the app said it.
 static LOOK: AtomicUsize = AtomicUsize::new(usize::MAX);
 const APP_JS: &str = include_str!("../web/app.js");
@@ -69,6 +69,8 @@ const TOKEN_HEADER: &str = "x-hs-token";
 const ATTEMPTS_PER_CODE: u32 = 5;
 /// Largest JSON a browser may post: a composed request with its body in base64.
 const MAX_POST_BYTES: usize = 48 * 1024 * 1024;
+/// The user's security rules as a whole: 200 of them at most.
+const MAX_RULES_BYTES: usize = 4 << 20;
 /// Auto-off: how long the server may go without a signed-in request. The page polls about every
 /// second while its tab is in view, and stops polling in a hidden tab or a minimized window: so
 /// this runs out when no browser shows the page, even if a hidden tab still has it open.
@@ -517,7 +519,7 @@ fn status_of(d: &DesktopInfo) -> String {
     )
 }
 
-type Resp = Response<Full<Bytes>>;
+pub(crate) type Resp = Response<Full<Bytes>>;
 
 /// Any other name is ignored: the look goes into the page as it is.
 pub fn set_look(look: &str) {
@@ -538,7 +540,7 @@ fn index_html() -> String {
     }
 }
 
-fn respond(status: StatusCode, content_type: &str, body: impl Into<Bytes>) -> Resp {
+pub(crate) fn respond(status: StatusCode, content_type: &str, body: impl Into<Bytes>) -> Resp {
     let mut r = Response::new(Full::new(body.into()));
     *r.status_mut() = status;
     let h = r.headers_mut();
@@ -553,11 +555,11 @@ fn respond(status: StatusCode, content_type: &str, body: impl Into<Bytes>) -> Re
     r
 }
 
-fn json_resp(status: StatusCode, v: &Value) -> Resp {
+pub(crate) fn json_resp(status: StatusCode, v: &Value) -> Resp {
     respond(status, "application/json; charset=utf-8", serde_json::to_vec(v).unwrap_or_default())
 }
 
-fn empty(status: StatusCode) -> Resp {
+pub(crate) fn empty(status: StatusCode) -> Resp {
     respond(status, "text/plain; charset=utf-8", Bytes::new())
 }
 
@@ -797,6 +799,7 @@ fn api_get(path: &str, query: &str) -> Resp {
                     "mocksActive": ENGINE.mocks.active(),
                     "mocksRevision": ENGINE.mocks.revision(),
                     "collectionsRevision": ENGINE.collections.revision(),
+                    "security": crate::web_checks::state_json(),
                 }),
             )
         }
@@ -824,6 +827,8 @@ fn api_get(path: &str, query: &str) -> Resp {
                     "heldGeneration": ENGINE.intercept.generation(),
                     // And GET /api/collections when this one does.
                     "collectionsRevision": ENGINE.collections.revision(),
+                    // GET /api/findings and GET /api/rules.
+                    "security": crate::web_checks::state_json(),
                 }),
             )
         }
@@ -865,6 +870,9 @@ fn api_get(path: &str, query: &str) -> Resp {
                 None => json_resp(StatusCode::NOT_FOUND, &json!({ "error": "not held" })),
             }
         }
+        // Off the threads that serve capture: a long list, rules to compile, files to write.
+        ["findings", rest @ ..] => tokio::task::block_in_place(|| crate::web_checks::findings_get(rest)),
+        ["rules"] => crate::web_checks::rules_get(),
         ["mocks"] => json_resp(StatusCode::OK, &mocks_json()),
         ["mocks", "export"] => {
             let mut r = respond(StatusCode::OK, "application/json; charset=utf-8", ENGINE.mocks.export());
@@ -973,6 +981,18 @@ async fn api_post(path: String, req: Request<Incoming>) -> Resp {
             return intercept_post(&hid, &action, req).await;
         }
         ["collections", rest @ ..] => return collections_post(rest, req).await,
+        ["findings", "mark"] | ["rules", "switch"] | ["rules", "check"] => {
+            let body = match Limited::new(req.into_body(), 1 << 20).collect().await {
+                Ok(b) => b.to_bytes(),
+                Err(_) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
+            };
+            let v = serde_json::from_slice::<Value>(&body).unwrap_or_default();
+            return tokio::task::block_in_place(|| match parts[1] {
+                "mark" => crate::web_checks::mark(&v),
+                "switch" => crate::web_checks::switch(&v),
+                _ => crate::web_checks::check(&v),
+            });
+        }
         ["mocks", "file"] => return mock_upload(req).await,
         ["mocks", "import"] => {
             let replace = query_param(req.uri().query().unwrap_or(""), "mode") == Some("replace");
@@ -1060,18 +1080,22 @@ fn mocks_json() -> Value {
     v
 }
 
-/// `PUT /api/...`: only the mock rules, replaced as a whole.
+/// `PUT /api/...`: the mock rules or the user's security rules, replaced as a whole.
 async fn api_put(path: String, req: Request<Incoming>) -> Resp {
-    if path != "/api/mocks" {
+    if path != "/api/mocks" && path != "/api/rules" {
         return empty(StatusCode::NOT_FOUND);
     }
-    let body = match Limited::new(req.into_body(), MAX_POST_BYTES).collect().await {
+    let most = if path == "/api/rules" { MAX_RULES_BYTES } else { MAX_POST_BYTES };
+    let body = match Limited::new(req.into_body(), most).collect().await {
         Ok(b) => b.to_bytes(),
         Err(_) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
     };
     let Ok(v) = serde_json::from_slice::<Value>(&body) else {
         return json_resp(StatusCode::BAD_REQUEST, &json!({ "error": "bad request" }));
     };
+    if path == "/api/rules" {
+        return tokio::task::block_in_place(|| crate::web_checks::rules_put(&v));
+    }
     let settings = match crate::mock::settings_from_json(&v) {
         Ok(s) => s,
         Err(e) => return json_resp(StatusCode::BAD_REQUEST, &json!({ "error": e })),
@@ -1742,6 +1766,8 @@ fn summary_json(s: &FlowSummary) -> Value {
         "hold": s.hold.as_ref().map(hold_json),
         // Changed by mock rules: the page tags it "Mock" or "Rewritten".
         "mock": s.mock.as_ref().map(mock_mark_json),
+        // The worst of its findings: "High", "Medium" or "Low".
+        "risk": s.risk,
     })
 }
 
@@ -2660,4 +2686,125 @@ mod tests {
             assert!(c.chars().all(|ch| ch.is_ascii_digit()));
         }
     }
+
+    /// A finished request of an app, checked for findings.
+    fn checked(package: &str, method: &str, url: &str, answer: &Value) -> i64 {
+        let (scheme, rest) = url.split_once("://").unwrap();
+        let at = rest.find('/').unwrap();
+        let summary = FlowSummary {
+            method: method.into(),
+            scheme: scheme.into(),
+            host: rest[..at].into(),
+            port: 443,
+            path: rest[at..].into(),
+            status: Some(200),
+            content_type: Some("application/json".into()),
+            app: Some(crate::api::model::AppInfo { uid: 7, package: package.into(), label: "Shop".into() }),
+            ..Default::default()
+        };
+        let head = |name: &str, value: &str| Header { name: name.into(), value: value.into() };
+        let id = ENGINE.store.create(FlowDetail {
+            summary,
+            url: url.into(),
+            request_headers: vec![head("Authorization", "Bearer test"), head("Accept", "application/json")],
+            response_headers: vec![head("content-type", "application/json")],
+            ..Default::default()
+        });
+        ENGINE.store.append_body(id, crate::store::Part::Response, answer.to_string().as_bytes());
+        ENGINE.store.finish(id);
+        ENGINE.findings.check(&ENGINE.store, id);
+        id
+    }
+
+    #[test]
+    fn findings_and_rules_need_a_session_and_answer_by_the_spec() {
+        let _serial = SERVER_TESTS.lock();
+        let _rules = crate::security_rules::TEST_GUARD.lock();
+        crate::security_rules::clear();
+        ENGINE.findings.set_on(&ENGINE.store, true);
+        let port = free_port();
+        start(port, false, true).unwrap();
+        let json = "application/json";
+        for (method, path) in [
+            ("GET", "/api/findings"),
+            ("GET", "/api/findings/false"),
+            ("GET", "/api/rules"),
+            ("POST", "/api/findings/mark"),
+            ("POST", "/api/rules/switch"),
+            ("POST", "/api/rules/check"),
+            ("PUT", "/api/rules"),
+        ] {
+            assert_eq!(call_raw(port, method, path, None, json, b"{}").0, 401, "{method} {path}");
+        }
+        let (cookie, token) = login(port);
+        let auth = Some((cookie.as_str(), token.as_str()));
+        let send = |method: &str, path: &str, body: Value| {
+            let (status, _, v) = call_raw(port, method, path, auth, json, body.to_string().as_bytes());
+            (status, v)
+        };
+        let get = |path: &str| call(port, "GET", path, auth, "");
+        let revision = || get("/api/changes?since=0&epoch=0").2["security"]["revision"].as_u64().unwrap();
+
+        // A finding comes with a revision for the page to read it by, and marks its request.
+        let before = revision();
+        let id = checked("com.example.web", "GET", "https://api.web-findings.test/v2/me", &json!({ "password": "Tr0ub4dor-3x" }));
+        assert!(revision() > before);
+        let list = get("/api/findings").2;
+        let mine = |v: &Value| v["findings"].as_array().unwrap().iter().find(|f| f["host"] == "api.web-findings.test").cloned().unwrap();
+        let f = mine(&list);
+        assert_eq!((&f["found"]["rule"], &f["found"]["level"], &f["verdict"], &f["flows"]), (&json!("PasswordInResponse"), &json!("Medium"), &Value::Null, &json!([id])));
+        assert_eq!(get(&format!("/api/flows/{id}")).2["summary"]["risk"], "Medium");
+
+        // Marked false: said by the list, gone from the request, kept in the file; and back.
+        let seen = revision();
+        let (status, v) = send("POST", "/api/findings/mark", json!({ "key": f["key"], "verdict": "FalsePositive" }));
+        assert_eq!((status, &mine(&v)["verdict"]), (200, &json!("FalsePositive")));
+        assert!(revision() > seen);
+        assert_eq!(get(&format!("/api/flows/{id}")).2["summary"]["risk"], Value::Null);
+        let (status, head, v) = get("/api/findings/false");
+        assert!(status == 200 && head.contains("attachment") && v["examples"].as_array().unwrap().iter().any(|e| e["host"] == "api.web-findings.test"));
+        assert_eq!(mine(&send("POST", "/api/findings/mark", json!({ "key": f["key"], "verdict": null })).1)["verdict"], Value::Null);
+        for bad in [json!({}), json!({ "key": f["key"] }), json!({ "key": f["key"], "verdict": "Maybe" }), json!({ "verdict": null })] {
+            assert_eq!(send("POST", "/api/findings/mark", bad.clone()).0, 400, "{bad}");
+        }
+        assert_eq!(send("POST", "/api/findings/mark", json!({ "key": "no such", "verdict": "Confirmed" })).0, 422);
+        assert_eq!(get("/api/findings/x").0, 404);
+
+        // Its request gone from the list, the page is told to read the findings again.
+        let seen = revision();
+        ENGINE.store.remove(&[id]);
+        assert!(revision() > seen);
+        assert!(!get("/api/findings").2["findings"].as_array().unwrap().iter().any(|f| f["host"] == "api.web-findings.test"));
+
+        // The built-in rules: read, and switched by a known id.
+        let rules = get("/api/rules").2;
+        assert!(rules["builtin"]["rules"].as_array().unwrap().len() > 40 && rules["builtin"]["lists"].is_object());
+        assert_eq!(rules["mine"], json!([]));
+        assert_eq!(send("POST", "/api/rules/switch", json!({ "id": "HS-1301", "enabled": false })).1["switches"]["HS-1301"], false);
+        assert_eq!(send("POST", "/api/rules/switch", json!({ "id": "HS-1301", "enabled": true })).1["switches"]["HS-1301"], true);
+        assert_eq!(send("POST", "/api/rules/switch", json!({ "id": "HS-9999", "enabled": true })).0, 404);
+        assert_eq!(send("POST", "/api/rules/switch", json!({ "id": "HS-1301" })).0, 400);
+
+        // One's own: checked, saved, refused with a mistake or when they changed meanwhile.
+        let rule = json!({ "id": "w1", "title": "Mine", "level": "high", "regex": "abc+" });
+        assert_eq!(send("POST", "/api/rules/check", json!({ "rule": rule })), (200, json!({ "fault": null })));
+        let fault = send("POST", "/api/rules/check", json!({ "rule": { "id": "w1", "title": "Mine", "level": "high", "regex": "ab(c" } })).1;
+        assert_eq!((&fault["fault"]["kind"], &fault["fault"]["at"]), (&json!("GroupUnclosed"), &json!(3)));
+        assert_eq!(send("POST", "/api/rules/check", json!({ "rule": 5 })).0, 400);
+        let long = send("POST", "/api/rules/check", json!({ "rule": { "id": "w1", "title": "Mine", "level": "high", "regex": "\\w".repeat(300_000) } }));
+        assert_eq!((long.0, &long.1["fault"]["kind"]), (200, &json!("Rule")), "refused by its length, not read");
+        let state = get("/api/rules").2["state"]["rules"].clone();
+        let (status, v) = send("PUT", "/api/rules", json!({ "state": state, "mine": [rule] }));
+        assert_eq!((status, &v["mine"][0]["title"]), (200, &json!("Mine")));
+        assert_eq!(send("PUT", "/api/rules", json!({ "state": state, "mine": [] })).0, 409, "read before the last change");
+        let state = v["state"]["rules"].clone();
+        assert_eq!(send("PUT", "/api/rules", json!({ "state": state, "mine": [{ "id": "w2", "title": "x", "level": "low", "regex": "(" }] })).0, 422);
+        assert_eq!(get("/api/rules").2["mine"].as_array().unwrap().len(), 1, "a refused list changes nothing");
+        assert_eq!(send("PUT", "/api/rules", json!({ "state": state })).0, 400);
+        assert_eq!(call_raw(port, "PUT", "/api/rules", auth, "text/plain", b"{}").0, 403);
+        crate::security_rules::clear();
+        stop();
+        ENGINE.findings.set_on(&ENGINE.store, false);
+    }
+
 }

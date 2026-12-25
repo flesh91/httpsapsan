@@ -34,6 +34,28 @@ Future<void> startCapture({
   dnsServer: dnsServer,
 );
 
+/// The built-in rules with their ids, patterns and word lists, as the analyzer reads them.
+String builtinRules() => RustLib.instance.api.crateApiBuiltinRules();
+
+/// The built-in rules the user turned on or off, as JSON by id. Others are on, the low ones off.
+String ruleSwitches() => RustLib.instance.api.crateApiRuleSwitches();
+
+/// Turns a built-in rule on or off and checks the captured flows again.
+Future<void> setRuleEnabled({required String id, required bool enabled}) =>
+    RustLib.instance.api.crateApiSetRuleEnabled(id: id, enabled: enabled);
+
+/// The user's and community security rules as JSON (security_rules.rs), for export.
+Future<String> securityRules() => RustLib.instance.api.crateApiSecurityRules();
+
+/// What is wrong with one rule, given as JSON, if anything: the editor asks before it closes.
+RuleFault? checkSecurityRule({required String json}) =>
+    RustLib.instance.api.crateApiCheckSecurityRule(json: json);
+
+/// Replaces the security rules from JSON (import, add or remove). Validates first; on an error
+/// nothing changes. Re-checks the captured flows so the list updates at once.
+Future<void> setSecurityRules({required String json}) =>
+    RustLib.instance.api.crateApiSetSecurityRules(json: json);
+
 Future<void> stopCapture() => RustLib.instance.api.crateApiStopCapture();
 
 bool isCapturing() => RustLib.instance.api.crateApiIsCapturing();
@@ -91,6 +113,18 @@ Future<void> clearFlows() => RustLib.instance.api.crateApiClearFlows();
 Future<String?> flowCurl({required PlatformInt64 id}) =>
     RustLib.instance.api.crateApiFlowCurl(id: id);
 
+/// The security findings of all the flows, the worst first, and those marked false last.
+Future<List<Finding>> findingsList() =>
+    RustLib.instance.api.crateApiFindingsList();
+
+/// Marks a finding, or takes its mark off (None).
+Future<void> findingMark({required String key, FindingVerdict? verdict}) =>
+    RustLib.instance.api.crateApiFindingMark(key: key, verdict: verdict);
+
+/// The findings marked false as JSON, for tuning the rules: secrets are replaced by their shape.
+Future<String> findingsFalseExport() =>
+    RustLib.instance.api.crateApiFindingsFalseExport();
+
 /// HAR 1.2 for the given flows, or for all of them when `ids` is empty.
 Future<String> exportHar({required Int64List ids}) =>
     RustLib.instance.api.crateApiExportHar(ids: ids);
@@ -118,7 +152,7 @@ Future<DesktopInfo?> desktopInfo() =>
 Future<DesktopInfo?> desktopSetAutoOff({required bool enabled}) =>
     RustLib.instance.api.crateApiDesktopSetAutoOff(enabled: enabled);
 
-/// How the app looks on the phone now ("light", "dark" or "warm"): the web page opens so too, until
+/// How the app looks on the phone now ("light", "dark", "warm" or "dracula"): the web page opens so too, until
 /// another theme is picked on it.
 Future<void> desktopSetLook({required String look}) =>
     RustLib.instance.api.crateApiDesktopSetLook(look: look);

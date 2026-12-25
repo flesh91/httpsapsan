@@ -59,6 +59,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoreSettings dco_decode_box_autoadd_core_settings(dynamic raw);
 
   @protected
+  CustomFinding dco_decode_box_autoadd_custom_finding(dynamic raw);
+
+  @protected
   DecidedBy dco_decode_box_autoadd_decided_by(dynamic raw);
 
   @protected
@@ -66,6 +69,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EditedRequest dco_decode_box_autoadd_edited_request(dynamic raw);
+
+  @protected
+  FindingRule dco_decode_box_autoadd_finding_rule(dynamic raw);
+
+  @protected
+  FindingVerdict dco_decode_box_autoadd_finding_verdict(dynamic raw);
+
+  @protected
+  FlowChecks dco_decode_box_autoadd_flow_checks(dynamic raw);
 
   @protected
   FlowDetail dco_decode_box_autoadd_flow_detail(dynamic raw);
@@ -116,6 +128,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QueryMatch dco_decode_box_autoadd_query_match(dynamic raw);
 
   @protected
+  RiskLevel dco_decode_box_autoadd_risk_level(dynamic raw);
+
+  @protected
+  RuleFault dco_decode_box_autoadd_rule_fault(dynamic raw);
+
+  @protected
   SyntheticResponse dco_decode_box_autoadd_synthetic_response(dynamic raw);
 
   @protected
@@ -149,6 +167,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoreSettings dco_decode_core_settings(dynamic raw);
 
   @protected
+  CustomFinding dco_decode_custom_finding(dynamic raw);
+
+  @protected
   DecideResult dco_decode_decide_result(dynamic raw);
 
   @protected
@@ -167,10 +188,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EditedRequest dco_decode_edited_request(dynamic raw);
 
   @protected
+  Finding dco_decode_finding(dynamic raw);
+
+  @protected
+  FindingPlace dco_decode_finding_place(dynamic raw);
+
+  @protected
+  FindingRule dco_decode_finding_rule(dynamic raw);
+
+  @protected
+  FindingVerdict dco_decode_finding_verdict(dynamic raw);
+
+  @protected
   FlowBatch dco_decode_flow_batch(dynamic raw);
 
   @protected
+  FlowChecks dco_decode_flow_checks(dynamic raw);
+
+  @protected
   FlowDetail dco_decode_flow_detail(dynamic raw);
+
+  @protected
+  FlowFinding dco_decode_flow_finding(dynamic raw);
 
   @protected
   FlowSummary dco_decode_flow_summary(dynamic raw);
@@ -225,6 +264,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CollectionNode> dco_decode_list_collection_node(dynamic raw);
+
+  @protected
+  List<Finding> dco_decode_list_finding(dynamic raw);
+
+  @protected
+  List<FlowFinding> dco_decode_list_flow_finding(dynamic raw);
 
   @protected
   List<FlowSummary> dco_decode_list_flow_summary(dynamic raw);
@@ -314,6 +359,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ComposeRequest? dco_decode_opt_box_autoadd_compose_request(dynamic raw);
 
   @protected
+  CustomFinding? dco_decode_opt_box_autoadd_custom_finding(dynamic raw);
+
+  @protected
   DecidedBy? dco_decode_opt_box_autoadd_decided_by(dynamic raw);
 
   @protected
@@ -321,6 +369,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EditedRequest? dco_decode_opt_box_autoadd_edited_request(dynamic raw);
+
+  @protected
+  FindingRule? dco_decode_opt_box_autoadd_finding_rule(dynamic raw);
+
+  @protected
+  FindingVerdict? dco_decode_opt_box_autoadd_finding_verdict(dynamic raw);
+
+  @protected
+  FlowChecks? dco_decode_opt_box_autoadd_flow_checks(dynamic raw);
 
   @protected
   FlowDetail? dco_decode_opt_box_autoadd_flow_detail(dynamic raw);
@@ -359,6 +416,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QueryMatch? dco_decode_opt_box_autoadd_query_match(dynamic raw);
 
   @protected
+  RiskLevel? dco_decode_opt_box_autoadd_risk_level(dynamic raw);
+
+  @protected
+  RuleFault? dco_decode_opt_box_autoadd_rule_fault(dynamic raw);
+
+  @protected
   SyntheticResponse? dco_decode_opt_box_autoadd_synthetic_response(dynamic raw);
 
   @protected
@@ -377,7 +440,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QueryMatch dco_decode_query_match(dynamic raw);
 
   @protected
+  RiskLevel dco_decode_risk_level(dynamic raw);
+
+  @protected
   RuleAction dco_decode_rule_action(dynamic raw);
+
+  @protected
+  RuleFault dco_decode_rule_fault(dynamic raw);
+
+  @protected
+  RuleFaultKind dco_decode_rule_fault_kind(dynamic raw);
 
   @protected
   SyntheticResponse dco_decode_synthetic_response(dynamic raw);
@@ -445,6 +517,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  CustomFinding sse_decode_box_autoadd_custom_finding(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DecidedBy sse_decode_box_autoadd_decided_by(SseDeserializer deserializer);
 
   @protected
@@ -454,6 +531,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EditedRequest sse_decode_box_autoadd_edited_request(
     SseDeserializer deserializer,
   );
+
+  @protected
+  FindingRule sse_decode_box_autoadd_finding_rule(SseDeserializer deserializer);
+
+  @protected
+  FindingVerdict sse_decode_box_autoadd_finding_verdict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FlowChecks sse_decode_box_autoadd_flow_checks(SseDeserializer deserializer);
 
   @protected
   FlowDetail sse_decode_box_autoadd_flow_detail(SseDeserializer deserializer);
@@ -514,6 +602,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QueryMatch sse_decode_box_autoadd_query_match(SseDeserializer deserializer);
 
   @protected
+  RiskLevel sse_decode_box_autoadd_risk_level(SseDeserializer deserializer);
+
+  @protected
+  RuleFault sse_decode_box_autoadd_rule_fault(SseDeserializer deserializer);
+
+  @protected
   SyntheticResponse sse_decode_box_autoadd_synthetic_response(
     SseDeserializer deserializer,
   );
@@ -549,6 +643,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoreSettings sse_decode_core_settings(SseDeserializer deserializer);
 
   @protected
+  CustomFinding sse_decode_custom_finding(SseDeserializer deserializer);
+
+  @protected
   DecideResult sse_decode_decide_result(SseDeserializer deserializer);
 
   @protected
@@ -567,10 +664,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EditedRequest sse_decode_edited_request(SseDeserializer deserializer);
 
   @protected
+  Finding sse_decode_finding(SseDeserializer deserializer);
+
+  @protected
+  FindingPlace sse_decode_finding_place(SseDeserializer deserializer);
+
+  @protected
+  FindingRule sse_decode_finding_rule(SseDeserializer deserializer);
+
+  @protected
+  FindingVerdict sse_decode_finding_verdict(SseDeserializer deserializer);
+
+  @protected
   FlowBatch sse_decode_flow_batch(SseDeserializer deserializer);
 
   @protected
+  FlowChecks sse_decode_flow_checks(SseDeserializer deserializer);
+
+  @protected
   FlowDetail sse_decode_flow_detail(SseDeserializer deserializer);
+
+  @protected
+  FlowFinding sse_decode_flow_finding(SseDeserializer deserializer);
 
   @protected
   FlowSummary sse_decode_flow_summary(SseDeserializer deserializer);
@@ -631,6 +746,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CollectionNode> sse_decode_list_collection_node(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<Finding> sse_decode_list_finding(SseDeserializer deserializer);
+
+  @protected
+  List<FlowFinding> sse_decode_list_flow_finding(SseDeserializer deserializer);
 
   @protected
   List<FlowSummary> sse_decode_list_flow_summary(SseDeserializer deserializer);
@@ -724,6 +845,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  CustomFinding? sse_decode_opt_box_autoadd_custom_finding(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DecidedBy? sse_decode_opt_box_autoadd_decided_by(
     SseDeserializer deserializer,
   );
@@ -735,6 +861,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EditedRequest? sse_decode_opt_box_autoadd_edited_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FindingRule? sse_decode_opt_box_autoadd_finding_rule(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FindingVerdict? sse_decode_opt_box_autoadd_finding_verdict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FlowChecks? sse_decode_opt_box_autoadd_flow_checks(
     SseDeserializer deserializer,
   );
 
@@ -791,6 +932,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RiskLevel? sse_decode_opt_box_autoadd_risk_level(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleFault? sse_decode_opt_box_autoadd_rule_fault(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SyntheticResponse? sse_decode_opt_box_autoadd_synthetic_response(
     SseDeserializer deserializer,
   );
@@ -811,7 +962,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QueryMatch sse_decode_query_match(SseDeserializer deserializer);
 
   @protected
+  RiskLevel sse_decode_risk_level(SseDeserializer deserializer);
+
+  @protected
   RuleAction sse_decode_rule_action(SseDeserializer deserializer);
+
+  @protected
+  RuleFault sse_decode_rule_fault(SseDeserializer deserializer);
+
+  @protected
+  RuleFaultKind sse_decode_rule_fault_kind(SseDeserializer deserializer);
 
   @protected
   SyntheticResponse sse_decode_synthetic_response(SseDeserializer deserializer);
@@ -889,6 +1049,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_custom_finding(
+    CustomFinding self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_decided_by(
     DecidedBy self,
     SseSerializer serializer,
@@ -903,6 +1069,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_edited_request(
     EditedRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_finding_rule(
+    FindingRule self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_finding_verdict(
+    FindingVerdict self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_flow_checks(
+    FlowChecks self,
     SseSerializer serializer,
   );
 
@@ -1000,6 +1184,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_risk_level(
+    RiskLevel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_rule_fault(
+    RuleFault self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_synthetic_response(
     SyntheticResponse self,
     SseSerializer serializer,
@@ -1054,6 +1250,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_core_settings(CoreSettings self, SseSerializer serializer);
 
   @protected
+  void sse_encode_custom_finding(CustomFinding self, SseSerializer serializer);
+
+  @protected
   void sse_encode_decide_result(DecideResult self, SseSerializer serializer);
 
   @protected
@@ -1072,10 +1271,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_edited_request(EditedRequest self, SseSerializer serializer);
 
   @protected
+  void sse_encode_finding(Finding self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_finding_place(FindingPlace self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_finding_rule(FindingRule self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_finding_verdict(
+    FindingVerdict self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_flow_batch(FlowBatch self, SseSerializer serializer);
 
   @protected
+  void sse_encode_flow_checks(FlowChecks self, SseSerializer serializer);
+
+  @protected
   void sse_encode_flow_detail(FlowDetail self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_flow_finding(FlowFinding self, SseSerializer serializer);
 
   @protected
   void sse_encode_flow_summary(FlowSummary self, SseSerializer serializer);
@@ -1149,6 +1369,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_collection_node(
     List<CollectionNode> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_finding(List<Finding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_flow_finding(
+    List<FlowFinding> self,
     SseSerializer serializer,
   );
 
@@ -1273,6 +1502,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_custom_finding(
+    CustomFinding? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_decided_by(
     DecidedBy? self,
     SseSerializer serializer,
@@ -1287,6 +1522,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_edited_request(
     EditedRequest? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_finding_rule(
+    FindingRule? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_finding_verdict(
+    FindingVerdict? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_flow_checks(
+    FlowChecks? self,
     SseSerializer serializer,
   );
 
@@ -1360,6 +1613,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_risk_level(
+    RiskLevel? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_rule_fault(
+    RuleFault? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_synthetic_response(
     SyntheticResponse? self,
     SseSerializer serializer,
@@ -1384,7 +1649,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_query_match(QueryMatch self, SseSerializer serializer);
 
   @protected
+  void sse_encode_risk_level(RiskLevel self, SseSerializer serializer);
+
+  @protected
   void sse_encode_rule_action(RuleAction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_fault(RuleFault self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_fault_kind(RuleFaultKind self, SseSerializer serializer);
 
   @protected
   void sse_encode_synthetic_response(

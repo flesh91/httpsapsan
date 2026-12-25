@@ -522,18 +522,6 @@ abstract class Strings {
   /// **'Capturing'**
   String get capturingTitle;
 
-  /// The certificate line of the overview: the CA is in the system store.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate: system store'**
-  String get certStateNone;
-
-  /// The certificate line of the overview: the CA is only in the user store.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate in the user store: not every app is decrypted'**
-  String get certStateUserOnly;
-
   /// The certificate line of the overview: the CA is not installed.
   ///
   /// In en, this message translates to:
@@ -695,6 +683,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Open'**
   String get openShort;
+
+  /// No description provided for @launchShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch'**
+  String get launchShort;
 
   /// No description provided for @restartShort.
   ///
@@ -2195,6 +2189,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Dark, warm'**
   String get themeWarm;
+
+  /// No description provided for @themeDracula.
+  ///
+  /// In en, this message translates to:
+  /// **'Dracula'**
+  String get themeDracula;
 
   /// No description provided for @floating.
   ///
@@ -4547,6 +4547,1140 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'You can now read the content of most apps. After the phone restarts, the certificate has to be installed again. To avoid that, save the Magisk module on the Certificate screen.'**
   String get certDoneSystem;
+
+  /// No description provided for @findings.
+  ///
+  /// In en, this message translates to:
+  /// **'Security findings'**
+  String get findings;
+
+  /// No description provided for @findingsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks for leaks and weak spots in the captured requests. Nothing leaves the phone.'**
+  String get findingsText;
+
+  /// No description provided for @findingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get findingsNone;
+
+  /// No description provided for @findingsNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaks and weak spots in the captured requests will show up here.'**
+  String get findingsNoneText;
+
+  /// No description provided for @findingsHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get findingsHigh;
+
+  /// No description provided for @findingsMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get findingsMedium;
+
+  /// No description provided for @findingsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get findingsLow;
+
+  /// No description provided for @findingsFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False'**
+  String get findingsFalse;
+
+  /// No description provided for @findingsSaveFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Save false ones to a file'**
+  String get findingsSaveFalse;
+
+  /// No description provided for @findingsNoFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'No finding is marked as false yet'**
+  String get findingsNoFalse;
+
+  /// No description provided for @finding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding'**
+  String get finding;
+
+  /// No description provided for @findingCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'to check'**
+  String get findingCheck;
+
+  /// No description provided for @findingConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get findingConfirmed;
+
+  /// No description provided for @findingFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False'**
+  String get findingFalse;
+
+  /// No description provided for @findingWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it matters'**
+  String get findingWhy;
+
+  /// No description provided for @findingFix.
+  ///
+  /// In en, this message translates to:
+  /// **'How to fix it'**
+  String get findingFix;
+
+  /// No description provided for @findingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests with this finding'**
+  String get findingRequests;
+
+  /// No description provided for @findingRequestHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Request header'**
+  String get findingRequestHeader;
+
+  /// No description provided for @findingResponseHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Response header'**
+  String get findingResponseHeader;
+
+  /// No description provided for @riskHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get riskHigh;
+
+  /// No description provided for @riskMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get riskMedium;
+
+  /// No description provided for @riskLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get riskLow;
+
+  /// No description provided for @riskHighN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} high} other{{n} high}}'**
+  String riskHighN(int n);
+
+  /// No description provided for @riskMediumN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} medium} other{{n} medium}}'**
+  String riskMediumN(int n);
+
+  /// No description provided for @riskLowN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} low} other{{n} low}}'**
+  String riskLowN(int n);
+
+  /// No description provided for @fdSecretSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sends a secret {name} key'**
+  String fdSecretSent(String name);
+
+  /// No description provided for @fdSecretAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret {name} key in a response'**
+  String fdSecretAnswer(String name);
+
+  /// No description provided for @fdSecretWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who sees this traffic can take the key and act on behalf of the service: read its data or spend its money.'**
+  String get fdSecretWhy;
+
+  /// No description provided for @fdSecretFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke the key, issue a new one and keep it on the server only.'**
+  String get fdSecretFix;
+
+  /// No description provided for @fdTokenElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'The {host} token goes to another site'**
+  String fdTokenElsewhere(String host);
+
+  /// No description provided for @fdTokenElsewhereWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever receives the token can sign in as the user.'**
+  String get fdTokenElsewhereWhy;
+
+  /// No description provided for @fdTokenElsewhereFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the token only to the server that issued it.'**
+  String get fdTokenElsewhereFix;
+
+  /// No description provided for @fdPasswordUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Password in the URL'**
+  String get fdPasswordUrl;
+
+  /// No description provided for @fdPasswordUrlWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'URLs stay in server logs, and the password stays there with them.'**
+  String get fdPasswordUrlWhy;
+
+  /// No description provided for @fdPasswordUrlFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the password in the body of a POST request.'**
+  String get fdPasswordUrlFix;
+
+  /// No description provided for @fdTokenUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token in the URL'**
+  String get fdTokenUrl;
+
+  /// No description provided for @fdTokenUrlWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'URLs stay in logs and history. Whoever reads them there gets into the account.'**
+  String get fdTokenUrlWhy;
+
+  /// No description provided for @fdTokenUrlFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the token in the Authorization header.'**
+  String get fdTokenUrlFix;
+
+  /// No description provided for @fdCleartextLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in without encryption'**
+  String get fdCleartextLogin;
+
+  /// No description provided for @fdCleartextLoginWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on the same Wi-Fi sees the password or the session and can sign in as the user.'**
+  String get fdCleartextLoginWhy;
+
+  /// No description provided for @fdCleartext.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests without encryption'**
+  String get fdCleartext;
+
+  /// No description provided for @fdCleartextWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on the same Wi-Fi can read and change them.'**
+  String get fdCleartextWhy;
+
+  /// No description provided for @fdPersonalClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data without encryption'**
+  String get fdPersonalClear;
+
+  /// No description provided for @fdPersonalClearWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on the same Wi-Fi can read the user\'s phone, name or date of birth.'**
+  String get fdPersonalClearWhy;
+
+  /// No description provided for @routesChip.
+  ///
+  /// In en, this message translates to:
+  /// **'From code'**
+  String get routesChip;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security rules'**
+  String get rulesTitle;
+
+  /// No description provided for @rulesBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in rules'**
+  String get rulesBuiltin;
+
+  /// No description provided for @rulesBuiltinNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What the analyzer runs by. Tap a rule to see it in full. They cannot be edited, but any can be turned off or taken as the start of your own.'**
+  String get rulesBuiltinNote;
+
+  /// No description provided for @ruleNotReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Low level: off until you turn it on.'**
+  String get ruleNotReported;
+
+  /// No description provided for @rulesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, id, pattern or field'**
+  String get rulesSearchHint;
+
+  /// No description provided for @ruleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule deleted'**
+  String get ruleDeleted;
+
+  /// No description provided for @ruleMakeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Make my own from it'**
+  String get ruleMakeOwn;
+
+  /// No description provided for @rulesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet'**
+  String get rulesNone;
+
+  /// No description provided for @rulesNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a rule, or import a shared set, to check the traffic for your own patterns.'**
+  String get rulesNoneText;
+
+  /// No description provided for @ruleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get ruleAdd;
+
+  /// No description provided for @ruleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get ruleEdit;
+
+  /// No description provided for @ruleTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding title'**
+  String get ruleTitleLabel;
+
+  /// No description provided for @ruleLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get ruleLevel;
+
+  /// No description provided for @rulePatternKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get rulePatternKind;
+
+  /// No description provided for @ruleContains.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains'**
+  String get ruleContains;
+
+  /// No description provided for @ruleRegex.
+  ///
+  /// In en, this message translates to:
+  /// **'Regex'**
+  String get ruleRegex;
+
+  /// No description provided for @ruleIgnoreCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore case'**
+  String get ruleIgnoreCase;
+
+  /// No description provided for @ruleWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to look'**
+  String get ruleWhere;
+
+  /// No description provided for @ruleWhereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to search everywhere.'**
+  String get ruleWhereHint;
+
+  /// No description provided for @ruleWhereUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get ruleWhereUrl;
+
+  /// No description provided for @ruleWhereReqHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Request headers'**
+  String get ruleWhereReqHeader;
+
+  /// No description provided for @ruleWhereReqBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Request body'**
+  String get ruleWhereReqBody;
+
+  /// No description provided for @ruleWhereRespHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Response headers'**
+  String get ruleWhereRespHeader;
+
+  /// No description provided for @ruleWhereRespBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Response body'**
+  String get ruleWhereRespBody;
+
+  /// No description provided for @ruleHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host (optional)'**
+  String get ruleHost;
+
+  /// No description provided for @ruleMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method (optional)'**
+  String get ruleMethod;
+
+  /// No description provided for @ruleWhyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it matters (optional)'**
+  String get ruleWhyLabel;
+
+  /// No description provided for @ruleFixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How to fix (optional)'**
+  String get ruleFixLabel;
+
+  /// No description provided for @ruleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get ruleDelete;
+
+  /// No description provided for @ruleNeedsPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule needs a title and a pattern'**
+  String get ruleNeedsPattern;
+
+  /// No description provided for @regexGroupUnclosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The bracket ( is not closed'**
+  String get regexGroupUnclosed;
+
+  /// No description provided for @regexGroupUnopened.
+  ///
+  /// In en, this message translates to:
+  /// **'An extra bracket )'**
+  String get regexGroupUnopened;
+
+  /// No description provided for @regexClassUnclosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The bracket [ is not closed'**
+  String get regexClassUnclosed;
+
+  /// No description provided for @regexNothingToRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing before it to repeat'**
+  String get regexNothingToRepeat;
+
+  /// No description provided for @regexLookAround.
+  ///
+  /// In en, this message translates to:
+  /// **'(?=…), (?!…) and (?<=…) are not supported'**
+  String get regexLookAround;
+
+  /// No description provided for @regexBackReference.
+  ///
+  /// In en, this message translates to:
+  /// **'References to groups, as \\1, are not supported'**
+  String get regexBackReference;
+
+  /// No description provided for @regexEscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown sequence after \\'**
+  String get regexEscape;
+
+  /// No description provided for @regexTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The pattern is too big'**
+  String get regexTooBig;
+
+  /// No description provided for @regexBad.
+  ///
+  /// In en, this message translates to:
+  /// **'A mistake in the regex: {reason}'**
+  String regexBad(String reason);
+
+  /// No description provided for @regexAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}, character {n}'**
+  String regexAt(String what, int n);
+
+  /// No description provided for @rulesMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My rules'**
+  String get rulesMine;
+
+  /// No description provided for @rulesOnN.
+  ///
+  /// In en, this message translates to:
+  /// **'On ({n})'**
+  String rulesOnN(int n);
+
+  /// No description provided for @rulesOffN.
+  ///
+  /// In en, this message translates to:
+  /// **'Off ({n})'**
+  String rulesOffN(int n);
+
+  /// No description provided for @rulesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{on} of {n} on'**
+  String rulesCount(int on, int n);
+
+  /// No description provided for @rulesShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {all}'**
+  String rulesShown(int n, int all);
+
+  /// No description provided for @rulesMoreN.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more ({n})'**
+  String rulesMoreN(int n);
+
+  /// No description provided for @rulesSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get rulesSort;
+
+  /// No description provided for @rulesSortId.
+  ///
+  /// In en, this message translates to:
+  /// **'By number'**
+  String get rulesSortId;
+
+  /// No description provided for @rulesSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get rulesSortName;
+
+  /// No description provided for @rulesSortLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'High level first'**
+  String get rulesSortLevel;
+
+  /// No description provided for @ruleBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {id}'**
+  String ruleBasedOn(String id);
+
+  /// No description provided for @ruleBasedOnText.
+  ///
+  /// In en, this message translates to:
+  /// **'The check is the same as in the built-in rule, conditions included. The title, level, host, method and the lists below are yours.'**
+  String get ruleBasedOnText;
+
+  /// No description provided for @ruleWordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated by commas. Empty: as in the built-in rule.'**
+  String get ruleWordsHint;
+
+  /// No description provided for @ruleNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule needs a title'**
+  String get ruleNeedsTitle;
+
+  /// No description provided for @ruleBuiltinOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} is still on and will find the same'**
+  String ruleBuiltinOn(String id);
+
+  /// No description provided for @ruleTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get ruleTurnOff;
+
+  /// No description provided for @rulesImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get rulesImport;
+
+  /// No description provided for @rulesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get rulesExport;
+
+  /// No description provided for @rulesBadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is not a rules list'**
+  String get rulesBadFile;
+
+  /// No description provided for @settingsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Security rules'**
+  String get settingsRules;
+
+  /// No description provided for @settingsRulesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own and community rules for the traffic check'**
+  String get settingsRulesText;
+
+  /// No description provided for @rulesImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No new rules} one{{n} rule added} other{{n} rules added}}'**
+  String rulesImported(int n);
+
+  /// No description provided for @routesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes from code'**
+  String get routesTitle;
+
+  /// No description provided for @routesPickApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an app'**
+  String get routesPickApp;
+
+  /// No description provided for @routesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes: {routes} · Hosts: {hosts}'**
+  String routesSummary(int routes, int hosts);
+
+  /// No description provided for @routesSuspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'suspicious'**
+  String get routesSuspicious;
+
+  /// No description provided for @routesUnseen.
+  ///
+  /// In en, this message translates to:
+  /// **'not seen'**
+  String get routesUnseen;
+
+  /// No description provided for @routesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes found'**
+  String get routesNone;
+
+  /// No description provided for @routesNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read routes from this app\'s code.'**
+  String get routesNoneText;
+
+  /// No description provided for @route.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get route;
+
+  /// No description provided for @routeWhereInCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Where in the code'**
+  String get routeWhereInCode;
+
+  /// No description provided for @routeClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get routeClass;
+
+  /// No description provided for @routeMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get routeMethod;
+
+  /// No description provided for @routeHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get routeHost;
+
+  /// No description provided for @routeParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameters'**
+  String get routeParams;
+
+  /// No description provided for @routeInTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'In traffic'**
+  String get routeInTraffic;
+
+  /// No description provided for @routeSeenN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} requests'**
+  String routeSeenN(int n);
+
+  /// No description provided for @routeNotSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'not seen'**
+  String get routeNotSeen;
+
+  /// No description provided for @routeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'to check'**
+  String get routeCheck;
+
+  /// No description provided for @routeFix.
+  ///
+  /// In en, this message translates to:
+  /// **'How to fix'**
+  String get routeFix;
+
+  /// No description provided for @routeCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a request'**
+  String get routeCompose;
+
+  /// No description provided for @routeReasonInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Service route'**
+  String get routeReasonInternal;
+
+  /// No description provided for @routeReasonAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin route'**
+  String get routeReasonAdmin;
+
+  /// No description provided for @routeReasonDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug route'**
+  String get routeReasonDebug;
+
+  /// No description provided for @routeReasonTestServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Test server'**
+  String get routeReasonTestServer;
+
+  /// No description provided for @routeReasonOldVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Old version'**
+  String get routeReasonOldVersion;
+
+  /// No description provided for @routeReasonCleartext.
+  ///
+  /// In en, this message translates to:
+  /// **'Without encryption'**
+  String get routeReasonCleartext;
+
+  /// No description provided for @routeWhyInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'The name looks internal and the app did not call it. If the server does not check rights, anyone can reach it.'**
+  String get routeWhyInternal;
+
+  /// No description provided for @routeWhyAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin route in the app\'s code. If the server does not check rights, an ordinary user may reach it.'**
+  String get routeWhyAdmin;
+
+  /// No description provided for @routeWhyDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'A debug or docs route. On a live server it can leak data or settings.'**
+  String get routeWhyDebug;
+
+  /// No description provided for @routeWhyTestServer.
+  ///
+  /// In en, this message translates to:
+  /// **'A route on a test host. Test servers are often less protected and hold real data.'**
+  String get routeWhyTestServer;
+
+  /// No description provided for @routeWhyOldVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'An old API version while a newer one exists. Old versions are often left unpatched.'**
+  String get routeWhyOldVersion;
+
+  /// No description provided for @routeWhyCleartext.
+  ///
+  /// In en, this message translates to:
+  /// **'This route is called over plain HTTP. Anyone on the same network can read and change it.'**
+  String get routeWhyCleartext;
+
+  /// No description provided for @routeFixAuthz.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the route from the app and close it on the server with administrator rights.'**
+  String get routeFixAuthz;
+
+  /// No description provided for @routeFixDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the route off on anything that is not a debug build.'**
+  String get routeFixDebug;
+
+  /// No description provided for @routeFixTestServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect the test server like production, or keep real data off it.'**
+  String get routeFixTestServer;
+
+  /// No description provided for @routeFixOldVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop the old version on the server once nothing uses it.'**
+  String get routeFixOldVersion;
+
+  /// No description provided for @routeFixCleartext.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to HTTPS and turn off plain HTTP.'**
+  String get routeFixCleartext;
+
+  /// No description provided for @fdCleartextFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to HTTPS and turn off plain HTTP in the app.'**
+  String get fdCleartextFix;
+
+  /// No description provided for @fdJwtUnsigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Token without a signature'**
+  String get fdJwtUnsigned;
+
+  /// No description provided for @fdJwtGuessable.
+  ///
+  /// In en, this message translates to:
+  /// **'Token with a guessable key: {key}'**
+  String fdJwtGuessable(String key);
+
+  /// No description provided for @fdJwtForgeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can make such a token for any user and sign in with it.'**
+  String get fdJwtForgeWhy;
+
+  /// No description provided for @fdJwtForgeFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign tokens with a long random key and refuse those without a signature.'**
+  String get fdJwtForgeFix;
+
+  /// No description provided for @fdJwtLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{The token is valid for {n} day} other{The token is valid for {n} days}}'**
+  String fdJwtLong(int n);
+
+  /// No description provided for @fdJwtForever.
+  ///
+  /// In en, this message translates to:
+  /// **'The token never expires'**
+  String get fdJwtForever;
+
+  /// No description provided for @fdJwtLongWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'A stolen token goes on working all that time.'**
+  String get fdJwtLongWhy;
+
+  /// No description provided for @fdJwtLongFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue tokens for minutes or hours and renew them with a refresh token.'**
+  String get fdJwtLongFix;
+
+  /// No description provided for @fdPasswordAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Password in a response'**
+  String get fdPasswordAnswer;
+
+  /// No description provided for @fdPasswordAnswerWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'A password should never come back from the server, not even as a hash: a hash can be cracked.'**
+  String get fdPasswordAnswerWhy;
+
+  /// No description provided for @fdPasswordAnswerFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this field from the response.'**
+  String get fdPasswordAnswerFix;
+
+  /// No description provided for @fdClientTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sets “{field}” itself'**
+  String fdClientTrusted(String field);
+
+  /// No description provided for @fdClientTrustedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'If the server believes it, anyone can put in their own value. Change it in the request and see what the server does.'**
+  String get fdClientTrustedWhy;
+
+  /// No description provided for @fdClientTrustedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Work the value out on the server and ignore the one that came.'**
+  String get fdClientTrustedFix;
+
+  /// No description provided for @fdObjectId.
+  ///
+  /// In en, this message translates to:
+  /// **'Access by number: {name}'**
+  String fdObjectId(String name);
+
+  /// No description provided for @fdObjectIdWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'If the server does not check the owner, another number opens someone else\'s data. Try it with two accounts of your own.'**
+  String get fdObjectIdWhy;
+
+  /// No description provided for @fdObjectIdFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Check on the server that the record belongs to the user.'**
+  String get fdObjectIdFix;
+
+  /// No description provided for @fdSharedLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'One login for every user: {login}'**
+  String fdSharedLogin(String login);
+
+  /// No description provided for @fdSharedLoginWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The app signs in as itself. Anyone can take this password out of the app and use the server in its name.'**
+  String get fdSharedLoginWhy;
+
+  /// No description provided for @fdSharedLoginFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the password from the app, change it on the server and give access to each user separately.'**
+  String get fdSharedLoginFix;
+
+  /// No description provided for @fdUrlPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number in the URL'**
+  String get fdUrlPhone;
+
+  /// No description provided for @fdUrlEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address in the URL'**
+  String get fdUrlEmail;
+
+  /// No description provided for @fdUrlPersonWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'URLs stay in the logs of servers and proxies, and another number or address is easy to put in. Check what the server answers to it, with two accounts of your own.'**
+  String get fdUrlPersonWhy;
+
+  /// No description provided for @fdUrlPersonFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it in the request body and check on the server who is asking.'**
+  String get fdUrlPersonFix;
+
+  /// No description provided for @fdLookupPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'A person is looked up by phone number'**
+  String get fdLookupPhone;
+
+  /// No description provided for @fdLookupEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'A person is looked up by email'**
+  String get fdLookupEmail;
+
+  /// No description provided for @fdLookupWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'If the server answers for any number or address, other people\'s data can be collected by trying them. Try it with two accounts of your own.'**
+  String get fdLookupWhy;
+
+  /// No description provided for @fdLookupFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Return only the data of the user who is signed in.'**
+  String get fdLookupFix;
+
+  /// No description provided for @fdServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The error gives away inner details: {what}'**
+  String fdServerError(String what);
+
+  /// No description provided for @fdServerErrorWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows how the code and the database are built, which makes an attack easier.'**
+  String get fdServerErrorWhy;
+
+  /// No description provided for @fdServerErrorFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer with a general message and keep the details in the server log.'**
+  String get fdServerErrorFix;
+
+  /// No description provided for @fdInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal address in a response'**
+  String get fdInternal;
+
+  /// No description provided for @fdInternalWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows how the network behind the server is built.'**
+  String get fdInternalWhy;
+
+  /// No description provided for @fdInternalFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Give out public addresses only.'**
+  String get fdInternalFix;
+
+  /// No description provided for @fdVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'The server tells its version: {version}'**
+  String fdVersion(String version);
+
+  /// No description provided for @fdVersionWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Known holes of that version are easy to look up.'**
+  String get fdVersionWhy;
+
+  /// No description provided for @fdVersionFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the version in the server settings.'**
+  String get fdVersionFix;
+
+  /// No description provided for @fdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Full card number in a response'**
+  String get fdCard;
+
+  /// No description provided for @fdCardWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever gets the response gets the card number.'**
+  String get fdCardWhy;
+
+  /// No description provided for @fdCardFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Send only the last four digits.'**
+  String get fdCardFix;
+
+  /// No description provided for @fdTrackerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address goes to analytics'**
+  String get fdTrackerEmail;
+
+  /// No description provided for @fdTrackerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number goes to analytics'**
+  String get fdTrackerPhone;
+
+  /// No description provided for @fdTrackerLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location goes to analytics'**
+  String get fdTrackerLocation;
+
+  /// No description provided for @fdTrackerWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another company gets the user\'s personal data, often without them knowing.'**
+  String get fdTrackerWhy;
+
+  /// No description provided for @fdTrackerFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it out or send a random identifier instead.'**
+  String get fdTrackerFix;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

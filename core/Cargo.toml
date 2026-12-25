@@ -45,6 +45,8 @@ x509-parser = "0.18"
 flate2 = "1"
 # Find and replace in mock rules (linear time, no backtracking).
 regex = "1"
+# The parser of regex itself: says what is wrong in a pattern and where.
+regex-syntax = "0.8"
 brotli = "7"
 zstd = { version = "0.13", default-features = false }
 libc = "0.2"

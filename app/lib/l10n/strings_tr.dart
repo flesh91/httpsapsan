@@ -254,13 +254,6 @@ class StringsTr extends Strings {
   String get capturingTitle => 'Yakalanıyor';
 
   @override
-  String get certStateNone => 'Sertifika: sistem deposu';
-
-  @override
-  String get certStateUserOnly =>
-      'Sertifika kullanıcı deposunda: her uygulamanın şifresi çözülmez';
-
-  @override
   String get certStateMissing => 'Sertifika yüklü değil: HTTPS şifreli kalır';
 
   @override
@@ -359,6 +352,9 @@ class StringsTr extends Strings {
 
   @override
   String get openShort => 'Aç';
+
+  @override
+  String get launchShort => 'Başlat';
 
   @override
   String get restartShort => 'Yeniden başlat';
@@ -1243,6 +1239,9 @@ class StringsTr extends Strings {
 
   @override
   String get themeWarm => 'Koyu, sıcak';
+
+  @override
+  String get themeDracula => 'Dracula';
 
   @override
   String get floating => 'Kayan pencere';
@@ -2737,4 +2736,699 @@ class StringsTr extends Strings {
   @override
   String get certDoneSystem =>
       'Artık çoğu uygulamanın içeriğini okuyabilirsiniz. Telefon yeniden başlatılınca sertifikanın tekrar yüklenmesi gerekir. Bunu önlemek için Sertifika ekranında Magisk modülünü kaydedin.';
+
+  @override
+  String get findings => 'Güvenlik bulguları';
+
+  @override
+  String get findingsText =>
+      'Yakalanan isteklerde sızıntı ve zayıf noktaları arar. Hiçbir şey telefondan çıkmaz.';
+
+  @override
+  String get findingsNone => 'Hiçbir şey bulunamadı';
+
+  @override
+  String get findingsNoneText =>
+      'Yakalanan isteklerdeki sızıntılar ve zayıf noktalar burada görünecek.';
+
+  @override
+  String get findingsHigh => 'Yüksek';
+
+  @override
+  String get findingsMedium => 'Orta';
+
+  @override
+  String get findingsLow => 'Düşük';
+
+  @override
+  String get findingsFalse => 'Yanlış';
+
+  @override
+  String get findingsSaveFalse => 'Yanlışları dosyaya kaydet';
+
+  @override
+  String get findingsNoFalse => 'Henüz yanlış olarak işaretlenen bulgu yok';
+
+  @override
+  String get finding => 'Bulgu';
+
+  @override
+  String get findingCheck => 'kontrol et';
+
+  @override
+  String get findingConfirmed => 'Doğrulandı';
+
+  @override
+  String get findingFalse => 'Yanlış';
+
+  @override
+  String get findingWhy => 'Neden önemli';
+
+  @override
+  String get findingFix => 'Nasıl düzeltilir';
+
+  @override
+  String get findingRequests => 'Bu bulgunun olduğu istekler';
+
+  @override
+  String get findingRequestHeader => 'İstek başlığı';
+
+  @override
+  String get findingResponseHeader => 'Yanıt başlığı';
+
+  @override
+  String get riskHigh => 'Yüksek';
+
+  @override
+  String get riskMedium => 'Orta';
+
+  @override
+  String get riskLow => 'Düşük';
+
+  @override
+  String riskHighN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n yüksek',
+      one: '$n yüksek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskMediumN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n orta',
+      one: '$n orta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskLowN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n düşük',
+      one: '$n düşük',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fdSecretSent(String name) {
+    return 'Uygulama gizli anahtar gönderiyor: $name';
+  }
+
+  @override
+  String fdSecretAnswer(String name) {
+    return 'Yanıtta gizli anahtar: $name';
+  }
+
+  @override
+  String get fdSecretWhy =>
+      'Bu trafiği gören herkes anahtarı alıp hizmet adına işlem yapabilir: verilerini okuyabilir veya parasını harcayabilir.';
+
+  @override
+  String get fdSecretFix =>
+      'Anahtarı iptal edin, yenisini oluşturun ve yalnızca sunucuda tutun.';
+
+  @override
+  String fdTokenElsewhere(String host) {
+    return '$host jetonu başka bir siteye gidiyor';
+  }
+
+  @override
+  String get fdTokenElsewhereWhy =>
+      'Jetonu alan kişi kullanıcı olarak giriş yapabilir.';
+
+  @override
+  String get fdTokenElsewhereFix =>
+      'Jetonu yalnızca onu veren sunucuya gönderin.';
+
+  @override
+  String get fdPasswordUrl => 'URL\'de parola';
+
+  @override
+  String get fdPasswordUrlWhy =>
+      'URL\'ler sunucu günlüklerinde kalır, parola da onlarla birlikte.';
+
+  @override
+  String get fdPasswordUrlFix => 'Parolayı POST isteğinin gövdesinde gönderin.';
+
+  @override
+  String get fdTokenUrl => 'URL\'de erişim jetonu';
+
+  @override
+  String get fdTokenUrlWhy =>
+      'URL\'ler günlüklerde ve geçmişte kalır. Orada okuyan kişi hesaba girer.';
+
+  @override
+  String get fdTokenUrlFix => 'Jetonu Authorization başlığında gönderin.';
+
+  @override
+  String get fdCleartextLogin => 'Şifrelenmemiş giriş';
+
+  @override
+  String get fdCleartextLoginWhy =>
+      'Aynı Wi-Fi ağındaki herkes parolayı veya oturumu görür ve kullanıcı olarak giriş yapabilir.';
+
+  @override
+  String get fdCleartext => 'Şifrelenmemiş istekler';
+
+  @override
+  String get fdCleartextWhy =>
+      'Aynı Wi-Fi ağındaki herkes bunları okuyup değiştirebilir.';
+
+  @override
+  String get fdPersonalClear => 'Şifrelenmemiş kişisel veriler';
+
+  @override
+  String get fdPersonalClearWhy =>
+      'Aynı Wi-Fi ağındaki herkes kullanıcının telefonunu, adını veya doğum tarihini okuyabilir.';
+
+  @override
+  String get routesChip => 'Koddan';
+
+  @override
+  String get rulesTitle => 'Güvenlik kuralları';
+
+  @override
+  String get rulesBuiltin => 'Yerleşik kurallar';
+
+  @override
+  String get rulesBuiltinNote =>
+      'Analiz bu kurallara göre çalışır. Tamamını görmek için bir kurala dokunun. Düzenlenemez, ama her biri kapatılabilir ya da kendi kuralınıza temel olabilir.';
+
+  @override
+  String get ruleNotReported => 'Düşük düzey: siz açana kadar kapalı.';
+
+  @override
+  String get rulesSearchHint => 'Ad, id, kalıp veya alan';
+
+  @override
+  String get ruleDeleted => 'Kural silindi';
+
+  @override
+  String get ruleMakeOwn => 'Bundan kendi kuralımı oluştur';
+
+  @override
+  String get rulesNone => 'Henüz kural yok';
+
+  @override
+  String get rulesNoneText =>
+      'Trafiği kendi kalıplarınla denetlemek için bir kural ekle ya da paylaşılan bir seti içe aktar.';
+
+  @override
+  String get ruleAdd => 'Kural ekle';
+
+  @override
+  String get ruleEdit => 'Kuralı düzenle';
+
+  @override
+  String get ruleTitleLabel => 'Bulgu başlığı';
+
+  @override
+  String get ruleLevel => 'Düzey';
+
+  @override
+  String get rulePatternKind => 'Eşleşme';
+
+  @override
+  String get ruleContains => 'İçerir';
+
+  @override
+  String get ruleRegex => 'Regex';
+
+  @override
+  String get ruleIgnoreCase => 'Büyük/küçük harf yok say';
+
+  @override
+  String get ruleWhere => 'Nerede aranacak';
+
+  @override
+  String get ruleWhereHint => 'Her yerde aramak için boş bırak.';
+
+  @override
+  String get ruleWhereUrl => 'URL';
+
+  @override
+  String get ruleWhereReqHeader => 'İstek başlıkları';
+
+  @override
+  String get ruleWhereReqBody => 'İstek gövdesi';
+
+  @override
+  String get ruleWhereRespHeader => 'Yanıt başlıkları';
+
+  @override
+  String get ruleWhereRespBody => 'Yanıt gövdesi';
+
+  @override
+  String get ruleHost => 'Host (isteğe bağlı)';
+
+  @override
+  String get ruleMethod => 'Metot (isteğe bağlı)';
+
+  @override
+  String get ruleWhyLabel => 'Neden önemli (isteğe bağlı)';
+
+  @override
+  String get ruleFixLabel => 'Nasıl düzeltilir (isteğe bağlı)';
+
+  @override
+  String get ruleDelete => 'Sil';
+
+  @override
+  String get ruleNeedsPattern => 'Kural için başlık ve kalıp gerekir';
+
+  @override
+  String get regexGroupUnclosed => '( parantezi kapatılmamış';
+
+  @override
+  String get regexGroupUnopened => 'Fazladan ) parantezi';
+
+  @override
+  String get regexClassUnclosed => '[ parantezi kapatılmamış';
+
+  @override
+  String get regexNothingToRepeat => 'Öncesinde yinelenecek bir şey yok';
+
+  @override
+  String get regexLookAround => '(?=…), (?!…) ve (?<=…) desteklenmez';
+
+  @override
+  String get regexBackReference => '\\1 gibi grup başvuruları desteklenmez';
+
+  @override
+  String get regexEscape => '\\ işaretinden sonra bilinmeyen dizi';
+
+  @override
+  String get regexTooBig => 'Kalıp çok büyük';
+
+  @override
+  String regexBad(String reason) {
+    return 'Regex hatası: $reason';
+  }
+
+  @override
+  String regexAt(String what, int n) {
+    return '$what, $n. karakter';
+  }
+
+  @override
+  String get rulesMine => 'Kurallarım';
+
+  @override
+  String rulesOnN(int n) {
+    return 'Açık ($n)';
+  }
+
+  @override
+  String rulesOffN(int n) {
+    return 'Kapalı ($n)';
+  }
+
+  @override
+  String rulesCount(int on, int n) {
+    return '$n kuraldan $on açık';
+  }
+
+  @override
+  String rulesShown(int n, int all) {
+    return '$n / $all';
+  }
+
+  @override
+  String rulesMoreN(int n) {
+    return 'Daha fazla göster ($n)';
+  }
+
+  @override
+  String get rulesSort => 'Sırala';
+
+  @override
+  String get rulesSortId => 'Numaraya göre';
+
+  @override
+  String get rulesSortName => 'Ada göre';
+
+  @override
+  String get rulesSortLevel => 'Önce yüksek düzey';
+
+  @override
+  String ruleBasedOn(String id) {
+    return '$id temelinde';
+  }
+
+  @override
+  String get ruleBasedOnText =>
+      'Denetim, koşullarıyla birlikte yerleşik kuraldakiyle aynıdır. Başlık, düzey, ana makine, yöntem ve aşağıdaki listeler sizindir.';
+
+  @override
+  String get ruleWordsHint =>
+      'Virgülle ayrılır. Boşsa yerleşik kuraldaki gibi.';
+
+  @override
+  String get ruleNeedsTitle => 'Kural için başlık gerekir';
+
+  @override
+  String ruleBuiltinOn(String id) {
+    return '$id hâlâ açık ve aynısını bulacak';
+  }
+
+  @override
+  String get ruleTurnOff => 'Kapat';
+
+  @override
+  String get rulesImport => 'İçe aktar';
+
+  @override
+  String get rulesExport => 'Dışa aktar';
+
+  @override
+  String get rulesBadFile => 'Bu dosya bir kural listesi değil';
+
+  @override
+  String get settingsRules => 'Güvenlik kuralları';
+
+  @override
+  String get settingsRulesText =>
+      'Trafik denetimi için kendi ve topluluk kuralların';
+
+  @override
+  String rulesImported(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n kural eklendi',
+      one: '$n kural eklendi',
+      zero: 'Yeni kural yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routesTitle => 'Koddaki rotalar';
+
+  @override
+  String get routesPickApp => 'Uygulama seç';
+
+  @override
+  String routesSummary(int routes, int hosts) {
+    return 'Rota: $routes · Host: $hosts';
+  }
+
+  @override
+  String get routesSuspicious => 'şüpheli';
+
+  @override
+  String get routesUnseen => 'görülmedi';
+
+  @override
+  String get routesNone => 'Rota bulunamadı';
+
+  @override
+  String get routesNoneText => 'Bu uygulamanın kodundan rotalar okunamadı.';
+
+  @override
+  String get route => 'Rota';
+
+  @override
+  String get routeWhereInCode => 'Kodda nerede';
+
+  @override
+  String get routeClass => 'Sınıf';
+
+  @override
+  String get routeMethod => 'Metot';
+
+  @override
+  String get routeHost => 'Host';
+
+  @override
+  String get routeParams => 'Parametreler';
+
+  @override
+  String get routeInTraffic => 'Trafikte';
+
+  @override
+  String routeSeenN(int n) {
+    return '$n istek';
+  }
+
+  @override
+  String get routeNotSeen => 'görülmedi';
+
+  @override
+  String get routeCheck => 'kontrol et';
+
+  @override
+  String get routeFix => 'Nasıl düzeltilir';
+
+  @override
+  String get routeCompose => 'İstek oluştur';
+
+  @override
+  String get routeReasonInternal => 'Servis rotası';
+
+  @override
+  String get routeReasonAdmin => 'Yönetici rotası';
+
+  @override
+  String get routeReasonDebug => 'Hata ayıklama rotası';
+
+  @override
+  String get routeReasonTestServer => 'Test sunucusu';
+
+  @override
+  String get routeReasonOldVersion => 'Eski sürüm';
+
+  @override
+  String get routeReasonCleartext => 'Şifrelemesiz';
+
+  @override
+  String get routeWhyInternal =>
+      'Ad dahili görünüyor ve uygulama onu çağırmadı. Sunucu yetki kontrol etmiyorsa herkes erişebilir.';
+
+  @override
+  String get routeWhyAdmin =>
+      'Uygulamanın kodunda bir yönetici rotası. Sunucu yetki kontrol etmiyorsa sıradan bir kullanıcı erişebilir.';
+
+  @override
+  String get routeWhyDebug =>
+      'Bir hata ayıklama veya belge rotası. Canlı sunucuda veri veya ayar sızdırabilir.';
+
+  @override
+  String get routeWhyTestServer =>
+      'Test host\'undaki bir rota. Test sunucuları genelde daha az korunur ve gerçek veri tutar.';
+
+  @override
+  String get routeWhyOldVersion =>
+      'Daha yenisi varken eski bir API sürümü. Eski sürümler çoğu zaman yamasız kalır.';
+
+  @override
+  String get routeWhyCleartext =>
+      'Bu rota düz HTTP ile çağrılıyor. Aynı ağdaki herkes okuyabilir ve değiştirebilir.';
+
+  @override
+  String get routeFixAuthz =>
+      'Rotayı uygulamadan kaldırın ve sunucuda yönetici yetkileriyle kapatın.';
+
+  @override
+  String get routeFixDebug =>
+      'Rotayı hata ayıklama derlemesi dışında her yerde kapatın.';
+
+  @override
+  String get routeFixTestServer =>
+      'Test sunucusunu üretim gibi koruyun veya gerçek veri koymayın.';
+
+  @override
+  String get routeFixOldVersion =>
+      'Kimse kullanmayınca eski sürümü sunucudan kaldırın.';
+
+  @override
+  String get routeFixCleartext => 'HTTPS\'ye geçin ve düz HTTP\'yi kapatın.';
+
+  @override
+  String get fdCleartextFix =>
+      'HTTPS\'ye geçin ve uygulamada düz HTTP\'yi kapatın.';
+
+  @override
+  String get fdJwtUnsigned => 'İmzasız jeton';
+
+  @override
+  String fdJwtGuessable(String key) {
+    return 'Kolay tahmin edilen anahtarlı jeton: $key';
+  }
+
+  @override
+  String get fdJwtForgeWhy =>
+      'Herkes herhangi bir kullanıcı için böyle bir jeton oluşturup giriş yapabilir.';
+
+  @override
+  String get fdJwtForgeFix =>
+      'Jetonları uzun ve rastgele bir anahtarla imzalayın, imzasız olanları reddedin.';
+
+  @override
+  String fdJwtLong(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Jeton $n gün geçerli',
+      one: 'Jeton $n gün geçerli',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fdJwtForever => 'Jetonun süresi hiç dolmuyor';
+
+  @override
+  String get fdJwtLongWhy =>
+      'Çalınan bir jeton bu süre boyunca çalışmaya devam eder.';
+
+  @override
+  String get fdJwtLongFix =>
+      'Jetonları dakikalar veya saatler için verin ve refresh token ile yenileyin.';
+
+  @override
+  String get fdPasswordAnswer => 'Yanıtta parola';
+
+  @override
+  String get fdPasswordAnswerWhy =>
+      'Sunucu parolayı asla geri göndermemeli, özet olarak bile: özet kırılabilir.';
+
+  @override
+  String get fdPasswordAnswerFix => 'Bu alanı yanıttan kaldırın.';
+
+  @override
+  String fdClientTrusted(String field) {
+    return '“$field” değerini uygulama belirliyor';
+  }
+
+  @override
+  String get fdClientTrustedWhy =>
+      'Sunucu buna inanırsa herkes kendi değerini koyabilir. İstekte değiştirin ve sunucunun ne yaptığına bakın.';
+
+  @override
+  String get fdClientTrustedFix =>
+      'Değeri sunucuda hesaplayın ve geleni yok sayın.';
+
+  @override
+  String fdObjectId(String name) {
+    return 'Numarayla erişim: $name';
+  }
+
+  @override
+  String get fdObjectIdWhy =>
+      'Sunucu sahibini kontrol etmezse başka bir numara başkasının verilerini açar. Kendi iki hesabınızla deneyin.';
+
+  @override
+  String get fdObjectIdFix =>
+      'Kaydın kullanıcıya ait olduğunu sunucuda kontrol edin.';
+
+  @override
+  String fdSharedLogin(String login) {
+    return 'Herkes için tek giriş: $login';
+  }
+
+  @override
+  String get fdSharedLoginWhy =>
+      'Uygulama kendi adına giriş yapıyor. Herkes bu parolayı uygulamadan çıkarıp sunucuyu onun adına kullanabilir.';
+
+  @override
+  String get fdSharedLoginFix =>
+      'Parolayı uygulamadan kaldırın, sunucuda değiştirin ve her kullanıcıya ayrı erişim verin.';
+
+  @override
+  String get fdUrlPhone => 'URL\'de telefon numarası';
+
+  @override
+  String get fdUrlEmail => 'URL\'de e-posta adresi';
+
+  @override
+  String get fdUrlPersonWhy =>
+      'URL\'ler sunucu ve proxy günlüklerinde kalır, başka bir numara veya adres yazmak kolaydır. Sunucunun ne yanıt verdiğini kendi iki hesabınızla kontrol edin.';
+
+  @override
+  String get fdUrlPersonFix =>
+      'Bunu istek gövdesinde gönderin ve kimin sorduğunu sunucuda kontrol edin.';
+
+  @override
+  String get fdLookupPhone => 'Telefon numarasıyla kişi arama';
+
+  @override
+  String get fdLookupEmail => 'E-postayla kişi arama';
+
+  @override
+  String get fdLookupWhy =>
+      'Sunucu her numaraya veya adrese yanıt veriyorsa başkalarının verileri denenerek toplanabilir. Kendi iki hesabınızla deneyin.';
+
+  @override
+  String get fdLookupFix =>
+      'Yalnızca giriş yapan kullanıcının verilerini döndürün.';
+
+  @override
+  String fdServerError(String what) {
+    return 'Hata iç ayrıntıları gösteriyor: $what';
+  }
+
+  @override
+  String get fdServerErrorWhy =>
+      'Kodun ve veritabanının nasıl kurulduğu görünür, bu da saldırıyı kolaylaştırır.';
+
+  @override
+  String get fdServerErrorFix =>
+      'Genel bir iletiyle yanıt verin, ayrıntıları sunucu günlüğünde tutun.';
+
+  @override
+  String get fdInternal => 'Yanıtta iç adres';
+
+  @override
+  String get fdInternalWhy =>
+      'Sunucunun arkasındaki ağın nasıl kurulduğu görünür.';
+
+  @override
+  String get fdInternalFix => 'Yalnızca genel adresleri verin.';
+
+  @override
+  String fdVersion(String version) {
+    return 'Sunucu sürümünü söylüyor: $version';
+  }
+
+  @override
+  String get fdVersionWhy => 'Bu sürümün bilinen açıklarını bulmak kolaydır.';
+
+  @override
+  String get fdVersionFix => 'Sürümü sunucu ayarlarında gizleyin.';
+
+  @override
+  String get fdCard => 'Yanıtta tam kart numarası';
+
+  @override
+  String get fdCardWhy => 'Yanıtı alan kişi kart numarasını da alır.';
+
+  @override
+  String get fdCardFix => 'Yalnızca son dört haneyi gönderin.';
+
+  @override
+  String get fdTrackerEmail => 'E-posta adresi analize gidiyor';
+
+  @override
+  String get fdTrackerPhone => 'Telefon numarası analize gidiyor';
+
+  @override
+  String get fdTrackerLocation => 'Konum analize gidiyor';
+
+  @override
+  String get fdTrackerWhy =>
+      'Başka bir şirket, çoğu zaman kullanıcının haberi olmadan kişisel verilerini alır.';
+
+  @override
+  String get fdTrackerFix =>
+      'Göndermeyin veya yerine rastgele bir kimlik kullanın.';
 }

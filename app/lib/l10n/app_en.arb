@@ -143,14 +143,6 @@
     "description": "The overview's title before Start: nothing runs yet, which is not the same as stopped."
   },
   "capturingTitle": "Capturing",
-  "certStateNone": "Certificate: system store",
-  "@certStateNone": {
-    "description": "The certificate line of the overview: the CA is in the system store."
-  },
-  "certStateUserOnly": "Certificate in the user store: not every app is decrypted",
-  "@certStateUserOnly": {
-    "description": "The certificate line of the overview: the CA is only in the user store."
-  },
   "certStateMissing": "Certificate not installed: HTTPS stays encrypted",
   "@certStateMissing": {
     "description": "The certificate line of the overview: the CA is not installed."
@@ -240,6 +232,7 @@
   "licences": "Third-party licences",
   "licencesText": "Components of the core, Flutter and Dart packages",
   "openShort": "Open",
+  "launchShort": "Launch",
   "restartShort": "Restart",
   "openAppNamed": "Open {app}",
   "@openAppNamed": {
@@ -826,6 +819,7 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeWarm": "Dark, warm",
+  "themeDracula": "Dracula",
   "floating": "Floating window",
   "holdNotify": "Decide in notifications",
   "holdNotifyText": "A held request pops up over any app with Let through, Drop and Edit, instead of in the floating window.",
@@ -1811,6 +1805,382 @@
   "@certPickFile": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "findings": "Security findings",
+  "findingsText": "Looks for leaks and weak spots in the captured requests. Nothing leaves the phone.",
+  "findingsNone": "Nothing found",
+  "findingsNoneText": "Leaks and weak spots in the captured requests will show up here.",
+  "findingsHigh": "High",
+  "findingsMedium": "Medium",
+  "findingsLow": "Low",
+  "findingsFalse": "False",
+  "findingsSaveFalse": "Save false ones to a file",
+  "findingsNoFalse": "No finding is marked as false yet",
+  "finding": "Finding",
+  "findingCheck": "to check",
+  "findingConfirmed": "Confirmed",
+  "findingFalse": "False",
+  "findingWhy": "Why it matters",
+  "findingFix": "How to fix it",
+  "findingRequests": "Requests with this finding",
+  "findingRequestHeader": "Request header",
+  "findingResponseHeader": "Response header",
+  "riskHigh": "High",
+  "riskMedium": "Medium",
+  "riskLow": "Low",
+  "riskHighN": "{n, plural, one{{n} high} other{{n} high}}",
+  "riskMediumN": "{n, plural, one{{n} medium} other{{n} medium}}",
+  "riskLowN": "{n, plural, one{{n} low} other{{n} low}}",
+  "fdSecretSent": "The app sends a secret {name} key",
+  "fdSecretAnswer": "Secret {name} key in a response",
+  "fdSecretWhy": "Anyone who sees this traffic can take the key and act on behalf of the service: read its data or spend its money.",
+  "fdSecretFix": "Revoke the key, issue a new one and keep it on the server only.",
+  "fdTokenElsewhere": "The {host} token goes to another site",
+  "fdTokenElsewhereWhy": "Whoever receives the token can sign in as the user.",
+  "fdTokenElsewhereFix": "Send the token only to the server that issued it.",
+  "fdPasswordUrl": "Password in the URL",
+  "fdPasswordUrlWhy": "URLs stay in server logs, and the password stays there with them.",
+  "fdPasswordUrlFix": "Send the password in the body of a POST request.",
+  "fdTokenUrl": "Access token in the URL",
+  "fdTokenUrlWhy": "URLs stay in logs and history. Whoever reads them there gets into the account.",
+  "fdTokenUrlFix": "Send the token in the Authorization header.",
+  "fdCleartextLogin": "Sign-in without encryption",
+  "fdCleartextLoginWhy": "Anyone on the same Wi-Fi sees the password or the session and can sign in as the user.",
+  "fdCleartext": "Requests without encryption",
+  "fdCleartextWhy": "Anyone on the same Wi-Fi can read and change them.",
+  "fdPersonalClear": "Personal data without encryption",
+  "fdPersonalClearWhy": "Anyone on the same Wi-Fi can read the user's phone, name or date of birth.",
+  "routesChip": "From code",
+  "rulesTitle": "Security rules",
+  "rulesBuiltin": "Built-in rules",
+  "rulesBuiltinNote": "What the analyzer runs by. Tap a rule to see it in full. They cannot be edited, but any can be turned off or taken as the start of your own.",
+  "ruleNotReported": "Low level: off until you turn it on.",
+  "rulesSearchHint": "Name, id, pattern or field",
+  "ruleDeleted": "Rule deleted",
+  "ruleMakeOwn": "Make my own from it",
+  "rulesNone": "No rules yet",
+  "rulesNoneText": "Add a rule, or import a shared set, to check the traffic for your own patterns.",
+  "ruleAdd": "Add rule",
+  "ruleEdit": "Edit rule",
+  "ruleTitleLabel": "Finding title",
+  "ruleLevel": "Level",
+  "rulePatternKind": "Match",
+  "ruleContains": "Contains",
+  "ruleRegex": "Regex",
+  "ruleIgnoreCase": "Ignore case",
+  "ruleWhere": "Where to look",
+  "ruleWhereHint": "Leave empty to search everywhere.",
+  "ruleWhereUrl": "URL",
+  "ruleWhereReqHeader": "Request headers",
+  "ruleWhereReqBody": "Request body",
+  "ruleWhereRespHeader": "Response headers",
+  "ruleWhereRespBody": "Response body",
+  "ruleHost": "Host (optional)",
+  "ruleMethod": "Method (optional)",
+  "ruleWhyLabel": "Why it matters (optional)",
+  "ruleFixLabel": "How to fix (optional)",
+  "ruleDelete": "Delete",
+  "ruleNeedsPattern": "A rule needs a title and a pattern",
+  "regexGroupUnclosed": "The bracket ( is not closed",
+  "regexGroupUnopened": "An extra bracket )",
+  "regexClassUnclosed": "The bracket [ is not closed",
+  "regexNothingToRepeat": "Nothing before it to repeat",
+  "regexLookAround": "(?=…), (?!…) and (?<=…) are not supported",
+  "regexBackReference": "References to groups, as \\1, are not supported",
+  "regexEscape": "Unknown sequence after \\",
+  "regexTooBig": "The pattern is too big",
+  "regexBad": "A mistake in the regex: {reason}",
+  "regexAt": "{what}, character {n}",
+  "rulesMine": "My rules",
+  "rulesOnN": "On ({n})",
+  "rulesOffN": "Off ({n})",
+  "rulesCount": "{on} of {n} on",
+  "rulesShown": "{n} of {all}",
+  "rulesMoreN": "Show more ({n})",
+  "rulesSort": "Sort",
+  "rulesSortId": "By number",
+  "rulesSortName": "By name",
+  "rulesSortLevel": "High level first",
+  "ruleBasedOn": "Based on {id}",
+  "ruleBasedOnText": "The check is the same as in the built-in rule, conditions included. The title, level, host, method and the lists below are yours.",
+  "ruleWordsHint": "Separated by commas. Empty: as in the built-in rule.",
+  "ruleNeedsTitle": "A rule needs a title",
+  "ruleBuiltinOn": "{id} is still on and will find the same",
+  "ruleTurnOff": "Turn off",
+  "rulesImport": "Import",
+  "rulesExport": "Export",
+  "rulesBadFile": "That file is not a rules list",
+  "settingsRules": "Security rules",
+  "settingsRulesText": "Your own and community rules for the traffic check",
+  "rulesImported": "{n, plural, =0{No new rules} one{{n} rule added} other{{n} rules added}}",
+  "routesTitle": "Routes from code",
+  "routesPickApp": "Choose an app",
+  "routesSummary": "Routes: {routes} · Hosts: {hosts}",
+  "routesSuspicious": "suspicious",
+  "routesUnseen": "not seen",
+  "routesNone": "No routes found",
+  "routesNoneText": "Could not read routes from this app's code.",
+  "route": "Route",
+  "routeWhereInCode": "Where in the code",
+  "routeClass": "Class",
+  "routeMethod": "Method",
+  "routeHost": "Host",
+  "routeParams": "Parameters",
+  "routeInTraffic": "In traffic",
+  "routeSeenN": "{n} requests",
+  "routeNotSeen": "not seen",
+  "routeCheck": "to check",
+  "routeFix": "How to fix",
+  "routeCompose": "Create a request",
+  "routeReasonInternal": "Service route",
+  "routeReasonAdmin": "Admin route",
+  "routeReasonDebug": "Debug route",
+  "routeReasonTestServer": "Test server",
+  "routeReasonOldVersion": "Old version",
+  "routeReasonCleartext": "Without encryption",
+  "routeWhyInternal": "The name looks internal and the app did not call it. If the server does not check rights, anyone can reach it.",
+  "routeWhyAdmin": "An admin route in the app's code. If the server does not check rights, an ordinary user may reach it.",
+  "routeWhyDebug": "A debug or docs route. On a live server it can leak data or settings.",
+  "routeWhyTestServer": "A route on a test host. Test servers are often less protected and hold real data.",
+  "routeWhyOldVersion": "An old API version while a newer one exists. Old versions are often left unpatched.",
+  "routeWhyCleartext": "This route is called over plain HTTP. Anyone on the same network can read and change it.",
+  "routeFixAuthz": "Remove the route from the app and close it on the server with administrator rights.",
+  "routeFixDebug": "Turn the route off on anything that is not a debug build.",
+  "routeFixTestServer": "Protect the test server like production, or keep real data off it.",
+  "routeFixOldVersion": "Drop the old version on the server once nothing uses it.",
+  "routeFixCleartext": "Move to HTTPS and turn off plain HTTP.",
+  "fdCleartextFix": "Move to HTTPS and turn off plain HTTP in the app.",
+  "fdJwtUnsigned": "Token without a signature",
+  "fdJwtGuessable": "Token with a guessable key: {key}",
+  "fdJwtForgeWhy": "Anyone can make such a token for any user and sign in with it.",
+  "fdJwtForgeFix": "Sign tokens with a long random key and refuse those without a signature.",
+  "fdJwtLong": "{n, plural, one{The token is valid for {n} day} other{The token is valid for {n} days}}",
+  "fdJwtForever": "The token never expires",
+  "fdJwtLongWhy": "A stolen token goes on working all that time.",
+  "fdJwtLongFix": "Issue tokens for minutes or hours and renew them with a refresh token.",
+  "fdPasswordAnswer": "Password in a response",
+  "fdPasswordAnswerWhy": "A password should never come back from the server, not even as a hash: a hash can be cracked.",
+  "fdPasswordAnswerFix": "Remove this field from the response.",
+  "fdClientTrusted": "The app sets “{field}” itself",
+  "fdClientTrustedWhy": "If the server believes it, anyone can put in their own value. Change it in the request and see what the server does.",
+  "fdClientTrustedFix": "Work the value out on the server and ignore the one that came.",
+  "fdObjectId": "Access by number: {name}",
+  "fdObjectIdWhy": "If the server does not check the owner, another number opens someone else's data. Try it with two accounts of your own.",
+  "fdObjectIdFix": "Check on the server that the record belongs to the user.",
+  "fdSharedLogin": "One login for every user: {login}",
+  "fdSharedLoginWhy": "The app signs in as itself. Anyone can take this password out of the app and use the server in its name.",
+  "fdSharedLoginFix": "Remove the password from the app, change it on the server and give access to each user separately.",
+  "fdUrlPhone": "Phone number in the URL",
+  "fdUrlEmail": "Email address in the URL",
+  "fdUrlPersonWhy": "URLs stay in the logs of servers and proxies, and another number or address is easy to put in. Check what the server answers to it, with two accounts of your own.",
+  "fdUrlPersonFix": "Send it in the request body and check on the server who is asking.",
+  "fdLookupPhone": "A person is looked up by phone number",
+  "fdLookupEmail": "A person is looked up by email",
+  "fdLookupWhy": "If the server answers for any number or address, other people's data can be collected by trying them. Try it with two accounts of your own.",
+  "fdLookupFix": "Return only the data of the user who is signed in.",
+  "fdServerError": "The error gives away inner details: {what}",
+  "fdServerErrorWhy": "It shows how the code and the database are built, which makes an attack easier.",
+  "fdServerErrorFix": "Answer with a general message and keep the details in the server log.",
+  "fdInternal": "Internal address in a response",
+  "fdInternalWhy": "It shows how the network behind the server is built.",
+  "fdInternalFix": "Give out public addresses only.",
+  "fdVersion": "The server tells its version: {version}",
+  "fdVersionWhy": "Known holes of that version are easy to look up.",
+  "fdVersionFix": "Hide the version in the server settings.",
+  "fdCard": "Full card number in a response",
+  "fdCardWhy": "Whoever gets the response gets the card number.",
+  "fdCardFix": "Send only the last four digits.",
+  "fdTrackerEmail": "E-mail address goes to analytics",
+  "fdTrackerPhone": "Phone number goes to analytics",
+  "fdTrackerLocation": "Location goes to analytics",
+  "fdTrackerWhy": "Another company gets the user's personal data, often without them knowing.",
+  "fdTrackerFix": "Leave it out or send a random identifier instead.",
+  "@riskHighN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@riskMediumN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@riskLowN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@fdSecretSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdSecretAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdTokenElsewhere": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdJwtGuessable": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdJwtLong": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@fdClientTrusted": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdObjectId": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@rulesImported": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@regexBad": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@regexAt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesOnN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesOffN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesMoreN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesCount": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesShown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "@ruleBasedOn": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@ruleBuiltinOn": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@routeSeenN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@routesSummary": {
+    "placeholders": {
+      "routes": {
+        "type": "int"
+      },
+      "hosts": {
+        "type": "int"
+      }
+    }
+  },
+  "@fdSharedLogin": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdServerError": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdVersion": {
+    "placeholders": {
+      "version": {
         "type": "String"
       }
     }

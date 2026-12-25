@@ -20,6 +20,10 @@
     <style name="WarmLaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/window_warm</item>
     </style>
+    <!-- The start window with the Dracula theme picked (see AppTheme.kt). -->
+    <style name="DraculaLaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/window_dracula</item>
+    </style>
 
     <!-- A button of a held request's notification: as wide as its word, the rest shared. -->
     <style name="HeldButton" parent="@android:style/Widget.Material.Button.Borderless">

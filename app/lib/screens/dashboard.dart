@@ -14,7 +14,7 @@ import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/live.dart';
 import 'cert_wizard.dart';
-import 'certificate.dart';
+import 'findings.dart';
 import 'home.dart';
 import 'intercept.dart';
 import 'mocks.dart';
@@ -72,6 +72,11 @@ class DashboardTab extends StatelessWidget {
                         const SizedBox(height: 12),
                         HeldSection(max: 2, onViewAll: onOpenTraffic),
                       ],
+                      if (capture.settings.findProblems && capture.openFindings.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        // Not const, too.
+                        FindingsRow(),
+                      ],
                       if (flows.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         _Tiles(flows: flows, groups: groups, onViewAll: _viewAll, onOpenHosts: onOpenHosts),
@@ -121,7 +126,7 @@ class _CaptureCard extends StatelessWidget {
     final since = capture.sessionSince;
     final ca = capture.ca == null ? null : certNoticeOf(user: capture.trust.user, system: capture.trust.system);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (ca != null && ca != CertNotice.none) ...[_CertLine(notice: ca), const SizedBox(height: 4)],
+      if (ca == CertNotice.missing) ...const [_CertLine(), SizedBox(height: 4)],
       if (capture.privateDns) ...[
         _NoteLine(
           key: const ValueKey('private-dns-line'),
@@ -251,32 +256,19 @@ class _SessionClockState extends State<_SessionClock> {
   }
 }
 
-/// A certificate that limits decryption, as one line that opens the Certificate screen: not
-/// installed in the error tone, the user store in the warning tone where root could do more.
+/// The certificate is not installed: nothing is decrypted. One that only some apps trust is no news
+/// here, the Certificate screen tells of it.
 class _CertLine extends StatelessWidget {
-  const _CertLine({required this.notice});
-  final CertNotice notice;
+  const _CertLine();
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (icon, color) = switch (notice) {
-      CertNotice.none => (Icons.verified_user_outlined, statusClassColor(context, '2xx')),
-      // As good as it gets without root: told, not warned about.
-      CertNotice.userOnly when capture.root == RootState.absent => (Icons.info_outline, scheme.onSurfaceVariant),
-      CertNotice.userOnly => (Icons.gpp_maybe_outlined, statusClassColor(context, '3xx')),
-      CertNotice.missing => (Icons.gpp_bad_outlined, statusClassColor(context, '5xx')),
-    };
-    return _NoteLine(
-      key: const ValueKey('cert-line'),
-      icon: icon,
-      color: color,
-      text: t.certState(notice),
-      onTap: () => notice == CertNotice.missing
-          ? CertWizard.open(context)
-          : Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CertificateScreen())),
-    );
-  }
+  Widget build(BuildContext context) => _NoteLine(
+        key: const ValueKey('cert-line'),
+        icon: Icons.gpp_bad_outlined,
+        color: statusClassColor(context, '5xx'),
+        text: t.certStateMissing,
+        onTap: () => CertWizard.open(context),
+      );
 }
 
 /// No certificate yet, before anything else was done: what that means and a button that installs it.
@@ -286,7 +278,7 @@ class _InstallCert extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
         Text(
-          t.certState(CertNotice.missing),
+          t.certStateMissing,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
@@ -656,12 +648,7 @@ class _AddAppsHero extends StatelessWidget {
         icon: Icons.dashboard_outlined,
         title: t.emptyOverviewTitle,
         text: t.emptyOverviewText,
-        // A certificate that limits decryption is worth knowing before the first Start.
-        extra: switch (ca) {
-          null || CertNotice.none => null,
-          CertNotice.userOnly => _CertLine(notice: ca),
-          CertNotice.missing => const _InstallCert(),
-        },
+        extra: ca == CertNotice.missing ? const _InstallCert() : null,
       ),
     );
   }

@@ -9,7 +9,7 @@ import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
 
-/// Start opens the traffic once capture runs, and nothing when it did not begin.
+/// Start and Stop leave the section as it is, and the button follows the capture.
 
 class _Core implements RustLibApi {
   @override
@@ -59,17 +59,15 @@ void main() {
     }
   }
 
-  testWidgets('Start opens the traffic; Stop leaves the section', (tester) async {
+  testWidgets('Start and Stop leave the section, and the button changes with them', (tester) async {
     allowed = true;
     await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: const HomeScreen()));
     await tester.pump();
     expect(section(), HomeTab.overview);
     await press(tester, t.start);
     expect(capture.running, isTrue);
-    expect(section(), HomeTab.traffic);
-
-    await tester.tap(find.text(t.navOverview).last);
-    await tester.pump(const Duration(milliseconds: 600));
+    expect(section(), HomeTab.overview);
+    // The button is not const: it once stayed on its first label.
     await press(tester, t.stop);
     expect(capture.running, isFalse);
     expect(section(), HomeTab.overview);

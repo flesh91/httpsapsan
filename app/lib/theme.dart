@@ -15,7 +15,7 @@ abstract final class Brand {
   static const iceWhite = Color(0xFFE8F0FA);
 }
 
-/// How the app looks: the theme's three sets of colours.
+/// How the app looks: the theme's sets of colours.
 enum Look {
   light,
 
@@ -23,9 +23,15 @@ enum Look {
   dark,
 
   /// Dark in neutral greys with olive and cream.
-  warm;
+  warm,
+
+  /// The Dracula palette: violet, pink and green on a dark blue grey.
+  dracula;
 
   bool get isDark => this != light;
+
+  /// The falcon and the name are blue and white in the first two, and in the theme's own colours in the others.
+  bool get ownBrand => this == warm || this == dracula;
 }
 
 /// What is picked in Settings, kept there by its name. With [system] the phone says light or dark.
@@ -33,18 +39,23 @@ enum ThemeChoice {
   system,
   light,
   dark,
-  warm;
+  warm,
+  dracula;
 
   static ThemeChoice of(String name) => values.asNameMap()[name] ?? system;
 
   ThemeMode get mode => switch (this) {
     system => ThemeMode.system,
     light => ThemeMode.light,
-    dark || warm => ThemeMode.dark,
+    dark || warm || dracula => ThemeMode.dark,
   };
 
   /// The look for when it is dark.
-  Look get whenDark => this == warm ? Look.warm : Look.dark;
+  Look get whenDark => switch (this) {
+    warm => Look.warm,
+    dracula => Look.dracula,
+    _ => Look.dark,
+  };
 
   /// The look now, on a phone that is [phone].
   Look now(Brightness phone) => switch (this) {
@@ -52,6 +63,7 @@ enum ThemeChoice {
     light => Look.light,
     dark => Look.dark,
     warm => Look.warm,
+    dracula => Look.dracula,
   };
 }
 
@@ -172,10 +184,32 @@ class AppTones extends ThemeExtension<AppTones> {
     act: Tone(Color(0xFFA5443A), Colors.white),
   );
 
+  /// The same roles in the colours of Dracula (draculatheme.com). Its red and its comments are lighter in
+  /// words: the originals are too dark to read there.
+  static const dracula = AppTones(
+    look: Look.dracula,
+    get: Tone(Color(0xFF26414D), Color(0xFF8BE9FD)),
+    post: Tone(Color(0xFF234534), Color(0xFF50FA7B)),
+    put: Tone(Color(0xFF45472F), Color(0xFFF1FA8C)),
+    patch: Tone(Color(0xFF3F3659), Color(0xFFC9A6FA)),
+    delete: Tone(Color(0xFF4E2B37), Color(0xFFFF9494)),
+    otherMethod: Tone(Color(0xFF3C3F51), Color(0xFFC3C7DC)),
+    success: Tone(Color(0xFF234534), Color(0xFF50FA7B)),
+    warning: Tone(Color(0xFF4B3A2C), Color(0xFFFFB86C)),
+    danger: Tone(Color(0xFF4E2B37), Color(0xFFFF9494)),
+    neutral: Tone(Color(0xFF3C3F51), Color(0xFFC3C7DC)),
+    successStrong: Color(0xFF3FD467),
+    warningStrong: Color(0xFFFFB86C),
+    dangerStrong: Color(0xFFFF5555),
+    neutralStrong: Color(0xFF8A94BE),
+    act: Tone(Color(0xFFBF3A50), Colors.white),
+  );
+
   static AppTones of(Look look) => switch (look) {
     Look.light => light,
     Look.dark => dark,
     Look.warm => warm,
+    Look.dracula => dracula,
   };
 
   @override
@@ -249,12 +283,15 @@ class HeaderColors {
   static const _dark = HeaderColors(Brand.iceWhite, Color(0xFF94A3B8), Brand.electricCyan);
   static const _warm = HeaderColors(_warmText, Color(0xFFA6A699), _olive);
 
+  static const _dracula = HeaderColors(_draculaText, Color(0xFFB4B9D2), Color(0xFFFF79C6));
+
   static HeaderColors of(BuildContext context) => _of(Theme.of(context).look);
 
   static HeaderColors _of(Look look) => switch (look) {
     Look.light => _light,
     Look.dark => _dark,
     Look.warm => _warm,
+    Look.dracula => _dracula,
   };
 }
 
@@ -266,6 +303,7 @@ Color _accent(Look look) => switch (look) {
   Look.light => _lightScheme.primary,
   Look.dark => Brand.skyBlue,
   Look.warm => _olive,
+  Look.dracula => _violet,
 };
 
 /// The ground of cards with rows in them, raised over the page.
@@ -303,6 +341,10 @@ const _barsOnLight = SystemUiOverlayStyle(
 /// the olive lighter where the original is too dark to read.
 const _warmText = Color(0xFFD2D2C2);
 const _olive = Color(0xFFA0AC6B);
+
+/// The text of Dracula and its violet, for words and for what is on.
+const _draculaText = Color(0xFFF8F8F2);
+const _violet = Color(0xFFBD93F9);
 
 const _darkScheme = ColorScheme(
   brightness: Brightness.dark,
@@ -401,6 +443,39 @@ const _warmScheme = ColorScheme(
   inversePrimary: Color(0xFF5A6433),
 );
 
+const _draculaScheme = ColorScheme(
+  brightness: Brightness.dark,
+  primary: _violet,
+  onPrimary: Color(0xFF21222C),
+  primaryContainer: Color(0xFF4D4173),
+  onPrimaryContainer: _draculaText,
+  secondary: Color(0xFFFF79C6),
+  onSecondary: Color(0xFF3B1029),
+  secondaryContainer: Color(0xFF4D4173),
+  onSecondaryContainer: _draculaText,
+  tertiary: Color(0xFF8BE9FD),
+  onTertiary: Color(0xFF0C333C),
+  error: Color(0xFFFF9494),
+  onError: Color(0xFF4F0A14),
+  errorContainer: Color(0xFF7A2436),
+  onErrorContainer: Color(0xFFFFDADC),
+  surface: Color(0xFF282A36),
+  onSurface: _draculaText,
+  surfaceDim: Color(0xFF1C1D26),
+  surfaceBright: Color(0xFF4C5066),
+  surfaceContainerLowest: Color(0xFF21222C),
+  surfaceContainerLow: Color(0xFF2D2F3D),
+  surfaceContainer: Color(0xFF323442),
+  surfaceContainerHigh: Color(0xFF383B4B),
+  surfaceContainerHighest: Color(0xFF44475A),
+  onSurfaceVariant: Color(0xFFC3C7DC),
+  outline: Color(0xFFB4B9D2),
+  outlineVariant: Color(0xFF4A4D62),
+  inverseSurface: _draculaText,
+  onInverseSurface: Color(0xFF282A36),
+  inversePrimary: Color(0xFF6B45B0),
+);
+
 /// The light or the main dark theme.
 ThemeData appTheme(Brightness b) => lookTheme(b == Brightness.dark ? Look.dark : Look.light);
 
@@ -410,6 +485,7 @@ ThemeData lookTheme(Look look) {
     Look.light => _lightScheme,
     Look.dark => _darkScheme,
     Look.warm => _warmScheme,
+    Look.dracula => _draculaScheme,
   };
   final header = HeaderColors._of(look);
   final outlineVariant = scheme.outlineVariant;

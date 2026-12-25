@@ -33,6 +33,8 @@ pub struct FlowSummary {
     pub hold: Option<HoldInfo>,
     /// Mock and rewrite rules that changed this flow (the list shows a "Mock" or "Rewritten" tag).
     pub mock: Option<MockMark>,
+    /// The highest level of its security findings (findings.rs), those marked false apart.
+    pub risk: Option<RiskLevel>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -74,6 +76,156 @@ pub struct FlowDetail {
     pub intercept: Option<InterceptTrace>,
     /// What mock and rewrite rules did to this flow, if one matched it.
     pub mock_trace: Option<MockTrace>,
+    /// What the security check found; None until it has looked at the flow.
+    pub checks: Option<FlowChecks>,
+}
+
+/// The security check of one flow (findings.rs).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FlowChecks {
+    /// The rules that looked at it: with newer ones the flow is checked again.
+    pub version: i32,
+    pub findings: Vec<FlowFinding>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum RiskLevel {
+    Low,
+    Medium,
+    High,
+}
+
+/// What a finding is about; the app has a title, a reason and a remedy for each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum FindingRule {
+    /// A secret key of another service (`subject`: whose) in a request or an answer.
+    SecretKey,
+    /// The token of one site sent to another (`subject`: the site it belongs to).
+    TokenElsewhere,
+    PasswordInUrl,
+    TokenInUrl,
+    /// A password or a session over plain HTTP.
+    CleartextLogin,
+    Cleartext,
+    /// A token with no signature, or signed with a secret from a list.
+    JwtForgeable,
+    /// `subject`: for how many days it is valid; empty: for ever.
+    JwtLong,
+    PasswordInResponse,
+    /// The app sends what the server should decide itself (`subject`: the field).
+    ClientTrusted,
+    /// The id of a person's object can be counted through (`subject`: what object).
+    ObjectId,
+    /// An answer with a stack trace or a database error (`subject`: of what).
+    ServerError,
+    InternalAddress,
+    /// `subject`: the name and version the server tells.
+    ServerVersion,
+    CardNumber,
+    /// `subject`: "email", "phone" or "location".
+    PersonalToTracker,
+    /// The app signs in as itself, with one password for everybody (`subject`: the login).
+    SharedLogin,
+    /// Somebody is looked up by what others know of them (`subject`: "phone" or "email").
+    PersonLookup,
+    /// A phone or an email address in the URL (`subject`: which), whatever it is there for.
+    PersonalInUrl,
+    /// A person's phone, name or date of birth over plain HTTP.
+    PersonalCleartext,
+    /// A user- or community-written rule (security_rules.rs); its text travels in FlowFinding.custom.
+    Custom,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum FindingPlace {
+    Url,
+    RequestHeader,
+    RequestBody,
+    ResponseHeader,
+    ResponseBody,
+}
+
+/// One finding in one flow.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FlowFinding {
+    pub rule: FindingRule,
+    pub level: RiskLevel,
+    /// The traffic alone does not prove it: somebody has to try.
+    pub unproven: bool,
+    pub subject: String,
+    pub place: FindingPlace,
+    /// Where it is, in short: `"stripeKey": "sk_live_..."`.
+    pub text: String,
+    /// The part of `text` to cover until it is asked for.
+    pub secret: Option<String>,
+    /// For a Custom rule: its title, reason and remedy (the app has none built in for it).
+    #[serde(default)]
+    pub custom: Option<CustomFinding>,
+}
+
+/// The wording of a Custom-rule finding, carried from the rule itself.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CustomFinding {
+    pub title: String,
+    pub why: String,
+    pub fix: String,
+    /// The built-in check it goes by: what it says stands where the rule says nothing.
+    #[serde(default)]
+    pub base: Option<FindingRule>,
+}
+
+/// Why a rule cannot be saved.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RuleFault {
+    pub kind: RuleFaultKind,
+    /// In English, from the parser of the patterns.
+    pub reason: String,
+    /// The character of the regex it is about, from 1.
+    pub at: Option<u32>,
+}
+
+/// The usual mistakes in a regex, to be said in the user's language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RuleFaultKind {
+    GroupUnclosed,
+    GroupUnopened,
+    ClassUnclosed,
+    NothingToRepeat,
+    LookAround,
+    BackReference,
+    Escape,
+    TooBig,
+    /// Another mistake in the regex.
+    Regex,
+    /// Not in the regex.
+    Rule,
+}
+
+/// What the user says of a finding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FindingVerdict {
+    Confirmed,
+    /// A mistake of the rule: it leaves the list and the marks of the requests.
+    FalsePositive,
+}
+
+/// The same finding in all the requests it was seen in.
+#[derive(Debug, Clone)]
+pub struct Finding {
+    /// Tells it from the others, also after a restart.
+    pub key: String,
+    pub method: String,
+    pub host: String,
+    /// The path with its ids replaced by `{id}`; empty where it is about the whole host.
+    pub path: String,
+    pub app: Option<AppInfo>,
+    /// From the latest request.
+    pub found: FlowFinding,
+    pub verdict: Option<FindingVerdict>,
+    /// The requests, oldest first.
+    pub flows: Vec<i64>,
+    pub last_ms: i64,
 }
 
 /// How long each step of a request took, in ms; None for a step that was not there or not seen.
@@ -168,6 +320,8 @@ pub struct CoreSettings {
     pub scope_only: bool,
     /// Keep the captured flows on disk (history.rs); off, those kept are deleted.
     pub keep_history: bool,
+    /// Look for security problems in what was captured (findings.rs).
+    pub find_problems: bool,
 }
 
 impl Default for CoreSettings {
@@ -182,6 +336,7 @@ impl Default for CoreSettings {
             scope_hosts: Vec::new(),
             scope_only: false,
             keep_history: false,
+            find_problems: false,
         }
     }
 }
@@ -699,3 +854,4 @@ pub struct CollectionAdded {
     /// Added without their body, which was not recorded whole.
     pub without_body: u32,
 }
+

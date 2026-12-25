@@ -253,13 +253,6 @@ class StringsId extends Strings {
   String get capturingTitle => 'Sedang menangkap';
 
   @override
-  String get certStateNone => 'Sertifikat: penyimpanan sistem';
-
-  @override
-  String get certStateUserOnly =>
-      'Sertifikat di penyimpanan pengguna: tidak semua aplikasi didekripsi';
-
-  @override
   String get certStateMissing =>
       'Sertifikat belum diinstal: HTTPS tetap terenkripsi';
 
@@ -357,6 +350,9 @@ class StringsId extends Strings {
 
   @override
   String get openShort => 'Buka';
+
+  @override
+  String get launchShort => 'Jalankan';
 
   @override
   String get restartShort => 'Mulai ulang';
@@ -1238,6 +1234,9 @@ class StringsId extends Strings {
 
   @override
   String get themeWarm => 'Gelap hangat';
+
+  @override
+  String get themeDracula => 'Dracula';
 
   @override
   String get floating => 'Jendela mengambang';
@@ -2718,4 +2717,694 @@ class StringsId extends Strings {
   @override
   String get certDoneSystem =>
       'Sekarang Anda dapat membaca isi sebagian besar aplikasi. Setelah ponsel dimulai ulang, sertifikat harus dipasang lagi. Agar tidak perlu, simpan modul Magisk di layar Sertifikat.';
+
+  @override
+  String get findings => 'Temuan keamanan';
+
+  @override
+  String get findingsText =>
+      'Mencari kebocoran dan titik lemah di permintaan yang ditangkap. Tidak ada yang keluar dari ponsel.';
+
+  @override
+  String get findingsNone => 'Tidak ada temuan';
+
+  @override
+  String get findingsNoneText =>
+      'Kebocoran dan titik lemah dari permintaan yang ditangkap akan muncul di sini.';
+
+  @override
+  String get findingsHigh => 'Tinggi';
+
+  @override
+  String get findingsMedium => 'Sedang';
+
+  @override
+  String get findingsLow => 'Rendah';
+
+  @override
+  String get findingsFalse => 'Salah';
+
+  @override
+  String get findingsSaveFalse => 'Simpan yang salah ke berkas';
+
+  @override
+  String get findingsNoFalse => 'Belum ada temuan yang ditandai salah';
+
+  @override
+  String get finding => 'Temuan';
+
+  @override
+  String get findingCheck => 'periksa';
+
+  @override
+  String get findingConfirmed => 'Terbukti';
+
+  @override
+  String get findingFalse => 'Salah';
+
+  @override
+  String get findingWhy => 'Mengapa penting';
+
+  @override
+  String get findingFix => 'Cara memperbaiki';
+
+  @override
+  String get findingRequests => 'Permintaan dengan temuan ini';
+
+  @override
+  String get findingRequestHeader => 'Header permintaan';
+
+  @override
+  String get findingResponseHeader => 'Header respons';
+
+  @override
+  String get riskHigh => 'Tinggi';
+
+  @override
+  String get riskMedium => 'Sedang';
+
+  @override
+  String get riskLow => 'Rendah';
+
+  @override
+  String riskHighN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tinggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskMediumN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sedang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskLowN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n rendah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fdSecretSent(String name) {
+    return 'Aplikasi mengirim kunci rahasia $name';
+  }
+
+  @override
+  String fdSecretAnswer(String name) {
+    return 'Kunci rahasia $name di respons';
+  }
+
+  @override
+  String get fdSecretWhy =>
+      'Siapa pun yang melihat lalu lintas ini bisa mengambil kunci dan bertindak atas nama layanan: membaca datanya atau memakai uangnya.';
+
+  @override
+  String get fdSecretFix =>
+      'Cabut kuncinya, terbitkan yang baru, dan simpan hanya di server.';
+
+  @override
+  String fdTokenElsewhere(String host) {
+    return 'Token $host dikirim ke situs lain';
+  }
+
+  @override
+  String get fdTokenElsewhereWhy =>
+      'Siapa pun yang menerima token bisa masuk sebagai pengguna.';
+
+  @override
+  String get fdTokenElsewhereFix =>
+      'Kirim token hanya ke server yang menerbitkannya.';
+
+  @override
+  String get fdPasswordUrl => 'Kata sandi di URL';
+
+  @override
+  String get fdPasswordUrlWhy =>
+      'URL tersimpan di log server, beserta kata sandinya.';
+
+  @override
+  String get fdPasswordUrlFix => 'Kirim kata sandi di isi permintaan POST.';
+
+  @override
+  String get fdTokenUrl => 'Token akses di URL';
+
+  @override
+  String get fdTokenUrlWhy =>
+      'URL tersimpan di log dan riwayat. Siapa pun yang membacanya di sana bisa masuk ke akun.';
+
+  @override
+  String get fdTokenUrlFix => 'Kirim token di header Authorization.';
+
+  @override
+  String get fdCleartextLogin => 'Masuk tanpa enkripsi';
+
+  @override
+  String get fdCleartextLoginWhy =>
+      'Siapa pun di Wi-Fi yang sama melihat kata sandi atau sesi dan bisa masuk sebagai pengguna.';
+
+  @override
+  String get fdCleartext => 'Permintaan tanpa enkripsi';
+
+  @override
+  String get fdCleartextWhy =>
+      'Siapa pun di Wi-Fi yang sama bisa membaca dan mengubahnya.';
+
+  @override
+  String get fdPersonalClear => 'Data pribadi tanpa enkripsi';
+
+  @override
+  String get fdPersonalClearWhy =>
+      'Siapa pun di Wi-Fi yang sama bisa membaca nomor telepon, nama, atau tanggal lahir pengguna.';
+
+  @override
+  String get routesChip => 'Dari kode';
+
+  @override
+  String get rulesTitle => 'Aturan keamanan';
+
+  @override
+  String get rulesBuiltin => 'Aturan bawaan';
+
+  @override
+  String get rulesBuiltinNote =>
+      'Penganalisis bekerja dengan aturan ini. Ketuk aturan untuk melihatnya lengkap. Tidak bisa diedit, tetapi bisa dimatikan atau dijadikan dasar aturan Anda.';
+
+  @override
+  String get ruleNotReported =>
+      'Tingkat rendah: mati sampai Anda menyalakannya.';
+
+  @override
+  String get rulesSearchHint => 'Nama, id, pola, atau kolom';
+
+  @override
+  String get ruleDeleted => 'Aturan dihapus';
+
+  @override
+  String get ruleMakeOwn => 'Buat milik saya dari ini';
+
+  @override
+  String get rulesNone => 'Belum ada aturan';
+
+  @override
+  String get rulesNoneText =>
+      'Tambah aturan atau impor set bersama untuk memeriksa lalu lintas dengan polamu sendiri.';
+
+  @override
+  String get ruleAdd => 'Tambah aturan';
+
+  @override
+  String get ruleEdit => 'Edit aturan';
+
+  @override
+  String get ruleTitleLabel => 'Judul temuan';
+
+  @override
+  String get ruleLevel => 'Tingkat';
+
+  @override
+  String get rulePatternKind => 'Kecocokan';
+
+  @override
+  String get ruleContains => 'Mengandung';
+
+  @override
+  String get ruleRegex => 'Regex';
+
+  @override
+  String get ruleIgnoreCase => 'Abaikan huruf besar/kecil';
+
+  @override
+  String get ruleWhere => 'Di mana dicari';
+
+  @override
+  String get ruleWhereHint => 'Kosongkan untuk mencari di mana saja.';
+
+  @override
+  String get ruleWhereUrl => 'URL';
+
+  @override
+  String get ruleWhereReqHeader => 'Header permintaan';
+
+  @override
+  String get ruleWhereReqBody => 'Isi permintaan';
+
+  @override
+  String get ruleWhereRespHeader => 'Header respons';
+
+  @override
+  String get ruleWhereRespBody => 'Isi respons';
+
+  @override
+  String get ruleHost => 'Host (opsional)';
+
+  @override
+  String get ruleMethod => 'Metode (opsional)';
+
+  @override
+  String get ruleWhyLabel => 'Kenapa penting (opsional)';
+
+  @override
+  String get ruleFixLabel => 'Cara memperbaiki (opsional)';
+
+  @override
+  String get ruleDelete => 'Hapus';
+
+  @override
+  String get ruleNeedsPattern => 'Aturan perlu judul dan pola';
+
+  @override
+  String get regexGroupUnclosed => 'Kurung ( belum ditutup';
+
+  @override
+  String get regexGroupUnopened => 'Kurung ) berlebih';
+
+  @override
+  String get regexClassUnclosed => 'Kurung [ belum ditutup';
+
+  @override
+  String get regexNothingToRepeat => 'Tidak ada yang bisa diulang sebelumnya';
+
+  @override
+  String get regexLookAround => '(?=…), (?!…) dan (?<=…) tidak didukung';
+
+  @override
+  String get regexBackReference =>
+      'Rujukan ke grup, seperti \\1, tidak didukung';
+
+  @override
+  String get regexEscape => 'Urutan tidak dikenal setelah \\';
+
+  @override
+  String get regexTooBig => 'Pola terlalu besar';
+
+  @override
+  String regexBad(String reason) {
+    return 'Kesalahan regex: $reason';
+  }
+
+  @override
+  String regexAt(String what, int n) {
+    return '$what, karakter $n';
+  }
+
+  @override
+  String get rulesMine => 'Aturan saya';
+
+  @override
+  String rulesOnN(int n) {
+    return 'Aktif ($n)';
+  }
+
+  @override
+  String rulesOffN(int n) {
+    return 'Nonaktif ($n)';
+  }
+
+  @override
+  String rulesCount(int on, int n) {
+    return '$on dari $n aktif';
+  }
+
+  @override
+  String rulesShown(int n, int all) {
+    return '$n dari $all';
+  }
+
+  @override
+  String rulesMoreN(int n) {
+    return 'Tampilkan lagi ($n)';
+  }
+
+  @override
+  String get rulesSort => 'Urutkan';
+
+  @override
+  String get rulesSortId => 'Menurut nomor';
+
+  @override
+  String get rulesSortName => 'Menurut nama';
+
+  @override
+  String get rulesSortLevel => 'Tingkat tinggi dulu';
+
+  @override
+  String ruleBasedOn(String id) {
+    return 'Berdasarkan $id';
+  }
+
+  @override
+  String get ruleBasedOnText =>
+      'Pemeriksaannya sama dengan aturan bawaan, termasuk syaratnya. Judul, tingkat, host, metode, dan daftar di bawah milik Anda.';
+
+  @override
+  String get ruleWordsHint =>
+      'Pisahkan dengan koma. Kosong: seperti aturan bawaan.';
+
+  @override
+  String get ruleNeedsTitle => 'Aturan perlu judul';
+
+  @override
+  String ruleBuiltinOn(String id) {
+    return '$id masih aktif dan akan menemukan hal yang sama';
+  }
+
+  @override
+  String get ruleTurnOff => 'Matikan';
+
+  @override
+  String get rulesImport => 'Impor';
+
+  @override
+  String get rulesExport => 'Ekspor';
+
+  @override
+  String get rulesBadFile => 'Berkas itu bukan daftar aturan';
+
+  @override
+  String get settingsRules => 'Aturan keamanan';
+
+  @override
+  String get settingsRulesText =>
+      'Aturan milikmu dan komunitas untuk pemeriksaan lalu lintas';
+
+  @override
+  String rulesImported(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n aturan ditambahkan',
+      zero: 'Tidak ada aturan baru',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routesTitle => 'Rute dari kode';
+
+  @override
+  String get routesPickApp => 'Pilih aplikasi';
+
+  @override
+  String routesSummary(int routes, int hosts) {
+    return 'Rute: $routes · Host: $hosts';
+  }
+
+  @override
+  String get routesSuspicious => 'mencurigakan';
+
+  @override
+  String get routesUnseen => 'tak terlihat';
+
+  @override
+  String get routesNone => 'Rute tidak ditemukan';
+
+  @override
+  String get routesNoneText =>
+      'Tidak bisa membaca rute dari kode aplikasi ini.';
+
+  @override
+  String get route => 'Rute';
+
+  @override
+  String get routeWhereInCode => 'Di mana dalam kode';
+
+  @override
+  String get routeClass => 'Kelas';
+
+  @override
+  String get routeMethod => 'Metode';
+
+  @override
+  String get routeHost => 'Host';
+
+  @override
+  String get routeParams => 'Parameter';
+
+  @override
+  String get routeInTraffic => 'Di lalu lintas';
+
+  @override
+  String routeSeenN(int n) {
+    return '$n permintaan';
+  }
+
+  @override
+  String get routeNotSeen => 'tak terlihat';
+
+  @override
+  String get routeCheck => 'periksa';
+
+  @override
+  String get routeFix => 'Cara memperbaiki';
+
+  @override
+  String get routeCompose => 'Buat permintaan';
+
+  @override
+  String get routeReasonInternal => 'Rute layanan';
+
+  @override
+  String get routeReasonAdmin => 'Rute admin';
+
+  @override
+  String get routeReasonDebug => 'Rute debug';
+
+  @override
+  String get routeReasonTestServer => 'Server uji';
+
+  @override
+  String get routeReasonOldVersion => 'Versi lama';
+
+  @override
+  String get routeReasonCleartext => 'Tanpa enkripsi';
+
+  @override
+  String get routeWhyInternal =>
+      'Namanya tampak internal dan aplikasi tidak memanggilnya. Jika server tidak memeriksa hak, siapa pun bisa mengaksesnya.';
+
+  @override
+  String get routeWhyAdmin =>
+      'Rute admin di kode aplikasi. Jika server tidak memeriksa hak, pengguna biasa bisa mengaksesnya.';
+
+  @override
+  String get routeWhyDebug =>
+      'Rute debug atau dokumentasi. Di server langsung bisa membocorkan data atau pengaturan.';
+
+  @override
+  String get routeWhyTestServer =>
+      'Rute di host uji. Server uji sering kurang terlindungi dan menyimpan data asli.';
+
+  @override
+  String get routeWhyOldVersion =>
+      'Versi API lama padahal ada yang lebih baru. Versi lama sering dibiarkan tanpa perbaikan.';
+
+  @override
+  String get routeWhyCleartext =>
+      'Rute ini dipanggil lewat HTTP biasa. Siapa pun di jaringan yang sama bisa membaca dan mengubahnya.';
+
+  @override
+  String get routeFixAuthz =>
+      'Hapus rute dari aplikasi dan tutup di server dengan hak administrator.';
+
+  @override
+  String get routeFixDebug => 'Matikan rute di mana pun selain build debug.';
+
+  @override
+  String get routeFixTestServer =>
+      'Lindungi server uji seperti produksi, atau jangan taruh data asli di sana.';
+
+  @override
+  String get routeFixOldVersion =>
+      'Hapus versi lama di server begitu tidak ada yang memakainya.';
+
+  @override
+  String get routeFixCleartext => 'Pindah ke HTTPS dan matikan HTTP biasa.';
+
+  @override
+  String get fdCleartextFix =>
+      'Beralih ke HTTPS dan matikan HTTP biasa di aplikasi.';
+
+  @override
+  String get fdJwtUnsigned => 'Token tanpa tanda tangan';
+
+  @override
+  String fdJwtGuessable(String key) {
+    return 'Token dengan kunci yang mudah ditebak: $key';
+  }
+
+  @override
+  String get fdJwtForgeWhy =>
+      'Siapa pun bisa membuat token seperti itu untuk pengguna mana pun dan masuk dengannya.';
+
+  @override
+  String get fdJwtForgeFix =>
+      'Tanda tangani token dengan kunci acak yang panjang dan tolak yang tanpa tanda tangan.';
+
+  @override
+  String fdJwtLong(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Token berlaku $n hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fdJwtForever => 'Token tidak pernah kedaluwarsa';
+
+  @override
+  String get fdJwtLongWhy => 'Token yang dicuri tetap berfungsi selama itu.';
+
+  @override
+  String get fdJwtLongFix =>
+      'Terbitkan token untuk hitungan menit atau jam dan perbarui dengan refresh token.';
+
+  @override
+  String get fdPasswordAnswer => 'Kata sandi di respons';
+
+  @override
+  String get fdPasswordAnswerWhy =>
+      'Server tidak boleh mengembalikan kata sandi, bahkan sebagai hash: hash bisa dipecahkan.';
+
+  @override
+  String get fdPasswordAnswerFix => 'Hapus kolom ini dari respons.';
+
+  @override
+  String fdClientTrusted(String field) {
+    return 'Aplikasi menentukan “$field” sendiri';
+  }
+
+  @override
+  String get fdClientTrustedWhy =>
+      'Jika server memercayainya, siapa pun bisa memasukkan nilainya sendiri. Ubah di permintaan dan lihat apa yang dilakukan server.';
+
+  @override
+  String get fdClientTrustedFix =>
+      'Hitung nilainya di server dan abaikan yang dikirim.';
+
+  @override
+  String fdObjectId(String name) {
+    return 'Akses lewat nomor: $name';
+  }
+
+  @override
+  String get fdObjectIdWhy =>
+      'Jika server tidak memeriksa pemiliknya, nomor lain membuka data orang lain. Coba dengan dua akun Anda sendiri.';
+
+  @override
+  String get fdObjectIdFix =>
+      'Periksa di server bahwa data itu milik pengguna.';
+
+  @override
+  String fdSharedLogin(String login) {
+    return 'Satu login untuk semua: $login';
+  }
+
+  @override
+  String get fdSharedLoginWhy =>
+      'Aplikasi masuk atas namanya sendiri. Siapa pun bisa mengambil sandi ini dari aplikasi dan memakai server atas namanya.';
+
+  @override
+  String get fdSharedLoginFix =>
+      'Hapus sandi dari aplikasi, ganti di server, dan beri akses terpisah untuk tiap pengguna.';
+
+  @override
+  String get fdUrlPhone => 'Nomor telepon di URL';
+
+  @override
+  String get fdUrlEmail => 'Alamat email di URL';
+
+  @override
+  String get fdUrlPersonWhy =>
+      'URL tersimpan di log server dan proksi, dan nomor atau alamat lain mudah dimasukkan. Periksa jawaban server dengan dua akun Anda sendiri.';
+
+  @override
+  String get fdUrlPersonFix =>
+      'Kirim di isi permintaan dan periksa di server siapa yang meminta.';
+
+  @override
+  String get fdLookupPhone => 'Orang dicari lewat nomor telepon';
+
+  @override
+  String get fdLookupEmail => 'Orang dicari lewat email';
+
+  @override
+  String get fdLookupWhy =>
+      'Jika server menjawab nomor atau alamat apa pun, data orang lain bisa dikumpulkan dengan mencobanya. Coba dengan dua akun Anda sendiri.';
+
+  @override
+  String get fdLookupFix => 'Kembalikan hanya data pengguna yang sudah masuk.';
+
+  @override
+  String fdServerError(String what) {
+    return 'Kesalahan membocorkan detail internal: $what';
+  }
+
+  @override
+  String get fdServerErrorWhy =>
+      'Terlihat cara kode dan basis data dibuat, dan itu memudahkan serangan.';
+
+  @override
+  String get fdServerErrorFix =>
+      'Jawab dengan pesan umum dan simpan detailnya di log server.';
+
+  @override
+  String get fdInternal => 'Alamat internal di respons';
+
+  @override
+  String get fdInternalWhy => 'Terlihat cara jaringan di balik server dibuat.';
+
+  @override
+  String get fdInternalFix => 'Berikan hanya alamat publik.';
+
+  @override
+  String fdVersion(String version) {
+    return 'Server memberi tahu versinya: $version';
+  }
+
+  @override
+  String get fdVersionWhy =>
+      'Celah yang diketahui dari versi itu mudah dicari.';
+
+  @override
+  String get fdVersionFix => 'Sembunyikan versi di pengaturan server.';
+
+  @override
+  String get fdCard => 'Nomor kartu lengkap di respons';
+
+  @override
+  String get fdCardWhy =>
+      'Siapa pun yang menerima respons mendapat nomor kartunya.';
+
+  @override
+  String get fdCardFix => 'Kirim hanya empat digit terakhir.';
+
+  @override
+  String get fdTrackerEmail => 'Alamat email dikirim ke analitik';
+
+  @override
+  String get fdTrackerPhone => 'Nomor telepon dikirim ke analitik';
+
+  @override
+  String get fdTrackerLocation => 'Lokasi dikirim ke analitik';
+
+  @override
+  String get fdTrackerWhy =>
+      'Perusahaan lain menerima data pribadi pengguna, sering kali tanpa sepengetahuannya.';
+
+  @override
+  String get fdTrackerFix => 'Jangan kirim, atau ganti dengan pengenal acak.';
 }

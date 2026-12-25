@@ -198,7 +198,7 @@ void main() {
         l.wholePhone, l.wholePhoneTitle, l.wholePhoneNote, l.wholePhoneConfirmTitle, l.wholePhoneConfirmText(2),
         l.pickScopeHint, l.noScope, l.lastAppTitle, l.lastAppText,
         l.addAppsHint, l.notCapturingTitle, l.capturingTitle, l.change,
-        for (final ca in CertNotice.values) l.certState(ca),
+        l.certStateMissing,
         for (final st in RootState.values) l.rootStateText(st.name),
       ]) {
         expect(s.contains('\u2014'), isFalse, reason: s);

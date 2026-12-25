@@ -89,6 +89,25 @@ Usually, to see what an Android app sends, you need a computer, a proxy, and bot
 </tr>
 </table>
 
+## Find leaks and weak spots
+
+<table>
+<tr>
+<td width="300"><img src="screenshots/findings.png" width="280" alt="Security findings"></td>
+<td>
+
+**It looks while you test.** HttpSapsan checks the captured requests for secret keys, passwords and tokens in the URL, sign-in without encryption, errors that show inner details and more. It only reads: no requests of its own, and nothing leaves the phone.
+
+**Every finding explains itself.** Where it is, why it matters and how to fix it, with the requests it came from. Secrets stay covered until you want to see them.
+
+**You decide.** Mark a finding as confirmed or false. What the traffic alone does not prove is marked "to check".
+
+**46 rules, and your own.** Turn off any rule, write one with plain text or a regex, or start from a built-in one. Share your rules as a JSON file.
+
+</td>
+</tr>
+</table>
+
 ## The same capture on a big screen
 
 <p align="center"><img src="screenshots/desktop.png" width="100%" alt="Desktop mode in a browser"></p>
@@ -99,6 +118,7 @@ Turn on desktop mode and open the address from the phone in any browser. Over Wi
 - Every request opens in a tab, ready to change and send. The original stays as it was.
 - Collections kept on the phone: a folder for each host with its routes, in the Postman format, with import and export. A whole host is saved at once: hold it in Hosts, or right-click it in the tree.
 - A tree of apps, hosts and endpoints, and mocks.
+- Security findings and their rules, the same as on the phone.
 - Holding requests is switched on and off here too, and a held request comes up as a card with its countdown.
 - Export to HAR and to a Postman collection, for all requests or only the selected ones.
 - Over USB or over Wi-Fi. Sign-in is by a code shown on the phone.
@@ -167,7 +187,7 @@ You need Android 10 or later and an arm64 phone, which means almost any recent p
 
 To hear of new versions, press Watch, then Custom, then Releases in this repository: the app does not update itself.
 
-The app speaks English, Ukrainian, Spanish, Portuguese, German, French, Turkish, Indonesian, Polish and Russian, and has light, dark and warm dark themes.
+The app speaks English, Ukrainian, Spanish, Portuguese, German, French, Turkish, Indonesian, Polish and Russian, and has light, dark, warm dark and Dracula themes.
 
 ## Questions
 

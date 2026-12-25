@@ -50,6 +50,7 @@ class AppSettings {
     this.scopeHosts = const [],
     this.scopeOnly = false,
     this.keepHistory = true,
+    this.findProblems = true,
     this.firstRunDone = false,
     this.vpnAgreed,
     this.groupByHost = false,
@@ -122,6 +123,8 @@ class AppSettings {
   bool scopeOnly;
   /// The core keeps the requests on disk: the list is there again after the app was closed.
   bool keepHistory;
+  /// The core looks for security problems in what is captured.
+  bool findProblems;
   /// Permissions were offered on the first start.
   bool firstRunDone;
   /// The answer to what the capture does with the traffic (WelcomeScreen); null: not asked, by a
@@ -168,6 +171,7 @@ class AppSettings {
         'scopeHosts': scopeHosts,
         'scopeOnly': scopeOnly,
         'keepHistory': keepHistory,
+        'findProblems': findProblems,
         'firstRunDone': firstRunDone,
         'vpnAgreed': vpnAgreed,
         'groupByHost': groupByHost,
@@ -206,6 +210,7 @@ class AppSettings {
         scopeHosts: _list(j, 'scopeHosts'),
         scopeOnly: _v(j, 'scopeOnly', false),
         keepHistory: _v(j, 'keepHistory', true),
+        findProblems: _v(j, 'findProblems', true),
         firstRunDone: _v(j, 'firstRunDone', false),
         vpnAgreed: _v<bool?>(j, 'vpnAgreed', null),
         groupByHost: _v(j, 'groupByHost', false),
@@ -231,6 +236,7 @@ class AppSettings {
         scopeHosts: scopeHosts,
         scopeOnly: scopeOnly,
         keepHistory: keepHistory,
+        findProblems: findProblems,
       );
 }
 
@@ -245,6 +251,8 @@ class FlowFilter {
   Set<String> types = {}; // json html image text other
   bool onlyPinned = false;
   bool hideTunnels = false;
+  /// Only requests with a security finding.
+  bool onlyFindings = false;
   bool onlyScope = false;
   List<String> scope = const [];
 
@@ -257,6 +265,7 @@ class FlowFilter {
       protocols.length +
       (onlyPinned ? 1 : 0) +
       (hideTunnels ? 1 : 0) +
+      (onlyFindings ? 1 : 0) +
       (onlyScope ? 1 : 0);
 
   /// Same rules as the core: `*` globs; a plain name also covers its subdomains.
@@ -286,6 +295,7 @@ class FlowFilter {
     types = {...o.types};
     onlyPinned = o.onlyPinned;
     hideTunnels = o.hideTunnels;
+    onlyFindings = o.onlyFindings;
     onlyScope = o.onlyScope;
     scope = o.scope;
   }
@@ -296,6 +306,7 @@ class FlowFilter {
     types.clear();
     onlyPinned = false;
     hideTunnels = false;
+    onlyFindings = false;
     hosts.clear();
     apps.clear();
     protocols.clear();
@@ -325,6 +336,7 @@ class FlowFilter {
     final http = f.method.isNotEmpty;
     if (hideTunnels && !http) return false;
     if (onlyPinned && !f.pinned) return false;
+    if (onlyFindings && f.risk == null) return false;
     if (hosts.isNotEmpty && !hosts.contains(f.host)) return false;
     if (apps.isNotEmpty && !apps.contains(f.app?.package)) return false;
     if (protocols.isNotEmpty && !protocols.contains(f.protocol)) return false;
@@ -727,6 +739,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
         tag: f.tag,
         hold: f.hold,
         mock: f.mock,
+        risk: f.risk,
       );
       notifyListeners();
     }
@@ -849,6 +862,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     await openHoldIfAsked();
     await refreshTrust();
     await refreshPrivateDns();
+    await refreshFindings();
     notifyListeners();
   }
 
@@ -888,7 +902,45 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     }
     _syncPipHasFlows();
     _checkMocksActive();
+    // A request may bring one, or lose the one it had to newer rules.
+    if ((settings.findProblems && batch.flows.isNotEmpty) || (findings.isNotEmpty && (batch.cleared || batch.removed.isNotEmpty))) {
+      _findingsSoon();
+    }
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- findings
+
+  /// The security findings of what was captured, the worst first; those marked false are last.
+  List<Finding> findings = const [];
+
+  /// Those to look at.
+  Iterable<Finding> get openFindings => findings.where((f) => f.verdict != FindingVerdict.falsePositive);
+
+  Timer? _findingsTimer;
+
+  /// Read again at most twice a second, however busy the traffic is.
+  void _findingsSoon() => _findingsTimer ??= Timer(const Duration(milliseconds: 500), () {
+        _findingsTimer = null;
+        unawaited(refreshFindings());
+      });
+
+  Future<void> refreshFindings() async {
+    try {
+      findings = await core.findingsList();
+    } catch (e) {
+      debugPrint('findings: $e');
+      return;
+    }
+    // Its chip goes with the last finding: the list must not stay empty for no visible reason.
+    if (!sessionFlows.any((f) => f.risk != null)) filter.onlyFindings = false;
+    notifyListeners();
+  }
+
+  /// Marks a finding, or takes its mark off (null). A false one leaves the list and the requests.
+  Future<void> markFinding(Finding f, FindingVerdict? verdict) async {
+    await core.findingMark(key: f.key, verdict: verdict);
+    await refreshFindings();
   }
 
   /// The buttons of the picture-in-picture window: clear, stop, start, and for the held request

@@ -91,6 +91,10 @@ const js = fs.readFileSync(APP_JS, 'utf8');
 const m = /\n  const L = (\{[\s\S]*?\n  \});\n/.exec(js);
 if (!m) { console.log('app.js: L not found'); process.exit(1); }
 const L = vm.runInNewContext('(' + m[1] + ')');
+// Two functions of one name on one level: the later one takes the place of the other in silence.
+for (const [name, n] of [...js.matchAll(/^  (?:async )?function (\w+)/gm)].reduce((m, x) => m.set(x[1], (m.get(x[1]) || 0) + 1), new Map())) {
+  if (n > 1) bad('app.js', `${n} functions are named ${name}`);
+}
 const braces = (s) => new Set([...s.matchAll(/\{(\w+)\}/g)].map((x) => x[1]));
 let webLangs = 0;
 for (const [lang, dict] of Object.entries(L)) {

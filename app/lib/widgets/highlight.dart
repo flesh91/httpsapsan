@@ -28,6 +28,7 @@ class CodeColors {
         Look.light => _light,
         Look.dark => _dark,
         Look.warm => _warm,
+        Look.dracula => _dracula,
       };
 
   static const _light = CodeColors._(
@@ -75,6 +76,21 @@ class CodeColors {
     type: Color(0xFFD9A3CF),
   );
 
+  static const _dracula = CodeColors._(
+    key: Color(0xFF8BE9FD),
+    string: Color(0xFFF1FA8C),
+    number: Color(0xFFBD93F9),
+    literal: Color(0xFFBD93F9),
+    keyword: Color(0xFFFF79C6),
+    punct: Color(0xFFB4B9D2),
+    tag: Color(0xFFFF79C6),
+    attr: Color(0xFF50FA7B),
+    comment: Color(0xFF8F9BCB),
+    function: Color(0xFF50FA7B),
+    escape: Color(0xFFFF79C6),
+    type: Color(0xFF8BE9FD),
+  );
+
   final Color key, string, number, literal, keyword, punct, tag, attr, comment, function, escape, type;
 
   /// The colour of a token kind; null for plain text (the text colour).
@@ -118,7 +134,11 @@ class CodeStyles {
           fontFeatures: exactCharacters,
           color: lookTheme(look).colorScheme.onSurface,
         ),
-        match = (look == Look.warm ? lookTheme(look).colorScheme.tertiary : Brand.electricCyan).withValues(alpha: 0.28),
+        match = switch (look) {
+          Look.light || Look.dark => Brand.electricCyan,
+          Look.warm => lookTheme(look).colorScheme.tertiary,
+          Look.dracula => lookTheme(look).colorScheme.primary,
+        }.withValues(alpha: 0.28),
         // The current match is amber with dark text over every token: the token colours
         // (salmon strings, orange-brown literals) would sink into an orange background.
         current = look.isDark ? const Color(0xFFFFD54F) : const Color(0xFFFFB300),

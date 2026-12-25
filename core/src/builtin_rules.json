@@ -1,0 +1,947 @@
+{
+  "lists": {
+    "password_fields": [
+      "password",
+      "passwd",
+      "pwd",
+      "userpassword",
+      "passphrase",
+      "newpassword",
+      "oldpassword",
+      "currentpassword"
+    ],
+    "password_url_fields": [
+      "pass",
+      "pin",
+      "pincode",
+      "clientsecret"
+    ],
+    "token_url_fields": [
+      "accesstoken",
+      "token",
+      "authtoken",
+      "sessionid",
+      "sessiontoken",
+      "jwt",
+      "idtoken",
+      "refreshtoken",
+      "sid"
+    ],
+    "password_hash_fields": [
+      "passwordhash",
+      "hashedpassword",
+      "passworddigest",
+      "encryptedpassword"
+    ],
+    "login_fields": [
+      "login",
+      "username",
+      "user",
+      "userlogin",
+      "loginname",
+      "account",
+      "email",
+      "identifier"
+    ],
+    "location_fields": [
+      "lat",
+      "latitude",
+      "lon",
+      "lng",
+      "longitude"
+    ],
+    "service_names": [
+      "mobile",
+      "app",
+      "application",
+      "android",
+      "ios",
+      "api",
+      "client",
+      "service",
+      "admin",
+      "administrator",
+      "root",
+      "system",
+      "web",
+      "webapp",
+      "backend",
+      "server",
+      "integration",
+      "default",
+      "bot",
+      "mobileapp",
+      "androidapp",
+      "iosapp",
+      "mobileuser",
+      "appuser",
+      "apiuser",
+      "mobileclient",
+      "apiclient",
+      "serviceaccount"
+    ],
+    "service_words": [
+      "user",
+      "account",
+      "test",
+      "prod",
+      "dev",
+      "public"
+    ],
+    "weak_secrets": [
+      "secret",
+      "secretkey",
+      "secret_key",
+      "secret-key",
+      "secretKey",
+      "your-256-bit-secret",
+      "your-secret-key",
+      "your_secret_key",
+      "mysecret",
+      "my-secret",
+      "my_secret_key",
+      "mysecretkey",
+      "password",
+      "changeme",
+      "change-me",
+      "changeit",
+      "jwt",
+      "jwtsecret",
+      "jwt_secret",
+      "jwt-secret",
+      "supersecret",
+      "super-secret",
+      "supersecretkey",
+      "topsecret",
+      "key",
+      "private",
+      "test",
+      "dev",
+      "development",
+      "admin",
+      "123456",
+      "12345678",
+      "1234567890",
+      "qwerty",
+      "example",
+      "example_key",
+      "default",
+      "token",
+      "shhhhh",
+      "keyboard cat",
+      "a-string-secret-at-least-256-bits-long",
+      ""
+    ],
+    "owned_objects": [
+      "user",
+      "account",
+      "order",
+      "profile",
+      "customer",
+      "client",
+      "invoice",
+      "payment",
+      "card",
+      "document",
+      "message",
+      "address",
+      "transaction",
+      "booking",
+      "ticket",
+      "receipt",
+      "contract",
+      "patient",
+      "delivery",
+      "chat",
+      "conversation",
+      "subscription",
+      "wallet",
+      "claim",
+      "application",
+      "reservation",
+      "member",
+      "employee",
+      "report",
+      "statement",
+      "attachment"
+    ],
+    "flag_fields": [
+      "isadmin",
+      "admin",
+      "issuperuser",
+      "ispremium",
+      "premium",
+      "isverified",
+      "verified",
+      "emailverified",
+      "phoneverified",
+      "isvip",
+      "ispaid"
+    ],
+    "money_fields": [
+      "balance",
+      "bonus",
+      "bonuses",
+      "bonuspoints",
+      "bonusbalance",
+      "points",
+      "credits",
+      "price",
+      "totalprice",
+      "discount",
+      "unitprice"
+    ],
+    "role_fields": [
+      "role",
+      "roles",
+      "userrole",
+      "permissions"
+    ],
+    "name_fields": [
+      "fio",
+      "fullname",
+      "firstname",
+      "lastname",
+      "surname",
+      "patronymic",
+      "middlename"
+    ],
+    "birth_fields": [
+      "dateofbirth",
+      "birthday",
+      "birthdate",
+      "dob"
+    ],
+    "phone_fields": [
+      "phone",
+      "phonenumber",
+      "mobilephone",
+      "msisdn"
+    ],
+    "sign_in_words": [
+      "login",
+      "signin",
+      "sign-in",
+      "signup",
+      "sign-up",
+      "regist",
+      "otp",
+      "sms",
+      "verif",
+      "reset",
+      "forgot",
+      "password",
+      "auth",
+      "check",
+      "exist",
+      "subscri"
+    ],
+    "version_headers": [
+      "server",
+      "x-powered-by",
+      "x-aspnet-version",
+      "x-aspnetmvc-version"
+    ],
+    "card_words": [
+      "card",
+      "pan",
+      "number",
+      "cc"
+    ]
+  },
+  "rules": [
+    {
+      "id": "HS-1001",
+      "rule": "secretKey",
+      "title": "Stripe secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Stripe",
+      "regex": "\\b([sr]k_live_[0-9A-Za-z]{16,})"
+    },
+    {
+      "id": "HS-1002",
+      "rule": "secretKey",
+      "title": "GitHub secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "GitHub",
+      "regex": "\\b(gh[pousr]_[0-9A-Za-z]{36,}|github_pat_[0-9A-Za-z_]{60,})"
+    },
+    {
+      "id": "HS-1003",
+      "rule": "secretKey",
+      "title": "GitLab secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "GitLab",
+      "regex": "\\b(glpat-[0-9A-Za-z_-]{20,})"
+    },
+    {
+      "id": "HS-1004",
+      "rule": "secretKey",
+      "title": "Slack token",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Slack",
+      "regex": "\\b(xox[abprs]-[0-9A-Za-z-]{20,})"
+    },
+    {
+      "id": "HS-1005",
+      "rule": "secretKey",
+      "title": "Slack webhook",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Slack",
+      "regex": "(https://hooks\\.slack\\.com/services/T[0-9A-Z]+/B[0-9A-Z]+/[0-9A-Za-z]{20,})"
+    },
+    {
+      "id": "HS-1006",
+      "rule": "secretKey",
+      "title": "Discord secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Discord",
+      "regex": "(https://discord(?:app)?\\.com/api/webhooks/\\d{17,20}/[0-9A-Za-z_-]{60,})"
+    },
+    {
+      "id": "HS-1007",
+      "rule": "secretKey",
+      "title": "SendGrid secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "SendGrid",
+      "regex": "\\b(SG\\.[0-9A-Za-z_-]{22}\\.[0-9A-Za-z_-]{43})"
+    },
+    {
+      "id": "HS-1008",
+      "rule": "secretKey",
+      "title": "OpenAI secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "OpenAI",
+      "regex": "\\b(sk-(?:proj-|svcacct-)?[0-9A-Za-z_-]{20,}T3BlbkFJ[0-9A-Za-z_-]{20,})"
+    },
+    {
+      "id": "HS-1009",
+      "rule": "secretKey",
+      "title": "Anthropic secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Anthropic",
+      "regex": "\\b(sk-ant-(?:api|admin)\\d\\d-[0-9A-Za-z_-]{80,})"
+    },
+    {
+      "id": "HS-1010",
+      "rule": "secretKey",
+      "title": "Telegram secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Telegram",
+      "regex": "(?:^|[^0-9])(\\d{8,10}:AA[0-9A-Za-z_-]{33})(?:[^0-9A-Za-z_-]|$)"
+    },
+    {
+      "id": "HS-1011",
+      "rule": "secretKey",
+      "title": "Shopify secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Shopify",
+      "regex": "\\b(shp(?:at|ca|pa|ss)_[0-9a-fA-F]{32})\\b"
+    },
+    {
+      "id": "HS-1012",
+      "rule": "secretKey",
+      "title": "Square secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Square",
+      "regex": "\\b(sq0csp-[0-9A-Za-z_-]{43})"
+    },
+    {
+      "id": "HS-1013",
+      "rule": "secretKey",
+      "title": "npm secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "npm",
+      "regex": "\\b(npm_[0-9A-Za-z]{36})\\b"
+    },
+    {
+      "id": "HS-1014",
+      "rule": "secretKey",
+      "title": "DigitalOcean secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "DigitalOcean",
+      "regex": "\\b(dop_v1_[0-9a-f]{64})\\b"
+    },
+    {
+      "id": "HS-1015",
+      "rule": "secretKey",
+      "title": "Mailgun secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Mailgun",
+      "regex": "\\b(key-[0-9a-f]{32})\\b"
+    },
+    {
+      "id": "HS-1016",
+      "rule": "secretKey",
+      "title": "Google OAuth secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Google OAuth",
+      "regex": "\\b(GOCSPX-[0-9A-Za-z_-]{28})"
+    },
+    {
+      "id": "HS-1017",
+      "rule": "secretKey",
+      "title": "Private key (PEM)",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "PEM",
+      "regex": "(-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----)"
+    },
+    {
+      "id": "HS-1018",
+      "rule": "secretKey",
+      "title": "AWS secret access key",
+      "level": "high",
+      "places": [
+        "request_body",
+        "response_body"
+      ],
+      "subject": "AWS",
+      "regex": "^[0-9A-Za-z/+]{40}$",
+      "near_regex": "\\bAKIA[0-9A-Z]{16}\\b",
+      "conditions": [
+        "the field name contains \"secret\"",
+        "a field of the same body matches near_regex"
+      ]
+    },
+    {
+      "id": "HS-1101",
+      "rule": "passwordInUrl",
+      "title": "Password in the URL",
+      "level": "medium",
+      "places": [
+        "url"
+      ],
+      "fields": [
+        "$password_fields",
+        "$password_url_fields"
+      ],
+      "conditions": [
+        "the value has 4 characters or more and is not masked"
+      ]
+    },
+    {
+      "id": "HS-1102",
+      "rule": "tokenInUrl",
+      "title": "Token in the URL",
+      "level": "medium",
+      "places": [
+        "url"
+      ],
+      "fields": [
+        "$token_url_fields"
+      ],
+      "conditions": [
+        "the value has 16 characters or more",
+        "the answer is not a file, a picture, a video or a sound",
+        "the host is not analytics or ads"
+      ]
+    },
+    {
+      "id": "HS-1103",
+      "rule": "tokenElsewhere",
+      "title": "Session token sent to another site",
+      "level": "medium",
+      "places": [
+        "url",
+        "request_header",
+        "request_body"
+      ],
+      "conditions": [
+        "the token was first seen in Authorization on another site",
+        "the two sites have different owners",
+        "neither is a sign-in service",
+        "high when the other site is analytics or ads"
+      ]
+    },
+    {
+      "id": "HS-1201",
+      "rule": "jwtForgeable",
+      "title": "JWT that can be forged",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "response_body"
+      ],
+      "regex": "eyJ[0-9A-Za-z_-]{8,}\\.eyJ[0-9A-Za-z_-]{4,}\\.[0-9A-Za-z_-]*",
+      "values": [
+        "$weak_secrets"
+      ],
+      "conditions": [
+        "alg is \"none\"",
+        "or the HMAC signature fits one of the values"
+      ]
+    },
+    {
+      "id": "HS-1202",
+      "rule": "jwtLong",
+      "title": "JWT that lives long",
+      "level": "low",
+      "places": [
+        "url",
+        "request_header",
+        "response_body"
+      ],
+      "regex": "eyJ[0-9A-Za-z_-]{8,}\\.eyJ[0-9A-Za-z_-]{4,}\\.[0-9A-Za-z_-]*",
+      "conditions": [
+        "no exp, or more than 90 days from iat to exp",
+        "not a refresh token"
+      ]
+    },
+    {
+      "id": "HS-1301",
+      "rule": "passwordInResponse",
+      "title": "Password in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "fields": [
+        "$password_fields",
+        "$password_hash_fields"
+      ],
+      "regex": "^(?:\\$2[abxy]?\\$\\d\\d\\$[./0-9A-Za-z]{53}|\\$argon2(?:id?|d)\\$.+|\\$[156]\\$.+|pbkdf2_sha\\d+\\$.+)$",
+      "conditions": [
+        "the value matches regex (a password hash)",
+        "or the field is one of the fields and the value is not a word, a sentence or a link"
+      ]
+    },
+    {
+      "id": "HS-1302",
+      "rule": "sharedLogin",
+      "title": "One login for every user",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body"
+      ],
+      "fields": [
+        "$login_fields"
+      ],
+      "values": [
+        "$service_names"
+      ],
+      "value_parts": [
+        "$service_words"
+      ],
+      "conditions": [
+        "the login is made only of values and value_parts, with a value among them",
+        "a filled password field stands beside it, or both are in Authorization: Basic",
+        "the answer is 2xx"
+      ]
+    },
+    {
+      "id": "HS-1401",
+      "rule": "clientTrusted",
+      "title": "Access flag decided by the app",
+      "level": "medium",
+      "places": [
+        "request_body"
+      ],
+      "fields": [
+        "$flag_fields"
+      ],
+      "conditions": [
+        "method is POST, PUT or PATCH",
+        "the value is true or false"
+      ]
+    },
+    {
+      "id": "HS-1402",
+      "rule": "clientTrusted",
+      "title": "Money or points decided by the app",
+      "level": "medium",
+      "places": [
+        "request_body"
+      ],
+      "fields": [
+        "$money_fields"
+      ],
+      "conditions": [
+        "method is POST, PUT or PATCH",
+        "the value is a number"
+      ]
+    },
+    {
+      "id": "HS-1403",
+      "rule": "clientTrusted",
+      "title": "Role decided by the app",
+      "level": "medium",
+      "places": [
+        "request_body"
+      ],
+      "fields": [
+        "$role_fields"
+      ],
+      "conditions": [
+        "method is POST, PUT or PATCH",
+        "not a chat with a language model"
+      ]
+    },
+    {
+      "id": "HS-1404",
+      "rule": "objectId",
+      "title": "Object found by a number",
+      "level": "medium",
+      "places": [
+        "url"
+      ],
+      "objects": [
+        "$owned_objects"
+      ],
+      "conditions": [
+        "the path has /object/number, or the query has objectId=number",
+        "the number has 2 to 12 digits",
+        "the answer is 2xx and not empty"
+      ]
+    },
+    {
+      "id": "HS-1501",
+      "rule": "serverError",
+      "title": "SQL error in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": "SQL",
+      "regex": "SQLSTATE\\[|You have an error in your SQL syntax|\\bORA-\\d{5}:|\\bPG::[A-Z][A-Za-z]+|unterminated quoted string at or near|SequelizeDatabaseError|sqlite3\\.OperationalError|Unclosed quotation mark after the character string"
+    },
+    {
+      "id": "HS-1502",
+      "rule": "serverError",
+      "title": "Java error in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": "Java",
+      "regex": "\\bat [\\w$.]+\\([\\w$]+\\.(?:java|kt):\\d+\\)"
+    },
+    {
+      "id": "HS-1503",
+      "rule": "serverError",
+      "title": "Python error in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": "Python",
+      "regex": "Traceback \\(most recent call last\\)"
+    },
+    {
+      "id": "HS-1504",
+      "rule": "serverError",
+      "title": "PHP error in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": "PHP",
+      "regex": "Stack trace:(?:\\\\n|\\s)*#0 |(?:Fatal error|Parse error)(?:</b>)?: .{0,300} on line "
+    },
+    {
+      "id": "HS-1505",
+      "rule": "serverError",
+      "title": ".NET error in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": ".NET",
+      "regex": "\\bat [\\w.<>`]+\\([^()\\n]*\\) in [^\\n]{1,200}:line \\d+"
+    },
+    {
+      "id": "HS-1506",
+      "rule": "serverError",
+      "title": "Node.js error in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": "Node.js",
+      "regex": "\\bat (?:[\\w.<>\\[\\] ]+ )?\\(?(?:/|[A-Z]:\\\\)[^\\s()]+\\.[cm]?[jt]s:\\d+:\\d+"
+    },
+    {
+      "id": "HS-1601",
+      "rule": "internalAddress",
+      "title": "Internal address",
+      "level": "low",
+      "places": [
+        "response_header",
+        "response_body"
+      ],
+      "regex": "https?://(?:10(?:\\.\\d{1,3}){3}|192\\.168(?:\\.\\d{1,3}){2}|172\\.(?:1[6-9]|2\\d|3[01])(?:\\.\\d{1,3}){2}|[\\w-]+(?:\\.[\\w-]+)*\\.(?:internal|corp|intranet|svc\\.cluster\\.local))(?::\\d+)?(?:[/\\x22'\\s<]|$)",
+      "conditions": [
+        "in headers only Location is looked at"
+      ]
+    },
+    {
+      "id": "HS-1602",
+      "rule": "serverVersion",
+      "title": "Server version",
+      "level": "low",
+      "places": [
+        "response_header"
+      ],
+      "headers": [
+        "$version_headers"
+      ],
+      "regex": "[A-Za-z][/ ]?\\d+\\.\\d+|^\\d+\\.\\d+\\.\\d+"
+    },
+    {
+      "id": "HS-1701",
+      "rule": "cardNumber",
+      "title": "Card number in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "name_contains": [
+        "$card_words"
+      ],
+      "conditions": [
+        "15 or 16 digits of Visa, Mastercard or American Express",
+        "the Luhn checksum fits"
+      ]
+    },
+    {
+      "id": "HS-1801",
+      "rule": "personalToTracker",
+      "title": "Email sent to analytics",
+      "level": "medium",
+      "places": [
+        "url",
+        "request_body"
+      ],
+      "regex": "[0-9A-Za-z._%+-]+@[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*\\.[A-Za-z]{2,}",
+      "conditions": [
+        "the host is analytics or ads"
+      ]
+    },
+    {
+      "id": "HS-1802",
+      "rule": "personalToTracker",
+      "title": "Phone sent to analytics",
+      "level": "medium",
+      "places": [
+        "url",
+        "request_body"
+      ],
+      "conditions": [
+        "the host is analytics or ads",
+        "the field is msisdn or ends in phone or phonenumber",
+        "9 to 15 digits"
+      ]
+    },
+    {
+      "id": "HS-1803",
+      "rule": "personalToTracker",
+      "title": "Location sent to analytics",
+      "level": "medium",
+      "places": [
+        "url",
+        "request_body"
+      ],
+      "fields": [
+        "$location_fields"
+      ],
+      "conditions": [
+        "the host is analytics or ads",
+        "3 or more digits after the point"
+      ]
+    },
+    {
+      "id": "HS-1804",
+      "rule": "personalInUrl",
+      "title": "Phone or email in the URL",
+      "level": "medium",
+      "places": [
+        "url"
+      ],
+      "conditions": [
+        "email: the whole value is an address",
+        "phone: 9 to 15 digits with a plus, or in a field named phone, mobile, msisdn or tel",
+        "phone: 10 to 13 digits in a login field"
+      ]
+    },
+    {
+      "id": "HS-1805",
+      "rule": "personLookup",
+      "title": "Person looked up by phone or email",
+      "level": "medium",
+      "places": [
+        "url"
+      ],
+      "objects": [
+        "$owned_objects"
+      ],
+      "path_without": [
+        "$sign_in_words"
+      ],
+      "conditions": [
+        "email: the whole value is an address",
+        "phone: 9 to 15 digits with a plus, or in a field named phone, mobile, msisdn or tel",
+        "phone: 10 to 13 digits in a login field",
+        "method is GET and the answer is 2xx",
+        "the path names one of the objects, or the answer has personal fields"
+      ]
+    },
+    {
+      "id": "HS-1901",
+      "rule": "cleartextLogin",
+      "title": "Sign-in without encryption",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body"
+      ],
+      "fields": [
+        "$password_fields"
+      ],
+      "conditions": [
+        "scheme is http",
+        "a filled password field, an Authorization token or a session cookie is sent"
+      ]
+    },
+    {
+      "id": "HS-1902",
+      "rule": "personalCleartext",
+      "title": "Personal data without encryption",
+      "level": "high",
+      "places": [
+        "url",
+        "request_body",
+        "response_body"
+      ],
+      "fields": [
+        "$name_fields",
+        "$birth_fields",
+        "$phone_fields",
+        "email",
+        "address"
+      ],
+      "conditions": [
+        "scheme is http",
+        "the request has a phone or an email",
+        "or one object of the answer has a name or a birth date and another of the fields"
+      ]
+    },
+    {
+      "id": "HS-1903",
+      "rule": "cleartext",
+      "title": "Plain HTTP",
+      "level": "low",
+      "places": [
+        "url"
+      ],
+      "conditions": [
+        "scheme is http",
+        "no sign-in in the request"
+      ]
+    }
+  ]
+}

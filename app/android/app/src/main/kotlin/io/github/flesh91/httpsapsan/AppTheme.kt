@@ -21,11 +21,17 @@ object AppTheme {
             activity.getSystemService(UiModeManager::class.java).setApplicationNightMode(
                 when (theme) {
                     "light" -> UiModeManager.MODE_NIGHT_NO
-                    "dark", "warm" -> UiModeManager.MODE_NIGHT_YES
+                    "dark", "warm", "dracula" -> UiModeManager.MODE_NIGHT_YES
                     else -> UiModeManager.MODE_NIGHT_AUTO // as the phone
                 },
             )
-            activity.splashScreen.setSplashScreenTheme(if (theme == "warm") R.style.WarmLaunchTheme else 0)
+            activity.splashScreen.setSplashScreenTheme(
+                when (theme) {
+                    "warm" -> R.style.WarmLaunchTheme
+                    "dracula" -> R.style.DraculaLaunchTheme
+                    else -> 0
+                },
+            )
         }
         paintWindow(activity)
     }
@@ -33,6 +39,12 @@ object AppTheme {
     /** The other themes have the window's colour from the resources. */
     fun paintWindow(activity: Activity) {
         val theme = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("theme", "system")
-        activity.window.setBackgroundDrawableResource(if (theme == "warm") R.color.window_warm else R.color.window)
+        activity.window.setBackgroundDrawableResource(
+            when (theme) {
+                "warm" -> R.color.window_warm
+                "dracula" -> R.color.window_dracula
+                else -> R.color.window
+            },
+        )
     }
 }

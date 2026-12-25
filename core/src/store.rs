@@ -2,13 +2,15 @@
 //! history on disk (history.rs) when it is on.
 
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use std::sync::mpsc::Sender;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use once_cell::sync::OnceCell;
 use parking_lot::{Condvar, Mutex};
 
-use crate::api::model::{AppInfo, FlowDetail, FlowSummary, Header, Timings, WsMessage};
+use crate::api::model::{AppInfo, FlowChecks, FlowDetail, FlowSummary, Header, RiskLevel, Timings, WsMessage};
 use crate::history::{Row, Stored, Switch};
 
 const MAX_FLOWS: usize = 20_000;
@@ -140,6 +142,17 @@ pub struct FlowStore {
     next_id: AtomicI64,
     pub body_limit: AtomicI64,
     pub(crate) history: Mutex<Switch>,
+    /// Takes the ids of the flows that ended, for the security check (findings.rs).
+    pub(crate) ended: OnceCell<Sender<i64>>,
+    /// Moves when flows with findings leave the list or come back from the disk.
+    risky_moved: AtomicU64,
+}
+
+/// A copy of a flow for the security check, its bodies no longer than asked for.
+pub struct Sample {
+    pub detail: FlowDetail,
+    pub request: Vec<u8>,
+    pub response: Vec<u8>,
 }
 
 #[derive(Default)]
@@ -237,6 +250,19 @@ impl FlowStore {
             next_id: AtomicI64::new(1),
             body_limit: AtomicI64::new(16 * 1024 * 1024),
             history: Mutex::new(Switch::default()),
+            ended: OnceCell::new(),
+            risky_moved: AtomicU64::new(0),
+        }
+    }
+
+    /// See `risky_moved`: with it the desktop page knows that its findings are to be read again.
+    pub(crate) fn risky_moved(&self) -> u64 {
+        self.risky_moved.load(Ordering::Relaxed)
+    }
+
+    fn note_risky(&self, detail: &FlowDetail) {
+        if detail.checks.as_ref().is_some_and(|c| !c.findings.is_empty()) {
+            self.risky_moved.fetch_add(1, Ordering::Relaxed);
         }
     }
 
@@ -266,6 +292,7 @@ impl FlowStore {
                 continue;
             }
             if let Some(rec) = inner.flows.remove(&old) {
+                self.note_risky(&rec.detail);
                 inner.body_bytes = inner
                     .body_bytes
                     .saturating_sub(rec.body_len());
@@ -348,6 +375,7 @@ impl FlowStore {
             }
             r.ended();
         });
+        self.to_check(id);
     }
 
     pub fn fail(&self, id: i64, error: impl Into<String>) {
@@ -357,6 +385,89 @@ impl FlowStore {
             r.detail.summary.error = Some(error);
             r.ended();
         });
+        self.to_check(id);
+    }
+
+    fn to_check(&self, id: i64) {
+        if let Some(q) = self.ended.get() {
+            let _ = q.send(id);
+        }
+    }
+
+    /// Asks for the check of every ended flow that other rules than `version` looked at, or none.
+    pub(crate) fn check_all(&self, version: i32) {
+        let ids: Vec<i64> = {
+            let inner = self.inner.lock();
+            let due = |r: &FlowRecord| {
+                let s = &r.detail.summary;
+                s.state != "active" && !s.method.is_empty() && r.detail.checks.as_ref().is_none_or(|c| c.version != version)
+            };
+            inner.order.iter().copied().filter(|id| inner.flows.get(id).is_some_and(due)).collect()
+        };
+        ids.into_iter().for_each(|id| self.to_check(id));
+    }
+
+    /// A flow for the check. Bodies of an earlier run are read from the file and not kept in memory.
+    pub(crate) fn sample(&self, id: i64, max: usize) -> Option<Sample> {
+        let part = |b: &[u8]| b[..b.len().min(max)].to_vec();
+        let mut sample = {
+            let inner = self.inner.lock();
+            let r = inner.flows.get(&id)?;
+            let sample = Sample { detail: r.detail.clone(), request: part(&r.request_body), response: part(&r.response_body) };
+            if r.on_disk.is_none() {
+                return Some(sample);
+            }
+            sample
+        };
+        let history = self.history.lock().history();
+        if let Some((request, response)) = history.and_then(|h| h.bodies(id)) {
+            (sample.request, sample.response) = (part(&request), part(&response));
+        }
+        Some(sample)
+    }
+
+    /// What the check found. A flow with nothing to show is only written down as checked.
+    pub(crate) fn set_checks(&self, id: i64, checks: FlowChecks, risk: Option<RiskLevel>) {
+        let mut inner = self.inner.lock();
+        let Some(r) = inner.flows.get_mut(&id) else { return };
+        let shown = r.detail.summary.risk != risk || r.detail.checks.as_ref().is_some_and(|c| c.findings != checks.findings);
+        r.detail.summary.risk = risk;
+        r.detail.checks = Some(checks);
+        if shown {
+            inner.touch(id);
+        } else if inner.saving {
+            inner.unsaved.insert(id);
+            inner.save_wake.notify_all();
+        }
+    }
+
+    /// Reads the findings of every flow, oldest first.
+    pub(crate) fn each_checked(&self, mut f: impl FnMut(&FlowSummary, &FlowChecks)) {
+        let inner = self.inner.lock();
+        for r in inner.order.iter().filter_map(|id| inner.flows.get(id)) {
+            if let Some(c) = r.detail.checks.as_ref().filter(|c| !c.findings.is_empty()) {
+                f(&r.detail.summary, c);
+            }
+        }
+    }
+
+    /// Sets the levels the list shows anew, after a finding was marked: `has` tells its flows.
+    pub(crate) fn mark_risks(
+        &self,
+        risk: impl Fn(&FlowSummary, &FlowChecks) -> Option<RiskLevel>,
+        has: impl Fn(&FlowSummary, &FlowChecks) -> bool,
+    ) {
+        let mut inner = self.inner.lock();
+        let mut changed = Vec::new();
+        for r in inner.flows.values_mut() {
+            let Some(c) = r.detail.checks.as_ref().filter(|c| !c.findings.is_empty()) else { continue };
+            let now = risk(&r.detail.summary, c);
+            if now != r.detail.summary.risk || has(&r.detail.summary, c) {
+                r.detail.summary.risk = now;
+                changed.push(r.detail.summary.id);
+            }
+        }
+        changed.into_iter().for_each(|id| inner.touch(id));
     }
 
     /// The request starts to go to the server, over a connection made as [conn] says.
@@ -448,6 +559,7 @@ impl FlowStore {
             }
             self.next_id.fetch_max(id + 1, Ordering::Relaxed);
             inner.body_bytes += body_len;
+            self.note_risky(&detail);
             inner.flows.insert(id, FlowRecord { detail, on_disk: Some(body_len), ..Default::default() });
             ids.push_back(id);
         }
@@ -567,6 +679,7 @@ impl FlowStore {
         let mut inner = self.inner.lock();
         for id in ids {
             if let Some(rec) = inner.flows.remove(id) {
+                self.note_risky(&rec.detail);
                 inner.body_bytes = inner
                     .body_bytes
                     .saturating_sub(rec.body_len());
@@ -594,6 +707,7 @@ impl FlowStore {
             .collect();
         for id in &drop {
             if let Some(rec) = inner.flows.remove(id) {
+                self.note_risky(&rec.detail);
                 inner.body_bytes = inner
                     .body_bytes
                     .saturating_sub(rec.body_len());

@@ -37,6 +37,7 @@ import 'apps.dart';
 import 'cert_wizard.dart';
 import 'certificate.dart';
 import 'collections.dart';
+import 'findings.dart';
 import 'flow_detail.dart';
 import 'settings.dart';
 import 'welcome.dart';
@@ -231,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // Start and Stop float over every section, in the same place. Here rather than in the
             // section, so snack bars push the button up. While nothing is picked it reads "Add apps"
             // and opens the picker.
-            floatingActionButton: CaptureFab(onStarted: () => _go(HomeTab.traffic)),
+            floatingActionButton: CaptureFab(),
             bottomNavigationBar: _BottomNav(current: _tab, onSelect: _go),
           ),
         );
@@ -247,10 +248,7 @@ void openAppPicker(BuildContext context) => Navigator.of(context).push(MaterialP
 /// nothing: the button invites to pick apps instead, in Start's own colours (not an error).
 /// Built without const, so it follows the capture with the screen around it.
 class CaptureFab extends StatelessWidget {
-  const CaptureFab({super.key, this.onStarted});
-
-  /// Capture began from this button: what comes in is worth seeing at once.
-  final VoidCallback? onStarted;
+  const CaptureFab({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -269,10 +267,8 @@ class CaptureFab extends StatelessWidget {
           ? capture.stop
           : pick
           ? () => openAppPicker(context)
-          : () async {
-              await startCapture(context);
-              if (context.mounted && capture.running) onStarted?.call();
-            },
+          // Start stays on the current section; it no longer jumps to Traffic.
+          : () => startCapture(context),
     );
   }
 }
@@ -2127,6 +2123,40 @@ class HostFlowsScreen extends StatelessWidget {
   );
 }
 
+/// Requests picked by their ids, those a security finding is in.
+class PickedFlowsScreen extends StatelessWidget {
+  const PickedFlowsScreen({super.key, required this.title, required this.ids});
+  final String title;
+  final Set<int> ids;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: capture,
+    builder: (context, _) {
+      final flows = [for (final f in capture.sessionFlows) if (ids.contains(f.id.toInt())) f];
+      return Scaffold(
+        appBar: AppBar(
+          titleSpacing: 0,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, overflow: TextOverflow.ellipsis),
+              Text(t.requestsN(flows.length), style: Theme.of(context).textTheme.labelSmall),
+            ],
+          ),
+        ),
+        body: flows.isEmpty
+            ? _Empty(running: capture.running)
+            : _FlowList(
+                flows: flows,
+                filters: false,
+                onOpen: (id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FlowDetailScreen(id: id))),
+              ),
+      );
+    },
+  );
+}
+
 /// Newest first, pinned ones in their own group on top. A swipe either way deletes; pinning
 /// and every other action are in the long-press menu.
 class _FlowList extends StatelessWidget {
@@ -2243,6 +2273,11 @@ class FlowRow extends StatelessWidget {
             ],
           )
         : TextSpan(text: f.host);
+    // An icon has no baseline: as a part of a text it is level with the pill beside it.
+    Widget mark(Icon icon) => Text.rich(
+      WidgetSpan(alignment: PlaceholderAlignment.middle, child: icon),
+      style: mono.copyWith(fontSize: 11),
+    );
     return Card(
       margin: margin,
       clipBehavior: Clip.antiAlias,
@@ -2276,7 +2311,12 @@ class FlowRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (f.pinned) ...[const SizedBox(width: 4), Icon(Icons.push_pin, size: 14, color: accentOf(context))],
+                  // Low ones are in the list of findings only: every other row would have a mark.
+                  if (f.risk case final risk? when capture.settings.findProblems) ...[
+                    const SizedBox(width: 4),
+                    mark(Icon(findingsIcon, size: 15, color: riskTone(context, risk).fg, semanticLabel: t.finding)),
+                  ],
+                  if (f.pinned) ...[const SizedBox(width: 4), mark(Icon(Icons.push_pin, size: 14, color: accentOf(context)))],
                   if (f.tag == 'replay') ...[const SizedBox(width: 4), Pill(t.replayTag, color: scheme.secondary)],
                   if (mockTag(f.mock) case final tag?) ...[const SizedBox(width: 4), Pill(tag, color: mockColor(context))],
                   // A TLS connection that went through without decryption: what is seen is metadata.
@@ -2356,16 +2396,11 @@ List<String> _inMethodOrder(Set<String> methods) => [
 class _QuickFilters extends StatelessWidget {
   const _QuickFilters();
 
-  /// The room over the chips and under them. It is the row's own, so the cards that scroll away
-  /// are cut below it rather than at the chips.
-  static const _gap = 8.0;
-
   @override
   Widget build(BuildContext context) {
     final f = capture.filter;
-    final scheme = Theme.of(context).colorScheme;
     final errors = f.status.contains('4xx') && f.status.contains('5xx');
-    final all = f.methods.isEmpty && f.status.isEmpty;
+    final all = f.methods.isEmpty && f.status.isEmpty && !f.onlyFindings;
     // One picked stays, even once its requests are gone: it still filters.
     // A tunnel has no method.
     final seen = {
@@ -2373,64 +2408,62 @@ class _QuickFilters extends StatelessWidget {
       for (final r in capture.sessionFlows)
         if (r.method.isNotEmpty) r.method.toUpperCase(),
     };
-    Widget chip(String label, bool on, Tone? tone, VoidCallback tap) {
-      final fg = on ? (tone == null ? scheme.onPrimary : tone.fg) : (tone?.fg ?? scheme.onSurfaceVariant);
-      final bg = on ? (tone == null ? scheme.primary : tone.bg) : scheme.surfaceContainerLow;
-      final border = on ? (tone == null ? scheme.primary : tone.fg.withValues(alpha: 0.7)) : scheme.outlineVariant;
-      return Padding(
-        padding: const EdgeInsets.only(right: 6),
-        child: Material(
-          color: bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.xs),
-            side: BorderSide(color: border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: tap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Center(
-                child: Text(
-                  label,
-                  style: mono.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     void changed() => capture.filterChanged();
-    return SizedBox(
-      height: _gap + math.max(30, MediaQuery.textScalerOf(context).scale(12) * 1.35 + 10) + _gap,
-      child: _EdgeFade(
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(10, _gap, 4, _gap),
-          children: [
-            chip(t.allShort, all, null, () {
-              f.methods.clear();
-              f.status.clear();
-              changed();
-            }),
-            for (final m in _inMethodOrder(seen))
-              chip(m, f.methods.contains(m), methodTone(context, m), () {
-                f.methods.contains(m) ? f.methods.remove(m) : f.methods.add(m);
-                changed();
-              }),
-            chip('4xx/5xx', errors, statusClassTone(context, '5xx'), () {
-              if (errors) {
-                f.status.removeAll(['4xx', '5xx']);
-              } else {
-                f.status.addAll(['4xx', '5xx']);
-              }
-              changed();
-            }),
-          ],
+    // Counts requests, as the list it leaves; the findings themselves are on their own screen.
+    final risky = [
+      if (capture.settings.findProblems)
+        for (final r in capture.sessionFlows)
+          if (r.risk case final risk?) risk,
+    ];
+    return QuickChips(
+      children: [
+        QuickChip(
+          t.allShort,
+          on: all,
+          onTap: () {
+            f.methods.clear();
+            f.status.clear();
+            f.onlyFindings = false;
+            changed();
+          },
         ),
-      ),
+        if (risky.isNotEmpty)
+          QuickChip(
+            '${risky.length}',
+            key: const ValueKey('chip-findings'),
+            icon: findingsIcon,
+            tooltip: t.findings,
+            on: f.onlyFindings,
+            tone: riskTone(context, risky.reduce((a, b) => b.index > a.index ? b : a)),
+            onTap: () {
+              f.onlyFindings = !f.onlyFindings;
+              changed();
+            },
+          ),
+        for (final m in _inMethodOrder(seen))
+          QuickChip(
+            m,
+            on: f.methods.contains(m),
+            tone: methodTone(context, m),
+            onTap: () {
+              f.methods.contains(m) ? f.methods.remove(m) : f.methods.add(m);
+              changed();
+            },
+          ),
+        QuickChip(
+          '4xx/5xx',
+          on: errors,
+          tone: statusClassTone(context, '5xx'),
+          onTap: () {
+            if (errors) {
+              f.status.removeAll(['4xx', '5xx']);
+            } else {
+              f.status.addAll(['4xx', '5xx']);
+            }
+            changed();
+          },
+        ),
+      ],
     );
   }
 }
@@ -2444,7 +2477,7 @@ class _FilterBar extends StatelessWidget {
   /// Filters the quick chips do not show: what makes this bar worth a row.
   static int others(FlowFilter f) {
     final quickStatus = f.status.contains('4xx') && f.status.contains('5xx') ? 2 : 0;
-    return f.active - f.methods.length - quickStatus;
+    return f.active - f.methods.length - quickStatus - (f.onlyFindings ? 1 : 0);
   }
 
   @override
@@ -2494,7 +2527,7 @@ class _FilterBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: _EdgeFade(
+              child: EdgeFade(
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(8, 6, 4, 6),
@@ -2525,51 +2558,6 @@ class _FilterBar extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Fades a horizontal list out at an edge where its items are cut off: the left edge
-/// once it is scrolled, the right edge until the end is reached.
-class _EdgeFade extends StatefulWidget {
-  const _EdgeFade({required this.child});
-  final Widget child;
-
-  @override
-  State<_EdgeFade> createState() => _EdgeFadeState();
-}
-
-class _EdgeFadeState extends State<_EdgeFade> {
-  bool _left = false;
-  bool _right = false;
-
-  bool _onMetrics(ScrollMetrics m) {
-    final left = m.pixels > 1;
-    final right = m.pixels < m.maxScrollExtent - 1;
-    if (left != _left || right != _right) {
-      setState(() {
-        _left = left;
-        _right = right;
-      });
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return NotificationListener<ScrollMetricsNotification>(
-      onNotification: (n) => _onMetrics(n.metrics),
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (n) => _onMetrics(n.metrics),
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (rect) => LinearGradient(
-            colors: [_left ? Colors.transparent : Colors.black, Colors.black, Colors.black, _right ? Colors.transparent : Colors.black],
-            stops: const [0, 0.08, 0.92, 1],
-          ).createShader(rect),
-          child: widget.child,
         ),
       ),
     );

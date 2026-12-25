@@ -8,6 +8,8 @@ import '../root.dart';
 import '../src/rust/api.dart' as core;
 import '../theme.dart';
 import '../widgets/live.dart';
+import 'findings.dart';
+import 'security_rules.dart';
 
 /// What is changed now and then: the language and the theme, how requests are watched, what is decrypted. The
 /// rest is a tap away, in [AdvancedSettingsScreen] and [UndecryptedHostsScreen].
@@ -120,6 +122,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: Text(t.keepHistoryText),
                 value: s.keepHistory,
                 onChanged: (v) => capture.updateSettings((s) => s.keepHistory = v),
+              ),
+              SwitchListTile(
+                key: const ValueKey('settings-findings'),
+                secondary: const Icon(findingsIcon),
+                title: Text(t.findings),
+                subtitle: Text(t.findingsText),
+                value: s.findProblems,
+                onChanged: (v) {
+                  // Its chip is gone with it.
+                  if (!v) capture.filter.onlyFindings = false;
+                  capture.updateSettings((s) => s.findProblems = v);
+                },
+              ),
+              ListTile(
+                key: const ValueKey('settings-rules'),
+                leading: const Icon(Icons.policy_outlined),
+                title: Text(t.settingsRules),
+                subtitle: Text(t.settingsRulesText),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(const SecurityRulesScreen()),
               ),
               const Divider(),
               ListTile(

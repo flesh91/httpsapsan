@@ -254,13 +254,6 @@ class StringsEn extends Strings {
   String get capturingTitle => 'Capturing';
 
   @override
-  String get certStateNone => 'Certificate: system store';
-
-  @override
-  String get certStateUserOnly =>
-      'Certificate in the user store: not every app is decrypted';
-
-  @override
   String get certStateMissing =>
       'Certificate not installed: HTTPS stays encrypted';
 
@@ -360,6 +353,9 @@ class StringsEn extends Strings {
 
   @override
   String get openShort => 'Open';
+
+  @override
+  String get launchShort => 'Launch';
 
   @override
   String get restartShort => 'Restart';
@@ -1242,6 +1238,9 @@ class StringsEn extends Strings {
 
   @override
   String get themeWarm => 'Dark, warm';
+
+  @override
+  String get themeDracula => 'Dracula';
 
   @override
   String get floating => 'Floating window';
@@ -2735,4 +2734,700 @@ class StringsEn extends Strings {
   @override
   String get certDoneSystem =>
       'You can now read the content of most apps. After the phone restarts, the certificate has to be installed again. To avoid that, save the Magisk module on the Certificate screen.';
+
+  @override
+  String get findings => 'Security findings';
+
+  @override
+  String get findingsText =>
+      'Looks for leaks and weak spots in the captured requests. Nothing leaves the phone.';
+
+  @override
+  String get findingsNone => 'Nothing found';
+
+  @override
+  String get findingsNoneText =>
+      'Leaks and weak spots in the captured requests will show up here.';
+
+  @override
+  String get findingsHigh => 'High';
+
+  @override
+  String get findingsMedium => 'Medium';
+
+  @override
+  String get findingsLow => 'Low';
+
+  @override
+  String get findingsFalse => 'False';
+
+  @override
+  String get findingsSaveFalse => 'Save false ones to a file';
+
+  @override
+  String get findingsNoFalse => 'No finding is marked as false yet';
+
+  @override
+  String get finding => 'Finding';
+
+  @override
+  String get findingCheck => 'to check';
+
+  @override
+  String get findingConfirmed => 'Confirmed';
+
+  @override
+  String get findingFalse => 'False';
+
+  @override
+  String get findingWhy => 'Why it matters';
+
+  @override
+  String get findingFix => 'How to fix it';
+
+  @override
+  String get findingRequests => 'Requests with this finding';
+
+  @override
+  String get findingRequestHeader => 'Request header';
+
+  @override
+  String get findingResponseHeader => 'Response header';
+
+  @override
+  String get riskHigh => 'High';
+
+  @override
+  String get riskMedium => 'Medium';
+
+  @override
+  String get riskLow => 'Low';
+
+  @override
+  String riskHighN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n high',
+      one: '$n high',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskMediumN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n medium',
+      one: '$n medium',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riskLowN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n low',
+      one: '$n low',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fdSecretSent(String name) {
+    return 'The app sends a secret $name key';
+  }
+
+  @override
+  String fdSecretAnswer(String name) {
+    return 'Secret $name key in a response';
+  }
+
+  @override
+  String get fdSecretWhy =>
+      'Anyone who sees this traffic can take the key and act on behalf of the service: read its data or spend its money.';
+
+  @override
+  String get fdSecretFix =>
+      'Revoke the key, issue a new one and keep it on the server only.';
+
+  @override
+  String fdTokenElsewhere(String host) {
+    return 'The $host token goes to another site';
+  }
+
+  @override
+  String get fdTokenElsewhereWhy =>
+      'Whoever receives the token can sign in as the user.';
+
+  @override
+  String get fdTokenElsewhereFix =>
+      'Send the token only to the server that issued it.';
+
+  @override
+  String get fdPasswordUrl => 'Password in the URL';
+
+  @override
+  String get fdPasswordUrlWhy =>
+      'URLs stay in server logs, and the password stays there with them.';
+
+  @override
+  String get fdPasswordUrlFix =>
+      'Send the password in the body of a POST request.';
+
+  @override
+  String get fdTokenUrl => 'Access token in the URL';
+
+  @override
+  String get fdTokenUrlWhy =>
+      'URLs stay in logs and history. Whoever reads them there gets into the account.';
+
+  @override
+  String get fdTokenUrlFix => 'Send the token in the Authorization header.';
+
+  @override
+  String get fdCleartextLogin => 'Sign-in without encryption';
+
+  @override
+  String get fdCleartextLoginWhy =>
+      'Anyone on the same Wi-Fi sees the password or the session and can sign in as the user.';
+
+  @override
+  String get fdCleartext => 'Requests without encryption';
+
+  @override
+  String get fdCleartextWhy =>
+      'Anyone on the same Wi-Fi can read and change them.';
+
+  @override
+  String get fdPersonalClear => 'Personal data without encryption';
+
+  @override
+  String get fdPersonalClearWhy =>
+      'Anyone on the same Wi-Fi can read the user\'s phone, name or date of birth.';
+
+  @override
+  String get routesChip => 'From code';
+
+  @override
+  String get rulesTitle => 'Security rules';
+
+  @override
+  String get rulesBuiltin => 'Built-in rules';
+
+  @override
+  String get rulesBuiltinNote =>
+      'What the analyzer runs by. Tap a rule to see it in full. They cannot be edited, but any can be turned off or taken as the start of your own.';
+
+  @override
+  String get ruleNotReported => 'Low level: off until you turn it on.';
+
+  @override
+  String get rulesSearchHint => 'Name, id, pattern or field';
+
+  @override
+  String get ruleDeleted => 'Rule deleted';
+
+  @override
+  String get ruleMakeOwn => 'Make my own from it';
+
+  @override
+  String get rulesNone => 'No rules yet';
+
+  @override
+  String get rulesNoneText =>
+      'Add a rule, or import a shared set, to check the traffic for your own patterns.';
+
+  @override
+  String get ruleAdd => 'Add rule';
+
+  @override
+  String get ruleEdit => 'Edit rule';
+
+  @override
+  String get ruleTitleLabel => 'Finding title';
+
+  @override
+  String get ruleLevel => 'Level';
+
+  @override
+  String get rulePatternKind => 'Match';
+
+  @override
+  String get ruleContains => 'Contains';
+
+  @override
+  String get ruleRegex => 'Regex';
+
+  @override
+  String get ruleIgnoreCase => 'Ignore case';
+
+  @override
+  String get ruleWhere => 'Where to look';
+
+  @override
+  String get ruleWhereHint => 'Leave empty to search everywhere.';
+
+  @override
+  String get ruleWhereUrl => 'URL';
+
+  @override
+  String get ruleWhereReqHeader => 'Request headers';
+
+  @override
+  String get ruleWhereReqBody => 'Request body';
+
+  @override
+  String get ruleWhereRespHeader => 'Response headers';
+
+  @override
+  String get ruleWhereRespBody => 'Response body';
+
+  @override
+  String get ruleHost => 'Host (optional)';
+
+  @override
+  String get ruleMethod => 'Method (optional)';
+
+  @override
+  String get ruleWhyLabel => 'Why it matters (optional)';
+
+  @override
+  String get ruleFixLabel => 'How to fix (optional)';
+
+  @override
+  String get ruleDelete => 'Delete';
+
+  @override
+  String get ruleNeedsPattern => 'A rule needs a title and a pattern';
+
+  @override
+  String get regexGroupUnclosed => 'The bracket ( is not closed';
+
+  @override
+  String get regexGroupUnopened => 'An extra bracket )';
+
+  @override
+  String get regexClassUnclosed => 'The bracket [ is not closed';
+
+  @override
+  String get regexNothingToRepeat => 'Nothing before it to repeat';
+
+  @override
+  String get regexLookAround => '(?=…), (?!…) and (?<=…) are not supported';
+
+  @override
+  String get regexBackReference =>
+      'References to groups, as \\1, are not supported';
+
+  @override
+  String get regexEscape => 'Unknown sequence after \\';
+
+  @override
+  String get regexTooBig => 'The pattern is too big';
+
+  @override
+  String regexBad(String reason) {
+    return 'A mistake in the regex: $reason';
+  }
+
+  @override
+  String regexAt(String what, int n) {
+    return '$what, character $n';
+  }
+
+  @override
+  String get rulesMine => 'My rules';
+
+  @override
+  String rulesOnN(int n) {
+    return 'On ($n)';
+  }
+
+  @override
+  String rulesOffN(int n) {
+    return 'Off ($n)';
+  }
+
+  @override
+  String rulesCount(int on, int n) {
+    return '$on of $n on';
+  }
+
+  @override
+  String rulesShown(int n, int all) {
+    return '$n of $all';
+  }
+
+  @override
+  String rulesMoreN(int n) {
+    return 'Show more ($n)';
+  }
+
+  @override
+  String get rulesSort => 'Sort';
+
+  @override
+  String get rulesSortId => 'By number';
+
+  @override
+  String get rulesSortName => 'By name';
+
+  @override
+  String get rulesSortLevel => 'High level first';
+
+  @override
+  String ruleBasedOn(String id) {
+    return 'Based on $id';
+  }
+
+  @override
+  String get ruleBasedOnText =>
+      'The check is the same as in the built-in rule, conditions included. The title, level, host, method and the lists below are yours.';
+
+  @override
+  String get ruleWordsHint =>
+      'Separated by commas. Empty: as in the built-in rule.';
+
+  @override
+  String get ruleNeedsTitle => 'A rule needs a title';
+
+  @override
+  String ruleBuiltinOn(String id) {
+    return '$id is still on and will find the same';
+  }
+
+  @override
+  String get ruleTurnOff => 'Turn off';
+
+  @override
+  String get rulesImport => 'Import';
+
+  @override
+  String get rulesExport => 'Export';
+
+  @override
+  String get rulesBadFile => 'That file is not a rules list';
+
+  @override
+  String get settingsRules => 'Security rules';
+
+  @override
+  String get settingsRulesText =>
+      'Your own and community rules for the traffic check';
+
+  @override
+  String rulesImported(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n rules added',
+      one: '$n rule added',
+      zero: 'No new rules',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routesTitle => 'Routes from code';
+
+  @override
+  String get routesPickApp => 'Choose an app';
+
+  @override
+  String routesSummary(int routes, int hosts) {
+    return 'Routes: $routes · Hosts: $hosts';
+  }
+
+  @override
+  String get routesSuspicious => 'suspicious';
+
+  @override
+  String get routesUnseen => 'not seen';
+
+  @override
+  String get routesNone => 'No routes found';
+
+  @override
+  String get routesNoneText => 'Could not read routes from this app\'s code.';
+
+  @override
+  String get route => 'Route';
+
+  @override
+  String get routeWhereInCode => 'Where in the code';
+
+  @override
+  String get routeClass => 'Class';
+
+  @override
+  String get routeMethod => 'Method';
+
+  @override
+  String get routeHost => 'Host';
+
+  @override
+  String get routeParams => 'Parameters';
+
+  @override
+  String get routeInTraffic => 'In traffic';
+
+  @override
+  String routeSeenN(int n) {
+    return '$n requests';
+  }
+
+  @override
+  String get routeNotSeen => 'not seen';
+
+  @override
+  String get routeCheck => 'to check';
+
+  @override
+  String get routeFix => 'How to fix';
+
+  @override
+  String get routeCompose => 'Create a request';
+
+  @override
+  String get routeReasonInternal => 'Service route';
+
+  @override
+  String get routeReasonAdmin => 'Admin route';
+
+  @override
+  String get routeReasonDebug => 'Debug route';
+
+  @override
+  String get routeReasonTestServer => 'Test server';
+
+  @override
+  String get routeReasonOldVersion => 'Old version';
+
+  @override
+  String get routeReasonCleartext => 'Without encryption';
+
+  @override
+  String get routeWhyInternal =>
+      'The name looks internal and the app did not call it. If the server does not check rights, anyone can reach it.';
+
+  @override
+  String get routeWhyAdmin =>
+      'An admin route in the app\'s code. If the server does not check rights, an ordinary user may reach it.';
+
+  @override
+  String get routeWhyDebug =>
+      'A debug or docs route. On a live server it can leak data or settings.';
+
+  @override
+  String get routeWhyTestServer =>
+      'A route on a test host. Test servers are often less protected and hold real data.';
+
+  @override
+  String get routeWhyOldVersion =>
+      'An old API version while a newer one exists. Old versions are often left unpatched.';
+
+  @override
+  String get routeWhyCleartext =>
+      'This route is called over plain HTTP. Anyone on the same network can read and change it.';
+
+  @override
+  String get routeFixAuthz =>
+      'Remove the route from the app and close it on the server with administrator rights.';
+
+  @override
+  String get routeFixDebug =>
+      'Turn the route off on anything that is not a debug build.';
+
+  @override
+  String get routeFixTestServer =>
+      'Protect the test server like production, or keep real data off it.';
+
+  @override
+  String get routeFixOldVersion =>
+      'Drop the old version on the server once nothing uses it.';
+
+  @override
+  String get routeFixCleartext => 'Move to HTTPS and turn off plain HTTP.';
+
+  @override
+  String get fdCleartextFix =>
+      'Move to HTTPS and turn off plain HTTP in the app.';
+
+  @override
+  String get fdJwtUnsigned => 'Token without a signature';
+
+  @override
+  String fdJwtGuessable(String key) {
+    return 'Token with a guessable key: $key';
+  }
+
+  @override
+  String get fdJwtForgeWhy =>
+      'Anyone can make such a token for any user and sign in with it.';
+
+  @override
+  String get fdJwtForgeFix =>
+      'Sign tokens with a long random key and refuse those without a signature.';
+
+  @override
+  String fdJwtLong(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'The token is valid for $n days',
+      one: 'The token is valid for $n day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fdJwtForever => 'The token never expires';
+
+  @override
+  String get fdJwtLongWhy => 'A stolen token goes on working all that time.';
+
+  @override
+  String get fdJwtLongFix =>
+      'Issue tokens for minutes or hours and renew them with a refresh token.';
+
+  @override
+  String get fdPasswordAnswer => 'Password in a response';
+
+  @override
+  String get fdPasswordAnswerWhy =>
+      'A password should never come back from the server, not even as a hash: a hash can be cracked.';
+
+  @override
+  String get fdPasswordAnswerFix => 'Remove this field from the response.';
+
+  @override
+  String fdClientTrusted(String field) {
+    return 'The app sets “$field” itself';
+  }
+
+  @override
+  String get fdClientTrustedWhy =>
+      'If the server believes it, anyone can put in their own value. Change it in the request and see what the server does.';
+
+  @override
+  String get fdClientTrustedFix =>
+      'Work the value out on the server and ignore the one that came.';
+
+  @override
+  String fdObjectId(String name) {
+    return 'Access by number: $name';
+  }
+
+  @override
+  String get fdObjectIdWhy =>
+      'If the server does not check the owner, another number opens someone else\'s data. Try it with two accounts of your own.';
+
+  @override
+  String get fdObjectIdFix =>
+      'Check on the server that the record belongs to the user.';
+
+  @override
+  String fdSharedLogin(String login) {
+    return 'One login for every user: $login';
+  }
+
+  @override
+  String get fdSharedLoginWhy =>
+      'The app signs in as itself. Anyone can take this password out of the app and use the server in its name.';
+
+  @override
+  String get fdSharedLoginFix =>
+      'Remove the password from the app, change it on the server and give access to each user separately.';
+
+  @override
+  String get fdUrlPhone => 'Phone number in the URL';
+
+  @override
+  String get fdUrlEmail => 'Email address in the URL';
+
+  @override
+  String get fdUrlPersonWhy =>
+      'URLs stay in the logs of servers and proxies, and another number or address is easy to put in. Check what the server answers to it, with two accounts of your own.';
+
+  @override
+  String get fdUrlPersonFix =>
+      'Send it in the request body and check on the server who is asking.';
+
+  @override
+  String get fdLookupPhone => 'A person is looked up by phone number';
+
+  @override
+  String get fdLookupEmail => 'A person is looked up by email';
+
+  @override
+  String get fdLookupWhy =>
+      'If the server answers for any number or address, other people\'s data can be collected by trying them. Try it with two accounts of your own.';
+
+  @override
+  String get fdLookupFix =>
+      'Return only the data of the user who is signed in.';
+
+  @override
+  String fdServerError(String what) {
+    return 'The error gives away inner details: $what';
+  }
+
+  @override
+  String get fdServerErrorWhy =>
+      'It shows how the code and the database are built, which makes an attack easier.';
+
+  @override
+  String get fdServerErrorFix =>
+      'Answer with a general message and keep the details in the server log.';
+
+  @override
+  String get fdInternal => 'Internal address in a response';
+
+  @override
+  String get fdInternalWhy =>
+      'It shows how the network behind the server is built.';
+
+  @override
+  String get fdInternalFix => 'Give out public addresses only.';
+
+  @override
+  String fdVersion(String version) {
+    return 'The server tells its version: $version';
+  }
+
+  @override
+  String get fdVersionWhy => 'Known holes of that version are easy to look up.';
+
+  @override
+  String get fdVersionFix => 'Hide the version in the server settings.';
+
+  @override
+  String get fdCard => 'Full card number in a response';
+
+  @override
+  String get fdCardWhy => 'Whoever gets the response gets the card number.';
+
+  @override
+  String get fdCardFix => 'Send only the last four digits.';
+
+  @override
+  String get fdTrackerEmail => 'E-mail address goes to analytics';
+
+  @override
+  String get fdTrackerPhone => 'Phone number goes to analytics';
+
+  @override
+  String get fdTrackerLocation => 'Location goes to analytics';
+
+  @override
+  String get fdTrackerWhy =>
+      'Another company gets the user\'s personal data, often without them knowing.';
+
+  @override
+  String get fdTrackerFix =>
+      'Leave it out or send a random identifier instead.';
 }
