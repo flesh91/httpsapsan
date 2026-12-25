@@ -914,6 +914,15 @@
   "fdServerError": "L'erreur révèle des détails internes : {what}",
   "fdServerErrorWhy": "Elle montre comment sont faits le code et la base de données, ce qui facilite une attaque.",
   "fdServerErrorFix": "Répondez par un message général et gardez les détails dans le journal du serveur.",
+  "fdDatabase": "Adresse de base de données avec son mot de passe",
+  "fdDatabaseWhy": "Quiconque la voit peut se connecter à la base et tout lire ou modifier, si elle est ouverte sur Internet.",
+  "fdDatabaseFix": "Changez le mot de passe, gardez l'adresse uniquement sur le serveur et fermez la base aux connexions extérieures.",
+  "fdServerFile": "Le serveur livre un de ses fichiers : {what}",
+  "fdServerFileWhy": "Les fichiers du serveur ne sont pas destinés aux utilisateurs. Un seul suffit souvent à montrer que d'autres sont lisibles, mots de passe compris.",
+  "fdServerFileFix": "Ne construisez pas de chemins de fichiers à partir de ce qu'envoie l'application et vérifiez que le code est exécuté, pas envoyé comme texte.",
+  "fdJavaObject": "L'application envoie un objet Java",
+  "fdJavaObjectWhy": "Si le serveur le décode sans contrôle, un objet modifié peut lui faire exécuter le code d'un autre.",
+  "fdJavaObjectFix": "Envoyez des données simples, comme du JSON. Si les objets Java sont nécessaires, n'autorisez que des classes connues.",
   "fdInternal": "Adresse interne dans une réponse",
   "fdInternalWhy": "Elle montre comment est fait le réseau derrière le serveur.",
   "fdInternalFix": "Ne donnez que des adresses publiques.",
@@ -926,6 +935,7 @@
   "fdTrackerEmail": "L'adresse e-mail part vers l'analytique",
   "fdTrackerPhone": "Le numéro de téléphone part vers l'analytique",
   "fdTrackerLocation": "La position part vers l'analytique",
+  "fdTrackerIban": "Le numéro de compte bancaire part vers l'analytique",
   "fdTrackerWhy": "Une autre entreprise reçoit les données personnelles de l'utilisateur, souvent à son insu.",
   "fdTrackerFix": "Ne les envoyez pas ou remplacez-les par un identifiant aléatoire."
 }

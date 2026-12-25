@@ -914,6 +914,15 @@
   "fdServerError": "Kesalahan membocorkan detail internal: {what}",
   "fdServerErrorWhy": "Terlihat cara kode dan basis data dibuat, dan itu memudahkan serangan.",
   "fdServerErrorFix": "Jawab dengan pesan umum dan simpan detailnya di log server.",
+  "fdDatabase": "Alamat basis data beserta kata sandinya",
+  "fdDatabaseWhy": "Siapa pun yang melihatnya bisa masuk ke basis data dan membaca atau mengubah semuanya, jika basis data terbuka ke internet.",
+  "fdDatabaseFix": "Ganti kata sandinya, simpan alamat hanya di server, dan tutup basis data dari koneksi luar.",
+  "fdServerFile": "Server memberikan berkasnya sendiri: {what}",
+  "fdServerFileWhy": "Berkas server bukan untuk pengguna. Satu berkas seperti ini sering berarti berkas lain juga bisa dibaca, termasuk yang berisi kata sandi.",
+  "fdServerFileFix": "Jangan menyusun jalur berkas dari kiriman aplikasi, dan pastikan kode dijalankan, bukan dikirim sebagai teks.",
+  "fdJavaObject": "Aplikasi mengirim objek Java",
+  "fdJavaObjectWhy": "Jika server membukanya tanpa pemeriksaan, objek yang diubah bisa membuatnya menjalankan kode orang lain.",
+  "fdJavaObjectFix": "Kirim data biasa, misalnya JSON. Jika objek Java diperlukan, izinkan hanya kelas yang dikenal.",
   "fdInternal": "Alamat internal di respons",
   "fdInternalWhy": "Terlihat cara jaringan di balik server dibuat.",
   "fdInternalFix": "Berikan hanya alamat publik.",
@@ -926,6 +935,7 @@
   "fdTrackerEmail": "Alamat email dikirim ke analitik",
   "fdTrackerPhone": "Nomor telepon dikirim ke analitik",
   "fdTrackerLocation": "Lokasi dikirim ke analitik",
+  "fdTrackerIban": "Nomor rekening bank dikirim ke analitik",
   "fdTrackerWhy": "Perusahaan lain menerima data pribadi pengguna, sering kali tanpa sepengetahuannya.",
   "fdTrackerFix": "Jangan kirim, atau ganti dengan pengenal acak."
 }

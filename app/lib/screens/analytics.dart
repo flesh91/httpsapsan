@@ -266,13 +266,13 @@ class _OverTime extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final s = stats;
-    final muted = mono.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant);
+    final muted = plain.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant);
     String hm(int ms) => formatTime(ms).substring(0, 5);
     return _Panel(
       title: t.requestsOverTime,
       trailing: Text(
         '${s.total}',
-        style: mono.copyWith(fontSize: 18, color: accentOf(context), fontWeight: FontWeight.w600),
+        style: plain.copyWith(fontSize: 18, color: accentOf(context), fontWeight: FontWeight.w600),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -401,7 +401,7 @@ class _Statuses extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(label, style: mono.copyWith(fontSize: 12.5, color: statusClassTone(context, cls).fg)),
+                    child: Text(label, style: plain.copyWith(fontSize: 12.5, color: statusClassTone(context, cls).fg)),
                   ),
                   // Large text: the figure shrinks to fit rather than push the row off the screen.
                   ConstrainedBox(
@@ -410,7 +410,7 @@ class _Statuses extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         '$n (${(100 * n / s.total).toStringAsFixed(1)}%)',
-                        style: mono.copyWith(fontSize: 12.5, color: scheme.onSurface),
+                        style: plain.copyWith(fontSize: 12.5, color: scheme.onSurface),
                       ),
                     ),
                   ),
@@ -503,7 +503,7 @@ class _TopEndpoints extends StatelessWidget {
                         '${stats.top[i].host}${stats.top[i].path}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: mono.copyWith(fontSize: 12, color: scheme.onSurface),
+                        style: plain.copyWith(fontSize: 12, color: scheme.onSurface),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -515,7 +515,7 @@ class _TopEndpoints extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           '${t.reqShort(stats.top[i].count)} · ${formatDuration(stats.top[i].avgMs)}',
-                          style: mono.copyWith(fontSize: 12, color: accentOf(context)),
+                          style: plain.copyWith(fontSize: 12, color: accentOf(context)),
                         ),
                       ),
                     ),

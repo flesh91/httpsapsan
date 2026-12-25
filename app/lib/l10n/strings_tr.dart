@@ -3386,6 +3386,41 @@ class StringsTr extends Strings {
       'Genel bir iletiyle yanıt verin, ayrıntıları sunucu günlüğünde tutun.';
 
   @override
+  String get fdDatabase => 'Parolasıyla birlikte veritabanı adresi';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Veritabanı internete açıksa bunu gören herkes giriş yapıp her şeyi okuyabilir veya değiştirebilir.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Parolayı değiştirin, adresi yalnızca sunucuda tutun ve veritabanını dış bağlantılara kapatın.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'Sunucu kendi dosyasını veriyor: $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Sunucunun dosyaları kullanıcılar için değildir. Böyle bir dosya çoğu zaman, parolalar dahil başka dosyaların da okunabildiğini gösterir.';
+
+  @override
+  String get fdServerFileFix =>
+      'Dosya yollarını uygulamanın gönderdiklerinden oluşturmayın ve kodun metin olarak gönderilmeyip çalıştırıldığını kontrol edin.';
+
+  @override
+  String get fdJavaObject => 'Uygulama bir Java nesnesi gönderiyor';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'Sunucu onu denetlemeden açarsa, değiştirilmiş bir nesne başkasının kodunu çalıştırmasına yol açabilir.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'JSON gibi düz veri gönderin. Java nesneleri gerekiyorsa yalnızca bilinen sınıflara izin verin.';
+
+  @override
   String get fdInternal => 'Yanıtta iç adres';
 
   @override
@@ -3423,6 +3458,9 @@ class StringsTr extends Strings {
 
   @override
   String get fdTrackerLocation => 'Konum analize gidiyor';
+
+  @override
+  String get fdTrackerIban => 'Banka hesap numarası analize gidiyor';
 
   @override
   String get fdTrackerWhy =>

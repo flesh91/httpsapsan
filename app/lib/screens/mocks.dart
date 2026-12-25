@@ -353,7 +353,7 @@ class _MockRuleTile extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: (r.name.trim().isEmpty ? mono.copyWith(fontSize: 13.5) : theme.textTheme.titleSmall)?.copyWith(
+                      style: (r.name.trim().isEmpty ? plain.copyWith(fontSize: 13.5) : theme.textTheme.titleSmall)?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: r.enabled ? scheme.onSurface : scheme.outline,
                       ),
@@ -902,7 +902,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
                         key: const ValueKey('mock-query-name'),
                         controller: _queryName,
                         autocorrect: false,
-                        style: mono.copyWith(fontSize: 14, color: scheme.onSurface),
+                        style: plain.copyWith(fontSize: 14, color: scheme.onSurface),
                         onChanged: (_) => _changed(),
                         decoration: InputDecoration(hintText: t.name, isDense: true, errorText: _queryMatchError, errorMaxLines: 3),
                       ),
@@ -913,7 +913,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
                         key: const ValueKey('mock-query-value'),
                         controller: _queryValue,
                         autocorrect: false,
-                        style: mono.copyWith(fontSize: 14, color: scheme.onSurface),
+                        style: plain.copyWith(fontSize: 14, color: scheme.onSurface),
                         onChanged: (_) => _changed(),
                         decoration: InputDecoration(hintText: t.value, isDense: true),
                       ),
@@ -944,7 +944,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
                 controller: _status,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                style: mono.copyWith(fontSize: 14, color: scheme.onSurface),
+                style: plain.copyWith(fontSize: 14, color: scheme.onSurface),
                 onChanged: (_) {
                   _statusTouched = true;
                   _changed();
@@ -972,7 +972,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
                       value: m,
                       child: Text(
                         m,
-                        style: mono.copyWith(color: methodColor(context, m), fontWeight: FontWeight.w700),
+                        style: plain.copyWith(color: methodColor(context, m), fontWeight: FontWeight.w700),
                       ),
                     ),
                 ],
@@ -990,7 +990,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
                 controller: _newPath,
                 keyboardType: TextInputType.url,
                 autocorrect: false,
-                style: mono.copyWith(fontSize: 14, color: scheme.onSurface),
+                style: plain.copyWith(fontSize: 14, color: scheme.onSurface),
                 onChanged: (_) => _changed(),
                 decoration: InputDecoration(
                   isDense: true,
@@ -1018,7 +1018,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
               t.mockDelay,
               trailing: Text(
                 _delayMs == 0 ? t.mockNoDelay : formatDuration(_delayMs),
-                style: mono.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: scheme.onSurface),
+                style: plain.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: scheme.onSurface),
               ),
             ),
             Slider(

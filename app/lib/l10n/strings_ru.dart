@@ -3442,6 +3442,41 @@ class StringsRu extends Strings {
       'Отвечайте общим сообщением, а детали оставляйте в журнале сервера.';
 
   @override
+  String get fdDatabase => 'Адрес базы данных вместе с паролем';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Кто его увидит, сможет войти в базу и прочитать или изменить всё, если база открыта из интернета.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Смените пароль, держите адрес только на сервере и закройте базу от внешних подключений.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'Сервер отдаёт собственный файл: $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Файлы сервера не предназначены для пользователей. Один такой файл часто означает, что можно прочитать и другие, в том числе с паролями.';
+
+  @override
+  String get fdServerFileFix =>
+      'Не составляйте путь к файлу из того, что прислало приложение, и проверьте, что код выполняется, а не отдаётся как текст.';
+
+  @override
+  String get fdJavaObject => 'Приложение отправляет объект Java';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'Если сервер распаковывает его без проверки, изменённый объект может заставить его выполнить чужой код.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'Отправляйте простые данные, например JSON. Если объекты Java нужны, разрешите только известные классы.';
+
+  @override
   String get fdInternal => 'Внутренний адрес в ответе';
 
   @override
@@ -3478,6 +3513,9 @@ class StringsRu extends Strings {
 
   @override
   String get fdTrackerLocation => 'Геолокация уходит в аналитику';
+
+  @override
+  String get fdTrackerIban => 'Номер банковского счёта уходит в аналитику';
 
   @override
   String get fdTrackerWhy =>

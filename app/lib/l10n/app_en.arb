@@ -1984,6 +1984,15 @@
   "fdServerError": "The error gives away inner details: {what}",
   "fdServerErrorWhy": "It shows how the code and the database are built, which makes an attack easier.",
   "fdServerErrorFix": "Answer with a general message and keep the details in the server log.",
+  "fdDatabase": "Database address with its password",
+  "fdDatabaseWhy": "Anyone who sees it can sign in to the database and read or change everything in it, if the database is open to the internet.",
+  "fdDatabaseFix": "Change the password, keep the address on the server only and close the database to outside connections.",
+  "fdServerFile": "The server gives out its own file: {what}",
+  "fdServerFileWhy": "Files of the server are not meant for users. One such file often means that others can be read too, passwords included.",
+  "fdServerFileFix": "Do not build file paths from what the app sends, and check that code is run, not sent as text.",
+  "fdJavaObject": "The app sends a Java object",
+  "fdJavaObjectWhy": "If the server unpacks it without a check, a changed object can make it run someone else's code.",
+  "fdJavaObjectFix": "Send plain data, such as JSON. If Java objects are needed, allow only known classes.",
   "fdInternal": "Internal address in a response",
   "fdInternalWhy": "It shows how the network behind the server is built.",
   "fdInternalFix": "Give out public addresses only.",
@@ -1996,6 +2005,7 @@
   "fdTrackerEmail": "E-mail address goes to analytics",
   "fdTrackerPhone": "Phone number goes to analytics",
   "fdTrackerLocation": "Location goes to analytics",
+  "fdTrackerIban": "Bank account number goes to analytics",
   "fdTrackerWhy": "Another company gets the user's personal data, often without them knowing.",
   "fdTrackerFix": "Leave it out or send a random identifier instead.",
   "@riskHighN": {
@@ -2172,6 +2182,13 @@
     }
   },
   "@fdServerError": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@fdServerFile": {
     "placeholders": {
       "what": {
         "type": "String"

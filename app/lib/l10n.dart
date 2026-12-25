@@ -1176,6 +1176,15 @@ class T {
   String fdServerError(String what) => _s.fdServerError(what);
   String get fdServerErrorWhy => _s.fdServerErrorWhy;
   String get fdServerErrorFix => _s.fdServerErrorFix;
+  String get fdDatabase => _s.fdDatabase;
+  String get fdDatabaseWhy => _s.fdDatabaseWhy;
+  String get fdDatabaseFix => _s.fdDatabaseFix;
+  String fdServerFile(String what) => _s.fdServerFile(what);
+  String get fdServerFileWhy => _s.fdServerFileWhy;
+  String get fdServerFileFix => _s.fdServerFileFix;
+  String get fdJavaObject => _s.fdJavaObject;
+  String get fdJavaObjectWhy => _s.fdJavaObjectWhy;
+  String get fdJavaObjectFix => _s.fdJavaObjectFix;
   String get fdInternal => _s.fdInternal;
   String get fdInternalWhy => _s.fdInternalWhy;
   String get fdInternalFix => _s.fdInternalFix;
@@ -1188,6 +1197,7 @@ class T {
   String get fdTrackerEmail => _s.fdTrackerEmail;
   String get fdTrackerPhone => _s.fdTrackerPhone;
   String get fdTrackerLocation => _s.fdTrackerLocation;
+  String get fdTrackerIban => _s.fdTrackerIban;
   String get fdTrackerWhy => _s.fdTrackerWhy;
   String get fdTrackerFix => _s.fdTrackerFix;
 }

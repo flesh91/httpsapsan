@@ -27,12 +27,16 @@ String findingTitle(FlowFinding f) {
     FindingRule.personalToTracker => switch (s) {
       'phone' => t.fdTrackerPhone,
       'location' => t.fdTrackerLocation,
+      'iban' => t.fdTrackerIban,
       _ => t.fdTrackerEmail,
     },
     FindingRule.personalCleartext => t.fdPersonalClear,
     FindingRule.sharedLogin => t.fdSharedLogin(s),
     FindingRule.personalInUrl => s == 'phone' ? t.fdUrlPhone : t.fdUrlEmail,
     FindingRule.personLookup => s == 'phone' ? t.fdLookupPhone : t.fdLookupEmail,
+    FindingRule.databaseLogin => t.fdDatabase,
+    FindingRule.serverFile => t.fdServerFile(s),
+    FindingRule.javaObject => t.fdJavaObject,
     FindingRule.custom => f.custom?.title ?? '',
   };
 }
@@ -64,6 +68,9 @@ String _why(FindingRule rule, FlowFinding f) => switch (rule) {
   FindingRule.sharedLogin => t.fdSharedLoginWhy,
   FindingRule.personalInUrl => t.fdUrlPersonWhy,
   FindingRule.personLookup => t.fdLookupWhy,
+  FindingRule.databaseLogin => t.fdDatabaseWhy,
+  FindingRule.serverFile => t.fdServerFileWhy,
+  FindingRule.javaObject => t.fdJavaObjectWhy,
   FindingRule.custom => _own(f.custom?.why, f.custom?.base, (r) => _why(r, f)),
 };
 
@@ -88,6 +95,9 @@ String _fix(FindingRule rule, FlowFinding f) => switch (rule) {
   FindingRule.sharedLogin => t.fdSharedLoginFix,
   FindingRule.personalInUrl => t.fdUrlPersonFix,
   FindingRule.personLookup => t.fdLookupFix,
+  FindingRule.databaseLogin => t.fdDatabaseFix,
+  FindingRule.serverFile => t.fdServerFileFix,
+  FindingRule.javaObject => t.fdJavaObjectFix,
   FindingRule.custom => _own(f.custom?.fix, f.custom?.base, (r) => _fix(r, f)),
 };
 
@@ -112,6 +122,9 @@ String _refs(FindingRule rule, FlowFinding f) => switch (rule) {
   FindingRule.sharedLogin => 'OWASP API2 · CWE-798',
   FindingRule.personalInUrl => 'CWE-598',
   FindingRule.personLookup => 'OWASP API1 · CWE-639',
+  FindingRule.databaseLogin => 'OWASP API3 · CWE-200',
+  FindingRule.serverFile => 'OWASP API8 · CWE-552',
+  FindingRule.javaObject => 'CWE-502',
   FindingRule.custom => _own(null, f.custom?.base, (r) => _refs(r, f)),
 };
 

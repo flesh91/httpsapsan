@@ -204,7 +204,7 @@ void main() {
   });
 
   testWidgets('the rules are filtered, sorted, counted and shown by pages', (tester) async {
-    tester.view.physicalSize = const Size(900, 9000);
+    tester.view.physicalSize = const Size(900, 14000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     core.rules = '[{"id":"mine","title":"My rule","level":"low","contains":"abc","enabled":false}]';
@@ -217,12 +217,12 @@ void main() {
     expect(find.text(t.rulesMine), findsOneWidget);
     expect(find.text(t.rulesCount(0, 1)), findsOneWidget);
     expect(find.text(t.rulesCount(all.length - low, all.length)), findsOneWidget);
-    expect(shown(), 21);
-    await tester.tap(find.byKey(const ValueKey('rules-more')));
-    await tester.pumpAndSettle();
-    expect(shown(), 41);
-    await tester.tap(find.byKey(const ValueKey('rules-more')));
-    await tester.pumpAndSettle();
+    // Twenty at a time, and the user's own one.
+    for (var n = 20; n < all.length; n += 20) {
+      expect(shown(), n + 1);
+      await tester.tap(find.byKey(const ValueKey('rules-more')));
+      await tester.pumpAndSettle();
+    }
     expect(shown(), all.length + 1);
     expect(find.byKey(const ValueKey('rules-more')), findsNothing);
     // Only those off: the low ones and one's own.

@@ -1289,7 +1289,7 @@ class _DesktopBar extends StatelessWidget {
                     info.waitingWifi ? t.desktopBarWaiting : t.desktopBar(info.code, info.port),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: mono.copyWith(fontSize: 12.5, color: scheme.onSurface),
+                    style: plain.copyWith(fontSize: 12.5, color: scheme.onSurface),
                   ),
                 ),
                 if (info.failedLogins > 0 || info.error != null)
@@ -1981,7 +1981,7 @@ class _HostListState extends State<_HostList> {
                           runSpacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(meta, style: mono.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
+                            Text(meta, style: plain.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
                             for (final (cls, label) in failures) Pill(label, tone: statusClassTone(context, cls)),
                           ],
                         ),
@@ -2038,11 +2038,11 @@ class _HostListState extends State<_HostList> {
                                   path,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: mono.copyWith(color: scheme.onSurface),
+                                  style: plain.copyWith(color: scheme.onSurface),
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(t.reqShort(n), style: mono.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                              Text(t.reqShort(n), style: plain.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant)),
                             ],
                           ),
                         ),
@@ -2050,7 +2050,7 @@ class _HostListState extends State<_HostList> {
                     ),
                   ),
                 if (endpoints.length > _maxEndpoints)
-                  Text('… +${endpoints.length - _maxEndpoints}', style: mono.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                  Text('… +${endpoints.length - _maxEndpoints}', style: plain.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant)),
               ],
             ],
           ),
@@ -2258,7 +2258,7 @@ class FlowRow extends StatelessWidget {
       // The size is in the details; of a tunnel it is among the little there is to see.
       if (!http && (f.responseSize > 0 || f.state != 'active')) formatSize((f.responseSize > 0 ? f.responseSize : f.requestSize).toInt()),
     ].join(' · ');
-    final meta = mono.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant);
+    final meta = plain.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant);
     // The path in bold with its query dimmed; a tunnel has no path, its host takes the place.
     final q = f.path.indexOf('?');
     final title = hasPath
@@ -2276,7 +2276,7 @@ class FlowRow extends StatelessWidget {
     // An icon has no baseline: as a part of a text it is level with the pill beside it.
     Widget mark(Icon icon) => Text.rich(
       WidgetSpan(alignment: PlaceholderAlignment.middle, child: icon),
-      style: mono.copyWith(fontSize: 11),
+      style: plain.copyWith(fontSize: 11),
     );
     return Card(
       margin: margin,
@@ -2305,7 +2305,7 @@ class FlowRow extends StatelessWidget {
                       semanticsLabel: hasPath ? f.path : f.host,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: (hasPath ? mono.copyWith(fontSize: 13) : theme.textTheme.titleSmall)?.copyWith(
+                      style: (hasPath ? plain.copyWith(fontSize: 13) : theme.textTheme.titleSmall)?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: scheme.onSurface,
                       ),
@@ -2341,7 +2341,7 @@ class FlowRow extends StatelessWidget {
                   t.flowError(f.error!),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: mono.copyWith(fontSize: 12, color: scheme.error),
+                  style: plain.copyWith(fontSize: 12, color: scheme.error),
                 ),
               ],
               const SizedBox(height: 6),
@@ -2701,7 +2701,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               value: hosts.contains(host),
-              title: Text(host, style: mono, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(host, style: plain, maxLines: 1, overflow: TextOverflow.ellipsis),
               secondary: counts[host] == null ? null : Text('${counts[host]}', style: theme.textTheme.labelSmall),
               onChanged: (v) => setState(() {
                 v == true ? hosts.add(host) : hosts.remove(host);

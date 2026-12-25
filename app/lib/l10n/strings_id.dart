@@ -3362,6 +3362,41 @@ class StringsId extends Strings {
       'Jawab dengan pesan umum dan simpan detailnya di log server.';
 
   @override
+  String get fdDatabase => 'Alamat basis data beserta kata sandinya';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Siapa pun yang melihatnya bisa masuk ke basis data dan membaca atau mengubah semuanya, jika basis data terbuka ke internet.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Ganti kata sandinya, simpan alamat hanya di server, dan tutup basis data dari koneksi luar.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'Server memberikan berkasnya sendiri: $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Berkas server bukan untuk pengguna. Satu berkas seperti ini sering berarti berkas lain juga bisa dibaca, termasuk yang berisi kata sandi.';
+
+  @override
+  String get fdServerFileFix =>
+      'Jangan menyusun jalur berkas dari kiriman aplikasi, dan pastikan kode dijalankan, bukan dikirim sebagai teks.';
+
+  @override
+  String get fdJavaObject => 'Aplikasi mengirim objek Java';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'Jika server membukanya tanpa pemeriksaan, objek yang diubah bisa membuatnya menjalankan kode orang lain.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'Kirim data biasa, misalnya JSON. Jika objek Java diperlukan, izinkan hanya kelas yang dikenal.';
+
+  @override
   String get fdInternal => 'Alamat internal di respons';
 
   @override
@@ -3400,6 +3435,9 @@ class StringsId extends Strings {
 
   @override
   String get fdTrackerLocation => 'Lokasi dikirim ke analitik';
+
+  @override
+  String get fdTrackerIban => 'Nomor rekening bank dikirim ke analitik';
 
   @override
   String get fdTrackerWhy =>

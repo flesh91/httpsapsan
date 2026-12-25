@@ -102,7 +102,7 @@ Usually, to see what an Android app sends, you need a computer, a proxy, and bot
 
 **You decide.** Mark a finding as confirmed or false. What the traffic alone does not prove is marked "to check".
 
-**46 rules, and your own.** Turn off any rule, write one with plain text or a regex, or start from a built-in one. Share your rules as a JSON file.
+**74 rules, and your own.** Turn off any rule, write one with plain text or a regex, or start from a built-in one. Share your rules as a JSON file.
 
 </td>
 </tr>

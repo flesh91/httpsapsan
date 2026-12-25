@@ -123,7 +123,7 @@ pub enum FindingRule {
     /// `subject`: the name and version the server tells.
     ServerVersion,
     CardNumber,
-    /// `subject`: "email", "phone" or "location".
+    /// `subject`: "email", "phone", "location" or "iban".
     PersonalToTracker,
     /// The app signs in as itself, with one password for everybody (`subject`: the login).
     SharedLogin,
@@ -133,6 +133,12 @@ pub enum FindingRule {
     PersonalInUrl,
     /// A person's phone, name or date of birth over plain HTTP.
     PersonalCleartext,
+    /// The address of a database with the password in it.
+    DatabaseLogin,
+    /// An answer that is a file of the server itself (`subject`: which, or "PHP" for its code).
+    ServerFile,
+    /// A serialized Java object in a request: a server that unpacks it may run what is inside.
+    JavaObject,
     /// A user- or community-written rule (security_rules.rs); its text travels in FlowFinding.custom.
     Custom,
 }

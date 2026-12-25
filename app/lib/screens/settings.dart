@@ -339,7 +339,6 @@ class _UndecryptedHostsScreenState extends State<UndecryptedHostsScreen> {
               controller: _listed,
               maxLines: 6,
               minLines: 3,
-              style: const TextStyle(fontFamily: 'JetBrains Mono'),
               decoration: InputDecoration(
                 hintText: '*.googleapis.com\nbank.example.com',
                 helperText: t.bypassHelper,
@@ -364,7 +363,7 @@ class _UndecryptedHostsScreenState extends State<UndecryptedHostsScreen> {
             for (final h in _auto)
               ListTile(
                 dense: true,
-                title: Text(h, style: const TextStyle(fontFamily: 'JetBrains Mono')),
+                title: Text(h),
                 trailing: IconButton(tooltip: t.delete, icon: const Icon(Icons.close), onPressed: () => _forget(h)),
               ),
           ],

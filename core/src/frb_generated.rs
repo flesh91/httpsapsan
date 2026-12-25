@@ -3210,7 +3210,10 @@ impl SseDecode for crate::api::model::FindingRule {
             17 => crate::api::model::FindingRule::PersonLookup,
             18 => crate::api::model::FindingRule::PersonalInUrl,
             19 => crate::api::model::FindingRule::PersonalCleartext,
-            20 => crate::api::model::FindingRule::Custom,
+            20 => crate::api::model::FindingRule::DatabaseLogin,
+            21 => crate::api::model::FindingRule::ServerFile,
+            22 => crate::api::model::FindingRule::JavaObject,
+            23 => crate::api::model::FindingRule::Custom,
             _ => unreachable!("Invalid variant for FindingRule: {}", inner),
         };
     }
@@ -5180,7 +5183,10 @@ impl flutter_rust_bridge::IntoDart for crate::api::model::FindingRule {
             Self::PersonLookup => 17.into_dart(),
             Self::PersonalInUrl => 18.into_dart(),
             Self::PersonalCleartext => 19.into_dart(),
-            Self::Custom => 20.into_dart(),
+            Self::DatabaseLogin => 20.into_dart(),
+            Self::ServerFile => 21.into_dart(),
+            Self::JavaObject => 22.into_dart(),
+            Self::Custom => 23.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -6439,7 +6445,10 @@ impl SseEncode for crate::api::model::FindingRule {
                 crate::api::model::FindingRule::PersonLookup => 17,
                 crate::api::model::FindingRule::PersonalInUrl => 18,
                 crate::api::model::FindingRule::PersonalCleartext => 19,
-                crate::api::model::FindingRule::Custom => 20,
+                crate::api::model::FindingRule::DatabaseLogin => 20,
+                crate::api::model::FindingRule::ServerFile => 21,
+                crate::api::model::FindingRule::JavaObject => 22,
+                crate::api::model::FindingRule::Custom => 23,
                 _ => {
                     unimplemented!("");
                 }

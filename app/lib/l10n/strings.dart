@@ -5598,6 +5598,60 @@ abstract class Strings {
   /// **'Answer with a general message and keep the details in the server log.'**
   String get fdServerErrorFix;
 
+  /// No description provided for @fdDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database address with its password'**
+  String get fdDatabase;
+
+  /// No description provided for @fdDatabaseWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who sees it can sign in to the database and read or change everything in it, if the database is open to the internet.'**
+  String get fdDatabaseWhy;
+
+  /// No description provided for @fdDatabaseFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the password, keep the address on the server only and close the database to outside connections.'**
+  String get fdDatabaseFix;
+
+  /// No description provided for @fdServerFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The server gives out its own file: {what}'**
+  String fdServerFile(String what);
+
+  /// No description provided for @fdServerFileWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Files of the server are not meant for users. One such file often means that others can be read too, passwords included.'**
+  String get fdServerFileWhy;
+
+  /// No description provided for @fdServerFileFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not build file paths from what the app sends, and check that code is run, not sent as text.'**
+  String get fdServerFileFix;
+
+  /// No description provided for @fdJavaObject.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sends a Java object'**
+  String get fdJavaObject;
+
+  /// No description provided for @fdJavaObjectWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'If the server unpacks it without a check, a changed object can make it run someone else\'s code.'**
+  String get fdJavaObjectWhy;
+
+  /// No description provided for @fdJavaObjectFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Send plain data, such as JSON. If Java objects are needed, allow only known classes.'**
+  String get fdJavaObjectFix;
+
   /// No description provided for @fdInternal.
   ///
   /// In en, this message translates to:
@@ -5669,6 +5723,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Location goes to analytics'**
   String get fdTrackerLocation;
+
+  /// No description provided for @fdTrackerIban.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account number goes to analytics'**
+  String get fdTrackerIban;
 
   /// No description provided for @fdTrackerWhy.
   ///

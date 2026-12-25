@@ -378,7 +378,7 @@ class _AppTile extends StatelessWidget {
                   a.package,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: mono.copyWith(fontSize: 12, color: scheme.onSurfaceVariant),
+                  style: plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant),
                 ),
               ]),
             ),

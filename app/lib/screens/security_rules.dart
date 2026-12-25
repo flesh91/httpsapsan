@@ -399,7 +399,7 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      if (!mine) Text('${r['id']}', style: mono.copyWith(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+                      if (!mine) Text('${r['id']}', style: plain.copyWith(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
                       const SizedBox(height: 2),
                       Text(
                         mine ? _pattern(r) : _gist(r),

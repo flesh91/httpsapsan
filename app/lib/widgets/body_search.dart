@@ -42,8 +42,8 @@ class BodySearchField extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     // The counter follows a large font only part of the way.
     final counterScale = scaler.clamp(maxScaleFactor: 1.3);
-    final inputStyle = mono.copyWith(fontSize: 13);
-    final counterStyle = mono.copyWith(fontSize: 11.5, color: count == 0 ? scheme.error : scheme.onSurfaceVariant);
+    final inputStyle = plain.copyWith(fontSize: 13);
+    final counterStyle = plain.copyWith(fontSize: 11.5, color: count == 0 ? scheme.error : scheme.onSurfaceVariant);
     final counterText = count == 0 ? '0/0' : '${current + 1}/$count';
 
     Widget button(String tip, IconData icon, VoidCallback onPressed) => IconButton(

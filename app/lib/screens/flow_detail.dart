@@ -458,7 +458,7 @@ TextSpan urlSpan(BuildContext context, String url) {
   final port = RegExp(r':\d+$').firstMatch(m[3]!)?[0] ?? '';
   final punct = TextStyle(color: c.punct);
   final query = m[5]!;
-  return TextSpan(style: mono.copyWith(fontSize: 13, height: 1.4), children: [
+  return TextSpan(style: plain.copyWith(fontSize: 13, height: 1.4), children: [
     if (m[1] != null) ...[
       TextSpan(text: m[1], style: TextStyle(color: (secure ? tones.success : tones.warning).fg)),
       TextSpan(text: m[2], style: punct),
@@ -565,7 +565,7 @@ class FlowHeader extends StatelessWidget {
           // Large text: at most a third of the screen, so the pills keep their room.
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.36),
-            child: Text(cost, maxLines: 1, overflow: TextOverflow.ellipsis, style: mono.copyWith(fontSize: 12, color: hc.muted)),
+            child: Text(cost, maxLines: 1, overflow: TextOverflow.ellipsis, style: plain.copyWith(fontSize: 12, color: hc.muted)),
           ),
         ]),
         const SizedBox(height: 6),
@@ -612,7 +612,7 @@ class ConnectionSection extends StatelessWidget {
           [if (proto.isNotEmpty) proto, if (s.method.isNotEmpty) tls ? d.tlsVersion ?? 'TLS' : t.noTls].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: mono.copyWith(fontSize: 12, color: Theme.of(context).colorScheme.outline),
+          style: plain.copyWith(fontSize: 12, color: Theme.of(context).colorScheme.outline),
         ),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1133,7 +1133,7 @@ class _BodySectionState extends State<BodySection> {
             padding: EdgeInsets.only(right: has ? 0 : 8),
             child: Text(
               size,
-              style: mono.copyWith(fontSize: 12, color: theme.colorScheme.outline),
+              style: plain.copyWith(fontSize: 12, color: theme.colorScheme.outline),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1427,10 +1427,10 @@ class _WsFrame extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text('${tx ? 'TX' : 'RX'} · ${m.kind.toUpperCase()}',
-              style: mono.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: tone.fg)),
+              style: plain.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: tone.fg)),
           const Spacer(),
           Text('${formatTime(m.timeMs.toInt())} · ${formatSize(m.payload.length)}',
-              style: mono.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
+              style: plain.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
         ]),
         if (payload.isNotEmpty) ...[
           const SizedBox(height: 6),
@@ -1481,7 +1481,7 @@ class MultipartParts extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = CodeColors(theme.look);
-    final muted = mono.copyWith(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant);
+    final muted = plain.copyWith(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (var i = 0; i < parts.length; i++) ...[
         if (i > 0) Divider(height: 12, color: theme.colorScheme.outlineVariant),

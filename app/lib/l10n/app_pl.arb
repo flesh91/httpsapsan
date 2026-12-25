@@ -914,6 +914,15 @@
   "fdServerError": "Błąd zdradza szczegóły wewnętrzne: {what}",
   "fdServerErrorWhy": "Widać, jak zbudowany jest kod i baza danych, a to ułatwia atak.",
   "fdServerErrorFix": "Odpowiadaj ogólnym komunikatem, a szczegóły zostaw w dzienniku serwera.",
+  "fdDatabase": "Adres bazy danych razem z hasłem",
+  "fdDatabaseWhy": "Kto go zobaczy, może zalogować się do bazy i odczytać lub zmienić wszystko, jeśli baza jest otwarta z internetu.",
+  "fdDatabaseFix": "Zmień hasło, trzymaj adres tylko na serwerze i zamknij bazę na połączenia z zewnątrz.",
+  "fdServerFile": "Serwer wydaje własny plik: {what}",
+  "fdServerFileWhy": "Pliki serwera nie są dla użytkowników. Jeden taki plik często oznacza, że można odczytać też inne, także z hasłami.",
+  "fdServerFileFix": "Nie składaj ścieżek do plików z tego, co wysyła aplikacja, i sprawdź, czy kod jest wykonywany, a nie wysyłany jako tekst.",
+  "fdJavaObject": "Aplikacja wysyła obiekt Java",
+  "fdJavaObjectWhy": "Jeśli serwer rozpakuje go bez sprawdzenia, zmieniony obiekt może sprawić, że wykona cudzy kod.",
+  "fdJavaObjectFix": "Wysyłaj proste dane, np. JSON. Jeśli obiekty Java są potrzebne, dopuść tylko znane klasy.",
   "fdInternal": "Adres wewnętrzny w odpowiedzi",
   "fdInternalWhy": "Widać, jak zbudowana jest sieć za serwerem.",
   "fdInternalFix": "Podawaj tylko adresy publiczne.",
@@ -926,6 +935,7 @@
   "fdTrackerEmail": "Adres e-mail trafia do analityki",
   "fdTrackerPhone": "Numer telefonu trafia do analityki",
   "fdTrackerLocation": "Lokalizacja trafia do analityki",
+  "fdTrackerIban": "Numer konta bankowego trafia do analityki",
   "fdTrackerWhy": "Inna firma dostaje dane osobowe użytkownika, często bez jego wiedzy.",
   "fdTrackerFix": "Nie wysyłaj ich lub zastąp losowym identyfikatorem."
 }

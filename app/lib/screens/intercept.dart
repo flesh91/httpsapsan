@@ -282,7 +282,7 @@ class _InterceptScreenState extends State<InterceptScreen> {
                           width: 64,
                           child: Text(t.interceptSeconds(seconds),
                               textAlign: TextAlign.end,
-                              style: mono.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: scheme.onSurface)),
+                              style: plain.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: scheme.onSurface)),
                         ),
                         const SizedBox(width: 8),
                       ]),
@@ -355,7 +355,7 @@ class _RuleTile extends StatelessWidget {
         ),
         title: Text(
           ruleSummary(rule),
-          style: mono.copyWith(fontSize: 13.5, color: rule.enabled ? scheme.onSurface : scheme.outline),
+          style: plain.copyWith(fontSize: 13.5, color: rule.enabled ? scheme.onSurface : scheme.outline),
         ),
         subtitle: Text(details, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         trailing: Switch(
@@ -559,7 +559,7 @@ class RuleTargetCards extends StatelessWidget {
                 controller: r.path,
                 keyboardType: TextInputType.url,
                 autocorrect: false,
-                style: mono.copyWith(fontSize: 14, color: scheme.onSurface),
+                style: plain.copyWith(fontSize: 14, color: scheme.onSurface),
                 onChanged: (_) => r.changed(),
                 decoration: InputDecoration(
                   hintText: r.pathKind == PathMatchKind.prefix ? '/v1/transfer' : '/v1/*/transfer',
@@ -576,7 +576,7 @@ class RuleTargetCards extends StatelessWidget {
                 for (final m in r.methodChoices)
                   FilterChip(
                     key: ValueKey('$keyPrefix-method-$m'),
-                    label: Text(m, style: mono.copyWith(fontSize: 13, color: scheme.onSurface)),
+                    label: Text(m, style: plain.copyWith(fontSize: 13, color: scheme.onSurface)),
                     selected: r.methods.contains(m),
                     onSelected: (v) {
                       v ? r.methods.add(m) : r.methods.remove(m);

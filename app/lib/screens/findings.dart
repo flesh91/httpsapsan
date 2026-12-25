@@ -228,7 +228,7 @@ class _FindingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final meta = mono.copyWith(fontSize: 12, color: scheme.onSurfaceVariant);
+    final meta = plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
@@ -326,7 +326,7 @@ class _FindingScreenState extends State<FindingScreen> {
               children: [
                 Pill(riskName(f.found.level), tone: riskTone(context, f.found.level)),
                 ?_state(context, f),
-                Text(findingRefs(f.found), style: mono.copyWith(fontSize: 12, color: scheme.onSurfaceVariant)),
+                Text(findingRefs(f.found), style: plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant)),
               ],
             ),
             const SizedBox(height: 16),
@@ -348,7 +348,7 @@ class _FindingScreenState extends State<FindingScreen> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('${flows.length}', style: mono.copyWith(fontSize: 13, color: scheme.onSurfaceVariant)),
+                          Text('${flows.length}', style: plain.copyWith(fontSize: 13, color: scheme.onSurfaceVariant)),
                           const SizedBox(width: 4),
                           Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
                         ],
@@ -436,7 +436,7 @@ class _FindingScreenState extends State<FindingScreen> {
                         child: Text(
                           breakable('${f.host}${f.path}'),
                           semanticsLabel: '${f.host}${f.path}',
-                          style: mono.copyWith(fontSize: 12, color: scheme.onSurfaceVariant),
+                          style: plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant),
                         ),
                       ),
                       if (at >= 0)

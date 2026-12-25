@@ -167,7 +167,7 @@ class _CaptureCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     _SessionClock(
                       since: since,
-                      style: mono.copyWith(fontSize: 13, color: scheme.onSurfaceVariant, fontFeatures: _tabular),
+                      style: plain.copyWith(fontSize: 13, color: scheme.onSurfaceVariant, fontFeatures: _tabular),
                     ),
                   ],
                 ],
@@ -529,7 +529,7 @@ class _Tile extends StatelessWidget {
     final valueStyle = (big ? theme.textTheme.headlineLarge! : theme.textTheme.headlineSmall!)
         .copyWith(fontWeight: FontWeight.w600, color: scheme.onSurface, fontFeatures: _tabular);
     final subStyle = subMono
-        ? mono.copyWith(fontSize: 11.5, color: subColor ?? scheme.onSurfaceVariant, fontFeatures: _tabular)
+        ? plain.copyWith(fontSize: 11.5, color: subColor ?? scheme.onSurfaceVariant, fontFeatures: _tabular)
         : theme.textTheme.bodySmall?.copyWith(color: subColor ?? scheme.onSurfaceVariant);
     return Material(
       color: panelColor(context),

@@ -496,7 +496,8 @@ ThemeData lookTheme(Look look) {
   final accent = _accent(look);
   return ThemeData(
     colorScheme: scheme,
-    fontFamily: 'Commissioner',
+    // The phone's own font.
+    fontFamily: 'Roboto',
     useMaterial3: true,
     visualDensity: VisualDensity.compact,
     scaffoldBackgroundColor: scheme.surface,

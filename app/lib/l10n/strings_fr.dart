@@ -3405,6 +3405,41 @@ class StringsFr extends Strings {
       'Répondez par un message général et gardez les détails dans le journal du serveur.';
 
   @override
+  String get fdDatabase => 'Adresse de base de données avec son mot de passe';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Quiconque la voit peut se connecter à la base et tout lire ou modifier, si elle est ouverte sur Internet.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Changez le mot de passe, gardez l\'adresse uniquement sur le serveur et fermez la base aux connexions extérieures.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'Le serveur livre un de ses fichiers : $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Les fichiers du serveur ne sont pas destinés aux utilisateurs. Un seul suffit souvent à montrer que d\'autres sont lisibles, mots de passe compris.';
+
+  @override
+  String get fdServerFileFix =>
+      'Ne construisez pas de chemins de fichiers à partir de ce qu\'envoie l\'application et vérifiez que le code est exécuté, pas envoyé comme texte.';
+
+  @override
+  String get fdJavaObject => 'L\'application envoie un objet Java';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'Si le serveur le décode sans contrôle, un objet modifié peut lui faire exécuter le code d\'un autre.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'Envoyez des données simples, comme du JSON. Si les objets Java sont nécessaires, n\'autorisez que des classes connues.';
+
+  @override
   String get fdInternal => 'Adresse interne dans une réponse';
 
   @override
@@ -3444,6 +3479,10 @@ class StringsFr extends Strings {
 
   @override
   String get fdTrackerLocation => 'La position part vers l\'analytique';
+
+  @override
+  String get fdTrackerIban =>
+      'Le numéro de compte bancaire part vers l\'analytique';
 
   @override
   String get fdTrackerWhy =>

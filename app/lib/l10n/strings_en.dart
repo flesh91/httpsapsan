@@ -3385,6 +3385,41 @@ class StringsEn extends Strings {
       'Answer with a general message and keep the details in the server log.';
 
   @override
+  String get fdDatabase => 'Database address with its password';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Anyone who sees it can sign in to the database and read or change everything in it, if the database is open to the internet.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Change the password, keep the address on the server only and close the database to outside connections.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'The server gives out its own file: $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Files of the server are not meant for users. One such file often means that others can be read too, passwords included.';
+
+  @override
+  String get fdServerFileFix =>
+      'Do not build file paths from what the app sends, and check that code is run, not sent as text.';
+
+  @override
+  String get fdJavaObject => 'The app sends a Java object';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'If the server unpacks it without a check, a changed object can make it run someone else\'s code.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'Send plain data, such as JSON. If Java objects are needed, allow only known classes.';
+
+  @override
   String get fdInternal => 'Internal address in a response';
 
   @override
@@ -3422,6 +3457,9 @@ class StringsEn extends Strings {
 
   @override
   String get fdTrackerLocation => 'Location goes to analytics';
+
+  @override
+  String get fdTrackerIban => 'Bank account number goes to analytics';
 
   @override
   String get fdTrackerWhy =>

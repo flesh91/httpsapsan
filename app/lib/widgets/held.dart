@@ -187,7 +187,7 @@ class HeldRing extends StatelessWidget {
           child: Text(
             '${heldSeconds(remainingMs)}',
             maxLines: 1,
-            style: mono.copyWith(fontSize: size * 0.36, fontWeight: FontWeight.w700, color: c, height: 1),
+            style: plain.copyWith(fontSize: size * 0.36, fontWeight: FontWeight.w700, color: c, height: 1),
           ),
         ),
       ),
@@ -255,7 +255,7 @@ class HeldRow extends StatelessWidget {
     final busy = capture.isDecidingHeld(hid);
     final shown = pathWithQuery(h.url);
     final q = shown.indexOf('?');
-    final meta = mono.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant);
+    final meta = plain.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant);
     return Card(
       key: ValueKey('held-row-$hid'),
       margin: margin ?? EdgeInsets.symmetric(horizontal: 10, vertical: dense ? 3 : 4),
@@ -284,7 +284,7 @@ class HeldRow extends StatelessWidget {
                           ]),
                           maxLines: dense ? 1 : 2,
                           overflow: TextOverflow.ellipsis,
-                          style: mono.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface),
+                          style: plain.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface),
                         ),
                       ),
                     ],

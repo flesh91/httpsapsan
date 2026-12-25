@@ -23,7 +23,7 @@ use crate::export::header;
 use crate::store::{now_ms, FlowStore, Sample};
 
 /// Grows with every change of the rules: the flows kept from before are checked again.
-pub const VERSION: i32 = 4;
+pub const VERSION: i32 = 5;
 
 /// What flows are cached under: another number when the built-in rules, the custom ones or a switch
 /// change, the same after a restart.
@@ -252,7 +252,7 @@ impl Findings {
     }
 
     fn builtin(&self, flow: &Flow, out: &mut Out) {
-        for rule in [secrets, url_words, cleartext, personal_cleartext, shared_login, person_in_url, tokens, password_in_answer, trusted_client, object_id, server_error, internal_address, server_version, card_number, trackers] {
+        for rule in [secrets, url_words, cleartext, personal_cleartext, shared_login, person_in_url, tokens, password_in_answer, trusted_client, object_id, server_error, server_file, java_object, internal_address, server_version, card_number, trackers] {
             rule(flow, out);
         }
         if flow.own_request {
@@ -790,22 +790,30 @@ fn patterns_of(rule: &str) -> Patterns {
 static SECRETS: Lazy<Patterns> = Lazy::new(|| patterns_of("secretKey"));
 /// Any of the above may be here: most values are passed over with one search.
 static SECRET_HINT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"[sr]k_live_|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|hooks\.slack|/api/webhooks/|SG\.|sk-|:AA|shp(?:at|ca|pa|ss)_|sq0csp-|npm_|dop_v1_|key-|GOCSPX-|PRIVATE KEY").unwrap()
+    Regex::new(r"[sr]k_live_|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|hooks\.slack|/api/webhooks/|SG\.|sk-|:AA|shp(?:at|ca|pa|ss)_|sq0csp-|npm_|dop_v1_|key-|GOCSPX-|PRIVATE KEY|hf_|gsk_|xai-|pplx-|r8_|sb_secret_|sbp_|ABSK|AccountKey=|SharedAccessKey=|hvs\.|ntn_|pat[0-9A-Za-z]{14}\.|figd_|ATAT|PMAK-|dckr_pat_|dapi|re_|xkeysib-|os_v2_|pdl_live_|sk\.eyJ").unwrap()
 });
+/// Addresses of databases with a login and a password in them.
+static DATABASES: Lazy<Patterns> = Lazy::new(|| patterns_of("databaseLogin"));
+static DATABASE_HINT: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)jdbc:|mongodb(?:\+srv)?://|postgres(?:ql)?://|mysql://|mariadb://|rediss?://").unwrap());
 static AWS_ID: Lazy<Regex> = Lazy::new(|| pattern("HS-1018", "near_regex"));
 static AWS_SECRET: Lazy<Regex> = Lazy::new(|| pattern("HS-1018", "regex"));
 
 fn secrets(f: &Flow, out: &mut Out) {
     let mut look = |text: &str, place, line: &dyn Fn() -> String| {
-        if text.len() < 16 || !SECRET_HINT.is_match(text) {
+        if text.len() < 16 {
             return;
         }
-        for (_, who, re) in SECRETS.iter().filter(|p| !off(p.0)) {
-            if let Some(m) = re.captures(text).and_then(|c| c.get(1)) {
-                let line = line();
-                // A long value: only the part around the key.
-                let line = if line.len() > TEXT_MAX { around(text, m.start(), m.end()) } else { line };
-                out.add(FindingRule::SecretKey, RiskLevel::High, false, who, place, line, (*who != "PEM").then_some(m.as_str()));
+        let kinds = [(FindingRule::SecretKey, &SECRETS, &SECRET_HINT), (FindingRule::DatabaseLogin, &DATABASES, &DATABASE_HINT)];
+        for (rule, patterns, _) in kinds.into_iter().filter(|(_, _, hint)| hint.is_match(text)) {
+            for (_, who, re) in patterns.iter().filter(|p| !off(p.0)) {
+                // The listening key of a notification hub is given to apps on purpose.
+                let found = re.captures_iter(text).find(|c| !c[0].contains("DefaultListen"));
+                if let Some(m) = found.and_then(|c| c.get(1)) {
+                    let line = line();
+                    // A long value: only the part around the key.
+                    let line = if line.len() > TEXT_MAX { around(text, m.start(), m.end()) } else { line };
+                    out.add(rule, RiskLevel::High, false, who, place, line, (*who != "PEM").then_some(m.as_str()));
+                }
             }
         }
     };
@@ -1179,6 +1187,49 @@ fn server_error(f: &Flow, out: &mut Out) {
     }
 }
 
+static FILES: Lazy<Patterns> = Lazy::new(|| patterns_of("serverFile"));
+
+/// The answer is a file nobody should get from a server: its list of users, or code that should
+/// have been run. A page that explains one looks the same, so somebody has to look.
+fn server_file(f: &Flow, out: &mut Out) {
+    let html = f.s.content_type.as_deref().is_some_and(|k| k.contains("html"));
+    let whole = f.answer_text.as_ref();
+    for (_, what, re) in FILES.iter().filter(|p| !off(p.0)) {
+        let code = *what == "PHP";
+        let fields = f.answer.iter().map(|v| &v.text).filter(|t| !code && t.len() >= 12);
+        let Some((text, m)) = fields.chain(whole.filter(|_| code || !html || !f.ok())).find_map(|t| Some((t, re.find(t)?))) else { continue };
+        let what = if m.as_str().starts_with(';') { "win.ini" } else { what };
+        let level = if code { RiskLevel::Medium } else { RiskLevel::High };
+        out.add(FindingRule::ServerFile, level, true, what, FindingPlace::ResponseBody, around(text, m.start(), m.end()), None);
+    }
+}
+
+static JAVA_OBJECT: Lazy<Regex> = Lazy::new(|| pattern("HS-1509", "regex"));
+
+/// An object packed by Java begins with the same bytes, `rO0ABX` in base64.
+fn java_object(f: &Flow, out: &mut Out) {
+    if off("HS-1509") || !f.own_request {
+        return;
+    }
+    let mut add = |place, text: String| out.add(FindingRule::JavaObject, RiskLevel::Medium, true, "", place, text, None);
+    let url = unescape(&f.s.path);
+    if let Some(m) = JAVA_OBJECT.captures(&url).and_then(|c| c.get(1)) {
+        return add(FindingPlace::Url, around(&url, m.start(), m.end()));
+    }
+    for h in &f.d.request_headers {
+        let kind = h.name.eq_ignore_ascii_case("content-type") && h.value.to_ascii_lowercase().contains("java-serialized-object");
+        if kind || JAVA_OBJECT.is_match(&h.value) {
+            return add(FindingPlace::RequestHeader, format!("{}: {}", h.name, h.value));
+        }
+    }
+    if let Some(v) = f.request.iter().find(|v| JAVA_OBJECT.is_match(&v.text)) {
+        return add(v.place, v.line());
+    }
+    if let Some((t, m)) = f.request_text.as_ref().and_then(|t| Some((t, JAVA_OBJECT.captures(t)?.get(1)?))) {
+        add(FindingPlace::RequestBody, around(t, m.start(), m.end()));
+    }
+}
+
 static INTERNAL: Lazy<Regex> = Lazy::new(|| {
     pattern("HS-1601", "regex")
 });
@@ -1245,6 +1296,21 @@ fn card_number(f: &Flow, out: &mut Out) {
 
 static EMAIL: Lazy<Regex> = Lazy::new(|| pattern("HS-1801", "regex"));
 
+static IBAN: Lazy<Regex> = Lazy::new(|| pattern("HS-1806", "regex"));
+/// How long the number is in each country, with its two letters (the registry of ISO 13616).
+const IBAN_LENGTHS: &str = "AD24 AE23 AL28 AT20 AZ28 BA20 BE16 BG22 BH22 BI27 BR29 BY28 CH21 CR22 CY28 CZ24 DE22 DJ27 DK18 DO28 EE20 EG29 \
+    ES24 FI18 FK18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HN28 HR21 HU28 IE22 IL23 IQ23 IS26 IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 \
+    LV21 LY25 MC27 MD24 ME22 MK19 MN20 MR27 MT31 MU30 NI28 NL18 NO15 OM23 PK24 PL28 PS29 PT25 QA29 RO24 RS22 RU33 SA24 SC31 SD18 SE24 SI19 \
+    SK24 SM27 SO23 ST25 SV28 TL23 TN24 TR26 UA29 VA22 VG24 XK20 YE30";
+
+fn is_iban(text: &str) -> bool {
+    let t: String = text.chars().filter(|c| *c != ' ').collect();
+    let country = format!("{}{}", &t[..2], t.len());
+    // The country and the check digits go last, a letter is a number from 10 on.
+    let sum = t[4..].chars().chain(t[..4].chars()).filter_map(|c| c.to_digit(36)).fold(0, |n, d| (n * if d > 9 { 100 } else { 10 } + d) % 97);
+    IBAN_LENGTHS.split_whitespace().any(|c| c == country) && sum == 1
+}
+
 fn trackers(f: &Flow, out: &mut Out) {
     if !is_tracker(&f.s.host) {
         return;
@@ -1254,6 +1320,11 @@ fn trackers(f: &Flow, out: &mut Out) {
         let word = v.word();
         if let Some(m) = EMAIL.find(&v.text).filter(|_| v.text.len() < 4096 && !off("HS-1801")) {
             add("email", v, m.as_str());
+        }
+        if v.text.len() < 4096 && !off("HS-1806") {
+            if let Some(m) = IBAN.find_iter(&v.text).find(|m| is_iban(m.as_str())) {
+                add("iban", v, m.as_str());
+            }
         }
         let digits = v.text.bytes().filter(u8::is_ascii_digit).count();
         let phone = (word.ends_with("phone") || word.ends_with("phonenumber") || word == "msisdn") && (9..=15).contains(&digits);
@@ -1540,6 +1611,132 @@ mod tests {
         let mut r = req(API).answer(json!({})).answer_head("content-encoding", "gzip");
         r.response = packed.finish().unwrap();
         assert_eq!(r.rules(), [SecretKey]);
+    }
+
+    /// A made-up key of each kind: `a`, `h` and `d` in it stand for that many letters and digits,
+    /// so the source holds nothing that looks like a key.
+    fn made_up(parts: &[(&str, usize)]) -> String {
+        parts.iter().map(|(what, n)| match *what {
+            "a" => "aB3dE7gH9k".chars().cycle().take(*n).collect::<String>(),
+            "l" => "aBcDeFgHkM".chars().cycle().take(*n).collect(),
+            "h" => "0a1b2c3d4e5f".chars().cycle().take(*n).collect(),
+            "d" => "2345678912".chars().cycle().take(*n).collect(),
+            "b" => "abcdefgh234567".chars().cycle().take(*n).collect(),
+            s => s.to_owned(),
+        }).collect()
+    }
+
+    #[test]
+    fn keys_of_other_services() {
+        let keys: &[(&str, &[(&str, usize)])] = &[
+            ("Hugging Face", &[("hf_", 0), ("l", 34)]),
+            ("Groq", &[("gsk_", 0), ("a", 52)]),
+            ("OpenRouter", &[("sk-or-", 0), ("v1-", 0), ("h", 64)]),
+            ("xAI", &[("xai-", 0), ("a", 80)]),
+            ("Perplexity", &[("pplx-", 0), ("a", 48)]),
+            ("Replicate", &[("r8_", 0), ("a", 37)]),
+            ("Supabase", &[("sb_", 0), ("secret_", 0), ("a", 31)]),
+            ("Supabase", &[("sbp_", 0), ("h", 40)]),
+            ("AWS Bedrock", &[("ABSK", 0), ("a", 128), ("=", 0)]),
+            ("HashiCorp Vault", &[("hvs.", 0), ("a", 95)]),
+            ("Notion", &[("ntn_", 0), ("d", 11), ("a", 35)]),
+            ("Airtable", &[("pat", 0), ("a", 14), (".", 0), ("h", 64)]),
+            ("Figma", &[("figd_", 0), ("a", 40)]),
+            ("Atlassian", &[("ATATT3", 0), ("a", 180), ("=", 0), ("h", 8)]),
+            ("Postman", &[("PMAK-", 0), ("h", 24), ("-", 0), ("h", 34)]),
+            ("Docker Hub", &[("dckr_", 0), ("pat_", 0), ("a", 27)]),
+            ("Databricks", &[("dapi", 0), ("h", 32)]),
+            ("Resend", &[("re_", 0), ("a", 8), ("_", 0), ("a", 24)]),
+            ("Brevo", &[("xkeysib-", 0), ("h", 64), ("-", 0), ("a", 16)]),
+            ("OneSignal", &[("os_v2_", 0), ("app_", 0), ("b", 103)]),
+            ("Paddle", &[("pdl_live_", 0), ("apikey_", 0), ("b", 26), ("_", 0), ("a", 22), ("_", 0), ("a", 3)]),
+            ("Mapbox", &[("sk.", 0), ("eyJ1Ijoi", 0), ("a", 40), (".", 0), ("a", 21), ("w", 0)]),
+        ];
+        for (who, parts) in keys {
+            let key = made_up(parts);
+            let ways = [
+                req(API).answer(json!({ "config": { "key": key } })),
+                req(API).answer_as("text/html", &format!("<script>k='{key}';</script>")),
+                req(API).head("Authorization", &format!("Bearer {key}")),
+            ];
+            for r in ways {
+                let f = r.found();
+                assert_eq!(f.iter().map(|f| (f.rule, f.subject.as_str(), f.level)).collect::<Vec<_>>(), [(SecretKey, *who, RiskLevel::High)], "{who}");
+                assert_eq!(f[0].secret.as_deref(), Some(key.as_str()), "{who}");
+            }
+            // Cut in two it is no key: a word that only begins like one.
+            let half = &key[..key.len() / 2];
+            assert!(req(API).answer(json!({ "k": half })).rules().is_empty(), "{who}: a half");
+        }
+        let storage = format!("DefaultEndpointsProtocol=https;AccountName=shop;AccountKey={}==;EndpointSuffix=core.windows.net", made_up(&[("a", 86)]));
+        let f = req(API).answer(json!({ "files": storage })).found();
+        assert_eq!((f[0].subject.as_str(), f[0].secret.clone()), ("Azure Storage", Some(format!("{}==", made_up(&[("a", 86)])))));
+        let bus = |who: &str| json!({ "bus": format!("Endpoint=sb://shop.servicebus.windows.net/;SharedAccessKeyName={who};SharedAccessKey={}=", made_up(&[("a", 43)])) });
+        assert_eq!(req(API).answer(bus("RootManageSharedAccessKey")).found()[0].subject, "Azure Service Bus");
+        assert!(req(API).answer(bus("DefaultListenSharedAccessSignature")).rules().is_empty(), "given to apps");
+        // What an app may have, and words that begin the same way.
+        let public = ["pk.eyJ1Ijoic2hvcCIsImEiOiJjbDEifQ.aB3dE7gH9kaB3dE7gH9kaw", "sb_publishable_aB3dE7gH9kaB3dE7gH9kaB3dE7gH9ka", "more_1234567_things_to_read_and_do_later",
+            "https://api.example/pattern12345678.abcdef", "dapifico", "core_aBcDeFgH_note", "SharedAccessKey=<your key>", "rzp_live_aB3dE7gH9kaB3d"];
+        for text in public {
+            assert!(req(API).answer(json!({ "k": text })).rules().is_empty(), "{text}");
+        }
+        // The search that comes first lets every one of them through.
+        assert_eq!(SECRETS.len(), 40);
+    }
+
+    #[test]
+    fn a_database_address_with_its_password() {
+        let at = |scheme: &str, rest: &str| format!("{scheme}://{rest}");
+        for url in [at("mongodb+srv", "shop:Qw7xy1@c0.ab1cd.mongodb.net/shop?retryWrites=true"), at("postgres", "shop:Qw7xy1@db.shop.example:5432/shop"), at("redis", ":Qw7xy1@10.0.0.5:6379"),
+            "jdbc:mysql://db.shop.example:3306/shop?user=shop&password=Qw7xy1".into(), "jdbc:sqlserver://db.shop.example;database=shop;user=shop;Password=Qw7xy1;encrypt=true".into(),
+            "jdbc:oracle:thin:shop/Qw7xy1@db.shop.example:1521:orcl".into()] {
+            let f = req(API).answer(json!({ "db": url })).found();
+            assert_eq!(f.iter().map(|f| (f.rule, f.level)).collect::<Vec<_>>(), [(DatabaseLogin, RiskLevel::High)], "{url}");
+            assert!(f[0].secret.as_ref().unwrap().contains("Qw7xy1"), "covered: {url}");
+        }
+        for url in ["mongodb://localhost:27017/shop", "postgres://db.shop.example:5432/shop", "mongodb://<user>:<password>@host/db", "postgres://${USER}:${PASS}@db/shop",
+            "jdbc:mysql://db.shop.example:3306/shop?useSSL=true", "https://ann:Qw7xy1@shop.example/", "mysql: ann@shop.example"] {
+            assert!(!req(API).answer(json!({ "db": url })).rules().contains(&DatabaseLogin), "{url}");
+        }
+    }
+
+    #[test]
+    fn files_of_the_server_and_objects_of_java() {
+        let passwd = "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n";
+        let what = |r: Req| r.found().into_iter().map(|f| (f.rule, f.level, f.unproven, f.subject)).collect::<Vec<_>>();
+        let file = |level, name: &str| vec![(ServerFile, level, true, name.to_owned())];
+        assert_eq!(what(req(API).answer_as("text/plain", passwd)), file(RiskLevel::High, "/etc/passwd"));
+        assert_eq!(what(req(API).answer(json!({ "content": passwd }))), file(RiskLevel::High, "/etc/passwd"));
+        assert_eq!(what(req(API).answer_as("text/plain", "; for 16-bit app support\r\n[fonts]\r\n")), file(RiskLevel::High, "win.ini"));
+        assert_eq!(what(req(API).answer_as("text/html", "<?php\nrequire 'db.php';")), file(RiskLevel::Medium, "PHP"));
+        let page = format!("<html><pre>{passwd}</pre></html>");
+        assert_eq!(what(req(API).answer_as("text/html", &page).status(500)), file(RiskLevel::High, "/etc/passwd"));
+        assert!(req(API).answer_as("text/html", &page).rules().is_empty(), "an article about it");
+        assert!(req(API).answer_as("text/html", "<html>Write <?php echo 1; ?> here</html>").rules().is_empty(), "a lesson");
+        assert!(req(API).answer(json!({ "snippet": "<?php echo 1;", "user": "root: the first one", "path": "/root:0:0" })).rules().is_empty());
+
+        let object = format!("rO0ABX{}", "NyABFqYXZhLnV0aWwuSGFzaE1hcA");
+        let java = |r: Req| r.found().into_iter().map(|f| (f.rule, f.level, f.unproven, f.place)).collect::<Vec<_>>();
+        let seen = |place| vec![(JavaObject, RiskLevel::Medium, true, place)];
+        assert_eq!(java(req("POST https://api.shop.example/v1/cart").send(json!({ "state": object }))), seen(FindingPlace::RequestBody));
+        assert_eq!(java(req(API).head("Cookie", &format!("state={object}"))), seen(FindingPlace::RequestHeader));
+        assert_eq!(java(req(&format!("GET https://api.shop.example/v1/x?state={object}"))), seen(FindingPlace::Url));
+        assert_eq!(java(req("POST https://api.shop.example/v1/cart").head("Content-Type", "application/x-java-serialized-object")), seen(FindingPlace::RequestHeader));
+        assert!(req("POST https://api.shop.example/v1/cart").send(json!({ "photo": format!("iVBORw0KGgo{object}") })).rules().is_empty(), "inside other data");
+        assert!(req(API).answer(json!({ "state": object })).rules().is_empty(), "the server's own");
+    }
+
+    #[test]
+    fn a_bank_account_sent_to_analytics() {
+        let to = |host: &str, text: &str| req(&format!("POST https://{host}/2/httpapi")).send(json!({ "account": text })).found();
+        for iban in ["GB82 WEST 1234 5698 7654 32", "DE89370400440532013000", "UA213223130000026007233566001", "NO9386011117947"] {
+            let f = to("api2.amplitude.com", &format!("to {iban}, today"));
+            assert_eq!((f.len(), f[0].rule, f[0].subject.as_str(), f[0].secret.as_deref()), (1, PersonalToTracker, "iban", Some(iban)));
+            assert!(to("api.shop.example", iban).is_empty(), "the app's own server");
+        }
+        for quiet in ["GB82WEST12345698765433", "DE8937040044053201300", "ZZ89370400440532013000", "AB12CD34EF56AB78CD90"] {
+            assert!(to("api2.amplitude.com", quiet).is_empty(), "{quiet}");
+        }
     }
 
     #[test]
@@ -1838,7 +2035,7 @@ mod tests {
         let _g = TEST_GUARD.lock();
         // Every rule has its switch in the code; those of the pattern tables go by their id.
         let code = include_str!("findings.rs");
-        for r in RULES.rules.iter().filter(|r| !(["secretKey", "serverError"].contains(&r.rule.as_str()) && r.near_regex.is_empty())) {
+        for r in RULES.rules.iter().filter(|r| !(["secretKey", "serverError", "databaseLogin", "serverFile"].contains(&r.rule.as_str()) && r.near_regex.is_empty())) {
             assert!(code.contains(&format!("off(\"{}\")", r.id)) || code.contains(&format!("{{ \"{}\" }}", r.id)), "{}", r.id);
         }
         let store = Arc::new(FlowStore::new());

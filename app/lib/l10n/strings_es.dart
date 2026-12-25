@@ -3399,6 +3399,41 @@ class StringsEs extends Strings {
       'Responde con un mensaje general y deja los detalles en el registro del servidor.';
 
   @override
+  String get fdDatabase => 'Dirección de la base de datos con su contraseña';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Quien la vea puede entrar en la base de datos y leer o cambiar todo, si está abierta a internet.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Cambia la contraseña, guarda la dirección solo en el servidor y cierra la base de datos a conexiones externas.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'El servidor entrega un archivo propio: $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Los archivos del servidor no son para los usuarios. Uno así suele significar que se pueden leer otros, también con contraseñas.';
+
+  @override
+  String get fdServerFileFix =>
+      'No formes rutas de archivos con lo que envía la app y comprueba que el código se ejecute y no se envíe como texto.';
+
+  @override
+  String get fdJavaObject => 'La app envía un objeto Java';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'Si el servidor lo desempaqueta sin comprobarlo, un objeto modificado puede hacer que ejecute código ajeno.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'Envía datos simples, como JSON. Si necesitas objetos Java, permite solo clases conocidas.';
+
+  @override
   String get fdInternal => 'Dirección interna en una respuesta';
 
   @override
@@ -3439,6 +3474,9 @@ class StringsEs extends Strings {
 
   @override
   String get fdTrackerLocation => 'La ubicación va a analítica';
+
+  @override
+  String get fdTrackerIban => 'El número de cuenta bancaria va a analítica';
 
   @override
   String get fdTrackerWhy =>

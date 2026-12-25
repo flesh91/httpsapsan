@@ -75,12 +75,11 @@ List<int> varint(int v) {
   return out;
 }
 
-/// The app's own fonts, so that widths in the layout tests are the phone's, not the test
+/// The app's own font and the phone's Roboto (Flutter keeps a copy), so that widths in the layout tests are the phone's, not the test
 /// font's (whose glyphs are a whole em wide).
 Future<void> loadAppFonts() async {
   const families = {
     'JetBrains Mono': ['JetBrainsMono-Regular', 'JetBrainsMono-Medium', 'JetBrainsMono-SemiBold', 'JetBrainsMono-Bold'],
-    'Commissioner': ['Commissioner-Regular', 'Commissioner-Medium', 'Commissioner-SemiBold', 'Commissioner-Bold'],
   };
   for (final MapEntry(key: family, value: files) in families.entries) {
     final loader = FontLoader(family);
@@ -89,6 +88,12 @@ Future<void> loadAppFonts() async {
     }
     await loader.load();
   }
+  final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent.path;
+  final roboto = FontLoader('Roboto');
+  for (final w in ['Regular', 'Medium', 'Bold', 'Italic', 'BoldItalic']) {
+    roboto.addFont(File('$sdk/artifacts/material_fonts/Roboto-$w.ttf').readAsBytes().then((b) => ByteData.sublistView(b)));
+  }
+  await roboto.load();
 }
 
 /// Relative luminance and contrast ratio as WCAG defines them.

@@ -914,6 +914,15 @@
   "fdServerError": "O erro revela detalhes internos: {what}",
   "fdServerErrorWhy": "Mostra como o código e o banco de dados são feitos, o que facilita um ataque.",
   "fdServerErrorFix": "Responda com uma mensagem geral e deixe os detalhes no registro do servidor.",
+  "fdDatabase": "Endereço do banco de dados com a senha",
+  "fdDatabaseWhy": "Quem o vê pode entrar no banco de dados e ler ou mudar tudo, se ele estiver aberto à internet.",
+  "fdDatabaseFix": "Troque a senha, guarde o endereço só no servidor e feche o banco de dados para conexões externas.",
+  "fdServerFile": "O servidor entrega um arquivo próprio: {what}",
+  "fdServerFileWhy": "Os arquivos do servidor não são para os usuários. Um deles costuma indicar que outros também podem ser lidos, inclusive com senhas.",
+  "fdServerFileFix": "Não monte caminhos de arquivos com o que o app envia e verifique se o código é executado, e não enviado como texto.",
+  "fdJavaObject": "O app envia um objeto Java",
+  "fdJavaObjectWhy": "Se o servidor o abre sem verificar, um objeto alterado pode fazê-lo executar código de outra pessoa.",
+  "fdJavaObjectFix": "Envie dados simples, como JSON. Se precisar de objetos Java, permita só classes conhecidas.",
   "fdInternal": "Endereço interno em uma resposta",
   "fdInternalWhy": "Mostra como é feita a rede por trás do servidor.",
   "fdInternalFix": "Forneça só endereços públicos.",
@@ -926,6 +935,7 @@
   "fdTrackerEmail": "O e-mail vai para a análise de dados",
   "fdTrackerPhone": "O número de telefone vai para a análise de dados",
   "fdTrackerLocation": "A localização vai para a análise de dados",
+  "fdTrackerIban": "O número da conta bancária vai para a análise de dados",
   "fdTrackerWhy": "Outra empresa recebe dados pessoais do usuário, muitas vezes sem ele saber.",
   "fdTrackerFix": "Não envie ou use um identificador aleatório no lugar."
 }

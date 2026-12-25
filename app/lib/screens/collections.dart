@@ -723,7 +723,7 @@ class _FolderRow extends StatelessWidget {
                   Text(
                     t.count(row.requests),
                     semanticsLabel: t.requestsN(row.requests),
-                    style: mono.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant),
+                    style: plain.copyWith(fontSize: 11.5, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -789,7 +789,7 @@ class _RequestRow extends StatelessWidget {
                         semanticsLabel: '${url.path}${url.query}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: mono.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface),
+                        style: plain.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface),
                       ),
                     ),
                   ],

@@ -506,6 +506,344 @@
       ]
     },
     {
+      "id": "HS-1019",
+      "rule": "secretKey",
+      "title": "Hugging Face secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Hugging Face",
+      "regex": "\\b(hf_[A-Za-z]{34})\\b"
+    },
+    {
+      "id": "HS-1020",
+      "rule": "secretKey",
+      "title": "Groq secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Groq",
+      "regex": "\\b(gsk_[0-9A-Za-z]{52})\\b"
+    },
+    {
+      "id": "HS-1021",
+      "rule": "secretKey",
+      "title": "OpenRouter secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "OpenRouter",
+      "regex": "\\b(sk-or-v1-[0-9a-f]{64})\\b"
+    },
+    {
+      "id": "HS-1022",
+      "rule": "secretKey",
+      "title": "xAI secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "xAI",
+      "regex": "\\b(xai-[0-9A-Za-z_-]{70,120})"
+    },
+    {
+      "id": "HS-1023",
+      "rule": "secretKey",
+      "title": "Perplexity secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Perplexity",
+      "regex": "\\b(pplx-[0-9A-Za-z]{48})\\b"
+    },
+    {
+      "id": "HS-1024",
+      "rule": "secretKey",
+      "title": "Replicate secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Replicate",
+      "regex": "\\b(r8_[0-9A-Za-z]{37})\\b"
+    },
+    {
+      "id": "HS-1025",
+      "rule": "secretKey",
+      "title": "Supabase secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Supabase",
+      "regex": "\\b(sb_secret_[0-9A-Za-z_-]{31}|sbp_[0-9a-f]{40})"
+    },
+    {
+      "id": "HS-1026",
+      "rule": "secretKey",
+      "title": "AWS Bedrock secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "AWS Bedrock",
+      "regex": "\\b(ABSK[0-9A-Za-z+/]{109,269}={0,2})"
+    },
+    {
+      "id": "HS-1027",
+      "rule": "secretKey",
+      "title": "Azure Storage secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Azure Storage",
+      "regex": "\\bAccountKey=([0-9A-Za-z+/]{86}==)"
+    },
+    {
+      "id": "HS-1028",
+      "rule": "secretKey",
+      "title": "Azure Service Bus secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Azure Service Bus",
+      "regex": "Endpoint=sb://[0-9A-Za-z.-]+/?;SharedAccessKeyName=[^;\\s]{1,128};SharedAccessKey=([0-9A-Za-z+/]{32,100}={0,2})",
+      "conditions": [
+        "the key is not DefaultListenSharedAccessSignature: that one is meant for apps"
+      ]
+    },
+    {
+      "id": "HS-1029",
+      "rule": "secretKey",
+      "title": "HashiCorp Vault secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "HashiCorp Vault",
+      "regex": "\\b(hvs\\.[0-9A-Za-z_-]{90,120})"
+    },
+    {
+      "id": "HS-1030",
+      "rule": "secretKey",
+      "title": "Notion secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Notion",
+      "regex": "\\b(ntn_\\d{11}[0-9A-Za-z]{35})\\b"
+    },
+    {
+      "id": "HS-1031",
+      "rule": "secretKey",
+      "title": "Airtable secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Airtable",
+      "regex": "\\b(pat[0-9A-Za-z]{14}\\.[0-9a-f]{64})\\b"
+    },
+    {
+      "id": "HS-1032",
+      "rule": "secretKey",
+      "title": "Figma secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Figma",
+      "regex": "\\b(figd_[0-9A-Za-z_-]{38,42})"
+    },
+    {
+      "id": "HS-1033",
+      "rule": "secretKey",
+      "title": "Atlassian secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Atlassian",
+      "regex": "\\b(ATAT[0-9A-Za-z_=-]{100,})"
+    },
+    {
+      "id": "HS-1034",
+      "rule": "secretKey",
+      "title": "Postman secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Postman",
+      "regex": "\\b(PMAK-[0-9a-f]{24}-[0-9a-f]{34})\\b"
+    },
+    {
+      "id": "HS-1035",
+      "rule": "secretKey",
+      "title": "Docker Hub secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Docker Hub",
+      "regex": "\\b(dckr_pat_[0-9A-Za-z_-]{27})"
+    },
+    {
+      "id": "HS-1036",
+      "rule": "secretKey",
+      "title": "Databricks secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Databricks",
+      "regex": "\\b(dapi[0-9a-f]{32}(?:-\\d)?)\\b"
+    },
+    {
+      "id": "HS-1037",
+      "rule": "secretKey",
+      "title": "Resend secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Resend",
+      "regex": "\\b(re_[1-9A-HJ-NP-Za-km-z]{8}_[1-9A-HJ-NP-Za-km-z]{24})\\b"
+    },
+    {
+      "id": "HS-1038",
+      "rule": "secretKey",
+      "title": "Brevo secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Brevo",
+      "regex": "\\b(xkeysib-[0-9a-f]{64}-[0-9A-Za-z]{16})\\b"
+    },
+    {
+      "id": "HS-1039",
+      "rule": "secretKey",
+      "title": "OneSignal secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "OneSignal",
+      "regex": "\\b(os_v2_(?:app|org)_[a-z2-7]{103})\\b"
+    },
+    {
+      "id": "HS-1040",
+      "rule": "secretKey",
+      "title": "Paddle secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Paddle",
+      "regex": "\\b(pdl_live_apikey_[0-9a-z]{26}_[0-9A-Za-z]{22}_[0-9A-Za-z]{3})\\b"
+    },
+    {
+      "id": "HS-1041",
+      "rule": "secretKey",
+      "title": "Mapbox secret key",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "subject": "Mapbox",
+      "regex": "\\b(sk\\.eyJ1Ijoi[0-9A-Za-z_-]{15,300}\\.[0-9A-Za-z_-]{21}[AQgw])"
+    },
+    {
+      "id": "HS-1042",
+      "rule": "databaseLogin",
+      "title": "Database address with a password",
+      "level": "high",
+      "places": [
+        "url",
+        "request_header",
+        "request_body",
+        "response_body"
+      ],
+      "regex": "(?i)\\b((?:mongodb(?:\\+srv)?|postgres(?:ql)?|mysql|mariadb|rediss?)://[^\\s:/@\"'<>{}]*:[^\\s/@\"'<>{}]{3,}@[0-9a-z][0-9a-z.:_-]*|jdbc:oracle:thin:[^\\s/@\"'<>{}]+/[^\\s/@\"'<>{}]{3,}@[^\\s\"'<>{}]+|jdbc:[0-9a-z:]+//[^\\s\"'<>{}]*[?;&](?:password|pwd)=[^\\s&;\"'<>{}]{3,})"
+    },
+    {
       "id": "HS-1101",
       "rule": "passwordInUrl",
       "title": "Password in the URL",
@@ -765,6 +1103,49 @@
       "regex": "\\bat (?:[\\w.<>\\[\\] ]+ )?\\(?(?:/|[A-Z]:\\\\)[^\\s()]+\\.[cm]?[jt]s:\\d+:\\d+"
     },
     {
+      "id": "HS-1507",
+      "rule": "serverFile",
+      "title": "System file in the answer",
+      "level": "high",
+      "places": [
+        "response_body"
+      ],
+      "subject": "/etc/passwd",
+      "regex": "(?m)(?:^|>)root:[^:\\s]{0,120}:0:0:[^:\\n]{0,120}:/|; for 16-bit app support",
+      "conditions": [
+        "a page (HTML) counts only when it is an error"
+      ]
+    },
+    {
+      "id": "HS-1508",
+      "rule": "serverFile",
+      "title": "PHP code in the answer",
+      "level": "medium",
+      "places": [
+        "response_body"
+      ],
+      "subject": "PHP",
+      "regex": "^\\s*<\\?php\\s",
+      "conditions": [
+        "the whole answer starts with it, not one of its fields"
+      ]
+    },
+    {
+      "id": "HS-1509",
+      "rule": "javaObject",
+      "title": "Java object in the request",
+      "level": "medium",
+      "places": [
+        "url",
+        "request_header",
+        "request_body"
+      ],
+      "regex": "(?:^|[^0-9A-Za-z+/_-])(rO0ABX[0-9A-Za-z+/_-]{10,})",
+      "conditions": [
+        "or Content-Type is application/x-java-serialized-object"
+      ]
+    },
+    {
       "id": "HS-1601",
       "rule": "internalAddress",
       "title": "Internal address",
@@ -887,6 +1268,21 @@
         "phone: 10 to 13 digits in a login field",
         "method is GET and the answer is 2xx",
         "the path names one of the objects, or the answer has personal fields"
+      ]
+    },
+    {
+      "id": "HS-1806",
+      "rule": "personalToTracker",
+      "title": "Bank account sent to analytics",
+      "level": "medium",
+      "places": [
+        "url",
+        "request_body"
+      ],
+      "regex": "\\b[A-Z]{2}\\d{2}(?: ?[0-9A-Z]{4}){2,7}(?: ?[0-9A-Z]{1,4})?\\b",
+      "conditions": [
+        "the host is analytics or ads",
+        "an IBAN: the length is right for its country and the check digits fit"
       ]
     },
     {

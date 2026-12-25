@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Collects the licences of the third-party code HttpSapsan ships (not the Flutter/Dart
 packages: Flutter adds those to the app by itself) into app/assets/licenses (read by the app's
-licence page) and THIRD_PARTY_NOTICES.md. Covered: the bundled fonts and every Rust crate of the
-core. Run it after changing dependencies.
+licence page) and THIRD_PARTY_NOTICES.md. Covered: the bundled fonts, the projects some security
+rules are taken from, and every Rust crate of the core. Run it after changing dependencies.
 """
 import json, os, subprocess, collections
 
@@ -18,8 +18,9 @@ def read(path):
     with open(path, encoding='utf-8', errors='replace') as f:
         return f.read()
 
-for family, file in (('Commissioner (font)', 'Commissioner-OFL.txt'), ('JetBrains Mono (font)', 'JetBrainsMono-OFL.txt')):
+for family, file in (('JetBrains Mono (font)', 'JetBrainsMono-OFL.txt'),):
     add(family, read(os.path.join(ROOT, 'app', 'assets', 'licenses', file)))
+add('betterleaks (the forms of some keys in the security rules)', read(os.path.join(ROOT, 'app', 'assets', 'licenses', 'betterleaks-MIT.txt')))
 
 meta = json.loads(subprocess.check_output(
     ['cargo', 'metadata', '--format-version', '1'], cwd=os.path.join(ROOT, 'core')))
@@ -36,6 +37,11 @@ for p in sorted(meta['packages'], key=lambda p: p['name']):
                 add(name, read(os.path.join(d, f)))
     else:
         add(name, f"Licence: {p.get('license') or 'see the crate'} (no licence file in the crate).")
+
+# Under the Apache License 2.0, as many of the crates are: its text is there already.
+apache = max((t for t in blocks if 'Apache License' in t and 'END OF TERMS' in t), key=lambda t: len(blocks[t]))
+for name in ('HaE', 'ZAP add-ons'):
+    add(f'{name} (signs of server files and Java objects in the security rules)', apache)
 
 def app(part, path):
     os.makedirs(path, exist_ok=True)

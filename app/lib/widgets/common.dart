@@ -41,6 +41,10 @@ BoxDecoration cardPanel(BuildContext context) {
   );
 }
 
+/// Small text of rows and labels, in the phone's own font: hosts, paths, times, sizes.
+const plain = TextStyle(fontSize: 12, height: 1.35);
+
+/// What is code: bodies, headers, patterns, commands.
 const mono = TextStyle(
   fontFamily: 'JetBrains Mono',
   fontSize: 12,
@@ -84,7 +88,7 @@ class Pill extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,
-        style: mono.copyWith(
+        style: plain.copyWith(
           color: fg,
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -543,7 +547,7 @@ class QuickChip extends StatelessWidget {
                   if (icon != null) ...[Icon(icon, size: 16, color: fg, semanticLabel: tooltip), const SizedBox(width: 4)],
                   Text(
                     label,
-                    style: mono.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+                    style: plain.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
                   ),
                 ],
               ),

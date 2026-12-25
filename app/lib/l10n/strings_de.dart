@@ -3401,6 +3401,41 @@ class StringsDe extends Strings {
       'Allgemein antworten und die Details im Serverprotokoll lassen.';
 
   @override
+  String get fdDatabase => 'Datenbankadresse mit Passwort';
+
+  @override
+  String get fdDatabaseWhy =>
+      'Wer sie sieht, kann sich bei der Datenbank anmelden und alles lesen oder ändern, falls sie aus dem Internet erreichbar ist.';
+
+  @override
+  String get fdDatabaseFix =>
+      'Passwort ändern, die Adresse nur auf dem Server aufbewahren und die Datenbank für Verbindungen von außen sperren.';
+
+  @override
+  String fdServerFile(String what) {
+    return 'Der Server gibt eine eigene Datei heraus: $what';
+  }
+
+  @override
+  String get fdServerFileWhy =>
+      'Dateien des Servers sind nicht für Nutzer gedacht. Oft lassen sich dann auch andere lesen, auch solche mit Passwörtern.';
+
+  @override
+  String get fdServerFileFix =>
+      'Dateipfade nicht aus Angaben der App bilden und prüfen, dass Code ausgeführt und nicht als Text gesendet wird.';
+
+  @override
+  String get fdJavaObject => 'Die App sendet ein Java-Objekt';
+
+  @override
+  String get fdJavaObjectWhy =>
+      'Entpackt der Server es ungeprüft, kann ein verändertes Objekt ihn fremden Code ausführen lassen.';
+
+  @override
+  String get fdJavaObjectFix =>
+      'Einfache Daten wie JSON senden. Sind Java-Objekte nötig, nur bekannte Klassen erlauben.';
+
+  @override
   String get fdInternal => 'Interne Adresse in einer Antwort';
 
   @override
@@ -3440,6 +3475,9 @@ class StringsDe extends Strings {
 
   @override
   String get fdTrackerLocation => 'Standort geht an Analysedienst';
+
+  @override
+  String get fdTrackerIban => 'Bankkontonummer geht an Analysedienst';
 
   @override
   String get fdTrackerWhy =>
