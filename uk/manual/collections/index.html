@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk" data-look="warm" data-root="../../../" data-kind="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Колекції | HttpSapsan</title>
+<meta name="description" content="Колекція зберігає запити, щоб надсилати їх пізніше. Колекції лежать на телефоні у форматі Postman.">
+<meta property="og:title" content="Колекції | HttpSapsan">
+<meta property="og:description" content="Колекція зберігає запити, щоб надсилати їх пізніше. Колекції лежать на телефоні у форматі Postman.">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/uk/manual/collections/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/uk/manual/collections/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/manual/collections/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/manual/collections/">
+<link rel="icon" type="image/png" href="../../../web/favicon.png">
+<script src="../../../look.js"></script>
+<link rel="stylesheet" href="../../../site.css">
+<script src="../../../site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../../"><img src="../../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Меню">
+      <a href="../../#features">Можливості</a>
+      <a href="../../#demo">Демо</a>
+      <div class="drop"><a href="../../manual/" class="on">Посібник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="../../manual/install/">Встановлення</a><a href="../../manual/intercept/">Утримання запитів</a><a href="../../manual/mocks/">Моки</a><a href="../../manual/collections/">Колекції</a><a href="../../manual/desktop/">Підключення комп'ютера</a><a href="../../manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="../../manual/faq/">Запитання й відповіді</a><a class="all" href="../../manual/">Увесь посібник</a></div></div>
+      <a href="../../#download">Завантажити</a>
+      <a href="../../#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Мова"><a href="../../../manual/collections/" hreflang="en" lang="en" data-lang="en" title="English">EN</a><b aria-current="true" title="Українська">УКР</b></div>
+    <button class="icon" type="button" id="look" aria-label="Змінити тему" title="Змінити тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Пошук</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Меню">
+      <a href="../../#features">Можливості</a>
+      <a href="../../#demo">Демо</a>
+      <div class="drop"><a href="../../manual/" class="on">Посібник</a></div>
+      <a href="../../#download">Завантажити</a>
+      <a href="../../#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Мова"><a href="../../../manual/collections/" hreflang="en" lang="en" data-lang="en" title="English">EN</a><b aria-current="true" title="Українська">УКР</b></div><div class="tree"><b>Посібник</b><a href="../../manual/">Вступ</a>
+<details><summary>Початок роботи<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Встановлення</a><a href="../../manual/certificate/">Сертифікат</a><a href="../../manual/first-capture/">Перше перехоплення</a><a href="../../manual/layout/">Інтерфейс</a></div></details>
+<details><summary>Перехоплення<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Застосунки</a><a href="../../manual/traffic/">Трафік</a><a href="../../manual/request/">Деталі запиту</a><a href="../../manual/hosts/">Хости</a><a href="../../manual/analytics/">Аналітика</a><a href="../../manual/filters/">Фільтри й пошук</a><a href="../../manual/floating-window/">Плаваюче вікно</a><a href="../../manual/history/">Історія</a><a href="../../manual/har/">Експорт у HAR</a></div></details>
+<details><summary>Налагодження<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Утримання запитів</a><a href="../../manual/mocks/">Моки</a><a href="../../manual/rewrites/">Переписування</a></div></details>
+<details open><summary>Запити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">Новий запит</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/" aria-current="page">Колекції</a></div></details>
+<details><summary>Десктоп-режим<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Підключення комп'ютера</a><a href="../../manual/desktop-page/">Сторінка десктоп-режиму</a><a href="../../manual/shortcuts/">Гарячі клавіші</a></div></details>
+<details><summary>Розшифрування<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="../../manual/root/">Root і системне сховище</a><a href="../../manual/own-app/">Ваш власний застосунок</a><a href="../../manual/bypass/">Хости без розшифрування</a></div></details>
+<a href="../../manual/settings/">Налаштування</a><a href="../../manual/limits/">Обмеження</a><a href="../../manual/faq/">Запитання й відповіді</a><a href="../../manual/privacy/">Приватність</a><a href="../../manual/premium/">Premium</a></div></div>
+<dialog id="search" aria-label="Пошук"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Пошук у посібнику" aria-label="Пошук у посібнику"></label><button>Закрити</button></form><div id="hits" data-none="Нічого не знайдено" data-hint="Введіть слово: сертифікат, мок, adb" aria-live="polite"></div></dialog>
+<div class="docs">
+<nav class="tree side" aria-label="Посібник"><a href="../../manual/">Вступ</a>
+<details><summary>Початок роботи<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Встановлення</a><a href="../../manual/certificate/">Сертифікат</a><a href="../../manual/first-capture/">Перше перехоплення</a><a href="../../manual/layout/">Інтерфейс</a></div></details>
+<details><summary>Перехоплення<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Застосунки</a><a href="../../manual/traffic/">Трафік</a><a href="../../manual/request/">Деталі запиту</a><a href="../../manual/hosts/">Хости</a><a href="../../manual/analytics/">Аналітика</a><a href="../../manual/filters/">Фільтри й пошук</a><a href="../../manual/floating-window/">Плаваюче вікно</a><a href="../../manual/history/">Історія</a><a href="../../manual/har/">Експорт у HAR</a></div></details>
+<details><summary>Налагодження<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Утримання запитів</a><a href="../../manual/mocks/">Моки</a><a href="../../manual/rewrites/">Переписування</a></div></details>
+<details open><summary>Запити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">Новий запит</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/" aria-current="page">Колекції</a></div></details>
+<details><summary>Десктоп-режим<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Підключення комп'ютера</a><a href="../../manual/desktop-page/">Сторінка десктоп-режиму</a><a href="../../manual/shortcuts/">Гарячі клавіші</a></div></details>
+<details><summary>Розшифрування<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="../../manual/root/">Root і системне сховище</a><a href="../../manual/own-app/">Ваш власний застосунок</a><a href="../../manual/bypass/">Хости без розшифрування</a></div></details>
+<a href="../../manual/settings/">Налаштування</a><a href="../../manual/limits/">Обмеження</a><a href="../../manual/faq/">Запитання й відповіді</a><a href="../../manual/privacy/">Приватність</a><a href="../../manual/premium/">Premium</a></nav>
+<main id="main">
+  <ol class="crumbs"><li><a href="../../manual/">Посібник</a></li><li>Запити</li><li aria-current="page">Колекції</li></ol>
+  <span class="version">Версія: 1.0.2</span>
+  <article>
+<h1>Колекції</h1>
+<p>Колекція зберігає запити, щоб надсилати їх пізніше. Колекції лежать на телефоні у форматі Postman.</p>
+<p>Відкриваються через меню <code>⋮</code> <span class="to">→</span> <code>Колекції</code>.</p>
+<div class="shots"><figure><img src="../../../img/uk/collections.webp" width="824" height="1720" alt="Колекції" loading="lazy"><figcaption>Колекції</figcaption></figure><figure><img src="../../../img/uk/collection.webp" width="824" height="1720" alt="Усередині колекції" loading="lazy"><figcaption>Усередині колекції</figcaption></figure></div>
+<h2 id="збережіть-запити">Збережіть запити<a class="anchor" href="#збережіть-запити" aria-label="Посилання на цей розділ">#</a></h2>
+<ul><li>Один запит: натисніть і утримуйте його, а тоді виберіть <code>Зберегти в колекцію</code>.</li><li>Увесь хост: натисніть і утримуйте його в розділі <code>Хости</code> й виберіть <code>Зберегти в колекцію</code>. Хост стане папкою зі своїми ендпоінтами.</li><li>З редактора: заповніть запит і збережіть його в колекцію.</li></ul>
+<p>Якщо такий запит у колекції вже є, він не додається вдруге.</p>
+<h2 id="надішліть-запит">Надішліть запит<a class="anchor" href="#надішліть-запит" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Відкрийте колекцію, торкніться запиту, змініть, що потрібно, і натисніть <code>Надіслати</code>.</p>
+<h2 id="змінні">Змінні<a class="anchor" href="#змінні" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Запит може користуватися змінними своєї колекції: <code>{{name}}</code> в адресі, заголовках і тілі. Це зручно для адреси тестового сервера або токена.</p>
+<p>Змінювати їх можна на <a href="../../manual/desktop-page/">сторінці десктоп-режиму</a>. Якщо значення немає, HttpSapsan назве змінну перед надсиланням.</p>
+<h2 id="імпорт-і-експорт">Імпорт і експорт<a class="anchor" href="#імпорт-і-експорт" aria-label="Посилання на цей розділ">#</a></h2>
+<ul><li><code>Імпортувати</code> відкриває колекцію Postman формату v2.1 або v2.0.</li><li><code>Експортувати для Postman</code> зберігає колекцію у файл формату v2.1.</li></ul>
+<aside class="note info"><b>Інформація</b>
+<p>Файли в колекції Postman не зберігаються. Якщо запит надсилає файл, виберіть його знову перед надсиланням.</p>
+</aside>
+  </article>
+  <nav class="near" aria-label="Попередня й наступна сторінки"><a class="prev" href="../../manual/curl/"><small>Назад</small>cURL</a><a class="next" href="../../manual/desktop/"><small>Далі</small>Підключення комп'ютера</a></nav>
+</main>
+<aside class="toc"><nav aria-label="На цій сторінці"><b>На цій сторінці</b><a class="h2" href="#збережіть-запити">Збережіть запити</a><a class="h2" href="#надішліть-запит">Надішліть запит</a><a class="h2" href="#змінні">Змінні</a><a class="h2" href="#імпорт-і-експорт">Імпорт і експорт</a></nav></aside>
+</div>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="../../"><img src="../../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Використовуйте HttpSapsan лише з пристроями, застосунками й сервісами, які належать вам або які вам дозволено перевіряти.</p></div>
+  <div><b>Посібник</b><a href="../../manual/install/">Встановлення</a><a href="../../manual/first-capture/">Перше перехоплення</a><a href="../../manual/desktop/">Підключення комп'ютера</a><a href="../../manual/faq/">Запитання й відповіді</a></div>
+  <div><b>Проєкт</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Релізи</a><a href="https://github.com/flesh91/httpsapsan/issues">Повідомити про помилку</a></div>
+  <div><b>Зв'язок</b><a href="https://t.me/httpSapsan">Група в Telegram</a><a href="https://donatello.to/flesh91">Підтримати проєкт</a><a href="../../manual/privacy/">Приватність</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. Community Edition є вільним програмним забезпеченням за GPL-3.0. Застосунки й дані на зображеннях і в демо вигадані.</p>
+</div></footer>
+</body>
+</html>

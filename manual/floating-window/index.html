@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-look="warm" data-root="../../" data-kind="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating window | HttpSapsan</title>
+<meta name="description" content="The floating window shows new requests over the app you are testing, so you do not have to switch between the two.">
+<meta property="og:title" content="Floating window | HttpSapsan">
+<meta property="og:description" content="The floating window shows new requests over the app you are testing, so you do not have to switch between the two.">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/manual/floating-window/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/manual/floating-window/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/manual/floating-window/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/manual/floating-window/">
+<link rel="icon" type="image/png" href="../../web/favicon.png">
+<script src="../../look.js"></script>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="../../manual/install/">Install</a><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/collections/">Collections</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/faq/">FAQ</a><a class="all" href="../../manual/">Whole manual</a></div></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/floating-window/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div>
+    <button class="icon" type="button" id="look" aria-label="Change the theme" title="Change the theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual</a></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/floating-window/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div><div class="tree"><b>Manual</b><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details open><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/" aria-current="page">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/rewrites/">Rewrites</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></div></div>
+<dialog id="search" aria-label="Search"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search the manual" aria-label="Search the manual"></label><button>Close</button></form><div id="hits" data-none="Nothing found" data-hint="Type a word: certificate, mock, adb" aria-live="polite"></div></dialog>
+<div class="docs">
+<nav class="tree side" aria-label="Manual"><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details open><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/" aria-current="page">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/rewrites/">Rewrites</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
+<main id="main">
+  <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Capture</li><li aria-current="page">Floating window</li></ol>
+  <span class="version">Version: 1.0.2</span>
+  <article>
+<h1>Floating window</h1>
+<p>The floating window shows new requests over the app you are testing, so you do not have to switch between the two.</p>
+<h2 id="open-the-window">Open the window<a class="anchor" href="#open-the-window" aria-label="Link to this section">#</a></h2>
+<p>Leave HttpSapsan while the capture is running. The window appears by itself.</p>
+<p>It shows the total number of requests, the share of each status, the requests per second and the newest rows. Tap the window to see its buttons: stop or resume the capture, and clear the list.</p>
+<h2 id="held-requests">Held requests<a class="anchor" href="#held-requests" aria-label="Link to this section">#</a></h2>
+<p>When a request is <a href="../../manual/intercept/">held</a>, the window shows its method, path and the time left. The buttons let it through or drop it. To edit it, open HttpSapsan.</p>
+<h2 id="turn-it-off">Turn it off<a class="anchor" href="#turn-it-off" aria-label="Link to this section">#</a></h2>
+<p>Open <code>⋮</code> <span class="to">→</span> <code>Settings</code> and turn off <code>Floating window</code>.</p>
+<aside class="note tip"><b>Tips</b>
+<p>If the window does not appear, check the picture-in-picture permission of HttpSapsan in the Android settings.</p>
+</aside>
+  </article>
+  <nav class="near" aria-label="Previous and next page"><a class="prev" href="../../manual/filters/"><small>Previous</small>Filters and search</a><a class="next" href="../../manual/history/"><small>Next</small>History</a></nav>
+</main>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#open-the-window">Open the window</a><a class="h2" href="#held-requests">Held requests</a><a class="h2" href="#turn-it-off">Turn it off</a></nav></aside>
+</div>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>
+  <div><b>Manual</b><a href="../../manual/install/">Install</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/faq/">FAQ</a></div>
+  <div><b>Project</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Releases</a><a href="https://github.com/flesh91/httpsapsan/issues">Report a bug</a></div>
+  <div><b>Contact</b><a href="https://t.me/httpSapsan">Telegram group</a><a href="https://donatello.to/flesh91">Support the project</a><a href="../../manual/privacy/">Privacy</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. The Community Edition is free software under GPL-3.0. The apps and data in the pictures and in the demo are made up.</p>
+</div></footer>
+</body>
+</html>

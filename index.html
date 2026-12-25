@@ -1,90 +1,146 @@
 <!doctype html>
-<html lang="en" data-look="warm">
+<html lang="en" data-look="warm" data-root="" data-kind="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HttpSapsan: live demo</title>
-<meta name="description" content="Try HttpSapsan in your browser: the Android HTTP and HTTPS traffic inspector, running on made-up traffic. Hold requests, mock responses, save collections.">
+<title>HttpSapsan: Android traffic in the palm of your hand</title>
+<meta name="description" content="HTTP and HTTPS traffic inspector for Android. See the requests of your apps on the phone, hold and change them, mock responses, open the same capture in a browser.">
 <meta property="og:title" content="HttpSapsan: Android traffic in the palm of your hand">
-<meta property="og:description" content="Try the app right in the browser, on made-up traffic.">
+<meta property="og:description" content="HTTP and HTTPS traffic inspector for Android. See the requests of your apps on the phone, hold and change them, mock responses, open the same capture in a browser.">
 <meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/">
 <meta name="twitter:card" content="summary_large_image">
 <!-- The page can load its own files and nothing else. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/">
 <link rel="icon" type="image/png" href="web/favicon.png">
+<script src="look.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
+<script src="demo.js" defer></script>
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
-<header class="top">
-  <a class="brand" href="https://github.com/flesh91/httpsapsan"><img src="head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
-  <nav>
-    <a href="https://github.com/flesh91/httpsapsan">GitHub</a>
-    <a href="https://t.me/httpSapsan">Telegram</a>
-    <button id="lang" type="button" lang="uk">Українською</button>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="./"><img src="head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Menu">
+      <a href="#features">Features</a>
+      <a href="#demo">Live demo</a>
+      <div class="drop"><a href="manual/">Manual<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="manual/install/">Install</a><a href="manual/intercept/">Intercept</a><a href="manual/mocks/">Mocks</a><a href="manual/collections/">Collections</a><a href="manual/desktop/">Connect a computer</a><a href="manual/what-can-be-decrypted/">What can be decrypted</a><a href="manual/faq/">FAQ</a><a class="all" href="manual/">Whole manual</a></div></div>
+      <a href="#download">Download</a>
+      <a href="#premium">Premium</a>
   </nav>
-</header>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="uk/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div>
+    <button class="icon" type="button" id="look" aria-label="Change the theme" title="Change the theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Menu">
+      <a href="#features">Features</a>
+      <a href="#demo">Live demo</a>
+      <div class="drop"><a href="manual/">Manual</a></div>
+      <a href="#download">Download</a>
+      <a href="#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="uk/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div></div>
+<dialog id="search" aria-label="Search"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search the manual" aria-label="Search the manual"></label><button>Close</button></form><div id="hits" data-none="Nothing found" data-hint="Type a word: certificate, mock, adb" aria-live="polite"></div></dialog>
+<main id="main">
+  <section class="hero"><div class="in">
+    <div class="say">
+      <p class="label">HTTP and HTTPS inspector for Android</p>
+      <h1>Android traffic in the palm of your hand</h1>
+      <p class="lead">HttpSapsan captures the requests of the apps you pick, right on the phone. Read them, hold them, change them or answer instead of the server.</p>
+      <div class="acts"><a class="btn primary" href="https://github.com/flesh91/httpsapsan/releases/latest">Download APK</a><a class="btn" href="manual/install/">Get started</a></div>
+      <p class="free">Free and open source. No account, no ads.</p>
+      <p class="needs">Android 10 or later / arm64 / root is optional</p>
+    </div>
+    <div class="show">
+      <div class="win"><img src="img/en/desktop-page.webp" width="1936" height="1174" alt="HttpSapsan in a browser on a computer" loading="lazy"></div>
+      <div class="hand"><img src="img/en/traffic.webp" width="588" height="1200" alt="The list of requests on the phone" loading="lazy"></div>
+    </div>
+  </div></section>
 
-<main>
-  <section class="lead">
-    <h1 data-t="h1">Android traffic in the palm of your hand</h1>
-    <div>
-      <p data-t="lead">This is the app itself, running in your browser. The apps, hosts and requests are made up, so press anything you like.</p>
-      <div class="acts">
-        <a class="btn primary" href="https://github.com/flesh91/httpsapsan/releases/latest" data-t="get">Download for Android</a>
-        <div class="views" role="group" data-t-label="views">
-          <button type="button" data-view="both" aria-pressed="true" data-t="vBoth">Both</button>
-          <button type="button" data-view="phone" aria-pressed="false" data-t="vPhone">Phone</button>
-          <button type="button" data-view="desk" aria-pressed="false" data-t="vDesk">Desktop</button>
+  <section id="demo" class="demo"><div class="in">
+    <div class="head">
+      <div><h2>Try it right here</h2><p>This is the app itself, running in your browser. The apps, hosts and requests are made up, so press anything you like.</p></div>
+      <div class="views" role="group" aria-label="What to show">
+        <button type="button" data-view="both" aria-pressed="true">Both</button>
+        <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+        <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
+      </div>
+    </div>
+    <div id="stage" class="stage" data-view="both" role="group" aria-label="Demo">
+      <div id="phone-box" class="phone-box">
+        <div class="phone"><div class="glass">
+          <div class="bar" aria-hidden="true"><span id="clock">12:00</span><i class="cam"></i><span class="bat"><i></i></span></div>
+          <div class="screen">
+            <iframe id="phone"></iframe>
+            <div id="wait" class="wait"><img src="head.png" alt="" width="93" height="76"><span>Loading the app, about 5 MB</span><i></i></div>
+          </div>
+          <div class="home" aria-hidden="true"></div>
+        </div></div>
+      </div>
+      <div class="lane" aria-hidden="true">
+        <canvas id="wire"></canvas>
+        <div id="cue" class="cue"><svg viewBox="0 0 80 40"><path d="M76 6C58 4 30 8 8 30M8 30l3-13M8 30l13-3"/></svg><span>Press Start on the phone</span></div>
+      </div>
+      <div id="desk-box" class="desk-box">
+        <div class="desk">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>https://192.168.1.24:8899</span></div>
+          <div class="page"><iframe id="desk"></iframe></div>
         </div>
       </div>
     </div>
-  </section>
+    <h3>Five things to try</h3>
+    <ul id="tries" class="tries"></ul>
+  </div></section>
 
-  <section id="stage" class="stage" data-view="both" data-t-label="stage">
-    <div id="phone-box" class="phone-box">
-      <div class="phone"><div class="glass">
-        <div class="bar" aria-hidden="true"><span id="clock">12:00</span><i class="cam"></i><span class="bat"><i></i></span></div>
-        <div class="screen">
-          <iframe id="phone" data-t-title="phoneTitle"></iframe>
-          <div id="wait" class="wait"><img src="head.png" alt="" width="93" height="76"><span data-t="wait">Loading the app, about 5 MB</span><i></i></div>
-        </div>
-        <div class="home" aria-hidden="true"></div>
-      </div></div>
+  <section id="features" class="features"><div class="in">
+    <div class="head"><div><h2>From the first request to the fix</h2><p>Everything below works on the phone. A computer is needed only when you want a bigger screen.</p></div></div>
+    <div class="bento">
+      <article class="b1"><div><h3>See every request</h3><p>One live list with the method, status, time and the app that sent the request. HTTP/1.1, HTTP/2 and WebSocket. JSON, XML, forms, images and Protobuf without a schema.</p><a href="manual/traffic/">How the traffic list works</a></div><div class="cut"><img src="img/en/response.webp" width="588" height="1200" alt="A formatted JSON response" loading="lazy"></div></article>
+      <article class="b2"><div><h3>Hold a request</h3><p>A matching request waits on the phone. Let it through, edit it or drop it before the server gets anything.</p><a href="manual/intercept/">Set up intercept</a></div><div class="cut"><img src="img/en/held.webp" width="588" height="1200" alt="A held request with a countdown" loading="lazy"></div></article>
+      <article class="b3"><div><h3>Answer instead of the server</h3><p>Return your own status, headers and body. Check how the app handles a 503 error, an empty list or a slow network.</p><a href="manual/mocks/">Create a mock</a></div><div class="cut"><img src="img/en/mocks.webp" width="588" height="1200" alt="The list of mock rules" loading="lazy"></div></article>
+      <article class="b4"><div><h3>The same capture on a big screen</h3><p>Turn on desktop mode and open the address from the phone in any browser, over USB or Wi-Fi. Nothing to install on the computer for Wi-Fi.</p><a href="manual/desktop/">Connect a computer</a></div><div class="cut"><img src="img/en/desktop-page.webp" width="1936" height="1174" alt="A request and its response in the desktop page" loading="lazy"></div></article>
     </div>
-    <div class="lane" aria-hidden="true">
-      <canvas id="wire"></canvas>
-      <div id="cue" class="cue"><svg viewBox="0 0 80 40"><path d="M76 6C58 4 30 8 8 30M8 30l3-13M8 30l13-3"/></svg><span data-t="cue">Press Start on the phone</span></div>
-    </div>
-    <div id="desk-box" class="desk-box">
-      <div class="desk">
-        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>https://192.168.1.24:8899</span></div>
-        <div class="page"><iframe id="desk" data-t-title="deskTitle"></iframe></div>
-      </div>
-    </div>
-  </section>
+    <h3 class="also">Also inside</h3>
+    <ul class="more">
+      <li><a href="manual/compose/">Requests from scratch, from a capture or from a cURL command</a></li><li><a href="manual/collections/">Collections in the Postman format</a></li><li><a href="manual/har/">Export to HAR</a></li>
+      <li><a href="manual/hosts/">Hosts with their endpoints and share of errors</a></li><li><a href="manual/analytics/">Response times, statuses and top endpoints</a></li><li><a href="manual/floating-window/">A floating window over the app you test</a></li>
+    </ul>
+  </div></section>
 
-  <section class="tries">
-    <h2 data-t="tries">Five things to try</h2>
-    <ul id="tries"></ul>
-  </section>
+  <section class="reads"><div class="in">
+    <div class="head"><div><h2>What you will be able to read</h2><p>On Android each app decides which certificates it trusts. The result depends on the app.</p></div></div>
+    <div class="table" tabindex="0"><table>
+      <thead><tr><th scope="col">App</th><th scope="col">Without root</th><th scope="col">With root</th></tr></thead>
+      <tbody>
+        <tr><td>Chrome, your debug builds, apps that accept user certificates</td><td class="yes">Everything</td><td class="yes">Everything</td></tr>
+        <tr><td>Other apps without certificate pinning</td><td>Host, size and time</td><td class="yes">Everything</td></tr>
+        <tr><td>Apps that pin certificates</td><td>Host, size and time</td><td>Host, size and time. Premium tries to get past pinning, beta</td></tr>
+      </tbody>
+    </table></div>
+    <a class="go" href="manual/what-can-be-decrypted/">More about decryption</a>
+  </div></section>
 
-  <section class="get">
-    <div>
-      <h2>Community Edition</h2>
-      <p data-t="community">Free, with open source under GPL-3.0. Android 10 or later, root is optional. No account, no ads, no server of ours.</p>
-      <a class="btn primary" href="https://github.com/flesh91/httpsapsan/releases/latest" data-t="getApk">Download the APK</a>
-    </div>
-    <div>
-      <h2>Premium</h2>
-      <p data-t="premium">Also gets past SSL pinning. Needs root. Still in beta: it does not open every app yet, and gets better.</p>
-      <a class="btn" href="https://github.com/flesh91/httpsapsan#premium" data-t="how">How to get it</a>
-    </div>
-  </section>
+  <section class="get"><div class="in">
+    <div id="download"><h2>Community Edition</h2><p>Free, with open source under GPL-3.0. Capture, intercept, mocks, collections and desktop mode are all included.</p><div class="acts"><a class="btn primary" href="https://github.com/flesh91/httpsapsan/releases/latest">Download APK</a><a class="btn" href="https://github.com/flesh91/httpsapsan">Source code</a></div></div>
+    <div id="premium"><h2>Premium</h2><p>Everything the Community Edition has, plus a way past SSL pinning. Needs root. Still in beta: it does not get past every kind of pinning yet.</p><div class="acts"><a class="btn" href="manual/premium/">How to get it</a></div></div>
+  </div></section>
 </main>
 
-<footer><p data-t="foot">Everything on this page is made up and stays in your browser. Nothing is captured, and nothing is sent anywhere.</p></footer>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="./"><img src="head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>
+  <div><b>Manual</b><a href="manual/install/">Install</a><a href="manual/first-capture/">First capture</a><a href="manual/desktop/">Connect a computer</a><a href="manual/faq/">FAQ</a></div>
+  <div><b>Project</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Releases</a><a href="https://github.com/flesh91/httpsapsan/issues">Report a bug</a></div>
+  <div><b>Contact</b><a href="https://t.me/httpSapsan">Telegram group</a><a href="https://donatello.to/flesh91">Support the project</a><a href="manual/privacy/">Privacy</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. The Community Edition is free software under GPL-3.0. The apps and data in the pictures and in the demo are made up.</p>
+</div></footer>
 </body>
 </html>

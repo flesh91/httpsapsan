@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-look="warm" data-root="../../" data-kind="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewrites | HttpSapsan</title>
+<meta name="description" content="A rewrite changes a real request or a real response on its way. The server is still called, and the app gets its answer with your changes.">
+<meta property="og:title" content="Rewrites | HttpSapsan">
+<meta property="og:description" content="A rewrite changes a real request or a real response on its way. The server is still called, and the app gets its answer with your changes.">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/manual/rewrites/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/manual/rewrites/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/manual/rewrites/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/manual/rewrites/">
+<link rel="icon" type="image/png" href="../../web/favicon.png">
+<script src="../../look.js"></script>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="../../manual/install/">Install</a><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/collections/">Collections</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/faq/">FAQ</a><a class="all" href="../../manual/">Whole manual</a></div></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/rewrites/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div>
+    <button class="icon" type="button" id="look" aria-label="Change the theme" title="Change the theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual</a></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/rewrites/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div><div class="tree"><b>Manual</b><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details open><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/rewrites/" aria-current="page">Rewrites</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></div></div>
+<dialog id="search" aria-label="Search"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search the manual" aria-label="Search the manual"></label><button>Close</button></form><div id="hits" data-none="Nothing found" data-hint="Type a word: certificate, mock, adb" aria-live="polite"></div></dialog>
+<div class="docs">
+<nav class="tree side" aria-label="Manual"><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details open><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/rewrites/" aria-current="page">Rewrites</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
+<main id="main">
+  <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Debugging</li><li aria-current="page">Rewrites</li></ol>
+  <span class="version">Version: 1.0.2</span>
+  <article>
+<h1>Rewrites</h1>
+<p>A rewrite changes a real request or a real response on its way. The server is still called, and the app gets its answer with your changes.</p>
+<p>Rewrites live in the same list as <a href="../../manual/mocks/">mocks</a>, via the menu path <code>⋮</code> <span class="to">→</span> <code>Mocks and rewrites</code>.</p>
+<div class="shots"><figure><img src="../../img/en/rewriterule.webp" width="824" height="1720" alt="A rewrite rule" loading="lazy"><figcaption>A rewrite rule</figcaption></figure></div>
+<h2 id="rewrite-a-request">Rewrite a request<a class="anchor" href="#rewrite-a-request" aria-label="Link to this section">#</a></h2>
+<p>Press <code>Add rule</code> and choose <code>Rewrite request</code>. You can change:</p>
+<ul><li>The method.</li><li>The path and the query parameters.</li><li>The headers: <code>Set</code>, <code>Add</code> or <code>Remove</code>.</li><li>The body: other text, a file, or find and replace.</li></ul>
+<p><code>Host</code>, <code>Content-Length</code> and <code>Transfer-Encoding</code> cannot be changed.</p>
+<h2 id="rewrite-a-response">Rewrite a response<a class="anchor" href="#rewrite-a-response" aria-label="Link to this section">#</a></h2>
+<p>Choose <code>Rewrite response</code>. You can change the status, headers and body, and add a delay.</p>
+<h2 id="find-and-replace">Find and replace<a class="anchor" href="#find-and-replace" aria-label="Link to this section">#</a></h2>
+<p><code>Find and replace</code> changes a part of the body and leaves the rest alone. A rule can have up to 50 pairs.</p>
+<ul><li><code>Regex</code> treats the text as a regular expression. <code>$1</code> and <code>$2</code> insert the groups found.</li><li><code>Ignore case</code> finds both upper and lower case.</li></ul>
+<p>For example, to turn on a feature flag in a JSON response, find <code>&quot;beta&quot;:false</code> and replace it with <code>&quot;beta&quot;:true</code>.</p>
+<h2 id="see-what-changed">See what changed<a class="anchor" href="#see-what-changed" aria-label="Link to this section">#</a></h2>
+<p>Open a request with the <code>Rewritten</code> mark. The <code>Mock rules</code> section tells which rule worked, and shows the request as the app sent it or the status the server returned.</p>
+<h2 id="when-a-rewrite-is-skipped">When a rewrite is skipped<a class="anchor" href="#when-a-rewrite-is-skipped" aria-label="Link to this section">#</a></h2>
+<p>The rule still matches, but the body stays as it was if:</p>
+<ul><li>The body is over 16 MB.</li><li>It is a stream: gRPC or server-sent events.</li><li>It is packed in a way HttpSapsan cannot unpack.</li></ul>
+<p>The reason is written in the same <code>Mock rules</code> section.</p>
+  </article>
+  <nav class="near" aria-label="Previous and next page"><a class="prev" href="../../manual/mocks/"><small>Previous</small>Mocks</a><a class="next" href="../../manual/compose/"><small>Next</small>New request</a></nav>
+</main>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#rewrite-a-request">Rewrite a request</a><a class="h2" href="#rewrite-a-response">Rewrite a response</a><a class="h2" href="#find-and-replace">Find and replace</a><a class="h2" href="#see-what-changed">See what changed</a><a class="h2" href="#when-a-rewrite-is-skipped">When a rewrite is skipped</a></nav></aside>
+</div>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>
+  <div><b>Manual</b><a href="../../manual/install/">Install</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/faq/">FAQ</a></div>
+  <div><b>Project</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Releases</a><a href="https://github.com/flesh91/httpsapsan/issues">Report a bug</a></div>
+  <div><b>Contact</b><a href="https://t.me/httpSapsan">Telegram group</a><a href="https://donatello.to/flesh91">Support the project</a><a href="../../manual/privacy/">Privacy</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. The Community Edition is free software under GPL-3.0. The apps and data in the pictures and in the demo are made up.</p>
+</div></footer>
+</body>
+</html>

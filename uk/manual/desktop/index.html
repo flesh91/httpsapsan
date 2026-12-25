@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="uk" data-look="warm" data-root="../../../" data-kind="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Підключення комп'ютера | HttpSapsan</title>
+<meta name="description" content="Десктоп-режим відкриває перехоплення з телефона в браузері на комп'ютері. Вмикається через меню ⋮ → Налаштування → Десктоп-режим.">
+<meta property="og:title" content="Підключення комп'ютера | HttpSapsan">
+<meta property="og:description" content="Десктоп-режим відкриває перехоплення з телефона в браузері на комп'ютері. Вмикається через меню ⋮ → Налаштування → Десктоп-режим.">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/uk/manual/desktop/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/uk/manual/desktop/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/manual/desktop/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/manual/desktop/">
+<link rel="icon" type="image/png" href="../../../web/favicon.png">
+<script src="../../../look.js"></script>
+<link rel="stylesheet" href="../../../site.css">
+<script src="../../../site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../../"><img src="../../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Меню">
+      <a href="../../#features">Можливості</a>
+      <a href="../../#demo">Демо</a>
+      <div class="drop"><a href="../../manual/" class="on">Посібник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="../../manual/install/">Встановлення</a><a href="../../manual/intercept/">Утримання запитів</a><a href="../../manual/mocks/">Моки</a><a href="../../manual/collections/">Колекції</a><a href="../../manual/desktop/">Підключення комп'ютера</a><a href="../../manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="../../manual/faq/">Запитання й відповіді</a><a class="all" href="../../manual/">Увесь посібник</a></div></div>
+      <a href="../../#download">Завантажити</a>
+      <a href="../../#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Мова"><a href="../../../manual/desktop/" hreflang="en" lang="en" data-lang="en" title="English">EN</a><b aria-current="true" title="Українська">УКР</b></div>
+    <button class="icon" type="button" id="look" aria-label="Змінити тему" title="Змінити тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Пошук</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Меню">
+      <a href="../../#features">Можливості</a>
+      <a href="../../#demo">Демо</a>
+      <div class="drop"><a href="../../manual/" class="on">Посібник</a></div>
+      <a href="../../#download">Завантажити</a>
+      <a href="../../#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Мова"><a href="../../../manual/desktop/" hreflang="en" lang="en" data-lang="en" title="English">EN</a><b aria-current="true" title="Українська">УКР</b></div><div class="tree"><b>Посібник</b><a href="../../manual/">Вступ</a>
+<details><summary>Початок роботи<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Встановлення</a><a href="../../manual/certificate/">Сертифікат</a><a href="../../manual/first-capture/">Перше перехоплення</a><a href="../../manual/layout/">Інтерфейс</a></div></details>
+<details><summary>Перехоплення<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Застосунки</a><a href="../../manual/traffic/">Трафік</a><a href="../../manual/request/">Деталі запиту</a><a href="../../manual/hosts/">Хости</a><a href="../../manual/analytics/">Аналітика</a><a href="../../manual/filters/">Фільтри й пошук</a><a href="../../manual/floating-window/">Плаваюче вікно</a><a href="../../manual/history/">Історія</a><a href="../../manual/har/">Експорт у HAR</a></div></details>
+<details><summary>Налагодження<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Утримання запитів</a><a href="../../manual/mocks/">Моки</a><a href="../../manual/rewrites/">Переписування</a></div></details>
+<details><summary>Запити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">Новий запит</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Колекції</a></div></details>
+<details open><summary>Десктоп-режим<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/" aria-current="page">Підключення комп'ютера</a><a href="../../manual/desktop-page/">Сторінка десктоп-режиму</a><a href="../../manual/shortcuts/">Гарячі клавіші</a></div></details>
+<details><summary>Розшифрування<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="../../manual/root/">Root і системне сховище</a><a href="../../manual/own-app/">Ваш власний застосунок</a><a href="../../manual/bypass/">Хости без розшифрування</a></div></details>
+<a href="../../manual/settings/">Налаштування</a><a href="../../manual/limits/">Обмеження</a><a href="../../manual/faq/">Запитання й відповіді</a><a href="../../manual/privacy/">Приватність</a><a href="../../manual/premium/">Premium</a></div></div>
+<dialog id="search" aria-label="Пошук"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Пошук у посібнику" aria-label="Пошук у посібнику"></label><button>Закрити</button></form><div id="hits" data-none="Нічого не знайдено" data-hint="Введіть слово: сертифікат, мок, adb" aria-live="polite"></div></dialog>
+<div class="docs">
+<nav class="tree side" aria-label="Посібник"><a href="../../manual/">Вступ</a>
+<details><summary>Початок роботи<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Встановлення</a><a href="../../manual/certificate/">Сертифікат</a><a href="../../manual/first-capture/">Перше перехоплення</a><a href="../../manual/layout/">Інтерфейс</a></div></details>
+<details><summary>Перехоплення<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Застосунки</a><a href="../../manual/traffic/">Трафік</a><a href="../../manual/request/">Деталі запиту</a><a href="../../manual/hosts/">Хости</a><a href="../../manual/analytics/">Аналітика</a><a href="../../manual/filters/">Фільтри й пошук</a><a href="../../manual/floating-window/">Плаваюче вікно</a><a href="../../manual/history/">Історія</a><a href="../../manual/har/">Експорт у HAR</a></div></details>
+<details><summary>Налагодження<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Утримання запитів</a><a href="../../manual/mocks/">Моки</a><a href="../../manual/rewrites/">Переписування</a></div></details>
+<details><summary>Запити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">Новий запит</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Колекції</a></div></details>
+<details open><summary>Десктоп-режим<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/" aria-current="page">Підключення комп'ютера</a><a href="../../manual/desktop-page/">Сторінка десктоп-режиму</a><a href="../../manual/shortcuts/">Гарячі клавіші</a></div></details>
+<details><summary>Розшифрування<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="../../manual/root/">Root і системне сховище</a><a href="../../manual/own-app/">Ваш власний застосунок</a><a href="../../manual/bypass/">Хости без розшифрування</a></div></details>
+<a href="../../manual/settings/">Налаштування</a><a href="../../manual/limits/">Обмеження</a><a href="../../manual/faq/">Запитання й відповіді</a><a href="../../manual/privacy/">Приватність</a><a href="../../manual/premium/">Premium</a></nav>
+<main id="main">
+  <ol class="crumbs"><li><a href="../../manual/">Посібник</a></li><li>Десктоп-режим</li><li aria-current="page">Підключення комп'ютера</li></ol>
+  <span class="version">Версія: 1.0.2</span>
+  <article>
+<h1>Підключення комп'ютера</h1>
+<p>Десктоп-режим відкриває перехоплення з телефона в браузері на комп'ютері. Вмикається через меню <code>⋮</code> <span class="to">→</span> <code>Налаштування</code> <span class="to">→</span> <code>Десктоп-режим</code>.</p>
+<div class="shots"><figure><img src="../../../img/uk/desktop.webp" width="824" height="740" alt="Десктоп-режим у налаштуваннях" loading="lazy"><figcaption>Десктоп-режим у налаштуваннях</figcaption></figure></div>
+<p>Підключитися можна двома способами. За замовчуванням працює USB, для Wi-Fi є окремий перемикач.</p>
+<h2 id="через-wi-fi">Через Wi-Fi<a class="anchor" href="#через-wi-fi" aria-label="Посилання на цей розділ">#</a></h2>
+<p>На комп'ютер нічого не треба встановлювати.</p>
+<ol><li>Підключіть телефон і комп'ютер до однієї мережі.</li><li>Увімкніть <code>Десктоп-режим</code>, а потім <code>Через Wi-Fi</code>.</li><li>Відкрийте адресу, показану на телефоні, наприклад <code>https://192.168.1.24:8899</code>.</li><li>Браузер попередить, що не знає сертифіката. Перейдіть на сторінку попри це.</li><li>Введіть код для входу з телефона.</li></ol>
+<aside class="note tip"><b>Порада</b>
+<p>Телефон показує відбиток SHA-256 сертифіката. Порівняйте його з відбитком у браузері, щоб упевнитися, що між ними нікого немає.</p>
+</aside>
+<h2 id="через-usb">Через USB<a class="anchor" href="#через-usb" aria-label="Посилання на цей розділ">#</a></h2>
+<p>На комп'ютері потрібна програма <code>adb</code> з <a href="https://developer.android.com/tools/releases/platform-tools">Android platform tools</a>, а на телефоні має бути ввімкнене налагодження через USB.</p>
+<ol><li>Підключіть телефон кабелем.</li><li>Увімкніть <code>Десктоп-режим</code>, а <code>Через Wi-Fi</code> залиште вимкненим.</li><li>Виконайте на комп'ютері:</li></ol>
+<div class="code"><pre tabindex="0"><code>adb forward tcp:8899 tcp:8899</code></pre><button type="button" class="copy">Копіювати</button></div>
+<p>Потім відкрийте в браузері <code>http://localhost:8899</code> і введіть код для входу.</p>
+<h2 id="код-для-входу">Код для входу<a class="anchor" href="#код-для-входу" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Код має шість цифр і змінюється щоразу, коли запускається десктоп-режим. Після п'яти невдалих спроб код змінюється, а вхід на якийсь час блокується.</p>
+<aside class="note caution"><b>Увага</b>
+<p>Хто знає код, бачить перехоплений трафік разом із паролями й токенами. Не вмикайте доступ через Wi-Fi у мережі, якій не довіряєте.</p>
+</aside>
+<h2 id="як-вимкнути">Як вимкнути<a class="anchor" href="#як-вимкнути" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Десктоп-режим вимикається сам, коли ним годину ніхто не користується. Це змінюється перемикачем <code>Вимикати, якщо годину ніхто не користується</code>. Вимкнути можна й самому, зі сповіщення.</p>
+<h2 id="сторінка-не-відкривається">Сторінка не відкривається<a class="anchor" href="#сторінка-не-відкривається" aria-label="Посилання на цей розділ">#</a></h2>
+<ul><li>Перевірте, що обидва пристрої в одній мережі. Гостьові мережі часто не дають пристроям бачити один одного.</li><li>Через Wi-Fi адреса починається з <code>https://</code>, через USB з <code>http://</code>.</li><li>Для USB виконайте <code>adb devices</code>. Телефон має бути в списку. Якщо ви перепідключили кабель, виконайте <code>adb forward</code> ще раз.</li></ul>
+  </article>
+  <nav class="near" aria-label="Попередня й наступна сторінки"><a class="prev" href="../../manual/collections/"><small>Назад</small>Колекції</a><a class="next" href="../../manual/desktop-page/"><small>Далі</small>Сторінка десктоп-режиму</a></nav>
+</main>
+<aside class="toc"><nav aria-label="На цій сторінці"><b>На цій сторінці</b><a class="h2" href="#через-wi-fi">Через Wi-Fi</a><a class="h2" href="#через-usb">Через USB</a><a class="h2" href="#код-для-входу">Код для входу</a><a class="h2" href="#як-вимкнути">Як вимкнути</a><a class="h2" href="#сторінка-не-відкривається">Сторінка не відкривається</a></nav></aside>
+</div>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="../../"><img src="../../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Використовуйте HttpSapsan лише з пристроями, застосунками й сервісами, які належать вам або які вам дозволено перевіряти.</p></div>
+  <div><b>Посібник</b><a href="../../manual/install/">Встановлення</a><a href="../../manual/first-capture/">Перше перехоплення</a><a href="../../manual/desktop/">Підключення комп'ютера</a><a href="../../manual/faq/">Запитання й відповіді</a></div>
+  <div><b>Проєкт</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Релізи</a><a href="https://github.com/flesh91/httpsapsan/issues">Повідомити про помилку</a></div>
+  <div><b>Зв'язок</b><a href="https://t.me/httpSapsan">Група в Telegram</a><a href="https://donatello.to/flesh91">Підтримати проєкт</a><a href="../../manual/privacy/">Приватність</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. Community Edition є вільним програмним забезпеченням за GPL-3.0. Застосунки й дані на зображеннях і в демо вигадані.</p>
+</div></footer>
+</body>
+</html>

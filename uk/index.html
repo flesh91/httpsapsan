@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="uk" data-look="warm" data-root="../" data-kind="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HttpSapsan: увесь трафік Android як на долоні</title>
+<meta name="description" content="Перегляд HTTP- і HTTPS-трафіку на Android. Дивіться запити застосунків на телефоні, утримуйте й змінюйте їх, підміняйте відповіді, відкривайте те саме перехоплення в браузері.">
+<meta property="og:title" content="HttpSapsan: увесь трафік Android як на долоні">
+<meta property="og:description" content="Перегляд HTTP- і HTTPS-трафіку на Android. Дивіться запити застосунків на телефоні, утримуйте й змінюйте їх, підміняйте відповіді, відкривайте те саме перехоплення в браузері.">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/uk/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/uk/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/">
+<link rel="icon" type="image/png" href="../web/favicon.png">
+<script src="../look.js"></script>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+<script src="../demo.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="./"><img src="../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Меню">
+      <a href="#features">Можливості</a>
+      <a href="#demo">Демо</a>
+      <div class="drop"><a href="manual/">Посібник<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="manual/install/">Встановлення</a><a href="manual/intercept/">Утримання запитів</a><a href="manual/mocks/">Моки</a><a href="manual/collections/">Колекції</a><a href="manual/desktop/">Підключення комп'ютера</a><a href="manual/what-can-be-decrypted/">Що можна розшифрувати</a><a href="manual/faq/">Запитання й відповіді</a><a class="all" href="manual/">Увесь посібник</a></div></div>
+      <a href="#download">Завантажити</a>
+      <a href="#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Мова"><a href="../" hreflang="en" lang="en" data-lang="en" title="English">EN</a><b aria-current="true" title="Українська">УКР</b></div>
+    <button class="icon" type="button" id="look" aria-label="Змінити тему" title="Змінити тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Пошук</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Меню">
+      <a href="#features">Можливості</a>
+      <a href="#demo">Демо</a>
+      <div class="drop"><a href="manual/">Посібник</a></div>
+      <a href="#download">Завантажити</a>
+      <a href="#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Мова"><a href="../" hreflang="en" lang="en" data-lang="en" title="English">EN</a><b aria-current="true" title="Українська">УКР</b></div></div>
+<dialog id="search" aria-label="Пошук"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Пошук у посібнику" aria-label="Пошук у посібнику"></label><button>Закрити</button></form><div id="hits" data-none="Нічого не знайдено" data-hint="Введіть слово: сертифікат, мок, adb" aria-live="polite"></div></dialog>
+<main id="main">
+  <section class="hero"><div class="in">
+    <div class="say">
+      <p class="label">HTTP- і HTTPS-трафік на Android</p>
+      <h1>Увесь трафік Android як на долоні</h1>
+      <p class="lead">HttpSapsan перехоплює запити вибраних застосунків просто на телефоні. Читайте їх, утримуйте, змінюйте або відповідайте замість сервера.</p>
+      <div class="acts"><a class="btn primary" href="https://github.com/flesh91/httpsapsan/releases/latest">Завантажити APK</a><a class="btn" href="manual/install/">Почати роботу</a></div>
+      <p class="free">Безкоштовно, з відкритим кодом. Без облікового запису й реклами.</p>
+      <p class="needs">Android 10 або новіший / arm64 / root не обов'язковий</p>
+    </div>
+    <div class="show">
+      <div class="win"><img src="../img/uk/desktop-page.webp" width="1936" height="1174" alt="HttpSapsan у браузері на комп'ютері" loading="lazy"></div>
+      <div class="hand"><img src="../img/uk/traffic.webp" width="588" height="1200" alt="Список запитів на телефоні" loading="lazy"></div>
+    </div>
+  </div></section>
+
+  <section id="demo" class="demo"><div class="in">
+    <div class="head">
+      <div><h2>Спробуйте просто тут</h2><p>Це сам застосунок, запущений у вашому браузері. Застосунки, хости й запити вигадані, тож сміливо натискайте будь-що.</p></div>
+      <div class="views" role="group" aria-label="Що показувати">
+        <button type="button" data-view="both" aria-pressed="true">Разом</button>
+        <button type="button" data-view="phone" aria-pressed="false">Телефон</button>
+        <button type="button" data-view="desk" aria-pressed="false">Десктоп</button>
+      </div>
+    </div>
+    <div id="stage" class="stage" data-view="both" role="group" aria-label="Демо">
+      <div id="phone-box" class="phone-box">
+        <div class="phone"><div class="glass">
+          <div class="bar" aria-hidden="true"><span id="clock">12:00</span><i class="cam"></i><span class="bat"><i></i></span></div>
+          <div class="screen">
+            <iframe id="phone"></iframe>
+            <div id="wait" class="wait"><img src="../head.png" alt="" width="93" height="76"><span>Завантажуємо застосунок, близько 5 МБ</span><i></i></div>
+          </div>
+          <div class="home" aria-hidden="true"></div>
+        </div></div>
+      </div>
+      <div class="lane" aria-hidden="true">
+        <canvas id="wire"></canvas>
+        <div id="cue" class="cue"><svg viewBox="0 0 80 40"><path d="M76 6C58 4 30 8 8 30M8 30l3-13M8 30l13-3"/></svg><span>Натисніть «Старт» на телефоні</span></div>
+      </div>
+      <div id="desk-box" class="desk-box">
+        <div class="desk">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>https://192.168.1.24:8899</span></div>
+          <div class="page"><iframe id="desk"></iframe></div>
+        </div>
+      </div>
+    </div>
+    <h3>П'ять речей, які варто спробувати</h3>
+    <ul id="tries" class="tries"></ul>
+  </div></section>
+
+  <section id="features" class="features"><div class="in">
+    <div class="head"><div><h2>Від першого запиту до виправлення</h2><p>Усе це працює на телефоні. Комп'ютер потрібен, лише коли хочеться більшого екрана.</p></div></div>
+    <div class="bento">
+      <article class="b1"><div><h3>Побачте кожен запит</h3><p>Один живий список із методом, статусом, часом і застосунком, який надіслав запит. HTTP/1.1, HTTP/2 і WebSocket. JSON, XML, форми, зображення й Protobuf без схеми.</p><a href="manual/traffic/">Як працює список трафіку</a></div><div class="cut"><img src="../img/uk/response.webp" width="588" height="1200" alt="Форматована відповідь у JSON" loading="lazy"></div></article>
+      <article class="b2"><div><h3>Утримайте запит</h3><p>Запит, що збігся з правилом, чекає на телефоні. Пропустіть його, змініть або відкиньте, перш ніж сервер щось отримає.</p><a href="manual/intercept/">Налаштувати утримання</a></div><div class="cut"><img src="../img/uk/held.webp" width="588" height="1200" alt="Утриманий запит зі зворотним відліком" loading="lazy"></div></article>
+      <article class="b3"><div><h3>Відповідайте замість сервера</h3><p>Повертайте власний статус, заголовки й тіло. Перевірте, як застосунок реагує на помилку 503, порожній список чи повільну мережу.</p><a href="manual/mocks/">Створити мок</a></div><div class="cut"><img src="../img/uk/mocks.webp" width="588" height="1200" alt="Список правил мокування" loading="lazy"></div></article>
+      <article class="b4"><div><h3>Те саме перехоплення на великому екрані</h3><p>Увімкніть десктоп-режим і відкрийте адресу з телефона в будь-якому браузері, через USB або Wi-Fi. Для Wi-Fi на комп'ютер нічого не встановлюється.</p><a href="manual/desktop/">Підключити комп'ютер</a></div><div class="cut"><img src="../img/uk/desktop-page.webp" width="1936" height="1174" alt="Запит і відповідь на сторінці десктоп-режиму" loading="lazy"></div></article>
+    </div>
+    <h3 class="also">Також є</h3>
+    <ul class="more">
+      <li><a href="manual/compose/">Запити з нуля, з перехопленого або з команди cURL</a></li><li><a href="manual/collections/">Колекції у форматі Postman</a></li><li><a href="manual/har/">Експорт у HAR</a></li>
+      <li><a href="manual/hosts/">Хости з ендпоінтами й часткою помилок</a></li><li><a href="manual/analytics/">Час відповіді, статуси й найчастіші ендпоінти</a></li><li><a href="manual/floating-window/">Плаваюче вікно поверх застосунку, який перевіряєте</a></li>
+    </ul>
+  </div></section>
+
+  <section class="reads"><div class="in">
+    <div class="head"><div><h2>Що ви зможете прочитати</h2><p>В Android кожен застосунок сам вирішує, яким сертифікатам довіряти. Результат залежить від застосунку.</p></div></div>
+    <div class="table" tabindex="0"><table>
+      <thead><tr><th scope="col">Застосунок</th><th scope="col">Без root</th><th scope="col">З root</th></tr></thead>
+      <tbody>
+        <tr><td>Chrome, ваші debug-збірки, застосунки, що приймають сертифікати користувача</td><td class="yes">Усе</td><td class="yes">Усе</td></tr>
+        <tr><td>Інші застосунки без закріплення сертифіката</td><td>Хост, розмір і час</td><td class="yes">Усе</td></tr>
+        <tr><td>Застосунки, що закріплюють сертифікати</td><td>Хост, розмір і час</td><td>Хост, розмір і час. Premium пробує обійти закріплення, бета</td></tr>
+      </tbody>
+    </table></div>
+    <a class="go" href="manual/what-can-be-decrypted/">Докладніше про розшифрування</a>
+  </div></section>
+
+  <section class="get"><div class="in">
+    <div id="download"><h2>Community Edition</h2><p>Безкоштовна, з відкритим кодом за ліцензією GPL-3.0. Перехоплення, утримання, моки, колекції й десктоп-режим уже всередині.</p><div class="acts"><a class="btn primary" href="https://github.com/flesh91/httpsapsan/releases/latest">Завантажити APK</a><a class="btn" href="https://github.com/flesh91/httpsapsan">Вихідний код</a></div></div>
+    <div id="premium"><h2>Premium</h2><p>Усе, що є в Community Edition, і ще обхід SSL pinning. Потрібен root. Поки що бета: обходить не всі види закріплення.</p><div class="acts"><a class="btn" href="manual/premium/">Як отримати</a></div></div>
+  </div></section>
+</main>
+
+<footer><div class="in">
+  <div class="about"><a class="brand" href="./"><img src="../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Використовуйте HttpSapsan лише з пристроями, застосунками й сервісами, які належать вам або які вам дозволено перевіряти.</p></div>
+  <div><b>Посібник</b><a href="manual/install/">Встановлення</a><a href="manual/first-capture/">Перше перехоплення</a><a href="manual/desktop/">Підключення комп'ютера</a><a href="manual/faq/">Запитання й відповіді</a></div>
+  <div><b>Проєкт</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Релізи</a><a href="https://github.com/flesh91/httpsapsan/issues">Повідомити про помилку</a></div>
+  <div><b>Зв'язок</b><a href="https://t.me/httpSapsan">Група в Telegram</a><a href="https://donatello.to/flesh91">Підтримати проєкт</a><a href="manual/privacy/">Приватність</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. Community Edition є вільним програмним забезпеченням за GPL-3.0. Застосунки й дані на зображеннях і в демо вигадані.</p>
+</div></footer>
+</body>
+</html>

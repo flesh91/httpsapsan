@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-look="warm" data-root="../../" data-kind="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mocks | HttpSapsan</title>
+<meta name="description" content="A mock answers a request instead of the server. The app gets the status, headers and body you wrote, and the server is not called.">
+<meta property="og:title" content="Mocks | HttpSapsan">
+<meta property="og:description" content="A mock answers a request instead of the server. The app gets the status, headers and body you wrote, and the server is not called.">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/manual/mocks/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/manual/mocks/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/manual/mocks/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/manual/mocks/">
+<link rel="icon" type="image/png" href="../../web/favicon.png">
+<script src="../../look.js"></script>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="../../manual/install/">Install</a><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/collections/">Collections</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/faq/">FAQ</a><a class="all" href="../../manual/">Whole manual</a></div></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/mocks/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div>
+    <button class="icon" type="button" id="look" aria-label="Change the theme" title="Change the theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual</a></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/mocks/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div><div class="tree"><b>Manual</b><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details open><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/" aria-current="page">Mocks</a><a href="../../manual/rewrites/">Rewrites</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></div></div>
+<dialog id="search" aria-label="Search"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search the manual" aria-label="Search the manual"></label><button>Close</button></form><div id="hits" data-none="Nothing found" data-hint="Type a word: certificate, mock, adb" aria-live="polite"></div></dialog>
+<div class="docs">
+<nav class="tree side" aria-label="Manual"><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details open><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/" aria-current="page">Mocks</a><a href="../../manual/rewrites/">Rewrites</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
+<main id="main">
+  <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Debugging</li><li aria-current="page">Mocks</li></ol>
+  <span class="version">Version: 1.0.2</span>
+  <article>
+<h1>Mocks</h1>
+<p>A mock answers a request instead of the server. The app gets the status, headers and body you wrote, and the server is not called.</p>
+<p>You can open the rules via the menu path <code>⋮</code> <span class="to">→</span> <code>Mocks and rewrites</code>, or with the mask icon in the header.</p>
+<div class="shots"><figure><img src="../../img/en/mocks.webp" width="588" height="1200" alt="Rules" loading="lazy"><figcaption>Rules</figcaption></figure><figure><img src="../../img/en/mockrule.webp" width="824" height="1720" alt="A mock rule" loading="lazy"><figcaption>A mock rule</figcaption></figure></div>
+<h2 id="create-a-mock">Create a mock<a class="anchor" href="#create-a-mock" aria-label="Link to this section">#</a></h2>
+<p>You can create a rule in several ways:</p>
+<ul><li>Press and hold a request in the list and choose <code>Create mock</code>. The rule opens filled in from that request and its response.</li><li>Open a request and choose <code>⋮</code> <span class="to">→</span> <code>Create mock from this response</code>.</li><li>Open <code>Mocks and rewrites</code> and press <code>Add rule</code>. Then choose <code>Mock response</code> and fill in the form.</li></ul>
+<h2 id="which-requests">Which requests<a class="anchor" href="#which-requests" aria-label="Link to this section">#</a></h2>
+<p>A rule matches by app, host, path, methods and a query parameter. Leave a field empty to match anything. The host can be a mask such as <code>*.example.com</code>, and the path can be a beginning or a mask with <code>*</code>.</p>
+<h2 id="response">Response<a class="anchor" href="#response" aria-label="Link to this section">#</a></h2>
+<ul><li><code>Status</code>: from 200 to 599. An empty field means 200.</li><li><code>Headers</code>: add the ones you need. HttpSapsan sets <code>Content-Length</code> by itself.</li><li><code>Body</code>: empty, text up to 1 MB, or a file up to 100 MB.</li><li><code>Delay</code>: up to 60 seconds. Use it to see how the app behaves on a slow network.</li></ul>
+<h2 id="order-of-rules">Order of rules<a class="anchor" href="#order-of-rules" aria-label="Link to this section">#</a></h2>
+<p>Rules work from top to bottom. For each kind of change, HttpSapsan takes the first enabled rule that matches. Drag a rule to move it.</p>
+<p>If a rule can never work because another one comes first, the list says so under its name. The counter shows how many times a rule was applied.</p>
+<h2 id="turn-rules-off">Turn rules off<a class="anchor" href="#turn-rules-off" aria-label="Link to this section">#</a></h2>
+<ul><li>The <code>Mocks on</code> switch turns off all rules at once.</li><li>The switch beside a rule turns off only that rule.</li></ul>
+<aside class="note caution"><b>Caution</b>
+<p>Unlike intercept, mocks stay on after you stop and start the capture. If an app gets strange answers, look at the mask in the header.</p>
+</aside>
+<h2 id="import-and-export">Import and export<a class="anchor" href="#import-and-export" aria-label="Link to this section">#</a></h2>
+<p>Open <code>⋮</code> on the rules screen and choose <code>Export rules</code> or <code>Import rules</code>. The rules are saved as JSON. Files used as a body are not included, so choose them again on the other phone.</p>
+<h2 id="example-check-an-error">Example: check an error<a class="anchor" href="#example-check-an-error" aria-label="Link to this section">#</a></h2>
+<ol><li>Press and hold a request to the API and choose <code>Create mock</code>.</li><li>Set <code>Status</code> to <code>503</code>.</li><li>Replace the body with <code>{&quot;error&quot;: &quot;unavailable&quot;}</code>.</li><li>Press <code>Save</code>, go back to the app and repeat the action.</li></ol>
+<p>The request appears in the list with the <code>Mock</code> mark.</p>
+  </article>
+  <nav class="near" aria-label="Previous and next page"><a class="prev" href="../../manual/intercept/"><small>Previous</small>Intercept</a><a class="next" href="../../manual/rewrites/"><small>Next</small>Rewrites</a></nav>
+</main>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#create-a-mock">Create a mock</a><a class="h2" href="#which-requests">Which requests</a><a class="h2" href="#response">Response</a><a class="h2" href="#order-of-rules">Order of rules</a><a class="h2" href="#turn-rules-off">Turn rules off</a><a class="h2" href="#import-and-export">Import and export</a><a class="h2" href="#example-check-an-error">Example: check an error</a></nav></aside>
+</div>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>
+  <div><b>Manual</b><a href="../../manual/install/">Install</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/faq/">FAQ</a></div>
+  <div><b>Project</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Releases</a><a href="https://github.com/flesh91/httpsapsan/issues">Report a bug</a></div>
+  <div><b>Contact</b><a href="https://t.me/httpSapsan">Telegram group</a><a href="https://donatello.to/flesh91">Support the project</a><a href="../../manual/privacy/">Privacy</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. The Community Edition is free software under GPL-3.0. The apps and data in the pictures and in the demo are made up.</p>
+</div></footer>
+</body>
+</html>
