@@ -144,7 +144,7 @@ Android lets each app decide which certificates it trusts, so the result depends
 | Other apps without certificate pinning | Host, size and time | ✅ Everything | ✅ Everything |
 | Apps with certificate pinning or their own list of trusted certificates | Host, size and time | Host, size and time | 🧪 Possible, beta |
 
-**Community Edition** is what you find here: free, with open source. **[Premium](#premium)** also tries to get past SSL pinning, and needs root for that.
+**Community Edition** is what you find here: free, with open source. **[Premium](#premium)** also tries to get past SSL pinning, which needs root, and lists the API routes written in the code of an app.
 
 Without root, the list of apps shows what to expect from most of them before you start. If an app rejects the certificate, its first connections to that host may fail; after that the host is passed through without decryption, and the app works as before.
 
@@ -223,10 +223,12 @@ In [Issues](../../issues). Name the phone, the Android version and the version o
 
 ## Premium
 
-Everything the Community Edition has, plus a way past certificate pinning, also known as SSL pinning. It is a separate build with closed source.
+Everything the Community Edition has and two more features. It is a separate build with closed source.
 
-- **Root only.** Without root it shows the same as the Community Edition.
-- **In beta.** It does not get past every kind of pinning yet. We keep improving it.
+- **A way past certificate pinning**, also known as SSL pinning. It needs root and is in beta: it does not get past every kind of pinning yet. We keep improving it.
+- **A list of API routes.** Premium reads the APK of an app, lists the routes written in its code and shows which of them the app has not called yet. Admin and debug routes, test servers, old API versions and addresses without encryption are marked. It works without root: open **Hosts** and tap **From code**.
+
+More about both is in the [manual](https://flesh91.github.io/httpsapsan/manual/premium/).
 
 **How to get it.** [Support the developer](https://donatello.to/flesh91) with $20 or more, and you get the APK. Put the email to send it to in the message of the donation. Others may see that message, so if you would rather keep the email private, write in Telegram: [@username3r42](https://t.me/username3r42).
 
