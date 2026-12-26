@@ -69,7 +69,7 @@
 <a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
 <main id="main">
   <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Security</li><li aria-current="page">Security findings</li></ol>
-  <span class="version">Version: 1.1.1</span>
+  <span class="version">Version: 1.2.0</span>
   <article>
 <h1>Security findings</h1>
 <p>HttpSapsan looks through the captured requests for leaks and weak spots and lists what it found. It only reads the traffic you already have: it sends no requests of its own, and nothing leaves the phone.</p>
@@ -78,13 +78,25 @@
 <h2 id="what-it-looks-for">What it looks for<a class="anchor" href="#what-it-looks-for" aria-label="Link to this section">#</a></h2>
 <ul><li>Secret keys and tokens of other services, such as Stripe, GitHub, OpenAI, Supabase or AWS.</li><li>Database addresses that have the password in them.</li><li>Passwords and tokens in the URL, and passwords in responses.</li><li>A session token sent to another site.</li><li>Sign-in and personal data over plain HTTP.</li><li>Tokens (JWT) that anyone can forge.</li><li>Values the server should decide itself: an access flag, a role, money or points.</li><li>Objects that are found by a plain number, such as <code>/orders/1024</code>.</li><li>Errors that show a stack trace or an SQL query.</li><li>System files or PHP code in a response, and Java objects in a request.</li><li>Card numbers in responses, and emails, phones, location or bank account numbers sent to analytics.</li></ul>
 <p>Low findings, such as a server version, are off. You can turn them on in <a href="../../manual/security-rules/">Security rules</a>.</p>
+<h2 id="look-through-the-list">Look through the list<a class="anchor" href="#look-through-the-list" aria-label="Link to this section">#</a></h2>
+<p>The findings are in three tabs:</p>
+<ul><li><code>Open</code>: you have not said anything about them yet.</li><li><code>Confirmed</code>: you checked them and the problem is real.</li><li><code>False</code>: there is no problem.</li></ul>
+<p>Under the tabs you can pick a level, one or several. With none picked you see them all. When everything in a tab is of one level, there is nothing to pick.</p>
 <h2 id="read-a-finding">Read a finding<a class="anchor" href="#read-a-finding" aria-label="Link to this section">#</a></h2>
 <p>A finding shows the place in the request, why it matters and how to fix it. Secrets are covered. Press the eye to see one.</p>
-<p>The same problem in several requests is one finding. <code>Requests with this finding</code> leads to all of them.</p>
+<p>The same problem on one host is one finding, even when several endpoints have it. The finding then lists them: tap an endpoint to see what was found in it. <code>Requests with this finding</code> leads to all the requests.</p>
 <p><code>to check</code> means that the traffic alone does not prove the problem. For example, HttpSapsan sees that an order is found by its number, but not whether the server lets you open the order of another person.</p>
 <h2 id="mark-a-finding">Mark a finding<a class="anchor" href="#mark-a-finding" aria-label="Link to this section">#</a></h2>
-<ul><li><code>Confirmed</code>: you checked it and the problem is real.</li><li><code>False</code>: there is no problem. The finding moves to <code>False</code> and its requests lose the mark.</li></ul>
+<ul><li><code>Confirmed</code>: the finding moves to the <code>Confirmed</code> tab.</li><li><code>False</code>: the finding moves to the <code>False</code> tab and its requests lose the mark.</li></ul>
+<p>A mark is for all the endpoints of the finding. To mark only one, open it from the list: it becomes a finding of its own. A new endpoint with the same problem that comes after the mark is listed on its own, too.</p>
 <p>Press the same button again to remove the mark. The marks are kept after a restart.</p>
+<h2 id="save-a-finding">Save a finding<a class="anchor" href="#save-a-finding" aria-label="Link to this section">#</a></h2>
+<p>A finding lives as long as its request is in the list. Delete the request, the host or the app, and the finding goes with it.</p>
+<p>To keep it, open the finding and tap <code>Save</code>. HttpSapsan keeps it with a copy of the request and the response in <code>Saved findings</code>. Open them with the card on <code>Overview</code> or the bookmark above the list of findings.</p>
+<ul><li>You can open the copy, repeat it, copy it as cURL or save it as HAR, like any other request.</li><li>When several endpoints have the problem, the latest request of each is saved.</li><li>To delete a saved finding, open it and tap <code>Saved</code>.</li></ul>
+<aside class="note info"><b>Info</b>
+<p>The copy has everything the request had, tokens included. It is in the app's own storage on the phone, and it stays there when <code>Keep requests</code> is off.</p>
+</aside>
 <h2 id="in-the-list-of-requests">In the list of requests<a class="anchor" href="#in-the-list-of-requests" aria-label="Link to this section">#</a></h2>
 <p>A request with a finding has a bug icon in the colour of its level. The chip with the same icon above the list shows only such requests.</p>
 <aside class="note caution"><b>Caution</b>
@@ -95,7 +107,7 @@
   </article>
   <nav class="near" aria-label="Previous and next page"><a class="prev" href="../../manual/rewrites/"><small>Previous</small>Rewrites</a><a class="next" href="../../manual/security-rules/"><small>Next</small>Security rules</a></nav>
 </main>
-<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#what-it-looks-for">What it looks for</a><a class="h2" href="#read-a-finding">Read a finding</a><a class="h2" href="#mark-a-finding">Mark a finding</a><a class="h2" href="#in-the-list-of-requests">In the list of requests</a><a class="h2" href="#turn-it-off">Turn it off</a></nav></aside>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#what-it-looks-for">What it looks for</a><a class="h2" href="#look-through-the-list">Look through the list</a><a class="h2" href="#read-a-finding">Read a finding</a><a class="h2" href="#mark-a-finding">Mark a finding</a><a class="h2" href="#save-a-finding">Save a finding</a><a class="h2" href="#in-the-list-of-requests">In the list of requests</a><a class="h2" href="#turn-it-off">Turn it off</a></nav></aside>
 </div>
 <footer><div class="in">
   <div class="about"><a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>

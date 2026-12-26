@@ -69,7 +69,7 @@
 <a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
 <main id="main">
   <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Requests</li><li aria-current="page">Collections</li></ol>
-  <span class="version">Version: 1.1.1</span>
+  <span class="version">Version: 1.2.0</span>
   <article>
 <h1>Collections</h1>
 <p>A collection keeps requests so you can send them again later. Collections are stored on the phone in the Postman format.</p>
@@ -81,10 +81,15 @@
 <h2 id="send-a-request">Send a request<a class="anchor" href="#send-a-request" aria-label="Link to this section">#</a></h2>
 <p>Open the collection, tap a request, change what you need and press <code>Send</code>.</p>
 <h2 id="variables">Variables<a class="anchor" href="#variables" aria-label="Link to this section">#</a></h2>
-<p>A request can use variables of its collection as <code>{{name}}</code>, in the address, headers and body. This is handy for the address of a test server or a token.</p>
-<p>You can edit the variables on the <a href="../../manual/desktop-page/">desktop page</a>. When a value is missing, HttpSapsan tells its name before sending.</p>
+<p>A request can use variables of its collection as <code>{{name}}</code>, in the address, headers and body. Change a value once and every request has the new one.</p>
+<p>When you save a request or a host, HttpSapsan suggests what to turn into variables:</p>
+<ul><li>The server address, tokens, API keys and device or user ids are ticked from the start.</li><li>Below them is what repeats in the requests, such as the app version. Tick it if you need it.</li><li>Times, signatures, one-time codes and personal data are not suggested.</li></ul>
+<div class="shots"><figure><img src="../../img/en/variables.webp" width="824" height="1720" alt="Variables suggested for a host" loading="lazy"><figcaption>Variables suggested for a host</figcaption></figure></div>
+<p>Tap a row to change the name or the value and to see how the request will look. <code>Without variables</code> saves the requests as they are.</p>
+<p>When a token has expired, save the host to the same collection again. The requests are not doubled, and the token is updated.</p>
+<p><code>⋮</code> <span class="to">→</span> <code>Variables</code> opens all variables of a collection. When you rename one, the requests get the new name too. The <a href="../../manual/desktop-page/">desktop page</a> can do the same. When a value is missing, HttpSapsan tells its name before sending.</p>
 <h2 id="import-and-export">Import and export<a class="anchor" href="#import-and-export" aria-label="Link to this section">#</a></h2>
-<ul><li><code>Import</code> opens a Postman collection of format v2.1 or v2.0.</li><li><code>Export for Postman</code> saves the collection as a file in format v2.1.</li></ul>
+<ul><li><code>Import</code> opens a Postman collection of format v2.1 or v2.0.</li><li><code>Export for Postman</code> saves the collection as a file in format v2.1. If it has variables, the app asks whether to include their values. <code>Without the values</code> suits a file meant for someone else.</li></ul>
 <aside class="note info"><b>Info</b>
 <p>Files are not stored in a Postman collection. If a request sends a file, choose it again before sending.</p>
 </aside>
