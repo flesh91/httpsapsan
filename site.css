@@ -187,14 +187,16 @@ h2 { font-size: clamp(28px, 3vw, 42px); font-weight: 700; letter-spacing: -.02em
 .b1 .cut, .b4 .cut { align-self: end; height: 400px; margin-right: clamp(18px, 3vw, 44px); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; }
 .b1 .cut { width: min(400px, 86%); justify-self: center; height: 430px; }
 .b1 .cut { margin-top: 36px; }
-.b1 .cut img { margin-top: -24%; }
+/* A picture is cut in a gap between two things on it, never through a text: look again after new pictures. */
+.b1 .cut img { margin-top: -21.7%; }
 .b4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
 .b4 .cut { margin-top: 36px; margin-right: -1px; border-radius: 16px 0 0; }
 .b4 .cut img { width: 118%; max-width: none; }
 .b2, .b3 { grid-column: span 6; grid-template-rows: auto 1fr; }
 .b2 .cut, .b3 .cut { height: 300px; align-self: end; margin: 0 clamp(22px, 2.4vw, 34px); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; }
 .b2 .cut img { margin-top: -17%; }
-.b3 .cut img { margin-top: -78%; }
+.b3 .cut img { margin-top: -74.4%; }
+:lang(uk) .b3 .cut img { margin-top: -82.2%; }
 .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 40px; margin: 14px 0 0; padding: 0; list-style: none; }
 .more a { display: block; padding: 13px 0; border-bottom: 1px solid var(--soft); text-decoration: none; }
 .more a:hover { color: var(--accent); }
