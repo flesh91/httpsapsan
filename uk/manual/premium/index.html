@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Premium | HttpSapsan</title>
-<meta name="description" content="Premium це окрема збірка HttpSapsan. У ній є все з Community Edition, і вона ще пробує обійти закріплення сертифіката (SSL pinning).">
+<meta name="description" content="Premium це окрема збірка HttpSapsan. У ній є все з Community Edition і ще дві функції: обхід закріплення сертифіката та роути з коду. Вихідний код Premium закритий.">
 <meta property="og:title" content="Premium | HttpSapsan">
-<meta property="og:description" content="Premium це окрема збірка HttpSapsan. У ній є все з Community Edition, і вона ще пробує обійти закріплення сертифіката (SSL pinning).">
+<meta property="og:description" content="Premium це окрема збірка HttpSapsan. У ній є все з Community Edition і ще дві функції: обхід закріплення сертифіката та роути з коду. Вихідний код Premium закритий.">
 <meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flesh91.github.io/httpsapsan/uk/manual/premium/">
@@ -72,8 +72,18 @@
   <span class="version">Версія: 1.2.0</span>
   <article>
 <h1>Premium</h1>
-<p>Premium це окрема збірка HttpSapsan. У ній є все з Community Edition, і вона ще пробує обійти закріплення сертифіката (SSL pinning).</p>
-<ul><li>Потрібен root. Без нього вона показує те саме, що й Community Edition.</li><li>Це бета, вона обходить не всі види закріплення.</li><li>Вихідний код закритий.</li></ul>
+<p>Premium це окрема збірка HttpSapsan. У ній є все з Community Edition і ще дві функції: обхід закріплення сертифіката та роути з коду. Вихідний код Premium закритий.</p>
+<h2 id="обхід-закріплення-сертифіката">Обхід закріплення сертифіката<a class="anchor" href="#обхід-закріплення-сертифіката" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Premium пробує обійти закріплення сертифіката (SSL pinning), щоб ви могли прочитати запити застосунків, які довіряють лише власному сертифікату.</p>
+<ul><li>Потрібен root.</li><li>Це бета, вона обходить не всі види закріплення.</li></ul>
+<h2 id="роути-з-коду">Роути з коду<a class="anchor" href="#роути-з-коду" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Premium читає APK застосунку й показує роути API, записані в його коді. Поруч видно, які з них уже були в трафіку, а які застосунок ще не викликав. Root для цього не потрібен.</p>
+<ol><li>Перехопіть кілька запитів застосунку.</li><li>Відкрийте розділ <code>Хости</code> й натисніть <code>З коду</code>.</li><li>Якщо застосунків кілька, виберіть потрібний.</li></ol>
+<p>Роути, які варто перевірити, позначено: службові, адмінські й debug-роути, тестові сервери, старі версії API та адреси без шифрування. Торкніться роуту, щоб побачити клас і метод у коді, параметри й пораду, як це виправити.</p>
+<p>Кнопка <code>Створити запит</code> відкриває редактор із цим роутом. Заголовки беруться з перехоплених запитів до того самого хосту. Сам HttpSapsan нічого не надсилає, доки ви не натиснете кнопку надсилання.</p>
+<aside class="note info"><b>Інформація</b>
+<p>Знаходяться роути, описані в стилі Retrofit, і повні адреси, записані в коді. Якщо застосунок складає адреси під час роботи або тримає їх у нативних бібліотеках, список буде неповним або порожнім. Позначка означає, що роут варто перевірити, а не що в ньому є вразливість.</p>
+</aside>
 <h2 id="як-отримати">Як отримати<a class="anchor" href="#як-отримати" aria-label="Посилання на цей розділ">#</a></h2>
 <ol><li><a href="https://donatello.to/flesh91">Підтримайте розробника</a> від 20 $.</li><li>Перед оплатою вкажіть у повідомленні пошту, на яку надіслати APK.</li><li>APK вам надішлють вручну.</li></ol>
 <aside class="note info"><b>Інформація</b>
@@ -84,7 +94,7 @@
   </article>
   <nav class="near" aria-label="Попередня й наступна сторінки"><a class="prev" href="../../manual/privacy/"><small>Назад</small>Приватність</a><span></span></nav>
 </main>
-<aside class="toc"><nav aria-label="На цій сторінці"><b>На цій сторінці</b><a class="h2" href="#як-отримати">Як отримати</a><a class="h2" href="#новини-й-допомога">Новини й допомога</a></nav></aside>
+<aside class="toc"><nav aria-label="На цій сторінці"><b>На цій сторінці</b><a class="h2" href="#обхід-закріплення-сертифіката">Обхід закріплення сертифіката</a><a class="h2" href="#роути-з-коду">Роути з коду</a><a class="h2" href="#як-отримати">Як отримати</a><a class="h2" href="#новини-й-допомога">Новини й допомога</a></nav></aside>
 </div>
 <footer><div class="in">
   <div class="about"><a class="brand" href="../../"><img src="../../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Використовуйте HttpSapsan лише з пристроями, застосунками й сервісами, які належать вам або які вам дозволено перевіряти.</p></div>

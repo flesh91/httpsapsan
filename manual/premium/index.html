@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Premium | HttpSapsan</title>
-<meta name="description" content="Premium is a separate build of HttpSapsan. It has everything from the Community Edition and also tries to get past certificate pinning (SSL pinning).">
+<meta name="description" content="Premium is a separate build of HttpSapsan. It has everything from the Community Edition and two more features: a way past certificate pinning and routes from code. The source code of Premium is closed">
 <meta property="og:title" content="Premium | HttpSapsan">
-<meta property="og:description" content="Premium is a separate build of HttpSapsan. It has everything from the Community Edition and also tries to get past certificate pinning (SSL pinning).">
+<meta property="og:description" content="Premium is a separate build of HttpSapsan. It has everything from the Community Edition and two more features: a way past certificate pinning and routes from code. The source code of Premium is closed">
 <meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://flesh91.github.io/httpsapsan/manual/premium/">
@@ -72,8 +72,18 @@
   <span class="version">Version: 1.2.0</span>
   <article>
 <h1>Premium</h1>
-<p>Premium is a separate build of HttpSapsan. It has everything from the Community Edition and also tries to get past certificate pinning (SSL pinning).</p>
-<ul><li>It needs root. Without root it shows the same as the Community Edition.</li><li>It is in beta and does not get past every kind of pinning yet.</li><li>Its source code is closed.</li></ul>
+<p>Premium is a separate build of HttpSapsan. It has everything from the Community Edition and two more features: a way past certificate pinning and routes from code. The source code of Premium is closed.</p>
+<h2 id="certificate-pinning">Certificate pinning<a class="anchor" href="#certificate-pinning" aria-label="Link to this section">#</a></h2>
+<p>Premium tries to get past certificate pinning (SSL pinning), so you can read the requests of apps that trust only their own certificate.</p>
+<ul><li>It needs root.</li><li>It is in beta and does not get past every kind of pinning yet.</li></ul>
+<h2 id="routes-from-code">Routes from code<a class="anchor" href="#routes-from-code" aria-label="Link to this section">#</a></h2>
+<p>Premium reads the APK of an app and lists the API routes written in its code. Next to each route you see whether it was already in the traffic or the app has not called it yet. This does not need root.</p>
+<ol><li>Capture a few requests of the app.</li><li>Open <code>Hosts</code> and tap <code>From code</code>.</li><li>If there are several apps, choose the one you need.</li></ol>
+<p>Routes worth a look are marked: service, admin and debug routes, test servers, old API versions and addresses without encryption. Tap a route to see its class and method in the code, its parameters and how to fix the problem.</p>
+<p><code>Create a request</code> opens the editor with this route. The headers come from captured requests to the same host. HttpSapsan sends nothing by itself until you press the send button.</p>
+<aside class="note info"><b>Info</b>
+<p>HttpSapsan finds routes declared in the Retrofit style and full addresses written in the code. If an app builds its addresses while it runs or keeps them in native libraries, the list will be incomplete or empty. A mark means the route is worth checking, not that it is vulnerable.</p>
+</aside>
 <h2 id="how-to-get-it">How to get it<a class="anchor" href="#how-to-get-it" aria-label="Link to this section">#</a></h2>
 <ol><li><a href="https://donatello.to/flesh91">Support the developer</a> with $20 or more.</li><li>Before you pay, write in the message which email to send the APK to.</li><li>The APK is sent to you by hand.</li></ol>
 <aside class="note info"><b>Info</b>
@@ -84,7 +94,7 @@
   </article>
   <nav class="near" aria-label="Previous and next page"><a class="prev" href="../../manual/privacy/"><small>Previous</small>Privacy</a><span></span></nav>
 </main>
-<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#how-to-get-it">How to get it</a><a class="h2" href="#news-and-help">News and help</a></nav></aside>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#certificate-pinning">Certificate pinning</a><a class="h2" href="#routes-from-code">Routes from code</a><a class="h2" href="#how-to-get-it">How to get it</a><a class="h2" href="#news-and-help">News and help</a></nav></aside>
 </div>
 <footer><div class="in">
   <div class="about"><a class="brand" href="../../"><img src="../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>
