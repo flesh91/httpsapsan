@@ -84,7 +84,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           _Window.all => 0,
         };
         final filter = capture.analyticsFilter;
-        final flows = capture.sessionFlows.where((f) => f.startedMs.toInt() >= since && filter.matchesFlow(f)).toList();
+        final inWindow = capture.sessionFlows.where((f) => f.startedMs.toInt() >= since);
+        final flows = inWindow.where(filter.matchesFlow).toList();
         final s = _Stats.of(flows, since == 0 ? null : since, now);
         final theme = Theme.of(context);
         return Scaffold(
@@ -117,7 +118,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               : flows.isEmpty
               ? Column(children: [
                   Padding(padding: const EdgeInsets.fromLTRB(10, 10, 10, 0), child: _header()),
-                  Expanded(child: sectionEmpty(EmptySection.analytics, hint: t.noDataInWindow)),
+                  Expanded(
+                    child: inWindow.isEmpty
+                        ? sectionEmpty(EmptySection.analytics, hint: t.noDataInWindow)
+                        // The filter hides them: another period would not help.
+                        : EmptyState(
+                            icon: Icons.bar_chart_rounded,
+                            title: t.noMatches,
+                            text: '${t.analyticsFilters}: ${filter.active}',
+                            extra: OutlinedButton(
+                              key: const ValueKey('analytics-reset'),
+                              onPressed: () {
+                                filter.reset();
+                                capture.filterChanged();
+                              },
+                              child: Text(t.resetFilters),
+                            ),
+                          ),
+                  ),
                 ])
               : ListView(
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 96), // room for Start/Stop below
@@ -143,7 +161,7 @@ class _Stats {
   _Stats({
     required this.total,
     required this.buckets,
-    required this.bucketMs,
+    required this.peakPerMin,
     required this.startMs,
     required this.endMs,
     required this.classes,
@@ -155,26 +173,39 @@ class _Stats {
 
   final int total;
   final List<int> buckets;
-  final int bucketMs;
+  final int peakPerMin;
   final int startMs;
   final int endMs;
   final Map<String, int> classes;
   final int? p50, p95, max;
   final List<({String method, String host, String path, int count, int avgMs, int lastId})> top;
 
-  double get peakPerMin => buckets.fold<int>(0, math.max) * 60000 / bucketMs;
-  double get avgPerMin {
-    final minutes = (endMs - startMs) / 60000;
-    return minutes <= 0 ? total.toDouble() : total / minutes;
+  /// Never over the peak: the last minute of a short session is not a whole one.
+  double get avgPerMin => math.min(total * _minute / (endMs - startMs), peakPerMin.toDouble());
+
+  static const _minute = 60 * 1000;
+
+  /// The most requests within one minute, wherever it starts: a part of a minute times its share
+  /// would tell of more requests than there were.
+  static int _peak(List<FlowSummary> flows) {
+    final at = [for (final f in flows) f.startedMs.toInt()]..sort();
+    var most = 0, from = 0;
+    for (var i = 0; i < at.length; i++) {
+      while (at[i] - at[from] >= _minute) {
+        from++;
+      }
+      most = math.max(most, i - from + 1);
+    }
+    return most;
   }
 
   static const _bucketCount = 30;
 
   static _Stats of(List<FlowSummary> flows, int? since, int now) {
     final first = flows.isEmpty ? now : flows.map((f) => f.startedMs.toInt()).reduce(math.min);
-    final start = since ?? first;
-    final span = math.max(now - start, 60 * 1000);
-    final bucketMs = (span / _bucketCount).ceil();
+    // At least a minute: the axis, the chart and the average all go by it.
+    final start = since ?? math.min(first, now - _minute);
+    final bucketMs = ((now - start) / _bucketCount).ceil();
     final buckets = List<int>.filled(_bucketCount, 0);
     final classes = <String, int>{'2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0, 'error': 0};
     final durations = <int>[];
@@ -208,7 +239,7 @@ class _Stats {
     return _Stats(
       total: flows.length,
       buckets: buckets,
-      bucketMs: bucketMs,
+      peakPerMin: _peak(flows),
       startMs: start,
       endMs: now,
       classes: classes,
@@ -277,7 +308,7 @@ class _OverTime extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.peakAvg(s.peakPerMin.round(), s.avgPerMin.round()), style: muted),
+          Text(t.peakAvg(s.peakPerMin, s.avgPerMin), style: muted),
           const SizedBox(height: 10),
           SizedBox(
             height: 110,
@@ -409,7 +440,7 @@ class _Statuses extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        '$n (${(100 * n / s.total).toStringAsFixed(1)}%)',
+                        '$n (${t.decimal(100 * n / s.total, 1)}%)',
                         style: plain.copyWith(fontSize: 12.5, color: scheme.onSurface),
                       ),
                     ),
@@ -438,6 +469,7 @@ class _Latency extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 label,
@@ -457,14 +489,18 @@ class _Latency extends StatelessWidget {
         ),
       ),
     );
-    return Row(
-      children: [
-        tile(t.latencyP50, stats.p50, scheme.onSurface),
-        const SizedBox(width: 8),
-        tile(t.latencyP95, stats.p95, tones.warning.fg),
-        const SizedBox(width: 8),
-        tile(t.latencyMax, stats.max, tones.danger.fg),
-      ],
+    // One height for the three, whichever label takes two lines.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tile(t.latencyP50, stats.p50, scheme.onSurface),
+          const SizedBox(width: 8),
+          tile(t.latencyP95, stats.p95, tones.warning.fg),
+          const SizedBox(width: 8),
+          tile(t.latencyMax, stats.max, tones.danger.fg),
+        ],
+      ),
     );
   }
 }

@@ -1,16 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
+import '../format.dart';
+import '../findings.dart' show groupFindings;
+import '../widgets/leave_guard.dart';
 import '../host.dart';
+import '../intercept.dart' show parseHosts;
 import '../l10n.dart';
+import '../main.dart';
 import '../src/rust/api.dart' as core;
-import '../src/rust/api/model.dart' show RuleFault, RuleFaultKind;
+import '../src/rust/api/model.dart' show FindingVerdict, RuleFault, RuleFaultKind;
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/undo_bar.dart';
+import 'findings.dart';
 
 /// The user's and community security rules (security_rules.rs): a list, an editor, import and
 /// export as JSON. Under them the built-in rules, read only: the very file the analyzer runs by
@@ -87,6 +95,18 @@ Map<String, List<String>> ruleWords(String text) => {
     ],
 };
 
+/// The host patterns of a field that the core compares with a host's name alone: [parseHosts]
+/// without the ports, and an IPv6 address without its brackets.
+({List<String> hosts, List<String> bad}) nameHosts(String text) {
+  final (:hosts, :bad) = parseHosts(text);
+  String name(String h) => h.startsWith('[')
+      ? h.substring(1, h.indexOf(']'))
+      : ':'.allMatches(h).length == 1
+      ? h.substring(0, h.indexOf(':'))
+      : h;
+  return (hosts: {for (final h in hosts) name(h)}.toList(), bad: bad);
+}
+
 String? _basedOn(Map<String, dynamic>? r) => switch (r?['based_on']) {
   final String id when id.isNotEmpty => id,
   _ => null,
@@ -151,10 +171,20 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
   static const _page = 20;
   int _mineShown = _page, _builtinShown = _page;
 
+  /// The card of the rule just added, to scroll to it.
+  final _added = GlobalKey();
+  Object? _addedId;
+  final _scroll = ScrollController();
+
   /// Another choice of rules starts from its first page.
   void _choose(void Function() change) => setState(() {
     change();
     _mineShown = _builtinShown = _page;
+  });
+
+  void _toggleSearch() => _choose(() {
+    _searching = !_searching;
+    if (!_searching) _search.clear();
   });
 
   @override
@@ -197,6 +227,7 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -220,7 +251,7 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
       _changed();
       if (mounted) setState(() => _switches[id] = on);
     } catch (e) {
-      if (mounted) _say('$e');
+      if (mounted) _say(coreErrorText(e));
     }
   }
 
@@ -271,28 +302,39 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
       setState(() => _rules = rules);
       return true;
     } catch (e) {
-      if (mounted) _say('$e');
+      if (mounted) _say(coreErrorText(e));
       return false;
     }
   }
 
   /// Opens the editor. [template] prefills from an example but saves as a brand-new rule.
-  Future<void> _edit({Map<String, dynamic>? rule, bool template = false}) async {
+  /// [unsaved]: it has changes made in the editor it is copied from.
+  Future<void> _edit({Map<String, dynamic>? rule, bool template = false, bool unsaved = false}) async {
     final result = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
-        builder: (_) => RuleEditScreen(rule: rule, template: template),
+        builder: (_) => RuleEditScreen(rule: rule, template: template, unsaved: unsaved),
       ),
     );
     if (result == null || !mounted) return;
     if (result.isEmpty) return _delete(rule!);
     // Asked for a copy: it opens as it was in the editor, and the rule itself is left alone.
-    if (result.remove(_copyKey) == true) return _edit(rule: result, template: true);
+    if (result.remove(_copyKey) case final bool changed) return _edit(rule: result, template: true, unsaved: changed);
     final edited = rule != null && !template;
     final ok = await _save((all) {
       final i = edited ? all.indexWhere((r) => r['id'] == rule['id']) : -1;
       return i < 0 ? [...all, result] : (all..[i] = mergeRule(all[i], rule!, result));
     });
-    if (!ok || !mounted || !template) return;
+    if (!ok || !mounted) return;
+    // A new one the search or the chips would hide looks as if it was not saved.
+    if (!edited && _chosen(_found([result]), mine: true).isEmpty) {
+      _choose(() {
+        _searching = false;
+        _search.clear();
+        _onOnly = _levelOnly = null;
+      });
+    }
+    if (!edited) unawaited(_showAdded(result));
+    if (!template) return;
     // Both would find the same: that is said, with a way out.
     final base = _builtin
         .where((b) => b['id'] == result['based_on'] || (result['regex'] != null && b['regex'] == result['regex']))
@@ -302,10 +344,34 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          persist: false,
           content: Text(t.ruleBuiltinOn('${base['id']}')),
           action: SnackBarAction(label: t.ruleTurnOff, onPressed: () => unawaited(_turn(base, false, mine: false))),
         ),
       );
+  }
+
+  /// A new rule goes to the end of the list, maybe past its first page.
+  Future<void> _showAdded(Map<String, dynamic> rule) async {
+    final at = _chosen(_found(_rules), mine: true).indexWhere((r) => r['id'] == rule['id']);
+    setState(() {
+      _addedId = rule['id'];
+      if (at >= _mineShown) _mineShown = at + 1;
+    });
+    final frames = WidgetsBinding.instance;
+    await frames.endOfFrame;
+    if (!mounted) return;
+    if (_added.currentContext == null) _scroll.jumpTo(0);
+    // The list builds only what is near: down to it from the top, a screen at a time.
+    while (true) {
+      await frames.endOfFrame;
+      if (!mounted) return;
+      final card = _added.currentContext;
+      if (card != null && card.mounted) return Scrollable.ensureVisible(card, alignment: 0.5);
+      final p = _scroll.position;
+      if (p.pixels >= p.maxScrollExtent) return;
+      _scroll.jumpTo(math.min(p.pixels + p.viewportDimension, p.maxScrollExtent));
+    }
   }
 
   Future<void> _delete(Map<String, dynamic> rule) async {
@@ -317,28 +383,40 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
       return all;
     });
     if (!ok || !mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
+    unawaited(showUndo(
+        ScaffoldMessenger.of(context),
         SnackBar(
+          persist: false,
           content: Text(t.ruleDeleted),
           action: SnackBarAction(
             label: t.undo,
             onPressed: () => unawaited(_save((all) => gone == null ? all : (all..insert(at.clamp(0, all.length), gone!)))),
           ),
         ),
-      );
+      ));
   }
 
   Future<void> _export() async {
     if (_rules.isEmpty) return _say(t.rulesNone);
     final bytes = Uint8List.fromList(utf8.encode(jsonEncode(_rules)));
-    _say(t.savedTo(await Host.saveFile('httpsapsan-rules.json', 'application/json', bytes)));
+    try {
+      final path = await Host.saveFile('httpsapsan-rules.json', bytes);
+      if (mounted) _say(t.savedTo(path));
+    } catch (e) {
+      if (mounted) _say(coreErrorText(e));
+    }
   }
 
   Future<void> _import() async {
-    final file = await Host.pickFile();
-    if (file == null) return;
+    final PickedFile? file;
+    try {
+      file = await Host.pickFile();
+    } catch (e) {
+      debugPrint('pickFile: $e');
+      if (mounted) _say(t.fileReadFailed);
+      return;
+    }
+    if (file == null || !mounted) return;
     List<Map<String, dynamic>> incoming;
     try {
       incoming = _parse(utf8.decode(file.bytes));
@@ -427,6 +505,28 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
     );
   }
 
+  /// The findings marked false: with all of them marked the overview has no way to them, and a mark
+  /// made by mistake could not be taken off.
+  Widget _falseOnes() => ListenableBuilder(
+    listenable: capture,
+    builder: (context, _) {
+      final n = groupFindings(capture.findings.where((f) => f.verdict == FindingVerdict.falsePositive)).length;
+      if (n == 0) return const SizedBox.shrink();
+      return Card(
+        margin: const EdgeInsets.only(bottom: 8),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          key: const ValueKey('rules-false'),
+          leading: const Icon(findingsIcon),
+          title: Text(t.findings),
+          subtitle: Text('${t.findingsFalse}: $n'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FindingsScreen(onlyFalse: true))),
+        ),
+      );
+    },
+  );
+
   /// The name of a list and how many are in it; under a search or a filter, how many are left.
   Widget _header(BuildContext context, String title, List<Map<String, dynamic>> all, int left, {required bool mine, required bool asked}) {
     final theme = Theme.of(context);
@@ -503,7 +603,8 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
 
   /// The rules of one list up to its page, and the button for the next one.
   List<Widget> _cards(BuildContext context, List<Map<String, dynamic>> rules, int shown, {required bool mine}) => [
-    for (final r in rules.take(shown)) _ruleCard(context, r, mine: mine),
+    for (final r in rules.take(shown))
+      KeyedSubtree(key: mine && r['id'] == _addedId ? _added : null, child: _ruleCard(context, r, mine: mine)),
     if (rules.length > shown)
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -522,83 +623,89 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
     final asked = _search.text.trim().isNotEmpty || _onOnly != null || _levelOnly != null;
     final mine = _chosen(_found(_rules), mine: true);
     final builtin = _chosen(_found(_builtin), mine: false);
-    return Scaffold(
-      appBar: AppBar(
-        title: _searching
-            ? TextField(
-                key: const ValueKey('rules-search'),
-                controller: _search,
-                autofocus: true,
-                style: TextStyle(color: colors.fg),
-                cursorColor: colors.accent,
-                decoration: InputDecoration(
-                  hintText: t.rulesSearchHint,
-                  hintStyle: TextStyle(color: colors.muted),
-                  border: InputBorder.none,
-                ),
-                onChanged: (_) => _choose(() {}),
-              )
-            : Text(t.rulesTitle),
-        actions: [
-          IconButton(
-            key: const ValueKey('search-button'),
-            tooltip: _searching ? MaterialLocalizations.of(context).closeButtonTooltip : MaterialLocalizations.of(context).searchFieldLabel,
-            onPressed: () => _choose(() {
-              _searching = !_searching;
-              if (!_searching) _search.clear();
-            }),
-            icon: Icon(_searching ? Icons.close : Icons.search),
-          ),
-          if (!_searching) ...[
-            IconButton(tooltip: t.rulesImport, onPressed: _import, icon: const Icon(Icons.file_upload_outlined)),
-            IconButton(tooltip: t.rulesExport, onPressed: _export, icon: const Icon(Icons.file_download_outlined)),
-          ],
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(onPressed: () => _edit(), icon: const Icon(Icons.add), label: Text(t.ruleAdd)),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                _chips(context),
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(10, 0, 10, 88 + MediaQuery.paddingOf(context).bottom),
-                    children: [
-                      if (asked && mine.isEmpty && builtin.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(6, 24, 6, 6),
-                          child: Text(
-                            t.noMatches,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                          ),
-                        ),
-                      if (mine.isNotEmpty) _header(context, t.rulesMine, _rules, mine.length, mine: true, asked: asked),
-                      if (_rules.isEmpty && !asked)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-                          child: Text(
-                            t.rulesNoneText,
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                          ),
-                        ),
-                      ..._cards(context, mine, _mineShown, mine: true),
-                      if (builtin.isNotEmpty) _header(context, t.rulesBuiltin, _builtin, builtin.length, mine: false, asked: asked),
-                      if (!asked)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-                          child: Text(
-                            t.rulesBuiltinNote,
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                          ),
-                        ),
-                      ..._cards(context, builtin, _builtinShown, mine: false),
-                    ],
+    return PopScope(
+      // An open search closes first, as on the other screens.
+      canPop: !_searching,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _toggleSearch();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: _searching
+              ? TextField(
+                  key: const ValueKey('rules-search'),
+                  controller: _search,
+                  autofocus: true,
+                  style: TextStyle(color: colors.fg),
+                  cursorColor: colors.accent,
+                  decoration: InputDecoration(
+                    hintText: t.rulesSearchHint,
+                    hintStyle: TextStyle(color: colors.muted),
+                    border: InputBorder.none,
                   ),
-                ),
-              ],
+                  onChanged: (_) => _choose(() {}),
+                )
+              : screenTitle(t.rulesTitle),
+          actions: [
+            IconButton(
+              key: const ValueKey('search-button'),
+              tooltip: _searching ? MaterialLocalizations.of(context).closeButtonTooltip : MaterialLocalizations.of(context).searchFieldLabel,
+              onPressed: _toggleSearch,
+              icon: Icon(_searching ? Icons.close : Icons.search),
             ),
+            if (!_searching) ...[
+              IconButton(tooltip: t.rulesImport, onPressed: _import, icon: const Icon(Icons.file_upload_outlined)),
+              IconButton(tooltip: t.rulesExport, onPressed: _export, icon: const Icon(Icons.file_download_outlined)),
+            ],
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(onPressed: () => _edit(), icon: const Icon(Icons.add), label: Text(t.ruleAdd)),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : Column(
+                children: [
+                  _chips(context),
+                  Expanded(
+                    child: ListView(
+                      controller: _scroll,
+                      padding: EdgeInsets.fromLTRB(10, 0, 10, 88 + MediaQuery.paddingOf(context).bottom),
+                      children: [
+                        if (asked && mine.isEmpty && builtin.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(6, 24, 6, 6),
+                            child: Text(
+                              t.noMatches,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        if (!asked) _falseOnes(),
+                        if (mine.isNotEmpty) _header(context, t.rulesMine, _rules, mine.length, mine: true, asked: asked),
+                        if (_rules.isEmpty && !asked)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+                            child: Text(
+                              t.rulesNoneText,
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ..._cards(context, mine, _mineShown, mine: true),
+                        if (builtin.isNotEmpty) _header(context, t.rulesBuiltin, _builtin, builtin.length, mine: false, asked: asked),
+                        if (!asked)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                            child: Text(
+                              t.rulesBuiltinNote,
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ..._cards(context, builtin, _builtinShown, mine: false),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -663,14 +770,21 @@ String regexFault(RuleFault f) {
   return f.at == null ? what : t.regexAt(what, f.at!);
 }
 
-/// In what the editor gives back: open a copy of this instead of saving it.
+/// In what the editor gives back: open a copy of this instead of saving it, and whether it has
+/// changes that were not saved.
 const _copyKey = '_copy';
+
+/// The name of a segment: it shrinks rather than break in the middle of a word.
+Widget _oneLine(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
 
 /// Adds or edits one rule. A template prefills from an example and saves as a new rule.
 class RuleEditScreen extends StatefulWidget {
-  const RuleEditScreen({super.key, this.rule, this.template = false});
+  const RuleEditScreen({super.key, this.rule, this.template = false, this.unsaved = false});
   final Map<String, dynamic>? rule;
   final bool template;
+
+  /// [rule] itself has changes that are saved nowhere: leaving asks even with nothing typed here.
+  final bool unsaved;
 
   @override
   State<RuleEditScreen> createState() => _RuleEditScreenState();
@@ -703,6 +817,24 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
 
   bool get _isNew => widget.rule == null || widget.template;
 
+  late final _fields = [_title, _host, _method, _pattern, _why, _fix, ..._words.values];
+
+  /// All that can be changed here, to tell whether something was.
+  String get _now => jsonEncode([for (final c in _fields) c.text, _level, _regex, _ignoreCase, _where.toList()..sort()]);
+  late final String _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    _opened = _now;
+  }
+
+  bool get _changed => widget.unsaved || _now != _opened;
+
+  Future<void> _leave() async {
+    if (await askLeave(context) && mounted) Navigator.of(context).pop();
+  }
+
   /// What is wrong with the regex, under its field.
   String? _regexError;
   Timer? _typing;
@@ -725,7 +857,7 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
   @override
   void dispose() {
     _typing?.cancel();
-    for (final c in [_title, _host, _method, _pattern, _why, _fix, ..._words.values]) {
+    for (final c in _fields) {
       c.dispose();
     }
     super.dispose();
@@ -764,6 +896,12 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_base == null ? t.ruleNeedsPattern : t.ruleNeedsTitle)));
       return;
     }
+    // As the core compares them: an address pasted whole would never match.
+    final (:hosts, :bad) = parseHosts(_host.text);
+    if (bad.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.hostInvalid(bad.join(', ')))));
+      return;
+    }
     final rule = <String, dynamic>{
       'id': _isNew ? 'r${DateTime.now().microsecondsSinceEpoch}' : widget.rule!['id'],
       'title': title,
@@ -771,7 +909,7 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
       'unproven': widget.rule?['unproven'] ?? true,
       if (_why.text.trim().isNotEmpty) 'why': _why.text.trim(),
       if (_fix.text.trim().isNotEmpty) 'fix': _fix.text.trim(),
-      if (_host.text.trim().isNotEmpty) 'host': _host.text.trim(),
+      if (hosts.isNotEmpty) 'host': hosts.join(', '),
       if (_method.text.trim().isNotEmpty) 'method': _method.text.trim().toUpperCase(),
       if (_base case final base?) ...{
         'based_on': base['id'],
@@ -792,7 +930,7 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
       }
       return;
     }
-    Navigator.of(context).pop({...rule, if (copy) _copyKey: true});
+    Navigator.of(context).pop({...rule, if (copy) _copyKey: _changed});
   }
 
   @override
@@ -823,91 +961,103 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
         ),
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isNew ? t.ruleAdd : t.ruleEdit),
-        actions: [
-          if (!_isNew) IconButton(tooltip: t.ruleDelete, onPressed: _askDelete, icon: const Icon(Icons.delete_outline)),
-          IconButton(tooltip: MaterialLocalizations.of(context).saveButtonLabel, onPressed: () => _save(), icon: const Icon(Icons.check)),
-        ],
+    return ListenableBuilder(
+      listenable: Listenable.merge(_fields),
+      builder: (context, screen) => PopScope(
+        canPop: !_changed,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) unawaited(_leave());
+        },
+        child: screen!,
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
-        children: [
-          field(_title, t.ruleTitleLabel),
-          Text(t.ruleLevel, style: theme.textTheme.labelLarge),
-          const SizedBox(height: 6),
-          SegmentedButton<String>(
-            segments: [
-              for (final l in ['low', 'medium', 'high']) ButtonSegment(value: l, label: Text(_levelLabel(l))),
-            ],
-            selected: {_level},
-            onSelectionChanged: (s) => setState(() => _level = s.first),
-          ),
-          const SizedBox(height: 16),
-          if (_base case final base?) ...[
-            Text(t.ruleBasedOn('${base['id']}'), style: theme.textTheme.labelLarge),
-            const SizedBox(height: 2),
-            Text(t.ruleBasedOnText, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            if (base['conditions'] case final List<dynamic> c) ...[
-              const SizedBox(height: 8),
-              Text(c.map((x) => '• $x').join('\n'), style: mono.copyWith(fontSize: 12)),
-            ],
-            const SizedBox(height: 14),
-            for (final MapEntry(:key, value: c) in _words.entries) field(c, key, helper: t.ruleWordsHint, lines: null),
-          ] else ...[
-            Text(t.rulePatternKind, style: theme.textTheme.labelLarge),
+      child: Scaffold(
+        appBar: AppBar(
+          title: screenTitle(_isNew ? t.ruleAdd : t.ruleEdit),
+          actions: [
+            if (!_isNew) IconButton(tooltip: t.ruleDelete, onPressed: _askDelete, icon: const Icon(Icons.delete_outline)),
+            IconButton(tooltip: MaterialLocalizations.of(context).saveButtonLabel, onPressed: () => _save(), icon: const Icon(Icons.check)),
+          ],
+        ),
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            field(_title, t.ruleTitleLabel),
+            Text(t.ruleLevel, style: theme.textTheme.labelLarge),
             const SizedBox(height: 6),
-            SegmentedButton<bool>(
+            SegmentedButton<String>(
+              showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: false, label: Text(t.ruleContains)),
-                ButtonSegment(value: true, label: Text(t.ruleRegex)),
+                for (final l in ['low', 'medium', 'high']) ButtonSegment(value: l, label: _oneLine(_levelLabel(l))),
               ],
-              selected: {_regex},
-              onSelectionChanged: (s) {
-                _regex = s.first;
-                _checkRegex();
-              },
-            ),
-            const SizedBox(height: 10),
-            field(_pattern, _regex ? t.ruleRegex : t.ruleContains, lines: _regex ? 2 : 1, error: _regexError, onChanged: (_) => _typed()),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(t.ruleIgnoreCase),
-              value: _ignoreCase,
-              onChanged: (v) => setState(() => _ignoreCase = v),
-            ),
-            const SizedBox(height: 10),
-            Text(t.ruleWhere, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 2),
-            Text(t.ruleWhereHint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final p in _places)
-                  FilterChip(
-                    label: Text(_placeLabel(p)),
-                    selected: _where.contains(p),
-                    onSelected: (on) => setState(() => on ? _where.add(p) : _where.remove(p)),
-                  ),
-              ],
+              selected: {_level},
+              onSelectionChanged: (s) => setState(() => _level = s.first),
             ),
             const SizedBox(height: 16),
+            if (_base case final base?) ...[
+              Text(t.ruleBasedOn('${base['id']}'), style: theme.textTheme.labelLarge),
+              const SizedBox(height: 2),
+              Text(t.ruleBasedOnText, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (base['conditions'] case final List<dynamic> c) ...[
+                const SizedBox(height: 8),
+                Text(c.map((x) => '• $x').join('\n'), style: mono.copyWith(fontSize: 12)),
+              ],
+              const SizedBox(height: 14),
+              for (final MapEntry(:key, value: c) in _words.entries) field(c, key, helper: t.ruleWordsHint, lines: null),
+            ] else ...[
+              Text(t.rulePatternKind, style: theme.textTheme.labelLarge),
+              const SizedBox(height: 6),
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: false, label: _oneLine(t.ruleContains)),
+                  ButtonSegment(value: true, label: _oneLine(t.ruleRegex)),
+                ],
+                selected: {_regex},
+                onSelectionChanged: (s) {
+                  _regex = s.first;
+                  _checkRegex();
+                },
+              ),
+              const SizedBox(height: 10),
+              field(_pattern, _regex ? t.ruleRegex : t.ruleContains, lines: _regex ? 2 : 1, error: _regexError, onChanged: (_) => _typed()),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(t.ruleIgnoreCase),
+                value: _ignoreCase,
+                onChanged: (v) => setState(() => _ignoreCase = v),
+              ),
+              const SizedBox(height: 10),
+              Text(t.ruleWhere, style: theme.textTheme.labelLarge),
+              const SizedBox(height: 2),
+              Text(t.ruleWhereHint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final p in _places)
+                    FilterChip(
+                      label: Text(_placeLabel(p)),
+                      selected: _where.contains(p),
+                      onSelected: (on) => setState(() => on ? _where.add(p) : _where.remove(p)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
+            field(_host, t.ruleHost, hint: t.interceptHostHint),
+            field(_method, t.ruleMethod, hint: 'GET / POST'),
+            field(_why, t.ruleWhyLabel, lines: 2),
+            field(_fix, t.ruleFixLabel, lines: 2),
+            if (!_isNew)
+              OutlinedButton.icon(
+                key: const ValueKey('rule-copy'),
+                onPressed: () => _save(copy: true),
+                icon: const Icon(Icons.add),
+                label: Text(t.ruleMakeOwn),
+              ),
           ],
-          field(_host, t.ruleHost, hint: '*.example.com'),
-          field(_method, t.ruleMethod, hint: 'GET / POST'),
-          field(_why, t.ruleWhyLabel, lines: 2),
-          field(_fix, t.ruleFixLabel, lines: 2),
-          if (!_isNew)
-            OutlinedButton.icon(
-              key: const ValueKey('rule-copy'),
-              onPressed: () => _save(copy: true),
-              icon: const Icon(Icons.add),
-              label: Text(t.ruleMakeOwn),
-            ),
-        ],
+        ),
       ),
     );
   }

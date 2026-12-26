@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'body_file.dart';
+import 'json_text.dart';
 import 'protobuf.dart';
 import 'syntax.dart';
 import 'widgets/xml.dart';
@@ -40,10 +41,12 @@ class BodyRequest {
 /// A body read for the viewers: its JSON, XML or protobuf reading for the tree, and the
 /// document of the formatted view.
 class PreparedBody {
-  const PreparedBody({required this.pretty, this.json, this.isJson = false, this.xml, this.pb, this.parts, this.highlightSkipped = false});
+  const PreparedBody({required this.pretty, this.json, this.xml, this.pb, this.parts, this.highlightSkipped = false});
   final CodeDoc pretty;
-  final Object? json;
-  final bool isJson;
+
+  /// The body's own text as a tree, when it is JSON.
+  final JsonNode? json;
+  bool get isJson => json != null;
   final List<XmlNode>? xml;
   final PbBody? pb;
 
@@ -105,10 +108,10 @@ int jsonPrettySize(Uint8List bytes) {
 PreparedBody prepareBody(BodyRequest req) {
   final bytes = req.bytes;
   final ct = req.contentType.toLowerCase();
-  final raw = utf8.decode(bytes, allowMalformed: true);
+  final raw = decodeText(bytes, req.contentType);
   final head = raw.trimLeft();
-  Object? json;
-  var isJson = false;
+  JsonNode? json;
+  var graphql = false;
   List<XmlNode>? xml;
   final pb = isProtobufType(ct) ? decodeProtobufBody(bytes, ct) : null;
   String text;
@@ -122,8 +125,11 @@ PreparedBody prepareBody(BodyRequest req) {
   } else {
     if (bytes.length <= _parseLimit && (head.startsWith('{') || head.startsWith('['))) {
       try {
-        json = jsonDecode(head);
-        isJson = true;
+        // Parsed only to know that it is JSON (and what of); what is shown comes from the text.
+        graphql = isGraphqlRequest(jsonDecode(head));
+        json = JsonNode.of(head);
+        // The first level is read here, not on the UI thread when the tree opens.
+        json.shown;
       } catch (_) {}
     } else if (bytes.length <= _parseLimit &&
         head.startsWith('<') &&
@@ -131,15 +137,15 @@ PreparedBody prepareBody(BodyRequest req) {
         !head.substring(0, math.min(14, head.length)).toLowerCase().startsWith('<!doctype html')) {
       xml = parseXml(head);
     }
-    if (isJson && isGraphqlRequest(json)) {
+    if (json != null && graphql) {
       (text, segments) = graphqlDocument(json);
-    } else if (isJson && _blowsUp(bytes)) {
+    } else if (json != null && _blowsUp(bytes)) {
       // Formatting would multiply the body (deep nesting: two spaces a level on every line),
       // a few kilobytes into hundreds of megabytes: show it as it came, still coloured.
       text = raw;
       lang = Lang.json;
-    } else if (isJson) {
-      text = const JsonEncoder.withIndent('  ').convert(json);
+    } else if (json != null) {
+      text = indentJson(head, readable: true);
       lang = Lang.json;
     } else if (xml != null) {
       text = prettyXml(xml);
@@ -157,7 +163,6 @@ PreparedBody prepareBody(BodyRequest req) {
   return PreparedBody(
     pretty: doc,
     json: json,
-    isJson: isJson,
     xml: xml,
     pb: pb,
     parts: ct.startsWith('multipart/') ? parseMultipart(bytes, req.contentType) : null,
@@ -173,7 +178,39 @@ bool _blowsUp(Uint8List bytes) {
 }
 
 /// The body as it came, with line numbers but no colours.
-CodeDoc textDoc(Uint8List bytes) => CodeDoc.build(utf8.decode(bytes, allowMalformed: true));
+CodeDoc textDoc(BodyRequest req) => CodeDoc.build(decodeText(req.bytes, req.contentType));
+
+final _charset = RegExp(r'''charset\s*=\s*["']?([\w.:-]+)''', caseSensitive: false);
+
+/// A body's bytes as text, in the charset its Content-Type names: windows-1251, windows-1252 or
+/// latin1 (read as windows-1252, as browsers do); anything else is UTF-8.
+String decodeText(Uint8List bytes, String contentType) {
+  final high = switch (_charset.firstMatch(contentType)?[1]?.toLowerCase()) {
+    'windows-1251' || 'cp1251' || 'x-cp1251' => _cp1251,
+    'windows-1252' || 'cp1252' || 'x-cp1252' || 'iso-8859-1' || 'iso8859-1' || 'iso_8859-1' || 'latin1' || 'l1' => _cp1252,
+    _ => null,
+  };
+  if (high == null) return utf8.decode(bytes, allowMalformed: true);
+  final units = Uint16List(bytes.length);
+  for (var i = 0; i < bytes.length; i++) {
+    final b = bytes[i];
+    // The rest of windows-1251 is the alphabet in order, of windows-1252 latin1 itself.
+    units[i] = b < 0x80 ? b : (b - 0x80 < high.length ? high[b - 0x80] : (identical(high, _cp1251) ? b - 0xc0 + 0x410 : b));
+  }
+  return String.fromCharCodes(units);
+}
+
+/// The characters from 0x80 on, up to where a rule gives the rest.
+const _cp1251 = [
+  0x0402, 0x0403, 0x201a, 0x0453, 0x201e, 0x2026, 0x2020, 0x2021, 0x20ac, 0x2030, 0x0409, 0x2039, 0x040a, 0x040c, 0x040b, 0x040f, //
+  0x0452, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x0098, 0x2122, 0x0459, 0x203a, 0x045a, 0x045c, 0x045b, 0x045f, //
+  0x00a0, 0x040e, 0x045e, 0x0408, 0x00a4, 0x0490, 0x00a6, 0x00a7, 0x0401, 0x00a9, 0x0404, 0x00ab, 0x00ac, 0x00ad, 0x00ae, 0x0407, //
+  0x00b0, 0x00b1, 0x0406, 0x0456, 0x0491, 0x00b5, 0x00b6, 0x00b7, 0x0451, 0x2116, 0x0454, 0x00bb, 0x0458, 0x0405, 0x0455, 0x0457, //
+];
+const _cp1252 = [
+  0x20ac, 0x0081, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008d, 0x017d, 0x008f, //
+  0x0090, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x009d, 0x017e, 0x0178, //
+];
 
 /// Offset, 16 bytes in hex, the same bytes as ASCII; the first [hexLimit] bytes.
 CodeDoc hexDoc(Uint8List bytes) {
@@ -211,7 +248,7 @@ bool isGraphqlRequest(Object? json) {
 /// A GraphQL request shown as its query, laid out, and the other fields (variables,
 /// operationName, extensions) as JSON under '#' comments. Returns the text and the ranges of
 /// each language in it.
-(String, List<(int, int, Lang)>) graphqlDocument(Object? json) {
+(String, List<(int, int, Lang)>) graphqlDocument(JsonNode json) {
   final out = StringBuffer();
   final segments = <(int, int, Lang)>[];
   void seg(String s, Lang l) {
@@ -220,22 +257,23 @@ bool isGraphqlRequest(Object? json) {
     segments.add((a, out.length, l));
   }
 
-  final ops = json is List ? json : [json];
+  final ops = json.isArray ? json.all : [json];
   for (var i = 0; i < ops.length; i++) {
-    final op = ops[i] as Map;
+    final fields = ops[i].all;
     if (i > 0) out.write('\n\n');
     if (ops.length > 1) {
       seg('# operation ${i + 1}', Lang.graphql);
       out.write('\n');
     }
-    seg(formatGraphql(op['query'] as String), Lang.graphql);
-    for (final e in op.entries) {
-      final v = e.value;
-      if (e.key == 'query' || v == null || (v is Map && v.isEmpty)) continue;
+    // Of a repeated "query" servers read the last.
+    final query = fields.lastWhere((f) => f.name == 'query');
+    seg(formatGraphql(query.string), Lang.graphql);
+    for (final f in fields) {
+      if (identical(f, query) || f.source == 'null' || (f.isObject && f.shown.$2 == 0)) continue;
       out.write('\n\n');
-      seg('# ${e.key}', Lang.graphql);
+      seg('# ${f.name}', Lang.graphql);
       out.write('\n');
-      seg(const JsonEncoder.withIndent('  ').convert(v), Lang.json);
+      seg(indentJson(f.source, readable: true), Lang.json);
     }
   }
   return (out.toString(), segments);

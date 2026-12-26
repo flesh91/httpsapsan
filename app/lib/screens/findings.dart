@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,10 +36,10 @@ class FindingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final open = capture.openFindings.toList();
+    final open = capture.openGroups;
     if (open.isEmpty) return const SizedBox.shrink();
-    final top = open.first.found.level;
-    final worst = open.where((f) => f.found.level == top).length;
+    final top = open.first.first.found.level;
+    final worst = open.where((g) => g.first.found.level == top).length;
     return Material(
       color: Colors.transparent,
       child: Ink(
@@ -89,24 +90,117 @@ class FindingsRow extends StatelessWidget {
   }
 }
 
-/// All the findings, the worst first, with a chip for each level and one for those marked false.
+/// The row on the overview of what the user saved.
+class SavedFindingsRow extends StatelessWidget {
+  const SavedFindingsRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: cardPanel(context),
+        child: InkWell(
+          key: const ValueKey('saved-findings-row'),
+          borderRadius: BorderRadius.circular(Radii.md),
+          onTap: () => openSavedFindings(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+              child: Row(
+                children: [
+                  SizedBox(width: 32, child: Icon(savedIcon, size: 22, color: scheme.primary)),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(t.findingsSaved, style: Theme.of(context).textTheme.titleSmall)),
+                  const SizedBox(width: 8),
+                  Text('${groupFindings(capture.savedFindings).length}', style: plain.copyWith(fontSize: 13, color: scheme.onSurfaceVariant)),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const savedIcon = Icons.bookmark_outline;
+
+void openSavedFindings(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SavedFindingsScreen()));
+
+/// The findings the user saved: they are here until deleted here, whatever leaves the traffic.
+class SavedFindingsScreen extends StatefulWidget {
+  const SavedFindingsScreen({super.key});
+
+  @override
+  State<SavedFindingsScreen> createState() => _SavedFindingsScreenState();
+}
+
+class _SavedFindingsScreenState extends State<SavedFindingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(capture.refreshFindings());
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: capture,
+    builder: (context, _) {
+      final groups = groupFindings(capture.savedFindings);
+      return Scaffold(
+        appBar: AppBar(title: screenTitle(t.findingsSaved)),
+        body: groups.isEmpty
+            ? EmptyState(icon: savedIcon, title: t.findingsSavedNone, text: t.findingsSavedNoneText)
+            : ListView.builder(
+                padding: EdgeInsets.fromLTRB(10, 10, 10, 16 + MediaQuery.paddingOf(context).bottom),
+                itemCount: groups.length,
+                itemBuilder: (context, i) => _FindingCard(groups[i], saved: true, key: ValueKey((groups[i].first.group, groups[i].first.verdict))),
+              ),
+      );
+    },
+  );
+}
+
+/// All the findings by what the user said of them: open, confirmed, false. In each of the three the
+/// worst are first, and the levels narrow them.
 class FindingsScreen extends StatefulWidget {
-  const FindingsScreen({super.key});
+  const FindingsScreen({super.key, this.onlyFalse = false});
+
+  /// Opens on those marked false.
+  final bool onlyFalse;
 
   @override
   State<FindingsScreen> createState() => _FindingsScreenState();
 }
 
-class _FindingsScreenState extends State<FindingsScreen> {
-  /// Null: every level.
-  RiskLevel? _level;
-  bool _false = false;
-  bool _confirmed = false;
+class _FindingsScreenState extends State<FindingsScreen> with SingleTickerProviderStateMixin {
+  static const _tabs = [null, FindingVerdict.confirmed, FindingVerdict.falsePositive];
+
+  List<FindingGroup> _of(FindingVerdict? v) => groupFindings(capture.findings.where((f) => f.verdict == v));
+
+  /// The overview counts the confirmed ones, too: with no other, it leads to them.
+  late final _tab = TabController(
+    length: _tabs.length,
+    vsync: this,
+    initialIndex: widget.onlyFalse ? 2 : (_of(null).isEmpty && _of(FindingVerdict.confirmed).isNotEmpty ? 1 : 0),
+  );
 
   @override
   void initState() {
     super.initState();
     unawaited(capture.refreshFindings());
+  }
+
+  @override
+  void dispose() {
+    _tab.dispose();
+    super.dispose();
   }
 
   /// The false ones to a file, for tuning the rules. The core keeps an example of each, so those
@@ -120,37 +214,76 @@ class _FindingsScreenState extends State<FindingsScreen> {
       final text = await core.findingsFalseExport();
       if ((jsonDecode(text)['examples'] as List).isEmpty) return say(t.findingsNoFalse);
       final day = DateTime.now().toIso8601String().split('T').first;
-      say(t.savedTo(await Host.saveFile('httpsapsan-false-$day.json', 'application/json', Uint8List.fromList(utf8.encode(text)))));
+      say(t.savedTo(await Host.saveFile('httpsapsan-false-$day.json', Uint8List.fromList(utf8.encode(text)))));
     } catch (e) {
-      say('$e');
+      say(coreErrorText(e));
     }
+  }
+
+  /// Equal tabs, unless a name does not fit its third (a long language, a large text): then each
+  /// takes what it needs, over the whole width while they fit it, and the row scrolls.
+  TabBar _bar(BuildContext context, List<(String, int)> tabs) {
+    const side = 8.0;
+    final style = Theme.of(context).textTheme.titleSmall!;
+    final width = MediaQuery.sizeOf(context).width;
+    var widest = 0.0, all = 0.0;
+    for (final (name, n) in tabs) {
+      final p = TextPainter(
+        text: TextSpan(text: '$name$n', style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      // With what is between the name and the count.
+      final needs = p.width.ceilToDouble() + 6;
+      widest = math.max(widest, needs);
+      all += needs;
+      p.dispose();
+    }
+    final fits = widest <= width / tabs.length - 2 * side;
+    final apart = math.max(10.0, ((width - all) / (2 * tabs.length)).floorToDouble());
+    return TabBar(
+      controller: _tab,
+      isScrollable: !fits,
+      tabAlignment: fits ? TabAlignment.fill : TabAlignment.start,
+      labelPadding: EdgeInsets.symmetric(horizontal: fits ? side : apart),
+      labelStyle: style,
+      unselectedLabelStyle: style,
+      tabs: [
+        for (final (name, n) in tabs)
+          Tab(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: name),
+                  const WidgetSpan(child: SizedBox(width: 6)),
+                  TextSpan(text: '$n', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ],
+              ),
+              maxLines: 1,
+              semanticsLabel: '$name $n',
+            ),
+          ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: capture,
     builder: (context, _) {
-      final open = capture.openFindings.toList();
-      final wrong = [for (final f in capture.findings) if (f.verdict == FindingVerdict.falsePositive) f];
-      final confirmed = [for (final f in capture.findings) if (f.verdict == FindingVerdict.confirmed) f];
-      // The last one of a chip was marked: back to all.
-      if (_false && wrong.isEmpty) _false = false;
-      if (_confirmed && confirmed.isEmpty) _confirmed = false;
-      if (_level != null && !open.any((f) => f.found.level == _level)) _level = null;
-      final shown = _false
-          ? wrong
-          : _confirmed
-          ? confirmed
-          : [for (final f in open) if (_level == null || f.found.level == _level) f];
-      void pick(RiskLevel? level, {bool wrong = false, bool confirmed = false}) => setState(() {
-        _level = level;
-        _false = wrong;
-        _confirmed = confirmed;
-      });
+      final all = [for (final v in _tabs) _of(v)];
+      final any = capture.findings.isNotEmpty;
       return Scaffold(
         appBar: AppBar(
-          title: Text(t.findings),
+          title: screenTitle(t.findings),
           actions: [
+            if (capture.savedFindings.isNotEmpty)
+              IconButton(
+                key: const ValueKey('findings-saved'),
+                tooltip: t.findingsSaved,
+                icon: const Icon(savedIcon),
+                onPressed: () => openSavedFindings(context),
+              ),
             PopupMenuButton<void>(
               key: const ValueKey('findings-menu'),
               itemBuilder: (_) => [
@@ -167,65 +300,103 @@ class _FindingsScreenState extends State<FindingsScreen> {
               ],
             ),
           ],
+          bottom: any ? _bar(context, [(t.findingsOpen, all[0].length), (t.findingsConfirmed, all[1].length), (t.findingsFalse, all[2].length)]) : null,
         ),
-        body: capture.findings.isEmpty
-            ? EmptyState(icon: findingsIcon, title: t.findingsNone, text: t.findingsNoneText)
-            : Column(
+        body: any
+            ? TabBarView(
+                controller: _tab,
                 children: [
-                  QuickChips(
-                    children: [
-                      QuickChip('${t.allShort} ${open.length}', on: !_false && !_confirmed && _level == null, onTap: () => pick(null)),
-                      for (final l in RiskLevel.values.reversed)
-                        if (open.where((f) => f.found.level == l).length case final n when n > 0)
-                          QuickChip(
-                            '${(switch (l) { RiskLevel.high => t.findingsHigh, RiskLevel.medium => t.findingsMedium, RiskLevel.low => t.findingsLow }).toUpperCase()} $n',
-                            on: _level == l,
-                            tone: riskTone(context, l),
-                            onTap: () => pick(_level == l ? null : l),
-                          ),
-                      if (confirmed.isNotEmpty)
-                        QuickChip(
-                          '${t.findingConfirmed.toUpperCase()} ${confirmed.length}',
-                          on: _confirmed,
-                          tone: tonesOf(context).success,
-                          onTap: () => pick(null, confirmed: !_confirmed),
-                        ),
-                      if (wrong.isNotEmpty)
-                        QuickChip(
-                          '${t.findingsFalse.toUpperCase()} ${wrong.length}',
-                          on: _false,
-                          tone: tonesOf(context).neutral,
-                          onTap: () => pick(null, wrong: !_false),
-                        ),
-                    ],
-                  ),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: EdgeInsets.fromLTRB(10, 0, 10, 16 + MediaQuery.paddingOf(context).bottom),
-                      itemCount: shown.length,
-                      itemBuilder: (context, i) => _FindingCard(shown[i], key: ValueKey(shown[i].key)),
-                    ),
-                  ),
+                  _FindingsList(all[0], key: const ValueKey('findings-open'), title: t.findingsNoOpen, text: t.findingsNoOpenText),
+                  _FindingsList(all[1], key: const ValueKey('findings-confirmed'), title: t.findingsNoConfirmed, text: t.findingsNoConfirmedText),
+                  _FindingsList(all[2], key: const ValueKey('findings-false'), title: t.findingsNoFalse, text: t.findingsNoFalseText),
                 ],
-              ),
+              )
+            : EmptyState(icon: findingsIcon, title: t.findingsNone, text: t.findingsNoneText),
       );
     },
   );
 }
 
-/// What is not proven by the traffic alone, and what the user said of it.
-Widget? _state(BuildContext context, Finding f) => switch (f.verdict) {
-  FindingVerdict.confirmed => Pill(t.findingConfirmed, tone: tonesOf(context).success),
-  FindingVerdict.falsePositive => null,
-  null => f.found.unproven ? Pill(t.findingCheck, color: Theme.of(context).colorScheme.onSurfaceVariant, filled: false) : null,
-};
+/// One tab: its findings under the levels they are of. Several levels may be on; none is all.
+class _FindingsList extends StatefulWidget {
+  const _FindingsList(this.groups, {super.key, required this.title, required this.text});
+  final List<FindingGroup> groups;
 
-class _FindingCard extends StatelessWidget {
-  const _FindingCard(this.f, {super.key});
-  final Finding f;
+  /// What is said when there is none.
+  final String title, text;
+
+  @override
+  State<_FindingsList> createState() => _FindingsListState();
+}
+
+class _FindingsListState extends State<_FindingsList> with AutomaticKeepAliveClientMixin {
+  final _levels = <RiskLevel>{};
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final groups = widget.groups;
+    final counts = <RiskLevel, int>{};
+    for (final g in groups) {
+      counts.update(g.first.found.level, (n) => n + 1, ifAbsent: () => 1);
+    }
+    // The last one of a level was marked or is gone: nothing to choose there.
+    _levels.removeWhere((l) => !counts.containsKey(l));
+    if (groups.isEmpty) return EmptyState(icon: findingsIcon, title: widget.title, text: widget.text);
+    final shown = [for (final g in groups) if (_levels.isEmpty || _levels.contains(g.first.found.level)) g];
+    // All of one level: no choice to offer.
+    final chips = counts.length > 1;
+    return Column(
+      children: [
+        // As far under the tabs as the cards are where there are no chips.
+        const SizedBox(height: 4),
+        if (chips)
+          QuickChips(
+            children: [
+              for (final l in RiskLevel.values.reversed)
+                if (counts[l] case final n?)
+                  QuickChip(
+                    '${switch (l) { RiskLevel.high => t.findingsHigh, RiskLevel.medium => t.findingsMedium, RiskLevel.low => t.findingsLow }} $n',
+                    key: ValueKey('findings-${l.name}'),
+                    on: _levels.contains(l),
+                    tone: riskTone(context, l),
+                    onTap: () => setState(() => _levels.contains(l) ? _levels.remove(l) : _levels.add(l)),
+                  ),
+            ],
+          ),
+        Expanded(
+          child: ListView.builder(
+            padding: EdgeInsets.fromLTRB(10, chips ? 0 : 8, 10, 16 + MediaQuery.paddingOf(context).bottom),
+            itemCount: shown.length,
+            itemBuilder: (context, i) => _FindingCard(shown[i], key: ValueKey((shown[i].first.group, shown[i].first.verdict))),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// What the user said of it, or that the traffic alone does not prove it.
+Widget? _state(BuildContext context, FlowFinding f, FindingVerdict? verdict) => switch (verdict) {
+  FindingVerdict.confirmed => Pill(t.findingConfirmed, tone: tonesOf(context).success),
+  FindingVerdict.falsePositive => Pill(t.findingFalse, tone: tonesOf(context).neutral),
+  null => f.unproven ? Pill(t.findingCheck, color: Theme.of(context).colorScheme.onSurfaceVariant, filled: false) : null,
+};
+
+class _FindingCard extends StatelessWidget {
+  const _FindingCard(this.group, {super.key, this.saved = false});
+  final FindingGroup group;
+
+  /// One of the saved ones.
+  final bool saved;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = group.first;
+    final several = group.length > 1;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final meta = plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant);
@@ -233,7 +404,7 @@ class _FindingCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FindingScreen(finding: f))),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FindingScreen(finding: f, saved: saved))),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
           child: Column(
@@ -253,18 +424,21 @@ class _FindingCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  if (f.path.isNotEmpty) ...[Pill(f.method, tone: methodTone(context, f.method)), const SizedBox(width: 8)],
+                  if (f.path.isNotEmpty && !several) ...[Pill(f.method, tone: methodTone(context, f.method)), const SizedBox(width: 8)],
                   Expanded(
-                    child: Text('${f.host}${f.path}', maxLines: 1, overflow: TextOverflow.ellipsis, style: meta),
+                    child: several
+                        ? Text('${f.host} · ${t.endpointsN(group.length)}', maxLines: 2, overflow: TextOverflow.ellipsis, style: meta)
+                        : Text('${f.host}${f.path}', maxLines: 1, overflow: TextOverflow.ellipsis, style: meta),
                   ),
-                  if (_state(context, f) case final state?) ...[
+                  // A tab says it of all in it; the saved ones are together.
+                  if ((saved || f.verdict == null ? _state(context, f.found, f.verdict) : null) case final state?) ...[
                     const SizedBox(width: 8),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
                       child: state,
                     ),
                   ],
-                  if (f.flows.length > 1) ...[const SizedBox(width: 8), Text('×${f.flows.length}', style: meta)],
+                  if (f.flows.length > 1 && !several) ...[const SizedBox(width: 8), Text('×${f.flows.length}', style: meta)],
                 ],
               ),
             ],
@@ -276,10 +450,17 @@ class _FindingCard extends StatelessWidget {
 }
 
 /// One finding: where it is (a tap opens the request), why it matters, how to fix it, the
-/// requests it is in, and whether it is one.
+/// requests it is in, and whether it is one. In several endpoints: those, each opens on its own,
+/// and what is said here is said of them all.
 class FindingScreen extends StatefulWidget {
-  const FindingScreen({super.key, required this.finding});
+  const FindingScreen({super.key, required this.finding, this.alone = false, this.saved = false});
   final Finding finding;
+
+  /// This endpoint only, not the others with the same problem.
+  final bool alone;
+
+  /// One of the saved ones: with a copy of its request, not those of the traffic.
+  final bool saved;
 
   @override
   State<FindingScreen> createState() => _FindingScreenState();
@@ -287,15 +468,82 @@ class FindingScreen extends StatefulWidget {
 
 class _FindingScreenState extends State<FindingScreen> {
   bool _revealed = false;
-  late Finding _last = widget.finding;
+  bool _allEndpoints = false;
+
+  /// What is shown; those marked together stay together.
+  late FindingGroup _last = [widget.finding];
+  late FindingVerdict? _verdict = widget.finding.verdict;
+
+  /// More endpoints than this are behind "Show more".
+  static const _fewEndpoints = 6;
 
   Future<void> _mark(FindingVerdict v) async {
     final messenger = ScaffoldMessenger.of(context);
+    final before = _verdict;
+    final to = before == v ? null : v;
     try {
-      await capture.markFinding(_last, _last.verdict == v ? null : v);
+      _verdict = to;
+      await capture.markFindings(_last, to);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) setState(() => _verdict = before);
+      messenger.showSnackBar(SnackBar(content: Text(coreErrorText(e))));
     }
+  }
+
+  bool _saving = false;
+
+  /// Saves what is shown, or deletes it from the saved ones once asked.
+  Future<void> _save(bool on) async {
+    if (_saving) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    final all = _last;
+    if (!on) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(t.findingUnsaveTitle),
+          content: Text(t.findingUnsaveText),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+            FilledButton(key: const ValueKey('finding-unsave-yes'), onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
+    _saving = true;
+    try {
+      await capture.saveFindings(all, on);
+      if (on) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(t.findingSavedText)));
+      } else if (widget.saved && route != null && route.isActive) {
+        // Nothing is left of it here. The user may have gone on or back meanwhile.
+        route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+      }
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(coreErrorText(e))));
+    } finally {
+      _saving = false;
+    }
+  }
+
+  /// What the core has of it now; empty when its requests are gone.
+  FindingGroup _now() {
+    final all = widget.saved ? capture.savedFindings : capture.findings;
+    if (widget.alone) return [for (final f in all) if (f.key == widget.finding.key) f];
+    FindingGroup marked(FindingVerdict? v) => [for (final f in all) if (f.group == widget.finding.group && f.verdict == v) f];
+    final now = marked(_verdict);
+    if (now.isNotEmpty) return now;
+    // Marked elsewhere: on the web page, or each on its own.
+    final keys = {for (final f in _last) f.key};
+    final moved = all.where((f) => keys.contains(f.key)).firstOrNull;
+    if (moved == null) return const [];
+    _verdict = moved.verdict;
+    return marked(_verdict);
   }
 
   void _open(int id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FlowDetailScreen(id: id)));
@@ -304,16 +552,29 @@ class _FindingScreenState extends State<FindingScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: capture,
     builder: (context, _) {
-      // Its requests may have been removed meanwhile: then what is known of it stays.
-      final now = capture.findings.where((f) => f.key == widget.finding.key).firstOrNull;
-      _last = now ?? _last;
-      final f = _last;
+      // Its requests may have been removed meanwhile: then what is known of it stays, with the mark
+      // the other list has of it (it may be a saved one, or the saved one deleted).
+      final now = _now();
+      if (now.isNotEmpty) {
+        _last = now;
+        if (widget.alone) _verdict = now.first.verdict;
+      } else {
+        final keys = {for (final f in _last) f.key};
+        final marks = {for (final f in widget.saved ? capture.findings : capture.savedFindings) if (keys.contains(f.key)) f.key: f.verdict};
+        if (marks.isNotEmpty) {
+          // As in [_now]: those marked on their own leave the others.
+          if (!marks.containsValue(_verdict)) _verdict = marks.values.first;
+          _last = [for (final f in _last) if (marks.containsKey(f.key) && marks[f.key] == _verdict) f];
+        }
+      }
+      final group = _last;
+      final f = group.first;
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
-      final flows = now == null ? const <int>[] : [for (final id in f.flows) id.toInt()];
+      final flows = {for (final f in now) for (final id in f.flows) id.toInt()}.toList();
       return Scaffold(
-        appBar: AppBar(title: Text(t.finding)),
+        appBar: AppBar(title: screenTitle(t.finding)),
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
@@ -325,16 +586,17 @@ class _FindingScreenState extends State<FindingScreen> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Pill(riskName(f.found.level), tone: riskTone(context, f.found.level)),
-                ?_state(context, f),
+                if (_verdict != FindingVerdict.falsePositive) ?_state(context, f.found, _verdict),
                 Text(findingRefs(f.found), style: plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant)),
               ],
             ),
             const SizedBox(height: 16),
-            _evidence(context, f, flows.lastOrNull),
-            _part(t.findingWhy, findingWhy(f.found), muted),
-            _part(t.findingFix, findingFix(f.found), muted),
+            if (group.length > 1) _endpoints(context, group) else _evidence(context, f, flows.lastOrNull),
+            // A rule of the user's may say neither.
+            for (final (title, text) in [(t.findingWhy, findingWhy(f.found)), (t.findingFix, findingFix(f.found))])
+              if (text.isNotEmpty) _part(title, text, muted),
             const SizedBox(height: 20),
-            if (flows.length > 1)
+            if (flows.length > 1 && !widget.saved)
               Padding(
                 padding: const EdgeInsets.only(bottom: 20),
                 child: Material(
@@ -362,11 +624,13 @@ class _FindingScreenState extends State<FindingScreen> {
               ),
             Row(
               children: [
-                Expanded(child: _verdict(FindingVerdict.confirmed, Icons.check, t.findingConfirmed, statusClassTone(context, '2xx'))),
+                Expanded(child: _verdictButton(FindingVerdict.confirmed, Icons.check, t.findingConfirmed, statusClassTone(context, '2xx'))),
                 const SizedBox(width: 12),
-                Expanded(child: _verdict(FindingVerdict.falsePositive, Icons.close, t.findingFalse, tonesOf(context).neutral)),
+                Expanded(child: _verdictButton(FindingVerdict.falsePositive, Icons.close, t.findingFalse, tonesOf(context).neutral)),
               ],
             ),
+            const SizedBox(height: 12),
+            _saveButton(gone: now.isEmpty),
           ],
         ),
       );
@@ -386,9 +650,9 @@ class _FindingScreenState extends State<FindingScreen> {
   );
 
   /// A second tap takes the mark off.
-  Widget _verdict(FindingVerdict v, IconData icon, String label, Tone tone) {
+  Widget _verdictButton(FindingVerdict v, IconData icon, String label, Tone tone) {
     final scheme = Theme.of(context).colorScheme;
-    final on = _last.verdict == v;
+    final on = _verdict == v;
     return Semantics(
       selected: on,
       child: OutlinedButton.icon(
@@ -404,6 +668,86 @@ class _FindingScreenState extends State<FindingScreen> {
         icon: Icon(icon, size: 18),
         label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
       ),
+    );
+  }
+
+  /// [gone]: its requests are, so there is nothing to copy.
+  Widget _saveButton({required bool gone}) {
+    final scheme = Theme.of(context).colorScheme;
+    final on = capture.isSaved(_last);
+    return Semantics(
+      selected: on,
+      child: OutlinedButton.icon(
+        key: const ValueKey('finding-save'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(46),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          foregroundColor: on ? scheme.primary : scheme.onSurface,
+          side: BorderSide(color: on ? scheme.primary.withValues(alpha: 0.7) : scheme.outlineVariant),
+        ),
+        onPressed: gone && !on ? null : () => _save(!on),
+        icon: Icon(on ? Icons.bookmark : savedIcon, size: 18),
+        label: FittedBox(fit: BoxFit.scaleDown, child: Text(on ? t.findingSaved : t.findingSave)),
+      ),
+    );
+  }
+
+  /// The endpoints that have it; a tap opens one on its own, with what was found in it.
+  Widget _endpoints(BuildContext context, FindingGroup group) {
+    final scheme = Theme.of(context).colorScheme;
+    final meta = plain.copyWith(fontSize: 12, color: scheme.onSurfaceVariant);
+    final few = !_allEndpoints && group.length > _fewEndpoints;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(t.endpointsN(group.length), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: cardPanel(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, f) in group.take(few ? _fewEndpoints - 1 : group.length).indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  InkWell(
+                    key: ValueKey('finding-endpoint-${f.key}'),
+                    borderRadius: BorderRadius.circular(Radii.md),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FindingScreen(finding: f, alone: true, saved: widget.saved))),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                        child: Row(
+                          children: [
+                            Pill(f.method, tone: methodTone(context, f.method)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(breakable(f.path), semanticsLabel: f.path, style: meta.copyWith(color: scheme.onSurface)),
+                            ),
+                            if (f.flows.length > 1) ...[const SizedBox(width: 8), Text('×${f.flows.length}', style: meta)],
+                            const SizedBox(width: 4),
+                            Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                if (few) ...[
+                  const Divider(height: 1),
+                  TextButton(
+                    key: const ValueKey('finding-endpoints-more'),
+                    onPressed: () => setState(() => _allEndpoints = true),
+                    child: Text(t.showMore),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

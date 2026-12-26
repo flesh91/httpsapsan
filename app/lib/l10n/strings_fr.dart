@@ -216,6 +216,23 @@ class StringsFr extends Strings {
   String get deleteShownHostsTitle => 'Supprimer les hôtes affichés ?';
 
   @override
+  String get deleteShownFlows => 'Supprimer les requêtes affichées';
+
+  @override
+  String get deleteShownFlowsTitle => 'Supprimer les requêtes affichées ?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n requêtes seront supprimées.',
+      one: '$n requête sera supprimée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Tout effacer ?';
 
   @override
@@ -353,23 +370,6 @@ class StringsFr extends Strings {
   String get licencesText => 'Composants du cœur, paquets Flutter et Dart';
 
   @override
-  String get openShort => 'Ouvrir';
-
-  @override
-  String get launchShort => 'Lancer';
-
-  @override
-  String get restartShort => 'Relancer';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Ouvrir $app';
-  }
-
-  @override
-  String get cannotOpenApp => 'Cette appli n’a pas d’écran à ouvrir';
-
-  @override
   String get resetFilters => 'Réinitialiser';
 
   @override
@@ -439,6 +439,11 @@ class StringsFr extends Strings {
 
   @override
   String get scopeOnly => 'Capturer seulement les hôtes sélectionnés';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Hôtes sélectionnés seulement : $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -552,6 +557,10 @@ class StringsFr extends Strings {
 
   @override
   String get saveHar => 'Enregistrer en HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL copié. Enregistrez le corps binaire à part dans body.bin';
 
   @override
   String copied(String what) {
@@ -792,7 +801,7 @@ class StringsFr extends Strings {
   String get requestsOverTime => 'Requêtes dans le temps';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Pic : $peak req/min · Moy. : $avg req/min';
   }
 
@@ -1215,6 +1224,19 @@ class StringsFr extends Strings {
   String get cancel => 'Annuler';
 
   @override
+  String get leaveEditTitle => 'Abandonner les modifications ?';
+
+  @override
+  String get leaveEditText =>
+      'Ce que vous avez modifié ici n’est pas enregistré.';
+
+  @override
+  String get leaveEditStay => 'Continuer';
+
+  @override
+  String get leaveEditLeave => 'Abandonner';
+
+  @override
   String get makeNew => 'Créer';
 
   @override
@@ -1617,6 +1639,11 @@ class StringsFr extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Pas un hôte : $hosts. Saisissez un nom comme api.example.com, sans https:// ni chemin.';
+  }
+
+  @override
   String get interceptAnyHost => 'tout hôte';
 
   @override
@@ -1785,7 +1812,52 @@ class StringsFr extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces =>
+      'l’adresse contient des espaces ou des caractères de contrôle';
+
+  @override
+  String get heldErrOnlyPath =>
+      'seuls le chemin et les paramètres peuvent changer : le schéma, l’hôte et le port restent';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'la valeur de l’en-tête $name contient un saut de ligne ou un caractère non autorisé';
+  }
+
+  @override
   String get heldNotHeld => 'Cette requête n’est plus retenue';
+
+  @override
+  String notJson(int line) {
+    return 'Ce n’est pas du JSON : vérifiez la ligne $line.';
+  }
+
+  @override
+  String get rowNoName => 'Sans nom, ce n’est ni envoyé ni enregistré.';
+
+  @override
+  String get urlWrong => 'L’adresse de la requête est incorrecte. Vérifiez-la.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'La requête n’a pas été envoyée : $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Impossible d’enregistrer le fichier.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Les requêtes n’ont pas pu passer : $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Vos modifications ne sont pas parties avec elle. Elles sont encore ici : vous pouvez les envoyer dans une copie.';
+
+  @override
+  String get collVarNameFixed =>
+      'Des requêtes utilisent ce nom. Vous pouvez le changer dans les variables de la collection.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2653,6 +2725,96 @@ class StringsFr extends Strings {
   String get collSaved => 'Enregistré';
 
   @override
+  String get collVars => 'Variables';
+
+  @override
+  String collVarsPick(String name) {
+    return 'Ce qui est coché devient des variables de « $name ». Les valeurs viennent déjà des requêtes.';
+  }
+
+  @override
+  String get collVarsOffer => 'Suggérées';
+
+  @override
+  String get collVarsMore => 'Peuvent être ajoutées';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Enregistrer, variables : $n';
+  }
+
+  @override
+  String get collVarsNone => 'Sans variables';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name dans l’URL';
+  }
+
+  @override
+  String get collVarUpdate => 'sera mise à jour';
+
+  @override
+  String get collVarOld =>
+      'La collection a une autre valeur, elle sera remplacée par celle-ci.';
+
+  @override
+  String get collVarBefore => 'Avant et après';
+
+  @override
+  String get collVarSkip => 'Pas de variable';
+
+  @override
+  String get collVarTaken => 'Ce nom existe déjà';
+
+  @override
+  String get collVarBadName => 'Le nom ne peut pas contenir d’accolades';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Écrivez $example dans une requête, la valeur y sera mise à l’envoi.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Pas encore de variables';
+
+  @override
+  String get collVarAdd => 'Ajouter une variable';
+
+  @override
+  String get collVarsFresh =>
+      'Un jeton a expiré ? Enregistrez de nouveau l’hôte dans cette collection ou collez ici la nouvelle valeur : elle change dans toutes les requêtes.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Requêtes qui ne partiront pas sans elle : $n';
+  }
+
+  @override
+  String get collVarOff => 'désactivée';
+
+  @override
+  String get collVarOn => 'Activée';
+
+  @override
+  String get collExportTitle => 'Exporter aussi les valeurs ?';
+
+  @override
+  String get collExportText =>
+      'Les variables peuvent contenir des jetons et des clés. Ce qui est écrit dans les requêtes elles-mêmes va tel quel dans le fichier.';
+
+  @override
+  String get collExportWith => 'Avec les valeurs';
+
+  @override
+  String get collExportEmpty => 'Sans les valeurs';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'variables : $n';
+  }
+
+  @override
   String get collErrGone => 'La collection n’existe plus.';
 
   @override
@@ -2783,6 +2945,29 @@ class StringsFr extends Strings {
       'Aucune faille n\'est encore marquée comme fausse';
 
   @override
+  String get findingsOpen => 'Ouvertes';
+
+  @override
+  String get findingsConfirmed => 'Confirmées';
+
+  @override
+  String get findingsNoOpen => 'Aucune faille ouverte';
+
+  @override
+  String get findingsNoOpenText => 'Les nouvelles apparaîtront ici.';
+
+  @override
+  String get findingsNoConfirmed => 'Aucune faille confirmée pour l\'instant';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Ouvrez une faille et touchez « Confirmée » si le problème est réel.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Ouvrez une faille et touchez « Fausse » s\'il n\'y a pas de problème.';
+
+  @override
   String get finding => 'Faille';
 
   @override
@@ -2802,6 +2987,33 @@ class StringsFr extends Strings {
 
   @override
   String get findingRequests => 'Requêtes avec cette faille';
+
+  @override
+  String get findingSave => 'Enregistrer';
+
+  @override
+  String get findingSaved => 'Enregistrée';
+
+  @override
+  String get findingSavedText =>
+      'Enregistrée avec sa requête. Elle reste dans « Failles enregistrées » même si vous supprimez le trafic.';
+
+  @override
+  String get findingsSaved => 'Failles enregistrées';
+
+  @override
+  String get findingsSavedNone => 'Aucune faille enregistrée';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Ouvrez une faille et touchez « Enregistrer ». Elle reste ici même sans sa requête, son hôte ou son application.';
+
+  @override
+  String get findingUnsaveTitle => 'Supprimer la faille enregistrée ?';
+
+  @override
+  String get findingUnsaveText =>
+      'Les requêtes enregistrées avec elle seront aussi supprimées.';
 
   @override
   String get findingRequestHeader => 'En-tête de la requête';
@@ -2925,9 +3137,6 @@ class StringsFr extends Strings {
       'Toute personne sur le même Wi-Fi peut lire le téléphone, le nom ou la date de naissance de l\'utilisateur.';
 
   @override
-  String get routesChip => 'Du code';
-
-  @override
   String get rulesTitle => 'Règles de sécurité';
 
   @override
@@ -2955,7 +3164,7 @@ class StringsFr extends Strings {
 
   @override
   String get rulesNoneText =>
-      'Ajoute une règle ou importe un jeu partagé pour vérifier le trafic selon tes motifs.';
+      'Ajoutez une règle ou importez un jeu partagé pour vérifier le trafic selon vos motifs.';
 
   @override
   String get ruleAdd => 'Ajouter une règle';
@@ -2985,7 +3194,7 @@ class StringsFr extends Strings {
   String get ruleWhere => 'Où chercher';
 
   @override
-  String get ruleWhereHint => 'Laisse vide pour chercher partout.';
+  String get ruleWhereHint => 'Laissez vide pour chercher partout.';
 
   @override
   String get ruleWhereUrl => 'URL';
@@ -3135,7 +3344,7 @@ class StringsFr extends Strings {
 
   @override
   String get settingsRulesText =>
-      'Tes règles et celles de la communauté pour la vérification du trafic';
+      'Vos règles et celles de la communauté pour la vérification du trafic';
 
   @override
   String rulesImported(int n) {
@@ -3148,130 +3357,6 @@ class StringsFr extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Routes du code';
-
-  @override
-  String get routesPickApp => 'Choisir une app';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Routes : $routes · Hôtes : $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'suspectes';
-
-  @override
-  String get routesUnseen => 'non vues';
-
-  @override
-  String get routesNone => 'Aucune route trouvée';
-
-  @override
-  String get routesNoneText =>
-      'Impossible de lire les routes du code de cette app.';
-
-  @override
-  String get route => 'Route';
-
-  @override
-  String get routeWhereInCode => 'Où dans le code';
-
-  @override
-  String get routeClass => 'Classe';
-
-  @override
-  String get routeMethod => 'Méthode';
-
-  @override
-  String get routeHost => 'Hôte';
-
-  @override
-  String get routeParams => 'Paramètres';
-
-  @override
-  String get routeInTraffic => 'Dans le trafic';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n requêtes';
-  }
-
-  @override
-  String get routeNotSeen => 'non vue';
-
-  @override
-  String get routeCheck => 'à vérifier';
-
-  @override
-  String get routeFix => 'Comment corriger';
-
-  @override
-  String get routeCompose => 'Créer une requête';
-
-  @override
-  String get routeReasonInternal => 'Route de service';
-
-  @override
-  String get routeReasonAdmin => 'Route d\'administration';
-
-  @override
-  String get routeReasonDebug => 'Route de débogage';
-
-  @override
-  String get routeReasonTestServer => 'Serveur de test';
-
-  @override
-  String get routeReasonOldVersion => 'Ancienne version';
-
-  @override
-  String get routeReasonCleartext => 'Sans chiffrement';
-
-  @override
-  String get routeWhyInternal =>
-      'Le nom semble interne et l\'app ne l\'a pas appelée. Si le serveur ne vérifie pas les droits, n\'importe qui peut l\'atteindre.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Une route d\'administration dans le code de l\'app. Si le serveur ne vérifie pas les droits, un utilisateur ordinaire peut l\'atteindre.';
-
-  @override
-  String get routeWhyDebug =>
-      'Une route de débogage ou de documentation. Sur un serveur réel, elle peut livrer des données ou des réglages.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Une route sur un hôte de test. Les serveurs de test sont souvent moins protégés et contiennent de vraies données.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Une ancienne version d\'API alors qu\'une plus récente existe. Les anciennes versions restent souvent non corrigées.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Cette route est appelée en HTTP simple. N\'importe qui sur le même réseau peut la lire et la modifier.';
-
-  @override
-  String get routeFixAuthz =>
-      'Retirez la route de l\'app et fermez-la sur le serveur avec des droits d\'administrateur.';
-
-  @override
-  String get routeFixDebug =>
-      'Désactivez la route partout sauf dans une version de débogage.';
-
-  @override
-  String get routeFixTestServer =>
-      'Protégez le serveur de test comme la production, ou n\'y mettez pas de vraies données.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Retirez l\'ancienne version du serveur dès que personne ne l\'utilise.';
-
-  @override
-  String get routeFixCleartext =>
-      'Passez à HTTPS et désactivez le HTTP simple.';
 
   @override
   String get fdCleartextFix =>

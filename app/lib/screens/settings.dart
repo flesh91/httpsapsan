@@ -8,6 +8,7 @@ import '../root.dart';
 import '../src/rust/api.dart' as core;
 import '../theme.dart';
 import '../widgets/live.dart';
+import '../widgets/common.dart';
 import 'findings.dart';
 import 'security_rules.dart';
 
@@ -47,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) {
         final s = capture.settings;
         return Scaffold(
-          appBar: AppBar(title: Text(t.settings)),
+          appBar: AppBar(title: screenTitle(t.settings)),
           body: ListView(
             children: [
               _ChoiceTile(
@@ -244,7 +245,7 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
       builder: (context) {
         final s = capture.settings;
         return Scaffold(
-          appBar: AppBar(title: Text(t.advancedSettings)),
+          appBar: AppBar(title: screenTitle(t.advancedSettings)),
           body: ListView(
             children: [
               SwitchListTile(
@@ -299,6 +300,9 @@ class UndecryptedHostsScreen extends StatefulWidget {
 
 class _UndecryptedHostsScreenState extends State<UndecryptedHostsScreen> {
   late final _listed = TextEditingController(text: capture.settings.bypassHosts.join('\n'));
+
+  /// What is typed there and can be no host: it would be on the list and never match.
+  late List<String> _bad = nameHosts(_listed.text).bad;
   List<String> _auto = [];
 
   @override
@@ -326,7 +330,7 @@ class _UndecryptedHostsScreenState extends State<UndecryptedHostsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t.undecryptedHosts)),
+      appBar: AppBar(title: screenTitle(t.undecryptedHosts)),
       body: ListView(
         children: [
           Padding(
@@ -342,11 +346,15 @@ class _UndecryptedHostsScreenState extends State<UndecryptedHostsScreen> {
               decoration: InputDecoration(
                 hintText: '*.googleapis.com\nbank.example.com',
                 helperText: t.bypassHelper,
+                errorText: _bad.isEmpty ? null : t.hostInvalid(_bad.join(', ')),
+                errorMaxLines: 4,
                 border: const OutlineInputBorder(),
               ),
-              onChanged: (v) => capture.updateSettings(
-                (s) => s.bypassHosts = v.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
-              ),
+              onChanged: (v) {
+                final (:hosts, :bad) = nameHosts(v);
+                setState(() => _bad = bad);
+                capture.updateSettings((s) => s.bypassHosts = hosts);
+              },
             ),
           ),
           if (_auto.isNotEmpty) ...[

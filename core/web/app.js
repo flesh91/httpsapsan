@@ -25,6 +25,7 @@
       wrongCode: 'Wrong code. Attempts left: {n}.',
       wrongCodeNoN: 'Wrong code.',
       rotated: 'The code was changed after too many wrong attempts. Take the new code from the phone.',
+      sessionEnded: 'The session has ended. Enter the code from the phone to sign in again.',
       tooMany: 'Too many attempts. Wait a minute and try again.',
       loginFailed: 'Sign-in failed (HTTP {n}).',
       noConn: 'No connection to the phone',
@@ -219,6 +220,7 @@
       searchBody: 'Search in body',
       prevMatch: 'Previous match (Shift+Enter)',
       nextMatch: 'Next match (Enter)',
+      hitsMore: '{n} more not shown',
       copyBody: 'Copy body',
       m_parts: 'Parts',
       saveBody: 'Save the body as a file',
@@ -235,6 +237,7 @@
       lastFrames: 'showing the last {n}',
       noFrames: 'No frames yet',
       copied: 'Copied',
+      curlBodyFile: 'cURL copied. Save the binary body separately as body.bin',
       copyFailed: 'Could not copy',
       curlNone: 'No cURL for this request',
       // Request editor
@@ -246,7 +249,7 @@
       clone: 'Clone',
       copyPrefix: 'Copy',
       closeDraft: 'Close draft',
-      tooManyDrafts: 'Close some drafts first (50 at most).',
+      tooManyDrafts: 'Delete drafts you do not need under "Drafts" first (50 at most).',
       methodLabel: 'Method',
       customMethod: 'Other…',
       methodPh: 'METHOD',
@@ -300,6 +303,8 @@
       badMethod: 'The method may contain only Latin letters.',
       badUrl: 'The URL must start with http:// or https:// and name a host.',
       badUrlSpace: 'The URL contains a space or a control character. Encode it: a space is %20.',
+      badHost: 'The address is not valid: check the host and the port.',
+      varsNeedColl: 'Variables in double braces work only in requests of a collection.',
       hostH2: 'Over HTTP/2 the phone takes the host from the URL (:authority), so this Host header is not sent. Tick "HTTP/1.1 only" to send it.',
       sendFailed: 'Could not send: {e}',
       sendBad: 'The phone refused the request: check the method and the URL.',
@@ -521,6 +526,7 @@
       mkDelayHint: 'From 0 to {n} s. Works with every kind of rule.',
       mkSave: 'Save',
       mkSaved: 'Saved on the phone.',
+      mkRuleGone: 'This rule was deleted on the phone. Saving will create it again.',
       mkRevert: 'Undo changes',
       mkDelete: 'Delete rule',
       mkDelTitle: 'Delete the rule?',
@@ -609,6 +615,7 @@
       respEmpty: 'The response appears here after you send the request',
       layCol: 'Stacked',
       layRow: 'Side by side',
+      layNarrow: 'Not enough room: widen the window',
       modeEdit: 'Edit',
       modeView: 'View',
       addCookie: 'Add cookie',
@@ -625,6 +632,15 @@
       coVars: 'Variables',
       coVarsHint: 'A request can use them as {{name}}.',
       coAddVar: 'Add variable',
+      coVarsPick: 'What is ticked becomes variables of “{name}”. The values are already taken from the requests.',
+      coVarsNone: 'Without variables',
+      coVarInUrl: '{name} in the URL',
+      coVarUpdate: 'will be updated',
+      coVarsN: 'variables: {n}',
+      coVarTaken: 'This name is already taken',
+      coExportTitle: 'Export the values too?',
+      coExportText: 'Variables may hold tokens and keys. What is written in the requests themselves goes into the file as it is.',
+      coExportWith: 'With the values',
       coCreate: 'Create',
       coDelQ: 'Delete “{c}”?',
       coDelColl: 'The collection is deleted from the phone: {n}. This cannot be undone.',
@@ -643,6 +659,19 @@
       coSaved: 'Saved',
       coAuth: 'Authorization: {a}',
       coNoValue: 'No value for: {v}. Set it in the collection’s variables.',
+      coErrTooMany: 'There can be at most {n} collections. Delete one first.',
+      coErrTooLarge: 'A collection can be at most {n} MB.',
+      coErrTooManyItems: 'A collection can have at most {n} folders and requests.',
+      coErrGone: 'The collection is no longer there.',
+      coErrItemGone: 'This item is no longer in the collection.',
+      coErrVarName: 'A name cannot have braces in it',
+      coErrFormat: 'Not a Postman collection of format v2.1 or v2.0.',
+      coErrComplex: 'The collection file is broken or too complex.',
+      coErrStorage: 'Could not write to the phone’s storage. Check for free space.',
+      coErrNotJson: 'Not a collection file (JSON expected).',
+      coVarDelText: 'Requests that will not be sent without it: {n}',
+      coChanged: 'Replace the request on the phone?',
+      coChangedText: 'It was changed after this tab read it. Saving puts what is in this tab in its place.',
       coFiles: 'Files are not kept in a Postman collection: choose them again before sending.',
       navFinds: 'Findings',
       findingsOff: 'The search for findings is turned off in the settings of the app.',
@@ -651,13 +680,29 @@
       findingsNoneText: 'Leaks and weak spots in the captured requests will show up here.',
       findingsSaveFalse: 'Save false ones to a file',
       findingsNoFalse: 'No finding is marked as false yet',
+      findingsOpen: 'Open',
+      findingsConfirmed: 'Confirmed',
+      findingsNoOpen: 'No open findings',
+      findingsNoOpenText: 'New ones will show up here.',
+      findingsNoConfirmed: 'No confirmed findings yet',
+      findingsNoConfirmedText: 'Open a finding and tap “Confirmed” if the problem is real.',
+      findingsNoFalseText: 'Open a finding and tap “False” if there is no problem.',
       findingCheck: 'to check',
       findingConfirmed: 'Confirmed',
       findingFalse: 'False',
       findingsFalse: 'False',
       findingWhy: 'Why it matters',
+      endpointsN: 'Endpoints ({n})',
       findingFix: 'How to fix it',
       findingRequests: 'Requests with this finding',
+      findingSave: 'Save',
+      findingSaved: 'Saved',
+      findingSavedText: 'Saved with its request. It stays in “Saved findings” even if you delete the traffic.',
+      findingsSaved: 'Saved findings',
+      findingUnsaveTitle: 'Delete the saved finding?',
+      findingUnsaveText: 'The requests saved with it are deleted, too.',
+      findingsSavedNone: 'No saved findings',
+      findingsSavedNoneText: 'Open a finding and tap “Save”. It stays here even when its request, host or app is gone.',
       findingRequestHeader: 'Request header',
       findingResponseHeader: 'Response header',
       riskHigh: 'High',
@@ -818,6 +863,7 @@
       wrongCode: 'Невірний код. Залишилось спроб: {n}.',
       wrongCodeNoN: 'Невірний код.',
       rotated: 'Після 5 невдалих спроб код змінено. Візьміть новий код на телефоні.',
+      sessionEnded: 'Сесію завершено. Щоб увійти знову, введіть код із телефона.',
       tooMany: 'Забагато спроб. Зачекайте хвилину й спробуйте знову.',
       loginFailed: 'Не вдалося увійти (HTTP {n}).',
       noConn: 'Немає з\'єднання з телефоном',
@@ -1012,6 +1058,7 @@
       searchBody: 'Пошук у тілі',
       prevMatch: 'Попередній збіг (Shift+Enter)',
       nextMatch: 'Наступний збіг (Enter)',
+      hitsMore: 'ще {n} у непоказаному',
       copyBody: 'Копіювати тіло',
       m_parts: 'Частини',
       saveBody: 'Зберегти тіло як файл',
@@ -1028,6 +1075,7 @@
       lastFrames: 'показано останні {n}',
       noFrames: 'Кадрів ще немає',
       copied: 'Скопійовано',
+      curlBodyFile: 'cURL скопійовано. Двійкове тіло збережіть окремо у файл body.bin',
       copyFailed: 'Не вдалося скопіювати',
       curlNone: 'Для цього запиту cURL немає',
       // Request editor
@@ -1039,7 +1087,7 @@
       clone: 'Клонувати',
       copyPrefix: 'Копія',
       closeDraft: 'Закрити чернетку',
-      tooManyDrafts: 'Спершу закрийте кілька чернеток (не більше 50).',
+      tooManyDrafts: 'Спершу видаліть зайві запити в розділі «Чернетки» (не більше 50).',
       methodLabel: 'Метод',
       customMethod: 'Свій…',
       methodPh: 'МЕТОД',
@@ -1093,6 +1141,8 @@
       badMethod: 'Метод може містити лише латинські літери.',
       badUrl: 'URL має починатися з http:// або https:// і містити хост.',
       badUrlSpace: 'URL містить пробіл або керівний символ. Закодуйте його: пробіл це %20.',
+      badHost: 'Адреса неправильна: перевірте хост і порт.',
+      varsNeedColl: 'Змінні в подвійних дужках працюють лише в запитах колекції.',
       hostH2: 'Через HTTP/2 телефон бере хост з URL (:authority), тож цей заголовок Host не піде. Позначте «Лише HTTP/1.1», щоб надіслати його.',
       sendFailed: 'Не вдалося надіслати: {e}',
       sendBad: 'Телефон відхилив запит: перевірте метод і URL.',
@@ -1314,6 +1364,7 @@
       mkDelayHint: 'Від 0 до {n} с. Працює з будь-яким видом правила.',
       mkSave: 'Зберегти',
       mkSaved: 'Збережено на телефоні.',
+      mkRuleGone: 'Це правило видалено на телефоні. Збереження створить його знову.',
       mkRevert: 'Скасувати зміни',
       mkDelete: 'Видалити правило',
       mkDelTitle: 'Видалити правило?',
@@ -1402,6 +1453,7 @@
       respEmpty: 'Відповідь з’явиться тут після надсилання запиту',
       layCol: 'Одне під одним',
       layRow: 'Поруч',
+      layNarrow: 'Замало місця: розширте вікно',
       modeEdit: 'Редагувати',
       modeView: 'Перегляд',
       addCookie: 'Додати cookie',
@@ -1418,6 +1470,15 @@
       coVars: 'Змінні',
       coVarsHint: 'У запиті їх можна вставити як {{name}}.',
       coAddVar: 'Додати змінну',
+      coVarsPick: 'Позначене стане змінними колекції «{name}». Значення вже взято із запитів.',
+      coVarsNone: 'Без змінних',
+      coVarInUrl: '{name} у URL',
+      coVarUpdate: 'оновиться',
+      coVarsN: 'змінних: {n}',
+      coVarTaken: 'Така назва вже є',
+      coExportTitle: 'Експортувати й значення?',
+      coExportText: 'У змінних можуть бути токени й ключі. Те, що записано в самих запитах, піде у файл як є.',
+      coExportWith: 'Зі значеннями',
       coCreate: 'Створити',
       coDelQ: 'Видалити «{c}»?',
       coDelColl: 'Колекцію буде видалено з телефона: {n}. Скасувати це не можна.',
@@ -1436,6 +1497,19 @@
       coSaved: 'Збережено',
       coAuth: 'Авторизація: {a}',
       coNoValue: 'Немає значення для: {v}. Задайте його у змінних колекції.',
+      coErrTooMany: 'Колекцій може бути не більше {n}. Спершу видаліть якусь.',
+      coErrTooLarge: 'Колекція може займати не більше {n} МБ.',
+      coErrTooManyItems: 'У колекції може бути не більше {n} папок і запитів.',
+      coErrGone: 'Цієї колекції вже немає.',
+      coErrItemGone: 'Цього елемента в колекції вже немає.',
+      coErrVarName: 'У назві не може бути фігурних дужок',
+      coErrFormat: 'Це не колекція Postman формату v2.1 або v2.0.',
+      coErrComplex: 'Файл колекції пошкоджено або він надто складний.',
+      coErrStorage: 'Не вдалося записати в пам\'ять телефона. Перевірте, чи є вільне місце.',
+      coErrNotJson: 'Це не файл колекції (потрібен JSON).',
+      coVarDelText: 'Запити, які без неї не надішлються: {n}',
+      coChanged: 'Замінити запит на телефоні?',
+      coChangedText: 'Його змінили після того, як ця вкладка його прочитала. Збереження поставить на його місце те, що в цій вкладці.',
       coFiles: 'Файли в колекції Postman не зберігаються: виберіть їх знову перед надсиланням.',
       navFinds: 'Знахідки',
       findingsOff: 'Пошук знахідок вимкнено в налаштуваннях застосунку.',
@@ -1444,13 +1518,29 @@
       findingsNoneText: 'Тут з\'являться витоки й слабкі місця з перехоплених запитів.',
       findingsSaveFalse: 'Зберегти хибні у файл',
       findingsNoFalse: 'Хибних знахідок ще немає',
+      findingsOpen: 'Відкриті',
+      findingsConfirmed: 'Підтверджені',
+      findingsNoOpen: 'Відкритих знахідок немає',
+      findingsNoOpenText: 'Нові з\'являться тут.',
+      findingsNoConfirmed: 'Підтверджених знахідок ще немає',
+      findingsNoConfirmedText: 'Відкрийте знахідку й натисніть «Підтверджено», якщо вада справжня.',
+      findingsNoFalseText: 'Відкрийте знахідку й натисніть «Хибна», якщо вади немає.',
       findingCheck: 'перевірити',
       findingConfirmed: 'Підтверджено',
       findingFalse: 'Хибна',
       findingsFalse: 'Хибні',
       findingWhy: 'Чим це загрожує',
+      endpointsN: 'Ендпоінти ({n})',
       findingFix: 'Як виправити',
       findingRequests: 'Запити з цією знахідкою',
+      findingSave: 'Зберегти',
+      findingSaved: 'Збережено',
+      findingSavedText: 'Збережено разом із запитом. Знахідка залишиться у «Збережених знахідках», навіть якщо видалити трафік.',
+      findingsSaved: 'Збережені знахідки',
+      findingUnsaveTitle: 'Видалити збережену знахідку?',
+      findingUnsaveText: 'Разом із нею видаляться збережені запити.',
+      findingsSavedNone: 'Збережених знахідок немає',
+      findingsSavedNoneText: 'Відкрийте знахідку й натисніть «Зберегти». Вона залишиться тут, навіть якщо зникне її запит, хост чи застосунок.',
       findingRequestHeader: 'Заголовок запиту',
       findingResponseHeader: 'Заголовок відповіді',
       riskHigh: 'Високий',
@@ -1611,6 +1701,7 @@
       wrongCode: 'Código incorrecto. Intentos restantes: {n}.',
       wrongCodeNoN: 'Código incorrecto.',
       rotated: 'El código cambió tras demasiados intentos fallidos. Consulte el nuevo código en el teléfono.',
+      sessionEnded: 'La sesión ha terminado. Introduzca el código del teléfono para volver a entrar.',
       tooMany: 'Demasiados intentos. Espere un minuto y vuelva a intentarlo.',
       loginFailed: 'Error al iniciar sesión (HTTP {n}).',
       noConn: 'Sin conexión con el teléfono',
@@ -1805,6 +1896,7 @@
       searchBody: 'Buscar en el cuerpo',
       prevMatch: 'Coincidencia anterior (Mayús+Intro)',
       nextMatch: 'Coincidencia siguiente (Intro)',
+      hitsMore: '{n} más sin mostrar',
       copyBody: 'Copiar cuerpo',
       m_parts: 'Partes',
       saveBody: 'Guardar el cuerpo como archivo',
@@ -1821,6 +1913,7 @@
       lastFrames: 'se muestran las últimas {n}',
       noFrames: 'Aún no hay tramas',
       copied: 'Copiado',
+      curlBodyFile: 'cURL copiado. Guarde el cuerpo binario por separado como body.bin',
       copyFailed: 'No se pudo copiar',
       curlNone: 'No hay cURL para esta solicitud',
       newRequest: 'Nueva solicitud',
@@ -1831,7 +1924,7 @@
       clone: 'Clonar',
       copyPrefix: 'Copia',
       closeDraft: 'Cerrar borrador',
-      tooManyDrafts: 'Cierre algunos borradores primero (50 como máximo).',
+      tooManyDrafts: 'Elimine primero los borradores que no necesite en «Borradores» (50 como máximo).',
       methodLabel: 'Método',
       customMethod: 'Otro…',
       methodPh: 'MÉTODO',
@@ -1864,7 +1957,7 @@
       dropBody: 'Quitar cuerpo',
       b_mp: 'Formulario (multipart)',
       pickFile: 'Elegir archivo',
-      pickFileTitle: 'Enviar un archivo como cuerpo; también puedes soltarlo aquí',
+      pickFileTitle: 'Enviar un archivo como cuerpo; también puede soltarlo aquí',
       fileTooBig: 'El archivo es demasiado grande: el límite es {n}.',
       fileReadErr: 'No se pudo leer el archivo.',
       fileBody: 'Archivo {f}, {n} bytes',
@@ -1874,7 +1967,7 @@
       replaceFile: 'Reemplazar',
       noFileName: 'sin nombre de archivo',
       mpAuto: 'La cabecera Content-Type con el boundary se pone automáticamente.',
-      mpEmpty: 'No hay campos. Añade un campo de texto o de archivo, o suelta archivos aquí.',
+      mpEmpty: 'No hay campos. Añada un campo de texto o de archivo, o suelte archivos aquí.',
       lostBody: 'El cuerpo ({n} bytes) era demasiado grande para conservarlo al recargar la página.',
       bodyTrunc: 'El teléfono guardó solo el principio del cuerpo capturado: se envía recortado.',
       crlf: 'CRLF',
@@ -1885,6 +1978,8 @@
       badMethod: 'El método solo puede contener letras latinas.',
       badUrl: 'La URL debe empezar por http:// o https:// e indicar un host.',
       badUrlSpace: 'La URL contiene un espacio o un carácter de control. Codifíquelo: un espacio es %20.',
+      badHost: 'La dirección no es válida: compruebe el host y el puerto.',
+      varsNeedColl: 'Las variables entre llaves dobles solo funcionan en las solicitudes de una colección.',
       hostH2: 'Con HTTP/2 el teléfono toma el host de la URL (:authority), así que este encabezado Host no se envía. Marque «Solo HTTP/1.1» para enviarlo.',
       sendFailed: 'No se pudo enviar: {e}',
       sendBad: 'El teléfono rechazó la solicitud: compruebe el método y la URL.',
@@ -1907,7 +2002,7 @@
       auto_synthetic: 'rechazarla con 502',
       auto_abort: 'cerrar la conexión',
       heldHead: 'Retenidas',
-      heldHint: 'Pulsa una petición para cambiarla antes de que salga',
+      heldHint: 'Pulse una petición para cambiarla antes de que salga',
       notifyBtn: 'Notificaciones',
       notifyTitle: 'Mostrar una notificación del sistema cuando se retiene una petición y esta pestaña está en segundo plano',
       notifyGranted: 'Notificaciones activadas.',
@@ -1940,7 +2035,7 @@
       decidedWeb: 'Ya se decidió en otra pestaña: {o}.',
       decidedSystem: 'Ya se decidió: {o}.',
       decidedReleased: 'Liberada sin cambios: se desactivó la intercepción o se borró la petición en el teléfono.',
-      heldSentUnchanged: 'Dejada pasar sin cambios: tus ediciones no se enviaron. Siguen aquí para enviarlas como copia.',
+      heldSentUnchanged: 'Dejada pasar sin cambios: sus ediciones no se enviaron. Siguen aquí para enviarlas como copia.',
       clientGone: 'La app ya no espera la respuesta, así que la petición no se envió.',
       heldNoLonger: 'La petición ya no está retenida.',
       notHeldBecause: 'no retenida: {r}',
@@ -1995,7 +2090,7 @@
       mkBtnTitle: 'Mocks y reescrituras: responder en lugar del servidor, cambiar solicitudes y respuestas',
       mkTitle: 'Mocks y reescrituras',
       mkInd: { one: 'Mocks: {n} regla', other: 'Mocks: {n} reglas' },
-      mkIndTitle: 'Las reglas de mocks están activas y cambian el tráfico en vivo. Haz clic para verlas.',
+      mkIndTitle: 'Las reglas de mocks están activas y cambian el tráfico en vivo. Haga clic para verlas.',
       mkChip: 'Mocks',
       mkEnabled: 'Mocks activados',
       mkEnabledTitle: 'El interruptor de todas las reglas. A diferencia de la intercepción, los mocks siguen activos cuando la captura vuelve a empezar.',
@@ -2009,8 +2104,8 @@
       mkImportAdd: 'Importar y añadir a las reglas',
       mkImportReplace: 'Importar en lugar de todas las reglas',
       mkExport: 'Exportar a JSON',
-      mkEmpty: 'Aún no hay reglas. Crea una, o abre una solicitud y elige «Crear un mock con esta respuesta» en su menú.',
-      mkNoSel: 'Elige una regla a la izquierda',
+      mkEmpty: 'Aún no hay reglas. Cree una, o abra una solicitud y elija «Crear un mock con esta respuesta» en su menú.',
+      mkNoSel: 'Elija una regla a la izquierda',
       mkOrderHint: 'El orden importa: para cada tipo de cambio se usa la primera regla activa que coincide.',
       mkNotHere: 'Las reglas nunca tocan el tráfico del propio HttpSapsan, los hosts excluidos (sin descifrar), los handshakes de WebSocket ni CONNECT. Mientras los mocks están activos, QUIC se bloquea y las apps usan TCP.',
       mkRuleOn: 'Regla activa',
@@ -2078,16 +2173,16 @@
       mkBodyEmpty: 'La respuesta no tiene cuerpo.',
       mkBodyKeep: 'El cuerpo va tal cual.',
       mkInlineSize: '{s} de {n}',
-      mkInlineOver: 'Más de {n}: guárdalo como archivo.',
+      mkInlineOver: 'Más de {n}: guárdelo como archivo.',
       mkToFile: 'Guardar como archivo',
-      mkInlineHint: 'Se envía como texto UTF-8. Para datos binarios o cuerpos de más de 1 MB usa un archivo.',
+      mkInlineHint: 'Se envía como texto UTF-8. Para datos binarios o cuerpos de más de 1 MB use un archivo.',
       mkWholeHint: 'Reemplaza todo el cuerpo. Una respuesta comprimida se envía sin comprimir.',
       mkBinary: 'Cuerpo binario, {n}',
       mkReplaceText: 'Todas las reglas del teléfono se reemplazan por las del archivo, y se borran los archivos de cuerpo de las reglas quitadas.',
       mkBinToText: 'Reemplazar por texto',
       mkPick: 'Elegir un archivo',
       mkPickOther: 'Elegir otro archivo',
-      mkDrop: 'o suéltalo aquí (hasta {n})',
+      mkDrop: 'o suéltelo aquí (hasta {n})',
       mkUploading: 'Subiendo: {p} %',
       mkUploadFail: 'No se pudo subir el archivo: {e}',
       mkFileTooBig: 'El archivo supera {n}.',
@@ -2106,6 +2201,7 @@
       mkDelayHint: 'De 0 a {n} s. Funciona con cualquier tipo de regla.',
       mkSave: 'Guardar',
       mkSaved: 'Guardado en el teléfono.',
+      mkRuleGone: 'Esta regla se eliminó en el teléfono. Al guardar se creará de nuevo.',
       mkRevert: 'Deshacer cambios',
       mkDelete: 'Borrar regla',
       mkDelTitle: '¿Borrar la regla?',
@@ -2155,14 +2251,14 @@
       me_headerValue: 'el valor del encabezado {h} tiene un salto de línea o un carácter no permitido',
       me_method: 'método no válido {m}',
       me_newPath: 'la nueva ruta debe empezar por / y no tener query, espacios, comillas, llaves, < > [ ] | \\ ^ ` ni caracteres de control (codifíquelos con %)',
-      me_hostInvalid: 'no es un host: {h}. Escribe un nombre como api.example.com, sin https:// ni ruta; el puerto, tras dos puntos',
-      me_pathStar: '«Empieza por» compara el texto tal cual, * incluido. Para una máscara elige «Máscara con *»',
+      me_hostInvalid: 'no es un host: {h}. Escriba un nombre como api.example.com, sin https:// ni ruta; el puerto, tras dos puntos',
+      me_pathStar: '«Empieza por» compara el texto tal cual, * incluido. Para una máscara elija «Máscara con *»',
       me_replaceLong: 'un texto de búsqueda o de reemplazo supera los 64 KB',
-      me_inlineTotal: 'los cuerpos de texto de todas las reglas ocupan juntos más de {n} MB: guarda los grandes como archivos',
+      me_inlineTotal: 'los cuerpos de texto de todas las reglas ocupan juntos más de {n} MB: guarde los grandes como archivos',
       me_queryParam: 'un parámetro de query tiene caracteres de control o es demasiado largo',
-      me_inline: 'un cuerpo de texto ocupa como máximo 1 MB: usa un archivo',
+      me_inline: 'un cuerpo de texto ocupa como máximo 1 MB: use un archivo',
       me_noFile: 'no se eligió archivo de cuerpo',
-      me_fileMissing: 'falta el archivo de cuerpo: elígelo de nuevo',
+      me_fileMissing: 'falta el archivo de cuerpo: elíjalo de nuevo',
       me_fileBig: 'el archivo de cuerpo supera 100 MB',
       me_frMock: 'un mock responde con un cuerpo entero: buscar y reemplazar es para reescrituras',
       me_frPairs: 'buscar y reemplazar necesita de 1 a {n} pares',
@@ -2189,10 +2285,11 @@
       changedSaved: 'Modificada, sin guardar',
       revert: 'Restaurar',
       keptDraft: 'Guardada en Borradores',
-      draftsHint: 'Aquí quedan las solicitudes que escribes o modificas mientras la pestaña del navegador esté abierta.',
+      draftsHint: 'Aquí quedan las solicitudes que escriba o modifique mientras la pestaña del navegador esté abierta.',
       respEmpty: 'La respuesta aparecerá aquí al enviar la solicitud',
       layCol: 'Apilado',
       layRow: 'En paralelo',
+      layNarrow: 'No hay suficiente espacio: amplíe la ventana',
       modeEdit: 'Editar',
       modeView: 'Ver',
       addCookie: 'Añadir cookie',
@@ -2203,12 +2300,21 @@
       coExport: 'Exportar para Postman',
       coSearch: 'Buscar en las colecciones',
       coEmpty: 'Aún no hay colecciones',
-      coEmptyHint: 'Guarda solicitudes del tráfico o suelta aquí un archivo de colección de Postman. Las colecciones se guardan en el teléfono.',
+      coEmptyHint: 'Guarde solicitudes del tráfico o suelte aquí un archivo de colección de Postman. Las colecciones se guardan en el teléfono.',
       coNewFolder: 'Nueva carpeta',
       coRename: 'Cambiar nombre',
       coVars: 'Variables',
       coVarsHint: 'Una solicitud puede usarlas como {{name}}.',
       coAddVar: 'Añadir variable',
+      coVarsPick: 'Lo marcado se convierte en variables de «{name}». Los valores ya se han tomado de las solicitudes.',
+      coVarsNone: 'Sin variables',
+      coVarInUrl: '{name} en la URL',
+      coVarUpdate: 'se actualizará',
+      coVarsN: 'variables: {n}',
+      coVarTaken: 'Ese nombre ya existe',
+      coExportTitle: '¿Exportar también los valores?',
+      coExportText: 'Las variables pueden contener tokens y claves. Lo escrito en las propias solicitudes va al archivo tal cual.',
+      coExportWith: 'Con los valores',
       coCreate: 'Crear',
       coDelQ: '¿Eliminar «{c}»?',
       coDelColl: 'La colección se elimina del teléfono: {n}. No se puede deshacer.',
@@ -2226,8 +2332,21 @@
       coNothing: 'Aquí no hay solicitudes HTTP que guardar',
       coSaved: 'Guardado',
       coAuth: 'Autorización: {a}',
-      coNoValue: 'Sin valor para: {v}. Defínelo en las variables de la colección.',
-      coFiles: 'Los archivos no se guardan en una colección de Postman: elígelos de nuevo antes de enviar.',
+      coNoValue: 'Sin valor para: {v}. Defínalo en las variables de la colección.',
+      coErrTooMany: 'Puede haber como máximo {n} colecciones. Elimine una primero.',
+      coErrTooLarge: 'Una colección puede ocupar como máximo {n} MB.',
+      coErrTooManyItems: 'Una colección puede tener como máximo {n} carpetas y solicitudes.',
+      coErrGone: 'La colección ya no existe.',
+      coErrItemGone: 'Este elemento ya no está en la colección.',
+      coErrVarName: 'El nombre no puede llevar llaves',
+      coErrFormat: 'No es una colección de Postman en formato v2.1 o v2.0.',
+      coErrComplex: 'El archivo de la colección está dañado o es demasiado complejo.',
+      coErrStorage: 'No se pudo escribir en el almacenamiento del teléfono. Compruebe si hay espacio libre.',
+      coErrNotJson: 'No es un archivo de colección (se espera JSON).',
+      coVarDelText: 'Solicitudes que no se enviarán sin ella: {n}',
+      coChanged: '¿Reemplazar la solicitud en el teléfono?',
+      coChangedText: 'Se cambió después de que esta pestaña la leyera. Al guardar, la sustituye lo que hay en esta pestaña.',
+      coFiles: 'Los archivos no se guardan en una colección de Postman: elíjalos de nuevo antes de enviar.',
       navFinds: 'Hallazgos',
       findingsOff: 'La búsqueda de hallazgos está desactivada en los ajustes de la app.',
       findings: 'Hallazgos de seguridad',
@@ -2235,13 +2354,29 @@
       findingsNoneText: 'Aquí aparecerán las fugas y los puntos débiles de las solicitudes capturadas.',
       findingsSaveFalse: 'Guardar los falsos en un archivo',
       findingsNoFalse: 'Aún no hay hallazgos marcados como falsos',
+      findingsOpen: 'Abiertos',
+      findingsConfirmed: 'Confirmados',
+      findingsNoOpen: 'No hay hallazgos abiertos',
+      findingsNoOpenText: 'Los nuevos aparecerán aquí.',
+      findingsNoConfirmed: 'Aún no hay hallazgos confirmados',
+      findingsNoConfirmedText: 'Abra un hallazgo y toque «Confirmado» si el problema es real.',
+      findingsNoFalseText: 'Abra un hallazgo y toque «Falso» si no hay ningún problema.',
       findingCheck: 'comprobar',
       findingConfirmed: 'Confirmado',
       findingFalse: 'Falso',
       findingsFalse: 'Falsos',
       findingWhy: 'Por qué importa',
+      endpointsN: 'Endpoints ({n})',
       findingFix: 'Cómo corregirlo',
       findingRequests: 'Solicitudes con este hallazgo',
+      findingSave: 'Guardar',
+      findingSaved: 'Guardado',
+      findingSavedText: 'Guardado con su solicitud. Seguirá en «Hallazgos guardados» aunque elimine el tráfico.',
+      findingsSaved: 'Hallazgos guardados',
+      findingUnsaveTitle: '¿Eliminar el hallazgo guardado?',
+      findingUnsaveText: 'También se eliminarán las solicitudes guardadas con él.',
+      findingsSavedNone: 'No hay hallazgos guardados',
+      findingsSavedNoneText: 'Abra un hallazgo y toque «Guardar». Seguirá aquí aunque ya no estén su solicitud, su host o su aplicación.',
       findingRequestHeader: 'Encabezado de la solicitud',
       findingResponseHeader: 'Encabezado de la respuesta',
       riskHigh: 'Alto',
@@ -2257,88 +2392,88 @@
       fdSecretSent: 'La app envía una clave secreta de {name}',
       fdSecretAnswer: 'Clave secreta de {name} en una respuesta',
       fdSecretWhy: 'Quien vea este tráfico puede tomar la clave y actuar en nombre del servicio: leer sus datos o gastar su dinero.',
-      fdSecretFix: 'Revoca la clave, emite una nueva y guárdala solo en el servidor.',
+      fdSecretFix: 'Revoque la clave, emita una nueva y guárdela solo en el servidor.',
       fdTokenElsewhere: 'El token de {host} va a otro sitio',
       fdTokenElsewhereWhy: 'Quien reciba el token puede entrar como el usuario.',
-      fdTokenElsewhereFix: 'Envía el token solo al servidor que lo emitió.',
+      fdTokenElsewhereFix: 'Envíe el token solo al servidor que lo emitió.',
       fdPasswordUrl: 'Contraseña en la URL',
       fdPasswordUrlWhy: 'Las URL quedan en los registros del servidor, y la contraseña con ellas.',
-      fdPasswordUrlFix: 'Envía la contraseña en el cuerpo de una solicitud POST.',
+      fdPasswordUrlFix: 'Envíe la contraseña en el cuerpo de una solicitud POST.',
       fdTokenUrl: 'Token de acceso en la URL',
       fdTokenUrlWhy: 'Las URL quedan en registros e historiales. Quien las lea allí entra en la cuenta.',
-      fdTokenUrlFix: 'Envía el token en el encabezado Authorization.',
+      fdTokenUrlFix: 'Envíe el token en el encabezado Authorization.',
       fdCleartextLogin: 'Inicio de sesión sin cifrar',
       fdCleartextLoginWhy: 'Cualquiera en la misma red Wi-Fi ve la contraseña o la sesión y puede entrar como el usuario.',
       fdCleartext: 'Solicitudes sin cifrar',
       fdCleartextWhy: 'Cualquiera en la misma red Wi-Fi puede leerlas y cambiarlas.',
       fdPersonalClear: 'Datos personales sin cifrar',
       fdPersonalClearWhy: 'Cualquiera en la misma red Wi-Fi puede leer el teléfono, el nombre o la fecha de nacimiento del usuario.',
-      fdCleartextFix: 'Pasa a HTTPS y desactiva HTTP sin cifrar en la app.',
+      fdCleartextFix: 'Pase a HTTPS y desactive HTTP sin cifrar en la app.',
       fdJwtUnsigned: 'Token sin firma',
       fdJwtGuessable: 'Token con una clave fácil de adivinar: {key}',
       fdJwtForgeWhy: 'Cualquiera puede crear un token así para cualquier usuario y entrar con él.',
-      fdJwtForgeFix: 'Firma los tokens con una clave larga y aleatoria y rechaza los que no tengan firma.',
+      fdJwtForgeFix: 'Firme los tokens con una clave larga y aleatoria y rechace los que no tengan firma.',
       fdJwtLong: { one: 'El token es válido {n} día', other: 'El token es válido {n} días' },
       fdJwtForever: 'El token nunca caduca',
       fdJwtLongWhy: 'Un token robado seguirá funcionando todo ese tiempo.',
-      fdJwtLongFix: 'Emite tokens de minutos u horas y renuévalos con un refresh token.',
+      fdJwtLongFix: 'Emita tokens de minutos u horas y renuévelos con un refresh token.',
       fdPasswordAnswer: 'Contraseña en una respuesta',
       fdPasswordAnswerWhy: 'El servidor nunca debería devolver una contraseña, ni siquiera como hash: un hash se puede descifrar.',
-      fdPasswordAnswerFix: 'Quita este campo de la respuesta.',
+      fdPasswordAnswerFix: 'Quite este campo de la respuesta.',
       fdClientTrusted: 'La app decide «{field}» por sí misma',
-      fdClientTrustedWhy: 'Si el servidor se lo cree, cualquiera puede poner su propio valor. Cámbialo en la solicitud y mira qué hace el servidor.',
-      fdClientTrustedFix: 'Calcula el valor en el servidor e ignora el que llega.',
+      fdClientTrustedWhy: 'Si el servidor se lo cree, cualquiera puede poner su propio valor. Cámbielo en la solicitud y mire qué hace el servidor.',
+      fdClientTrustedFix: 'Calcule el valor en el servidor e ignore el que llega.',
       fdObjectId: 'Acceso por número: {name}',
-      fdObjectIdWhy: 'Si el servidor no comprueba el dueño, otro número abre datos ajenos. Pruébalo con dos cuentas tuyas.',
-      fdObjectIdFix: 'Comprueba en el servidor que el registro es del usuario.',
+      fdObjectIdWhy: 'Si el servidor no comprueba el dueño, otro número abre datos ajenos. Pruébelo con dos cuentas suyas.',
+      fdObjectIdFix: 'Compruebe en el servidor que el registro es del usuario.',
       fdSharedLogin: 'Un mismo usuario para todos: {login}',
       fdSharedLoginWhy: 'La app inicia sesión con su propia cuenta. Cualquiera puede sacar esta contraseña de la app y usar el servidor en su nombre.',
-      fdSharedLoginFix: 'Quita la contraseña de la app, cámbiala en el servidor y da acceso a cada usuario por separado.',
+      fdSharedLoginFix: 'Quite la contraseña de la app, cámbiela en el servidor y dé acceso a cada usuario por separado.',
       fdUrlPhone: 'Número de teléfono en la URL',
       fdUrlEmail: 'Correo en la URL',
-      fdUrlPersonWhy: 'Las URL quedan en los registros de servidores y proxies, y es fácil poner otro número o correo. Comprueba con dos cuentas tuyas qué responde el servidor.',
-      fdUrlPersonFix: 'Envíalo en el cuerpo de la petición y comprueba en el servidor quién pregunta.',
+      fdUrlPersonWhy: 'Las URL quedan en los registros de servidores y proxies, y es fácil poner otro número o correo. Compruebe con dos cuentas suyas qué responde el servidor.',
+      fdUrlPersonFix: 'Envíelo en el cuerpo de la petición y compruebe en el servidor quién pregunta.',
       fdLookupPhone: 'Se busca a una persona por teléfono',
       fdLookupEmail: 'Se busca a una persona por correo',
-      fdLookupWhy: 'Si el servidor responde a cualquier número o correo, se pueden reunir datos ajenos probando. Pruébalo con dos cuentas tuyas.',
-      fdLookupFix: 'Devuelve solo los datos del usuario que inició sesión.',
+      fdLookupWhy: 'Si el servidor responde a cualquier número o correo, se pueden reunir datos ajenos probando. Pruébelo con dos cuentas suyas.',
+      fdLookupFix: 'Devuelva solo los datos del usuario que inició sesión.',
       fdServerError: 'El error revela detalles internos: {what}',
       fdServerErrorWhy: 'Muestra cómo están hechos el código y la base de datos, y eso facilita un ataque.',
-      fdServerErrorFix: 'Responde con un mensaje general y deja los detalles en el registro del servidor.',
+      fdServerErrorFix: 'Responda con un mensaje general y deje los detalles en el registro del servidor.',
       fdDatabase: 'Dirección de la base de datos con su contraseña',
       fdDatabaseWhy: 'Quien la vea puede entrar en la base de datos y leer o cambiar todo, si está abierta a internet.',
-      fdDatabaseFix: 'Cambia la contraseña, guarda la dirección solo en el servidor y cierra la base de datos a conexiones externas.',
+      fdDatabaseFix: 'Cambie la contraseña, guarde la dirección solo en el servidor y cierre la base de datos a conexiones externas.',
       fdServerFile: 'El servidor entrega un archivo propio: {what}',
       fdServerFileWhy: 'Los archivos del servidor no son para los usuarios. Uno así suele significar que se pueden leer otros, también con contraseñas.',
-      fdServerFileFix: 'No formes rutas de archivos con lo que envía la app y comprueba que el código se ejecute y no se envíe como texto.',
+      fdServerFileFix: 'No forme rutas de archivos con lo que envía la app y compruebe que el código se ejecute y no se envíe como texto.',
       fdJavaObject: 'La app envía un objeto Java',
       fdJavaObjectWhy: 'Si el servidor lo desempaqueta sin comprobarlo, un objeto modificado puede hacer que ejecute código ajeno.',
-      fdJavaObjectFix: 'Envía datos simples, como JSON. Si necesitas objetos Java, permite solo clases conocidas.',
+      fdJavaObjectFix: 'Envíe datos simples, como JSON. Si necesita objetos Java, permita solo clases conocidas.',
       fdInternal: 'Dirección interna en una respuesta',
       fdInternalWhy: 'Muestra cómo está hecha la red detrás del servidor.',
-      fdInternalFix: 'Entrega solo direcciones públicas.',
+      fdInternalFix: 'Entregue solo direcciones públicas.',
       fdVersion: 'El servidor dice su versión: {version}',
       fdVersionWhy: 'Los fallos conocidos de esa versión son fáciles de encontrar.',
-      fdVersionFix: 'Oculta la versión en la configuración del servidor.',
+      fdVersionFix: 'Oculte la versión en la configuración del servidor.',
       fdCard: 'Número de tarjeta completo en una respuesta',
       fdCardWhy: 'Quien reciba la respuesta recibe el número de la tarjeta.',
-      fdCardFix: 'Envía solo los últimos cuatro dígitos.',
+      fdCardFix: 'Envíe solo los últimos cuatro dígitos.',
       fdTrackerEmail: 'El correo electrónico va a analítica',
       fdTrackerPhone: 'El número de teléfono va a analítica',
       fdTrackerLocation: 'La ubicación va a analítica',
       fdTrackerIban: 'El número de cuenta bancaria va a analítica',
       fdTrackerWhy: 'Otra empresa recibe datos personales del usuario, a menudo sin que lo sepa.',
-      fdTrackerFix: 'No los envíes o usa un identificador aleatorio en su lugar.',
+      fdTrackerFix: 'No los envíe o use un identificador aleatorio en su lugar.',
       secRulesTitle: 'Reglas de seguridad',
       secRulesNone: 'Aún no hay reglas',
       rulesBuiltin: 'Reglas integradas',
-      rulesBuiltinNote: 'Con estas reglas trabaja el analizador. No se pueden editar, pero puedes desactivarlas o crear la tuya a partir de cualquiera.',
+      rulesBuiltinNote: 'Con estas reglas trabaja el analizador. No se pueden editar, pero puede desactivarlas o crear la suya a partir de cualquiera.',
       ruleNotReported: 'Nivel bajo: desactivada hasta que la actives.',
       rulesSearchHint: 'Nombre, id, patrón o campo',
       ruleDeleted: 'Regla eliminada',
       copyIt: 'Copiar',
       ruleMakeOwn: 'Crear la mía a partir de ella',
-      rulesNoneText: 'Añade una regla o importa un conjunto compartido para revisar el tráfico con tus patrones.',
+      rulesNoneText: 'Añada una regla o importe un conjunto compartido para revisar el tráfico con sus patrones.',
       ruleAdd: 'Añadir regla',
       ruleTitleLabel: 'Título del hallazgo',
       ruleLevel: 'Nivel',
@@ -2347,7 +2482,7 @@
       ruleRegex: 'Regex',
       ruleIgnoreCase: 'Ignorar mayúsculas',
       ruleWhere: 'Dónde buscar',
-      ruleWhereHint: 'Déjalo vacío para buscar en todo.',
+      ruleWhereHint: 'Déjelo vacío para buscar en todo.',
       ruleWhereUrl: 'URL',
       ruleWhereReqHeader: 'Cabeceras de petición',
       ruleWhereReqBody: 'Cuerpo de petición',
@@ -2370,7 +2505,7 @@
       rulesSortName: 'Por nombre',
       rulesSortLevel: 'Primero nivel alto',
       ruleBasedOn: 'Basada en {id}',
-      ruleBasedOnText: 'La comprobación es la misma que en la regla integrada, con sus condiciones. El título, el nivel, el host, el método y las listas de abajo son tuyos.',
+      ruleBasedOnText: 'La comprobación es la misma que en la regla integrada, con sus condiciones. El título, el nivel, el host, el método y las listas de abajo son suyos.',
       ruleWordsHint: 'Separadas por comas. Vacío: como en la regla integrada.',
       ruleNeedsTitle: 'Una regla necesita título',
       ruleBuiltinOn: '{id} sigue activa y encontrará lo mismo',
@@ -2402,6 +2537,7 @@
       wrongCode: 'Código errado. Tentativas restantes: {n}.',
       wrongCodeNoN: 'Código errado.',
       rotated: 'O código foi trocado após muitas tentativas erradas. Pegue o novo código no celular.',
+      sessionEnded: 'A sessão terminou. Digite o código do celular para entrar de novo.',
       tooMany: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
       loginFailed: 'Falha no login (HTTP {n}).',
       noConn: 'Sem conexão com o celular',
@@ -2596,6 +2732,7 @@
       searchBody: 'Pesquisar no corpo',
       prevMatch: 'Resultado anterior (Shift+Enter)',
       nextMatch: 'Próximo resultado (Enter)',
+      hitsMore: 'mais {n} fora da exibição',
       copyBody: 'Copiar corpo',
       m_parts: 'Partes',
       saveBody: 'Salvar o corpo como arquivo',
@@ -2612,6 +2749,7 @@
       lastFrames: 'exibindo os últimos {n}',
       noFrames: 'Nenhum frame ainda',
       copied: 'Copiado',
+      curlBodyFile: 'cURL copiado. Salve o corpo binário à parte como body.bin',
       copyFailed: 'Não foi possível copiar',
       curlNone: 'Sem cURL para esta requisição',
       newRequest: 'Nova requisição',
@@ -2622,7 +2760,7 @@
       clone: 'Clonar',
       copyPrefix: 'Cópia',
       closeDraft: 'Fechar rascunho',
-      tooManyDrafts: 'Feche alguns rascunhos primeiro (no máximo 50).',
+      tooManyDrafts: 'Primeiro exclua os rascunhos desnecessários em "Rascunhos" (no máximo 50).',
       methodLabel: 'Método',
       customMethod: 'Outro…',
       methodPh: 'MÉTODO',
@@ -2676,6 +2814,8 @@
       badMethod: 'O método só pode conter letras latinas.',
       badUrl: 'A URL deve começar com http:// ou https:// e indicar um host.',
       badUrlSpace: 'A URL contém um espaço ou um caractere de controle. Codifique-o: um espaço é %20.',
+      badHost: 'O endereço não é válido: verifique o host e a porta.',
+      varsNeedColl: 'Variáveis entre chaves duplas só funcionam em requisições de uma coleção.',
       hostH2: 'Por HTTP/2 o celular pega o host da URL (:authority), então este cabeçalho Host não é enviado. Marque "Só HTTP/1.1" para enviá-lo.',
       sendFailed: 'Não foi possível enviar: {e}',
       sendBad: 'O celular recusou a requisição: verifique o método e a URL.',
@@ -2897,6 +3037,7 @@
       mkDelayHint: 'De 0 a {n} s. Funciona com qualquer tipo de regra.',
       mkSave: 'Salvar',
       mkSaved: 'Salvo no celular.',
+      mkRuleGone: 'Esta regra foi excluída no celular. Ao salvar, ela será criada de novo.',
       mkRevert: 'Desfazer mudanças',
       mkDelete: 'Apagar regra',
       mkDelTitle: 'Apagar a regra?',
@@ -2984,6 +3125,7 @@
       respEmpty: 'A resposta aparece aqui depois que você enviar a requisição',
       layCol: 'Empilhado',
       layRow: 'Lado a lado',
+      layNarrow: 'Espaço insuficiente: alargue a janela',
       modeEdit: 'Editar',
       modeView: 'Visualizar',
       addCookie: 'Adicionar cookie',
@@ -3000,6 +3142,15 @@
       coVars: 'Variáveis',
       coVarsHint: 'Uma requisição pode usá-las como {{name}}.',
       coAddVar: 'Adicionar variável',
+      coVarsPick: 'O que estiver marcado vira variáveis de “{name}”. Os valores já foram tirados das requisições.',
+      coVarsNone: 'Sem variáveis',
+      coVarInUrl: '{name} na URL',
+      coVarUpdate: 'será atualizada',
+      coVarsN: 'variáveis: {n}',
+      coVarTaken: 'Esse nome já existe',
+      coExportTitle: 'Exportar também os valores?',
+      coExportText: 'As variáveis podem ter tokens e chaves. O que está escrito nas próprias requisições vai para o arquivo como está.',
+      coExportWith: 'Com os valores',
       coCreate: 'Criar',
       coDelQ: 'Excluir “{c}”?',
       coDelColl: 'A coleção é excluída do telefone: {n}. Não é possível desfazer.',
@@ -3018,6 +3169,19 @@
       coSaved: 'Salvo',
       coAuth: 'Autorização: {a}',
       coNoValue: 'Sem valor para: {v}. Defina nas variáveis da coleção.',
+      coErrTooMany: 'Pode haver no máximo {n} coleções. Exclua uma primeiro.',
+      coErrTooLarge: 'Uma coleção pode ter no máximo {n} MB.',
+      coErrTooManyItems: 'Uma coleção pode ter no máximo {n} pastas e requisições.',
+      coErrGone: 'A coleção não existe mais.',
+      coErrItemGone: 'Este item não está mais na coleção.',
+      coErrVarName: 'O nome não pode ter chaves',
+      coErrFormat: 'Não é uma coleção do Postman no formato v2.1 ou v2.0.',
+      coErrComplex: 'O arquivo da coleção está corrompido ou é complexo demais.',
+      coErrStorage: 'Não foi possível gravar no armazenamento do celular. Verifique se há espaço livre.',
+      coErrNotJson: 'Não é um arquivo de coleção (JSON esperado).',
+      coVarDelText: 'Requisições que não serão enviadas sem ela: {n}',
+      coChanged: 'Substituir a requisição no celular?',
+      coChangedText: 'Ela foi alterada depois que esta aba a leu. Ao salvar, o que está nesta aba fica no lugar dela.',
       coFiles: 'Arquivos não ficam em uma coleção do Postman: escolha-os de novo antes de enviar.',
       navFinds: 'Falhas',
       findingsOff: 'A busca de falhas está desativada nas configurações do app.',
@@ -3026,13 +3190,29 @@
       findingsNoneText: 'Os vazamentos e pontos fracos das requisições capturadas aparecerão aqui.',
       findingsSaveFalse: 'Salvar as falsas em um arquivo',
       findingsNoFalse: 'Nenhuma falha marcada como falsa ainda',
+      findingsOpen: 'Abertas',
+      findingsConfirmed: 'Confirmadas',
+      findingsNoOpen: 'Nenhuma falha aberta',
+      findingsNoOpenText: 'As novas aparecerão aqui.',
+      findingsNoConfirmed: 'Nenhuma falha confirmada ainda',
+      findingsNoConfirmedText: 'Abra uma falha e toque em “Confirmada” se o problema for real.',
+      findingsNoFalseText: 'Abra uma falha e toque em “Falsa” se não houver problema.',
       findingCheck: 'verificar',
       findingConfirmed: 'Confirmada',
       findingFalse: 'Falsa',
       findingsFalse: 'Falsas',
       findingWhy: 'Por que isso importa',
+      endpointsN: 'Endpoints ({n})',
       findingFix: 'Como corrigir',
       findingRequests: 'Requisições com esta falha',
+      findingSave: 'Salvar',
+      findingSaved: 'Salva',
+      findingSavedText: 'Salva com a requisição. Ela continua em “Falhas salvas” mesmo que você exclua o tráfego.',
+      findingsSaved: 'Falhas salvas',
+      findingUnsaveTitle: 'Excluir a falha salva?',
+      findingUnsaveText: 'As requisições salvas com ela também serão excluídas.',
+      findingsSavedNone: 'Nenhuma falha salva',
+      findingsSavedNoneText: 'Abra uma falha e toque em “Salvar”. Ela continua aqui mesmo sem a requisição, o host ou o app.',
       findingRequestHeader: 'Cabeçalho da requisição',
       findingResponseHeader: 'Cabeçalho da resposta',
       riskHigh: 'Alto',
@@ -3193,6 +3373,7 @@
       wrongCode: 'Falscher Code. Verbleibende Versuche: {n}.',
       wrongCodeNoN: 'Falscher Code.',
       rotated: 'Der Code wurde nach zu vielen Fehlversuchen geändert. Lesen Sie den neuen Code auf dem Telefon ab.',
+      sessionEnded: 'Die Sitzung ist beendet. Geben Sie den Code vom Telefon ein, um sich wieder anzumelden.',
       tooMany: 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.',
       loginFailed: 'Anmeldung fehlgeschlagen (HTTP {n}).',
       noConn: 'Keine Verbindung zum Telefon',
@@ -3387,6 +3568,7 @@
       searchBody: 'Im Body suchen',
       prevMatch: 'Vorheriger Treffer (Umschalt+Eingabe)',
       nextMatch: 'Nächster Treffer (Eingabe)',
+      hitsMore: 'noch {n} nicht gezeigt',
       copyBody: 'Body kopieren',
       m_parts: 'Teile',
       saveBody: 'Body als Datei speichern',
@@ -3403,6 +3585,7 @@
       lastFrames: 'die letzten {n} werden angezeigt',
       noFrames: 'Noch keine Frames',
       copied: 'Kopiert',
+      curlBodyFile: 'cURL kopiert. Speichern Sie den binären Body separat als body.bin',
       copyFailed: 'Kopieren fehlgeschlagen',
       curlNone: 'Kein cURL für diese Anfrage',
       newRequest: 'Neue Anfrage',
@@ -3413,7 +3596,7 @@
       clone: 'Duplizieren',
       copyPrefix: 'Kopie',
       closeDraft: 'Entwurf schließen',
-      tooManyDrafts: 'Schließen Sie zuerst einige Entwürfe (höchstens 50).',
+      tooManyDrafts: 'Löschen Sie zuerst nicht benötigte Anfragen unter „Entwürfe“ (höchstens 50).',
       methodLabel: 'Methode',
       customMethod: 'Andere…',
       methodPh: 'METHODE',
@@ -3467,6 +3650,8 @@
       badMethod: 'Die Methode darf nur lateinische Buchstaben enthalten.',
       badUrl: 'Die URL muss mit http:// oder https:// beginnen und einen Host enthalten.',
       badUrlSpace: 'Die URL enthält ein Leerzeichen oder ein Steuerzeichen. Kodieren Sie es: Ein Leerzeichen ist %20.',
+      badHost: 'Die Adresse ist ungültig: Prüfen Sie Host und Port.',
+      varsNeedColl: 'Variablen in doppelten geschweiften Klammern wirken nur in Anfragen einer Sammlung.',
       hostH2: 'Über HTTP/2 nimmt das Telefon den Host aus der URL (:authority), daher wird dieser Host-Header nicht gesendet. Aktivieren Sie „Nur HTTP/1.1“, um ihn zu senden.',
       sendFailed: 'Senden fehlgeschlagen: {e}',
       sendBad: 'Das Telefon hat die Anfrage abgelehnt: Prüfen Sie Methode und URL.',
@@ -3591,8 +3776,8 @@
       mkImportAdd: 'Importieren und zu den Regeln hinzufügen',
       mkImportReplace: 'Importieren und alle Regeln ersetzen',
       mkExport: 'Als JSON exportieren',
-      mkEmpty: 'Noch keine Regeln. Lege eine an, oder öffne eine Anfrage und wähle in ihrem Menü „Mock aus dieser Antwort erstellen“.',
-      mkNoSel: 'Wähle links eine Regel',
+      mkEmpty: 'Noch keine Regeln. Legen Sie eine an, oder öffnen Sie eine Anfrage und wählen Sie in ihrem Menü „Mock aus dieser Antwort erstellen“.',
+      mkNoSel: 'Wählen Sie links eine Regel',
       mkOrderHint: 'Die Reihenfolge zählt: Für jede Art von Änderung gilt die erste aktive Regel, die passt.',
       mkNotHere: 'Regeln wirken nie auf den Verkehr von HttpSapsan selbst, auf ausgenommene Hosts (nicht entschlüsselt), WebSocket-Handshakes und CONNECT. Solange Mocks an sind, ist QUIC gesperrt und Apps nutzen TCP.',
       mkRuleOn: 'Regel an',
@@ -3673,7 +3858,7 @@
       mkUploading: 'Wird hochgeladen: {p} %',
       mkUploadFail: 'Datei konnte nicht hochgeladen werden: {e}',
       mkFileTooBig: 'Die Datei ist größer als {n}.',
-      mkNoSpace: 'Body-Dateien belegen auf dem Telefon schon {n}: lösche zuerst einige Regeln.',
+      mkNoSpace: 'Body-Dateien belegen auf dem Telefon schon {n}: löschen Sie zuerst einige Regeln.',
       mkFileHint: 'Wird beim Lesen aus dem Speicher des Telefons gesendet, nie ganz geladen. Content-Type und Content-Length kommen aus der Datei, wenn sie oben nicht gesetzt sind.',
       mkUseFileType: 'Typ der Datei verwenden: {type}',
       mkFileReqHint: 'Wird aus dem Speicher des Telefons anstelle des Anfrage-Bodys gesendet.',
@@ -3688,6 +3873,7 @@
       mkDelayHint: 'Von 0 bis {n} s. Wirkt bei jeder Art von Regel.',
       mkSave: 'Speichern',
       mkSaved: 'Auf dem Telefon gespeichert.',
+      mkRuleGone: 'Diese Regel wurde auf dem Telefon gelöscht. Beim Speichern wird sie neu angelegt.',
       mkRevert: 'Änderungen verwerfen',
       mkDelete: 'Regel löschen',
       mkDelTitle: 'Regel löschen?',
@@ -3742,9 +3928,9 @@
       me_replaceLong: 'ein Such- oder Ersetzungstext ist länger als 64 KB',
       me_inlineTotal: 'die Text-Bodys aller Regeln belegen zusammen mehr als {n} MB: speichern Sie große als Dateien',
       me_queryParam: 'ein Query-Parameter enthält Steuerzeichen oder ist zu lang',
-      me_inline: 'ein Text-Body hat höchstens 1 MB: nimm eine Datei',
+      me_inline: 'ein Text-Body hat höchstens 1 MB: nehmen Sie eine Datei',
       me_noFile: 'keine Body-Datei gewählt',
-      me_fileMissing: 'die Body-Datei fehlt: wähle sie erneut',
+      me_fileMissing: 'die Body-Datei fehlt: wählen Sie sie erneut',
       me_fileBig: 'die Body-Datei ist größer als 100 MB',
       me_frMock: 'ein Mock antwortet mit einem ganzen Body: Suchen und Ersetzen ist für das Umschreiben',
       me_frPairs: 'Suchen und Ersetzen braucht 1 bis {n} Paare',
@@ -3771,10 +3957,11 @@
       changedSaved: 'Geändert, nicht gespeichert',
       revert: 'Zurücksetzen',
       keptDraft: 'In den Entwürfen behalten',
-      draftsHint: 'Hier bleiben Anfragen, die du schreibst oder änderst, solange der Browser-Tab offen ist.',
-      respEmpty: 'Die Antwort erscheint hier, sobald du die Anfrage sendest',
+      draftsHint: 'Hier bleiben Anfragen, die Sie schreiben oder ändern, solange der Browser-Tab offen ist.',
+      respEmpty: 'Die Antwort erscheint hier, sobald Sie die Anfrage senden',
       layCol: 'Untereinander',
       layRow: 'Nebeneinander',
+      layNarrow: 'Nicht genug Platz: Verbreitern Sie das Fenster',
       modeEdit: 'Bearbeiten',
       modeView: 'Ansicht',
       addCookie: 'Cookie hinzufügen',
@@ -3785,12 +3972,21 @@
       coExport: 'Für Postman exportieren',
       coSearch: 'Sammlungen durchsuchen',
       coEmpty: 'Noch keine Sammlungen',
-      coEmptyHint: 'Speichere Anfragen aus dem Traffic oder ziehe eine Postman-Sammlung hierher. Die Sammlungen liegen auf dem Telefon.',
+      coEmptyHint: 'Speichern Sie Anfragen aus dem Traffic oder ziehen Sie eine Postman-Sammlung hierher. Die Sammlungen liegen auf dem Telefon.',
       coNewFolder: 'Neuer Ordner',
       coRename: 'Umbenennen',
       coVars: 'Variablen',
       coVarsHint: 'Eine Anfrage kann sie als {{name}} verwenden.',
       coAddVar: 'Variable hinzufügen',
+      coVarsPick: 'Das Markierte wird zu Variablen von „{name}“. Die Werte stammen bereits aus den Anfragen.',
+      coVarsNone: 'Ohne Variablen',
+      coVarInUrl: '{name} in der URL',
+      coVarUpdate: 'wird aktualisiert',
+      coVarsN: 'Variablen: {n}',
+      coVarTaken: 'Diesen Namen gibt es schon',
+      coExportTitle: 'Auch die Werte exportieren?',
+      coExportText: 'Variablen können Token und Schlüssel enthalten. Was in den Anfragen selbst steht, kommt unverändert in die Datei.',
+      coExportWith: 'Mit Werten',
       coCreate: 'Erstellen',
       coDelQ: '„{c}“ löschen?',
       coDelColl: 'Die Sammlung wird vom Telefon gelöscht: {n}. Das lässt sich nicht rückgängig machen.',
@@ -3808,8 +4004,21 @@
       coNothing: 'Hier gibt es keine HTTP-Anfrage zum Speichern',
       coSaved: 'Gespeichert',
       coAuth: 'Autorisierung: {a}',
-      coNoValue: 'Kein Wert für: {v}. Lege ihn in den Variablen der Sammlung fest.',
-      coFiles: 'Dateien werden in einer Postman-Sammlung nicht gespeichert: Wähle sie vor dem Senden neu aus.',
+      coNoValue: 'Kein Wert für: {v}. Legen Sie ihn in den Variablen der Sammlung fest.',
+      coErrTooMany: 'Es sind höchstens {n} Sammlungen möglich. Löschen Sie zuerst eine.',
+      coErrTooLarge: 'Eine Sammlung darf höchstens {n} MB groß sein.',
+      coErrTooManyItems: 'Eine Sammlung kann höchstens {n} Ordner und Anfragen enthalten.',
+      coErrGone: 'Die Sammlung ist nicht mehr da.',
+      coErrItemGone: 'Dieser Eintrag ist nicht mehr in der Sammlung.',
+      coErrVarName: 'Der Name darf keine geschweiften Klammern haben',
+      coErrFormat: 'Keine Postman-Sammlung im Format v2.1 oder v2.0.',
+      coErrComplex: 'Die Sammlungsdatei ist beschädigt oder zu komplex.',
+      coErrStorage: 'Der Speicher des Telefons ließ sich nicht beschreiben. Prüfen Sie, ob genug Platz frei ist.',
+      coErrNotJson: 'Keine Sammlungsdatei (JSON erwartet).',
+      coVarDelText: 'Anfragen, die ohne sie nicht gesendet werden: {n}',
+      coChanged: 'Anfrage auf dem Telefon ersetzen?',
+      coChangedText: 'Sie wurde geändert, nachdem dieser Tab sie gelesen hat. Beim Speichern tritt der Inhalt dieses Tabs an ihre Stelle.',
+      coFiles: 'Dateien werden in einer Postman-Sammlung nicht gespeichert: Wählen Sie sie vor dem Senden neu aus.',
       navFinds: 'Befunde',
       findingsOff: 'Die Suche nach Befunden ist in den Einstellungen der App ausgeschaltet.',
       findings: 'Sicherheitsbefunde',
@@ -3817,13 +4026,29 @@
       findingsNoneText: 'Hier erscheinen Lecks und Schwachstellen aus den aufgezeichneten Anfragen.',
       findingsSaveFalse: 'Falsche in Datei speichern',
       findingsNoFalse: 'Noch kein Befund ist als falsch markiert',
+      findingsOpen: 'Offen',
+      findingsConfirmed: 'Bestätigt',
+      findingsNoOpen: 'Keine offenen Befunde',
+      findingsNoOpenText: 'Neue erscheinen hier.',
+      findingsNoConfirmed: 'Noch keine bestätigten Befunde',
+      findingsNoConfirmedText: 'Öffnen Sie einen Befund und tippen Sie auf „Bestätigt“, wenn das Problem echt ist.',
+      findingsNoFalseText: 'Öffnen Sie einen Befund und tippen Sie auf „Falsch“, wenn es kein Problem gibt.',
       findingCheck: 'prüfen',
       findingConfirmed: 'Bestätigt',
       findingFalse: 'Falsch',
       findingsFalse: 'Falsch',
       findingWhy: 'Warum das wichtig ist',
+      endpointsN: 'Endpunkte ({n})',
       findingFix: 'So beheben',
       findingRequests: 'Anfragen mit diesem Befund',
+      findingSave: 'Speichern',
+      findingSaved: 'Gespeichert',
+      findingSavedText: 'Mit der Anfrage gespeichert. Der Befund bleibt unter „Gespeicherte Befunde“, auch wenn Sie den Datenverkehr löschen.',
+      findingsSaved: 'Gespeicherte Befunde',
+      findingUnsaveTitle: 'Gespeicherten Befund löschen?',
+      findingUnsaveText: 'Die damit gespeicherten Anfragen werden auch gelöscht.',
+      findingsSavedNone: 'Keine gespeicherten Befunde',
+      findingsSavedNoneText: 'Öffnen Sie einen Befund und tippen Sie auf „Speichern“. Er bleibt hier, auch wenn Anfrage, Host oder App nicht mehr da sind.',
       findingRequestHeader: 'Anfrage-Header',
       findingResponseHeader: 'Antwort-Header',
       riskHigh: 'Hoch',
@@ -3920,7 +4145,7 @@
       ruleDeleted: 'Regel gelöscht',
       copyIt: 'Kopieren',
       ruleMakeOwn: 'Eigene Regel daraus machen',
-      rulesNoneText: 'Füge eine Regel hinzu oder importiere einen geteilten Satz, um den Verkehr nach eigenen Mustern zu prüfen.',
+      rulesNoneText: 'Fügen Sie eine Regel hinzu oder importieren Sie einen geteilten Satz, um den Verkehr nach eigenen Mustern zu prüfen.',
       ruleAdd: 'Regel hinzufügen',
       ruleTitleLabel: 'Titel des Fundes',
       ruleLevel: 'Stufe',
@@ -3984,6 +4209,7 @@
       wrongCode: 'Code erroné. Tentatives restantes : {n}.',
       wrongCodeNoN: 'Code erroné.',
       rotated: 'Le code a été changé après trop de tentatives erronées. Prenez le nouveau code sur le téléphone.',
+      sessionEnded: 'La session est terminée. Saisissez le code du téléphone pour vous reconnecter.',
       tooMany: 'Trop de tentatives. Attendez une minute et réessayez.',
       loginFailed: 'Échec de la connexion (HTTP {n}).',
       noConn: 'Pas de connexion au téléphone',
@@ -4178,6 +4404,7 @@
       searchBody: 'Rechercher dans le corps',
       prevMatch: 'Résultat précédent (Maj+Entrée)',
       nextMatch: 'Résultat suivant (Entrée)',
+      hitsMore: 'encore {n} hors affichage',
       copyBody: 'Copier le corps',
       m_parts: 'Parties',
       saveBody: 'Enregistrer le corps dans un fichier',
@@ -4194,6 +4421,7 @@
       lastFrames: '{n} dernières affichées',
       noFrames: 'Aucune trame',
       copied: 'Copié',
+      curlBodyFile: 'cURL copié. Enregistrez le corps binaire à part dans body.bin',
       copyFailed: 'Copie impossible',
       curlNone: 'Pas de cURL pour cette requête',
       newRequest: 'Nouvelle requête',
@@ -4204,7 +4432,7 @@
       clone: 'Dupliquer',
       copyPrefix: 'Copie',
       closeDraft: 'Fermer le brouillon',
-      tooManyDrafts: 'Fermez d’abord quelques brouillons (50 au maximum).',
+      tooManyDrafts: 'Supprimez d’abord les requêtes inutiles dans « Brouillons » (50 au maximum).',
       methodLabel: 'Méthode',
       customMethod: 'Autre…',
       methodPh: 'MÉTHODE',
@@ -4258,6 +4486,8 @@
       badMethod: 'La méthode ne peut contenir que des lettres latines.',
       badUrl: 'L’URL doit commencer par http:// ou https:// et indiquer un hôte.',
       badUrlSpace: 'L’URL contient une espace ou un caractère de contrôle. Encodez-le : une espace s’écrit %20.',
+      badHost: 'L’adresse n’est pas valide : vérifiez l’hôte et le port.',
+      varsNeedColl: 'Les variables entre doubles accolades ne fonctionnent que dans les requêtes d’une collection.',
       hostH2: 'En HTTP/2, le téléphone prend l’hôte dans l’URL (:authority) : cet en-tête Host n’est donc pas envoyé. Cochez « HTTP/1.1 seulement » pour l’envoyer.',
       sendFailed: 'Envoi impossible : {e}',
       sendBad: 'Le téléphone a refusé la requête : vérifiez la méthode et l’URL.',
@@ -4479,6 +4709,7 @@
       mkDelayHint: 'De 0 à {n} s. Fonctionne avec tout type de règle.',
       mkSave: 'Enregistrer',
       mkSaved: 'Enregistré sur le téléphone.',
+      mkRuleGone: 'Cette règle a été supprimée sur le téléphone. L’enregistrement la créera à nouveau.',
       mkRevert: 'Annuler les modifications',
       mkDelete: 'Supprimer la règle',
       mkDelTitle: 'Supprimer la règle ?',
@@ -4566,6 +4797,7 @@
       respEmpty: 'La réponse s’affichera ici après l’envoi de la requête',
       layCol: 'Superposé',
       layRow: 'Côte à côte',
+      layNarrow: 'Pas assez de place : élargissez la fenêtre',
       modeEdit: 'Modifier',
       modeView: 'Afficher',
       addCookie: 'Ajouter un cookie',
@@ -4582,6 +4814,15 @@
       coVars: 'Variables',
       coVarsHint: 'Une requête peut les utiliser sous la forme {{name}}.',
       coAddVar: 'Ajouter une variable',
+      coVarsPick: 'Ce qui est coché devient des variables de « {name} ». Les valeurs viennent déjà des requêtes.',
+      coVarsNone: 'Sans variables',
+      coVarInUrl: '{name} dans l’URL',
+      coVarUpdate: 'sera mise à jour',
+      coVarsN: 'variables : {n}',
+      coVarTaken: 'Ce nom existe déjà',
+      coExportTitle: 'Exporter aussi les valeurs ?',
+      coExportText: 'Les variables peuvent contenir des jetons et des clés. Ce qui est écrit dans les requêtes elles-mêmes va tel quel dans le fichier.',
+      coExportWith: 'Avec les valeurs',
       coCreate: 'Créer',
       coDelQ: 'Supprimer « {c} » ?',
       coDelColl: 'La collection est supprimée du téléphone : {n}. Cette action est irréversible.',
@@ -4600,6 +4841,19 @@
       coSaved: 'Enregistré',
       coAuth: 'Autorisation : {a}',
       coNoValue: 'Pas de valeur pour : {v}. Définissez-la dans les variables de la collection.',
+      coErrTooMany: 'Il peut y avoir au plus {n} collections. Supprimez-en une d’abord.',
+      coErrTooLarge: 'Une collection peut faire au plus {n} Mo.',
+      coErrTooManyItems: 'Une collection peut contenir au plus {n} dossiers et requêtes.',
+      coErrGone: 'La collection n’existe plus.',
+      coErrItemGone: 'Cet élément n’est plus dans la collection.',
+      coErrVarName: 'Le nom ne peut pas contenir d’accolades',
+      coErrFormat: 'Ce n’est pas une collection Postman au format v2.1 ou v2.0.',
+      coErrComplex: 'Le fichier de la collection est endommagé ou trop complexe.',
+      coErrStorage: 'Impossible d’écrire dans le stockage du téléphone. Vérifiez l’espace libre.',
+      coErrNotJson: 'Ce n’est pas un fichier de collection (JSON attendu).',
+      coVarDelText: 'Requêtes qui ne partiront pas sans elle : {n}',
+      coChanged: 'Remplacer la requête sur le téléphone ?',
+      coChangedText: 'Elle a été modifiée après sa lecture par cet onglet. L’enregistrement met à sa place le contenu de cet onglet.',
       coFiles: 'Les fichiers ne sont pas conservés dans une collection Postman : choisissez-les à nouveau avant l’envoi.',
       navFinds: 'Failles',
       findingsOff: 'La recherche de failles est désactivée dans les réglages de l\'app.',
@@ -4608,13 +4862,29 @@
       findingsNoneText: 'Les fuites et les points faibles des requêtes capturées apparaîtront ici.',
       findingsSaveFalse: 'Enregistrer les fausses dans un fichier',
       findingsNoFalse: 'Aucune faille n\'est encore marquée comme fausse',
+      findingsOpen: 'Ouvertes',
+      findingsConfirmed: 'Confirmées',
+      findingsNoOpen: 'Aucune faille ouverte',
+      findingsNoOpenText: 'Les nouvelles apparaîtront ici.',
+      findingsNoConfirmed: 'Aucune faille confirmée pour l\'instant',
+      findingsNoConfirmedText: 'Ouvrez une faille et touchez « Confirmée » si le problème est réel.',
+      findingsNoFalseText: 'Ouvrez une faille et touchez « Fausse » s\'il n\'y a pas de problème.',
       findingCheck: 'à vérifier',
       findingConfirmed: 'Confirmée',
       findingFalse: 'Fausse',
       findingsFalse: 'Fausses',
       findingWhy: 'Pourquoi c\'est important',
+      endpointsN: 'Endpoints ({n})',
       findingFix: 'Comment corriger',
       findingRequests: 'Requêtes avec cette faille',
+      findingSave: 'Enregistrer',
+      findingSaved: 'Enregistrée',
+      findingSavedText: 'Enregistrée avec sa requête. Elle reste dans « Failles enregistrées » même si vous supprimez le trafic.',
+      findingsSaved: 'Failles enregistrées',
+      findingUnsaveTitle: 'Supprimer la faille enregistrée ?',
+      findingUnsaveText: 'Les requêtes enregistrées avec elle seront aussi supprimées.',
+      findingsSavedNone: 'Aucune faille enregistrée',
+      findingsSavedNoneText: 'Ouvrez une faille et touchez « Enregistrer ». Elle reste ici même sans sa requête, son hôte ou son application.',
       findingRequestHeader: 'En-tête de la requête',
       findingResponseHeader: 'En-tête de la réponse',
       riskHigh: 'Élevé',
@@ -4711,7 +4981,7 @@
       ruleDeleted: 'Règle supprimée',
       copyIt: 'Copier',
       ruleMakeOwn: 'Créer la mienne à partir d\'elle',
-      rulesNoneText: 'Ajoute une règle ou importe un jeu partagé pour vérifier le trafic selon tes motifs.',
+      rulesNoneText: 'Ajoutez une règle ou importez un jeu partagé pour vérifier le trafic selon vos motifs.',
       ruleAdd: 'Ajouter une règle',
       ruleTitleLabel: 'Titre du constat',
       ruleLevel: 'Niveau',
@@ -4720,7 +4990,7 @@
       ruleRegex: 'Regex',
       ruleIgnoreCase: 'Ignorer la casse',
       ruleWhere: 'Où chercher',
-      ruleWhereHint: 'Laisse vide pour chercher partout.',
+      ruleWhereHint: 'Laissez vide pour chercher partout.',
       ruleWhereUrl: 'URL',
       ruleWhereReqHeader: 'En-têtes de requête',
       ruleWhereReqBody: 'Corps de requête',
@@ -4775,6 +5045,7 @@
       wrongCode: 'Yanlış kod. Kalan deneme: {n}.',
       wrongCodeNoN: 'Yanlış kod.',
       rotated: 'Çok fazla yanlış denemeden sonra kod değiştirildi. Yeni kodu telefondan alın.',
+      sessionEnded: 'Oturum sona erdi. Yeniden girmek için telefondaki kodu girin.',
       tooMany: 'Çok fazla deneme. Bir dakika bekleyip tekrar deneyin.',
       loginFailed: 'Oturum açılamadı (HTTP {n}).',
       noConn: 'Telefonla bağlantı yok',
@@ -4969,6 +5240,7 @@
       searchBody: 'Gövdede ara',
       prevMatch: 'Önceki eşleşme (Shift+Enter)',
       nextMatch: 'Sonraki eşleşme (Enter)',
+      hitsMore: '{n} tane daha gösterilmiyor',
       copyBody: 'Gövdeyi kopyala',
       m_parts: 'Parçalar',
       saveBody: 'Gövdeyi dosya olarak kaydet',
@@ -4985,6 +5257,7 @@
       lastFrames: 'son {n} tanesi gösteriliyor',
       noFrames: 'Henüz çerçeve yok',
       copied: 'Kopyalandı',
+      curlBodyFile: 'cURL kopyalandı. İkili gövdeyi ayrıca body.bin olarak kaydedin',
       copyFailed: 'Kopyalanamadı',
       curlNone: 'Bu istek için cURL yok',
       newRequest: 'Yeni istek',
@@ -4995,7 +5268,7 @@
       clone: 'Klonla',
       copyPrefix: 'Kopya',
       closeDraft: 'Taslağı kapat',
-      tooManyDrafts: 'Önce bazı taslakları kapatın (en fazla 50).',
+      tooManyDrafts: 'Önce "Taslaklar" bölümünde gereksiz istekleri silin (en fazla 50).',
       methodLabel: 'Yöntem',
       customMethod: 'Diğer…',
       methodPh: 'YÖNTEM',
@@ -5049,6 +5322,8 @@
       badMethod: 'Yöntem yalnızca Latin harfleri içerebilir.',
       badUrl: 'URL http:// veya https:// ile başlamalı ve bir host belirtmelidir.',
       badUrlSpace: 'URL bir boşluk veya denetim karakteri içeriyor. Kodlayın: boşluk %20 olur.',
+      badHost: 'Adres geçerli değil: hostu ve portu kontrol edin.',
+      varsNeedColl: 'Çift süslü parantez içindeki değişkenler yalnızca bir koleksiyonun isteklerinde çalışır.',
       hostH2: 'HTTP/2 üzerinden telefon, hostu URL\'den (:authority) alır, bu yüzden bu Host başlığı gönderilmez. Göndermek için "Yalnızca HTTP/1.1" seçeneğini işaretleyin.',
       sendFailed: 'Gönderilemedi: {e}',
       sendBad: 'Telefon isteği reddetti: yöntemi ve URL\'yi kontrol edin.',
@@ -5270,6 +5545,7 @@
       mkDelayHint: '0 ile {n} sn arası. Her kural türüyle çalışır.',
       mkSave: 'Kaydet',
       mkSaved: 'Telefona kaydedildi.',
+      mkRuleGone: 'Bu kural telefonda silindi. Kaydederseniz yeniden oluşturulur.',
       mkRevert: 'Değişiklikleri geri al',
       mkDelete: 'Kuralı sil',
       mkDelTitle: 'Kural silinsin mi?',
@@ -5357,6 +5633,7 @@
       respEmpty: 'Yanıt, isteği gönderdikten sonra burada görünür',
       layCol: 'Alt alta',
       layRow: 'Yan yana',
+      layNarrow: 'Yer yetersiz: pencereyi genişletin',
       modeEdit: 'Düzenle',
       modeView: 'Görüntüle',
       addCookie: 'Çerez ekle',
@@ -5373,6 +5650,15 @@
       coVars: 'Değişkenler',
       coVarsHint: 'İstekte {{name}} biçiminde kullanılabilir.',
       coAddVar: 'Değişken ekle',
+      coVarsPick: 'İşaretlenenler “{name}” koleksiyonunun değişkenleri olur. Değerler isteklerden alındı bile.',
+      coVarsNone: 'Değişkensiz',
+      coVarInUrl: 'URL’de {name}',
+      coVarUpdate: 'güncellenecek',
+      coVarsN: 'değişken: {n}',
+      coVarTaken: 'Bu ad zaten var',
+      coExportTitle: 'Değerler de dışa aktarılsın mı?',
+      coExportText: 'Değişkenlerde token ve anahtar olabilir. İsteklerin içinde yazılı olanlar dosyaya olduğu gibi girer.',
+      coExportWith: 'Değerlerle',
       coCreate: 'Oluştur',
       coDelQ: '“{c}” silinsin mi?',
       coDelColl: 'Koleksiyon telefondan silinir: {n}. Bu geri alınamaz.',
@@ -5391,6 +5677,19 @@
       coSaved: 'Kaydedildi',
       coAuth: 'Yetkilendirme: {a}',
       coNoValue: 'Değeri yok: {v}. Koleksiyon değişkenlerinde belirleyin.',
+      coErrTooMany: 'En fazla {n} koleksiyon olabilir. Önce birini silin.',
+      coErrTooLarge: 'Bir koleksiyon en fazla {n} MB olabilir.',
+      coErrTooManyItems: 'Bir koleksiyonda en fazla {n} klasör ve istek olabilir.',
+      coErrGone: 'Koleksiyon artık yok.',
+      coErrItemGone: 'Bu öğe artık koleksiyonda yok.',
+      coErrVarName: 'Adda süslü ayraç olamaz',
+      coErrFormat: 'v2.1 veya v2.0 biçiminde bir Postman koleksiyonu değil.',
+      coErrComplex: 'Koleksiyon dosyası bozuk veya fazla karmaşık.',
+      coErrStorage: 'Telefonun depolama alanına yazılamadı. Boş yer olup olmadığını kontrol edin.',
+      coErrNotJson: 'Koleksiyon dosyası değil (JSON bekleniyor).',
+      coVarDelText: 'Onsuz gönderilmeyecek istekler: {n}',
+      coChanged: 'Telefondaki istek değiştirilsin mi?',
+      coChangedText: 'Bu sekme onu okuduktan sonra değiştirildi. Kaydederseniz yerini bu sekmedeki içerik alır.',
       coFiles: 'Dosyalar Postman koleksiyonunda saklanmaz: göndermeden önce yeniden seçin.',
       navFinds: 'Bulgular',
       findingsOff: 'Bulgu arama, uygulamanın ayarlarında kapalı.',
@@ -5399,13 +5698,29 @@
       findingsNoneText: 'Yakalanan isteklerdeki sızıntılar ve zayıf noktalar burada görünecek.',
       findingsSaveFalse: 'Yanlışları dosyaya kaydet',
       findingsNoFalse: 'Henüz yanlış olarak işaretlenen bulgu yok',
+      findingsOpen: 'Açık',
+      findingsConfirmed: 'Doğrulanan',
+      findingsNoOpen: 'Açık bulgu yok',
+      findingsNoOpenText: 'Yeniler burada görünür.',
+      findingsNoConfirmed: 'Henüz doğrulanmış bulgu yok',
+      findingsNoConfirmedText: 'Sorun gerçekse bulguyu açın ve “Doğrulandı”ya dokunun.',
+      findingsNoFalseText: 'Sorun yoksa bulguyu açın ve “Yanlış”a dokunun.',
       findingCheck: 'kontrol et',
       findingConfirmed: 'Doğrulandı',
       findingFalse: 'Yanlış',
       findingsFalse: 'Yanlış',
       findingWhy: 'Neden önemli',
+      endpointsN: 'Uç noktalar ({n})',
       findingFix: 'Nasıl düzeltilir',
       findingRequests: 'Bu bulgunun olduğu istekler',
+      findingSave: 'Kaydet',
+      findingSaved: 'Kaydedildi',
+      findingSavedText: 'İsteğiyle birlikte kaydedildi. Trafiği silseniz bile “Kaydedilen bulgular” içinde kalır.',
+      findingsSaved: 'Kaydedilen bulgular',
+      findingUnsaveTitle: 'Kaydedilen bulgu silinsin mi?',
+      findingUnsaveText: 'Onunla kaydedilen istekler de silinir.',
+      findingsSavedNone: 'Kaydedilen bulgu yok',
+      findingsSavedNoneText: 'Bir bulguyu açın ve “Kaydet”e dokunun. İsteği, ana makinesi veya uygulaması silinse bile burada kalır.',
       findingRequestHeader: 'İstek başlığı',
       findingResponseHeader: 'Yanıt başlığı',
       riskHigh: 'Yüksek',
@@ -5511,7 +5826,7 @@
       ruleRegex: 'Regex',
       ruleIgnoreCase: 'Büyük/küçük harf yok say',
       ruleWhere: 'Nerede aranacak',
-      ruleWhereHint: 'Her yerde aramak için boş bırak.',
+      ruleWhereHint: 'Her yerde aramak için boş bırakın.',
       ruleWhereUrl: 'URL',
       ruleWhereReqHeader: 'İstek başlıkları',
       ruleWhereReqBody: 'İstek gövdesi',
@@ -5566,6 +5881,7 @@
       wrongCode: 'Kode salah. Sisa percobaan: {n}.',
       wrongCodeNoN: 'Kode salah.',
       rotated: 'Kode diganti setelah terlalu banyak percobaan yang salah. Ambil kode baru dari ponsel.',
+      sessionEnded: 'Sesi telah berakhir. Masukkan kode dari ponsel untuk masuk lagi.',
       tooMany: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
       loginFailed: 'Gagal masuk (HTTP {n}).',
       noConn: 'Tidak ada koneksi ke ponsel',
@@ -5760,6 +6076,7 @@
       searchBody: 'Cari di body',
       prevMatch: 'Hasil sebelumnya (Shift+Enter)',
       nextMatch: 'Hasil berikutnya (Enter)',
+      hitsMore: '{n} lagi tidak ditampilkan',
       copyBody: 'Salin body',
       m_parts: 'Bagian',
       saveBody: 'Simpan body sebagai file',
@@ -5776,6 +6093,7 @@
       lastFrames: 'menampilkan {n} terakhir',
       noFrames: 'Belum ada frame',
       copied: 'Disalin',
+      curlBodyFile: 'cURL disalin. Simpan body biner secara terpisah sebagai body.bin',
       copyFailed: 'Tidak dapat menyalin',
       curlNone: 'Tidak ada cURL untuk permintaan ini',
       newRequest: 'Permintaan baru',
@@ -5786,7 +6104,7 @@
       clone: 'Duplikat',
       copyPrefix: 'Salinan',
       closeDraft: 'Tutup draf',
-      tooManyDrafts: 'Tutup beberapa draf dulu (maksimal 50).',
+      tooManyDrafts: 'Hapus dulu permintaan yang tidak diperlukan di "Draf" (maksimal 50).',
       methodLabel: 'Metode',
       customMethod: 'Lainnya…',
       methodPh: 'METODE',
@@ -5840,6 +6158,8 @@
       badMethod: 'Metode hanya boleh berisi huruf Latin.',
       badUrl: 'URL harus diawali http:// atau https:// dan menyebut host.',
       badUrlSpace: 'URL berisi spasi atau karakter kontrol. Enkode karakter tersebut: spasi adalah %20.',
+      badHost: 'Alamat tidak valid: periksa host dan port.',
+      varsNeedColl: 'Variabel dalam kurung kurawal ganda hanya berfungsi di permintaan dalam koleksi.',
       hostH2: 'Lewat HTTP/2, ponsel mengambil host dari URL (:authority), jadi header Host ini tidak dikirim. Centang "Hanya HTTP/1.1" untuk mengirimnya.',
       sendFailed: 'Tidak dapat mengirim: {e}',
       sendBad: 'Ponsel menolak permintaan: periksa metode dan URL.',
@@ -6061,6 +6381,7 @@
       mkDelayHint: 'Dari 0 sampai {n} dtk. Berlaku untuk semua jenis aturan.',
       mkSave: 'Simpan',
       mkSaved: 'Tersimpan di ponsel.',
+      mkRuleGone: 'Aturan ini sudah dihapus di ponsel. Menyimpan akan membuatnya lagi.',
       mkRevert: 'Batalkan perubahan',
       mkDelete: 'Hapus aturan',
       mkDelTitle: 'Hapus aturan?',
@@ -6148,6 +6469,7 @@
       respEmpty: 'Respons muncul di sini setelah permintaan dikirim',
       layCol: 'Bertumpuk',
       layRow: 'Berdampingan',
+      layNarrow: 'Ruang tidak cukup: lebarkan jendela',
       modeEdit: 'Edit',
       modeView: 'Lihat',
       addCookie: 'Tambah cookie',
@@ -6164,6 +6486,15 @@
       coVars: 'Variabel',
       coVarsHint: 'Permintaan dapat memakainya sebagai {{name}}.',
       coAddVar: 'Tambah variabel',
+      coVarsPick: 'Yang dicentang menjadi variabel “{name}”. Nilainya sudah diambil dari permintaan.',
+      coVarsNone: 'Tanpa variabel',
+      coVarInUrl: '{name} di URL',
+      coVarUpdate: 'akan diperbarui',
+      coVarsN: 'variabel: {n}',
+      coVarTaken: 'Nama ini sudah ada',
+      coExportTitle: 'Ekspor nilainya juga?',
+      coExportText: 'Variabel bisa berisi token dan kunci. Yang tertulis di permintaan itu sendiri masuk ke berkas apa adanya.',
+      coExportWith: 'Dengan nilai',
       coCreate: 'Buat',
       coDelQ: 'Hapus “{c}”?',
       coDelColl: 'Koleksi dihapus dari ponsel: {n}. Tindakan ini tidak dapat dibatalkan.',
@@ -6182,6 +6513,19 @@
       coSaved: 'Tersimpan',
       coAuth: 'Otorisasi: {a}',
       coNoValue: 'Tidak ada nilai untuk: {v}. Atur di variabel koleksi.',
+      coErrTooMany: 'Paling banyak {n} koleksi. Hapus salah satu dulu.',
+      coErrTooLarge: 'Ukuran koleksi paling besar {n} MB.',
+      coErrTooManyItems: 'Koleksi paling banyak berisi {n} folder dan permintaan.',
+      coErrGone: 'Koleksi sudah tidak ada.',
+      coErrItemGone: 'Item ini sudah tidak ada di koleksi.',
+      coErrVarName: 'Nama tidak boleh berisi kurung kurawal',
+      coErrFormat: 'Bukan koleksi Postman berformat v2.1 atau v2.0.',
+      coErrComplex: 'File koleksi rusak atau terlalu rumit.',
+      coErrStorage: 'Tidak dapat menulis ke penyimpanan ponsel. Periksa apakah masih ada ruang kosong.',
+      coErrNotJson: 'Bukan file koleksi (seharusnya JSON).',
+      coVarDelText: 'Permintaan yang tidak terkirim tanpanya: {n}',
+      coChanged: 'Ganti permintaan di ponsel?',
+      coChangedText: 'Permintaan itu diubah setelah tab ini membacanya. Menyimpan akan menggantinya dengan isi tab ini.',
       coFiles: 'File tidak disimpan dalam koleksi Postman: pilih lagi sebelum mengirim.',
       navFinds: 'Temuan',
       findingsOff: 'Pencarian temuan dimatikan di pengaturan aplikasi.',
@@ -6190,13 +6534,29 @@
       findingsNoneText: 'Kebocoran dan titik lemah dari permintaan yang ditangkap akan muncul di sini.',
       findingsSaveFalse: 'Simpan yang salah ke berkas',
       findingsNoFalse: 'Belum ada temuan yang ditandai salah',
+      findingsOpen: 'Terbuka',
+      findingsConfirmed: 'Terbukti',
+      findingsNoOpen: 'Tidak ada temuan terbuka',
+      findingsNoOpenText: 'Temuan baru akan muncul di sini.',
+      findingsNoConfirmed: 'Belum ada temuan yang terbukti',
+      findingsNoConfirmedText: 'Buka temuan dan ketuk “Terbukti” jika masalahnya nyata.',
+      findingsNoFalseText: 'Buka temuan dan ketuk “Salah” jika tidak ada masalah.',
       findingCheck: 'periksa',
       findingConfirmed: 'Terbukti',
       findingFalse: 'Salah',
       findingsFalse: 'Salah',
       findingWhy: 'Mengapa penting',
+      endpointsN: 'Endpoint ({n})',
       findingFix: 'Cara memperbaiki',
       findingRequests: 'Permintaan dengan temuan ini',
+      findingSave: 'Simpan',
+      findingSaved: 'Disimpan',
+      findingSavedText: 'Disimpan bersama permintaannya. Temuan tetap ada di “Temuan tersimpan” meskipun Anda menghapus lalu lintas.',
+      findingsSaved: 'Temuan tersimpan',
+      findingUnsaveTitle: 'Hapus temuan tersimpan?',
+      findingUnsaveText: 'Permintaan yang disimpan bersamanya juga dihapus.',
+      findingsSavedNone: 'Tidak ada temuan tersimpan',
+      findingsSavedNoneText: 'Buka temuan dan ketuk “Simpan”. Temuan tetap di sini meskipun permintaan, host, atau aplikasinya sudah tidak ada.',
       findingRequestHeader: 'Header permintaan',
       findingResponseHeader: 'Header respons',
       riskHigh: 'Tinggi',
@@ -6357,6 +6717,7 @@
       wrongCode: 'Błędny kod. Pozostałe próby: {n}.',
       wrongCodeNoN: 'Błędny kod.',
       rotated: 'Kod zmieniono po zbyt wielu błędnych próbach. Pobierz nowy kod z telefonu.',
+      sessionEnded: 'Sesja się zakończyła. Aby zalogować się ponownie, wpisz kod z telefonu.',
       tooMany: 'Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.',
       loginFailed: 'Logowanie nie powiodło się (HTTP {n}).',
       noConn: 'Brak połączenia z telefonem',
@@ -6551,6 +6912,7 @@
       searchBody: 'Szukaj w treści',
       prevMatch: 'Poprzednie dopasowanie (Shift+Enter)',
       nextMatch: 'Następne dopasowanie (Enter)',
+      hitsMore: 'jeszcze {n} poza widokiem',
       copyBody: 'Kopiuj treść',
       m_parts: 'Części',
       saveBody: 'Zapisz treść jako plik',
@@ -6567,6 +6929,7 @@
       lastFrames: 'pokazano ostatnie: {n}',
       noFrames: 'Brak ramek',
       copied: 'Skopiowano',
+      curlBodyFile: 'Skopiowano cURL. Treść binarną zapisz osobno w pliku body.bin',
       copyFailed: 'Nie udało się skopiować',
       curlNone: 'Brak cURL dla tego żądania',
       newRequest: 'Nowe żądanie',
@@ -6577,7 +6940,7 @@
       clone: 'Klonuj',
       copyPrefix: 'Kopia',
       closeDraft: 'Zamknij szkic',
-      tooManyDrafts: 'Najpierw zamknij część szkiców (maks. 50).',
+      tooManyDrafts: 'Najpierw usuń zbędne żądania w sekcji „Szkice” (maks. 50).',
       methodLabel: 'Metoda',
       customMethod: 'Inna…',
       methodPh: 'METODA',
@@ -6631,6 +6994,8 @@
       badMethod: 'Metoda może zawierać tylko litery łacińskie.',
       badUrl: 'URL musi zaczynać się od http:// lub https:// i zawierać host.',
       badUrlSpace: 'URL zawiera spację lub znak sterujący. Zakoduj go: spacja to %20.',
+      badHost: 'Adres jest nieprawidłowy: sprawdź host i port.',
+      varsNeedColl: 'Zmienne w podwójnych nawiasach klamrowych działają tylko w żądaniach z kolekcji.',
       hostH2: 'Przez HTTP/2 telefon bierze host z URL (:authority), więc ten nagłówek Host nie jest wysyłany. Zaznacz „Tylko HTTP/1.1”, aby go wysłać.',
       sendFailed: 'Nie udało się wysłać: {e}',
       sendBad: 'Telefon odrzucił żądanie: sprawdź metodę i URL.',
@@ -6852,6 +7217,7 @@
       mkDelayHint: 'Od 0 do {n} s. Działa z każdym rodzajem reguły.',
       mkSave: 'Zapisz',
       mkSaved: 'Zapisano na telefonie.',
+      mkRuleGone: 'Ta reguła została usunięta na telefonie. Zapisanie utworzy ją ponownie.',
       mkRevert: 'Cofnij zmiany',
       mkDelete: 'Usuń regułę',
       mkDelTitle: 'Usunąć regułę?',
@@ -6939,6 +7305,7 @@
       respEmpty: 'Odpowiedź pojawi się tu po wysłaniu żądania',
       layCol: 'Jedno pod drugim',
       layRow: 'Obok siebie',
+      layNarrow: 'Za mało miejsca: poszerz okno',
       modeEdit: 'Edytuj',
       modeView: 'Podgląd',
       addCookie: 'Dodaj cookie',
@@ -6955,6 +7322,15 @@
       coVars: 'Zmienne',
       coVarsHint: 'W żądaniu można ich użyć jako {{name}}.',
       coAddVar: 'Dodaj zmienną',
+      coVarsPick: 'Zaznaczone staną się zmiennymi kolekcji „{name}”. Wartości są już wzięte z żądań.',
+      coVarsNone: 'Bez zmiennych',
+      coVarInUrl: '{name} w URL',
+      coVarUpdate: 'zostanie zmieniona',
+      coVarsN: 'zmiennych: {n}',
+      coVarTaken: 'Taka nazwa już istnieje',
+      coExportTitle: 'Eksportować też wartości?',
+      coExportText: 'Zmienne mogą zawierać tokeny i klucze. To, co zapisano w samych żądaniach, trafi do pliku bez zmian.',
+      coExportWith: 'Z wartościami',
       coCreate: 'Utwórz',
       coDelQ: 'Usunąć „{c}”?',
       coDelColl: 'Kolekcja zostanie usunięta z telefonu: {n}. Tego nie można cofnąć.',
@@ -6973,6 +7349,19 @@
       coSaved: 'Zapisano',
       coAuth: 'Autoryzacja: {a}',
       coNoValue: 'Brak wartości dla: {v}. Ustaw ją w zmiennych kolekcji.',
+      coErrTooMany: 'Kolekcji może być najwyżej {n}. Najpierw usuń którąś.',
+      coErrTooLarge: 'Kolekcja może mieć najwyżej {n} MB.',
+      coErrTooManyItems: 'W kolekcji może być najwyżej {n} folderów i żądań.',
+      coErrGone: 'Tej kolekcji już nie ma.',
+      coErrItemGone: 'Tego elementu nie ma już w kolekcji.',
+      coErrVarName: 'Nazwa nie może zawierać nawiasów klamrowych',
+      coErrFormat: 'To nie jest kolekcja Postmana w formacie v2.1 lub v2.0.',
+      coErrComplex: 'Plik kolekcji jest uszkodzony lub zbyt złożony.',
+      coErrStorage: 'Nie udało się zapisać w pamięci telefonu. Sprawdź, czy jest wolne miejsce.',
+      coErrNotJson: 'To nie jest plik kolekcji (oczekiwano JSON).',
+      coVarDelText: 'Żądania, które bez niej nie zostaną wysłane: {n}',
+      coChanged: 'Zastąpić żądanie na telefonie?',
+      coChangedText: 'Zmieniono je po tym, jak ta karta je odczytała. Zapisanie wstawi na jego miejsce zawartość tej karty.',
       coFiles: 'Pliki nie są przechowywane w kolekcji Postmana: wybierz je ponownie przed wysłaniem.',
       navFinds: 'Problemy',
       findingsOff: 'Wyszukiwanie problemów jest wyłączone w ustawieniach aplikacji.',
@@ -6981,13 +7370,29 @@
       findingsNoneText: 'Tu pojawią się wycieki i słabe miejsca z przechwyconych żądań.',
       findingsSaveFalse: 'Zapisz fałszywe do pliku',
       findingsNoFalse: 'Żaden problem nie jest jeszcze oznaczony jako fałszywy',
+      findingsOpen: 'Otwarte',
+      findingsConfirmed: 'Potwierdzone',
+      findingsNoOpen: 'Brak otwartych problemów',
+      findingsNoOpenText: 'Nowe pojawią się tutaj.',
+      findingsNoConfirmed: 'Brak potwierdzonych problemów',
+      findingsNoConfirmedText: 'Otwórz problem i naciśnij „Potwierdzony”, jeśli jest prawdziwy.',
+      findingsNoFalseText: 'Otwórz problem i naciśnij „Fałszywy”, jeśli problemu nie ma.',
       findingCheck: 'sprawdź',
       findingConfirmed: 'Potwierdzony',
       findingFalse: 'Fałszywy',
       findingsFalse: 'Fałszywe',
       findingWhy: 'Czym to grozi',
+      endpointsN: 'Endpointy ({n})',
       findingFix: 'Jak naprawić',
       findingRequests: 'Żądania z tym problemem',
+      findingSave: 'Zapisz',
+      findingSaved: 'Zapisano',
+      findingSavedText: 'Zapisano razem z żądaniem. Problem zostanie w „Zapisanych problemach”, nawet jeśli usuniesz ruch.',
+      findingsSaved: 'Zapisane problemy',
+      findingUnsaveTitle: 'Usunąć zapisany problem?',
+      findingUnsaveText: 'Zapisane z nim żądania też zostaną usunięte.',
+      findingsSavedNone: 'Brak zapisanych problemów',
+      findingsSavedNoneText: 'Otwórz problem i naciśnij „Zapisz”. Zostanie tutaj, nawet gdy zniknie jego żądanie, host lub aplikacja.',
       findingRequestHeader: 'Nagłówek żądania',
       findingResponseHeader: 'Nagłówek odpowiedzi',
       riskHigh: 'Wysoki',
@@ -7148,6 +7553,7 @@
       wrongCode: 'Неверный код. Осталось попыток: {n}.',
       wrongCodeNoN: 'Неверный код.',
       rotated: 'Код изменён после слишком большого числа неверных попыток. Возьмите новый код на телефоне.',
+      sessionEnded: 'Сессия завершена. Чтобы войти снова, введите код с телефона.',
       tooMany: 'Слишком много попыток. Подождите минуту и повторите попытку.',
       loginFailed: 'Не удалось войти (HTTP {n}).',
       noConn: 'Нет связи с телефоном',
@@ -7342,6 +7748,7 @@
       searchBody: 'Поиск в теле',
       prevMatch: 'Предыдущее совпадение (Shift+Enter)',
       nextMatch: 'Следующее совпадение (Enter)',
+      hitsMore: 'ещё {n} в непоказанном',
       copyBody: 'Копировать тело',
       m_parts: 'Части',
       saveBody: 'Сохранить тело как файл',
@@ -7358,6 +7765,7 @@
       lastFrames: 'показаны последние {n}',
       noFrames: 'Фреймов пока нет',
       copied: 'Скопировано',
+      curlBodyFile: 'cURL скопирован. Двоичное тело сохраните отдельно в файл body.bin',
       copyFailed: 'Не удалось скопировать',
       curlNone: 'Для этого запроса нет cURL',
       newRequest: 'Новый запрос',
@@ -7368,7 +7776,7 @@
       clone: 'Клонировать',
       copyPrefix: 'Копия',
       closeDraft: 'Закрыть черновик',
-      tooManyDrafts: 'Сначала закройте часть черновиков (не больше 50).',
+      tooManyDrafts: 'Сначала удалите лишние запросы в разделе «Черновики» (не больше 50).',
       methodLabel: 'Метод',
       customMethod: 'Другой…',
       methodPh: 'МЕТОД',
@@ -7422,6 +7830,8 @@
       badMethod: 'Метод может содержать только латинские буквы.',
       badUrl: 'URL должен начинаться с http:// или https:// и содержать хост.',
       badUrlSpace: 'URL содержит пробел или управляющий символ. Закодируйте его: пробел записывается как %20.',
+      badHost: 'Адрес неправильный: проверьте хост и порт.',
+      varsNeedColl: 'Переменные в двойных скобках работают только в запросах коллекции.',
       hostH2: 'Через HTTP/2 телефон берёт хост из URL (:authority), поэтому этот заголовок Host не отправляется. Отметьте «Только HTTP/1.1», чтобы отправить его.',
       sendFailed: 'Не удалось отправить: {e}',
       sendBad: 'Телефон отклонил запрос: проверьте метод и URL.',
@@ -7643,6 +8053,7 @@
       mkDelayHint: 'От 0 до {n} с. Работает с любым видом правила.',
       mkSave: 'Сохранить',
       mkSaved: 'Сохранено на телефоне.',
+      mkRuleGone: 'Это правило удалено на телефоне. Сохранение создаст его снова.',
       mkRevert: 'Отменить изменения',
       mkDelete: 'Удалить правило',
       mkDelTitle: 'Удалить правило?',
@@ -7730,6 +8141,7 @@
       respEmpty: 'Ответ появится здесь после отправки запроса',
       layCol: 'Друг под другом',
       layRow: 'Рядом',
+      layNarrow: 'Мало места: расширьте окно',
       modeEdit: 'Изменить',
       modeView: 'Просмотр',
       addCookie: 'Добавить cookie',
@@ -7746,6 +8158,15 @@
       coVars: 'Переменные',
       coVarsHint: 'В запросе их можно вставить как {{name}}.',
       coAddVar: 'Добавить переменную',
+      coVarsPick: 'Отмеченное станет переменными коллекции «{name}». Значения уже взяты из запросов.',
+      coVarsNone: 'Без переменных',
+      coVarInUrl: '{name} в URL',
+      coVarUpdate: 'обновится',
+      coVarsN: 'переменных: {n}',
+      coVarTaken: 'Такое имя уже есть',
+      coExportTitle: 'Экспортировать и значения?',
+      coExportText: 'В переменных могут быть токены и ключи. То, что записано в самих запросах, попадёт в файл как есть.',
+      coExportWith: 'Со значениями',
       coCreate: 'Создать',
       coDelQ: 'Удалить «{c}»?',
       coDelColl: 'Коллекция будет удалена с телефона: {n}. Отменить это нельзя.',
@@ -7764,6 +8185,19 @@
       coSaved: 'Сохранено',
       coAuth: 'Авторизация: {a}',
       coNoValue: 'Нет значения для: {v}. Задайте его в переменных коллекции.',
+      coErrTooMany: 'Коллекций может быть не больше {n}. Сначала удалите какую-нибудь.',
+      coErrTooLarge: 'Коллекция может занимать не больше {n} МБ.',
+      coErrTooManyItems: 'В коллекции может быть не больше {n} папок и запросов.',
+      coErrGone: 'Этой коллекции больше нет.',
+      coErrItemGone: 'Этого элемента в коллекции больше нет.',
+      coErrVarName: 'В имени не может быть фигурных скобок',
+      coErrFormat: 'Это не коллекция Postman формата v2.1 или v2.0.',
+      coErrComplex: 'Файл коллекции повреждён или слишком сложный.',
+      coErrStorage: 'Не удалось записать в память телефона. Проверьте, есть ли свободное место.',
+      coErrNotJson: 'Это не файл коллекции (нужен JSON).',
+      coVarDelText: 'Запросы, которые без неё не отправятся: {n}',
+      coChanged: 'Заменить запрос на телефоне?',
+      coChangedText: 'Его изменили после того, как эта вкладка его прочитала. Сохранение поставит на его место то, что в этой вкладке.',
       coFiles: 'Файлы в коллекции Postman не хранятся: выберите их снова перед отправкой.',
       navFinds: 'Находки',
       findingsOff: 'Поиск находок выключен в настройках приложения.',
@@ -7772,13 +8206,29 @@
       findingsNoneText: 'Здесь появятся утечки и слабые места из перехваченных запросов.',
       findingsSaveFalse: 'Сохранить ложные в файл',
       findingsNoFalse: 'Ложных находок пока нет',
+      findingsOpen: 'Открытые',
+      findingsConfirmed: 'Подтверждённые',
+      findingsNoOpen: 'Открытых находок нет',
+      findingsNoOpenText: 'Новые появятся здесь.',
+      findingsNoConfirmed: 'Подтверждённых находок пока нет',
+      findingsNoConfirmedText: 'Откройте находку и нажмите «Подтверждено», если уязвимость настоящая.',
+      findingsNoFalseText: 'Откройте находку и нажмите «Ложная», если уязвимости нет.',
       findingCheck: 'проверить',
       findingConfirmed: 'Подтверждено',
       findingFalse: 'Ложная',
       findingsFalse: 'Ложные',
       findingWhy: 'Чем это опасно',
+      endpointsN: 'Эндпоинты ({n})',
       findingFix: 'Как исправить',
       findingRequests: 'Запросы с этой находкой',
+      findingSave: 'Сохранить',
+      findingSaved: 'Сохранено',
+      findingSavedText: 'Сохранено вместе с запросом. Находка останется в «Сохранённых находках», даже если удалить трафик.',
+      findingsSaved: 'Сохранённые находки',
+      findingUnsaveTitle: 'Удалить сохранённую находку?',
+      findingUnsaveText: 'Вместе с ней удалятся сохранённые запросы.',
+      findingsSavedNone: 'Сохранённых находок нет',
+      findingsSavedNoneText: 'Откройте находку и нажмите «Сохранить». Она останется здесь, даже если исчезнет её запрос, хост или приложение.',
       findingRequestHeader: 'Заголовок запроса',
       findingResponseHeader: 'Заголовок ответа',
       riskHigh: 'Высокий',
@@ -8221,7 +8671,7 @@
     heldNotify: $('held-notify'), heldRules: $('held-rules'), heldAll: $('held-all'), heldList: $('held-list'), heldEmpty: $('held-empty'), hcard: $('hcard'), hcardSay: $('hcard-say'),
     vColls: $('v-colls'), coNew: $('co-new'), coImport: $('co-import'), coSearch: $('co-search'), coQ: $('co-q'), coList: $('co-list'), coEmpty: $('co-empty'),
     coDlg: $('co-dlg'), coTitle: $('co-title'), coForm: $('co-form'), coOk: $('co-ok'), coCancel: $('co-cancel'),
-    vFinds: $('v-finds'), fiN: $('fi-n'), fiBtn: $('fi-n').parentElement, fiRules: $('fi-rules'), fiMore: $('fi-more'), fiChips: $('fi-chips'), fiList: $('fi-list'), fiEmpty: $('fi-empty'), infoPane: $('info-pane'),
+    vFinds: $('v-finds'), fiN: $('fi-n'), fiBtn: $('fi-n').parentElement, fiRules: $('fi-rules'), fiMore: $('fi-more'), fiBack: $('fi-back'), fiTitle: $('fi-title'), fiKept: $('fi-kept'), fiTabBox: $('fi-tabs'), fiTabs: Array.from(document.querySelectorAll('#fi-tabs .tab')), fiChips: $('fi-chips'), fiList: $('fi-list'), fiEmpty: $('fi-empty'), infoPane: $('info-pane'),
     ruDlg: $('ru-dlg'), ruTitle: $('ru-title'), ruMore: $('ru-more'), ruX: $('ru-x'), ruNew: $('ru-new'), ruSort: $('ru-sort'), ruQ: $('ru-q'), ruChips: $('ru-chips'), ruList: $('ru-list'), ruEd: $('ru-ed'),
     vDrafts: $('v-drafts'), draftN: $('draft-n'), drList: $('dr-list'), drEmpty: $('dr-empty'),
     mkOnDot: $('mk-on-dot'), mkBtn: $('mk-btn'), mkDlg: $('mk-dlg'), mkTitle: $('mk-title'), mkState: $('mk-state'),
@@ -8316,6 +8766,9 @@
   }
   const apiJson = async (p, o) => (await api(p, o)).json();
   const validId = (id) => Number.isSafeInteger(id) && id >= 0;
+  // The copy of a request kept with a saved finding has one below zero: no list of the traffic has it.
+  const copies = new Map();
+  const flowOf = (id) => (id < 0 ? copies : st.byId).get(id);
   const is401 = (e) => e instanceof HttpError && e.status === 401;
 
   // ---------- State ----------
@@ -8366,13 +8819,15 @@
     f._fk = f.id + ':' + f.startedMs;
     f._t = fmtTime(f.startedMs);
     f._hay = [f.method, f.protocol, f._hostKey, f.path, f.status == null ? '' : f.status, f._sc,
-      f._appName, a && a.package ? a.package : '', f.state === 'error' ? 'error ' + (f.error || '') : '', f.tag || '']
+      f._appName, a && a.package ? a.package : '', f.state === 'error' ? 'error ' + (f.error || '') : '', f.tag || '',
+      // The address in one piece, as "Copy URL" gives it, and the path as a person writes it.
+      f._http ? `${f.scheme || ''}://${f._hostKey}${f.path}` : '', f.path.includes('%') ? dec(f.path) : '']
       .join(' ').toLowerCase();
     return f;
   }
   // Ids are unique only within one run of the app on the phone: with the start time they name a
   // flow for good (drafts, replays in flight).
-  const flowKey = (id) => { const f = st.byId.get(id); return f ? f._fk : id + ':'; };
+  const flowKey = (id) => { const f = flowOf(id); return f ? f._fk : id + ':'; };
   function idPos(id) {
     const ids = st.ids;
     let lo = 0, hi = ids.length;
@@ -8382,7 +8837,7 @@
   function ingest(f) {
     if (!f || !validId(f.id)) return;
     prep(f);
-    const old = st.byId.get(f.id);
+    const old = flowOf(f.id);
     if (!old) {
       const ids = st.ids;
       if (!ids.length || f.id > ids[ids.length - 1]) ids.push(f.id);
@@ -8395,7 +8850,7 @@
     st.byId.set(f.id, f);
   }
   function removeFlow(id) {
-    const f = st.byId.get(id);
+    const f = flowOf(id);
     if (!f) return false;
     st.byId.delete(id);
     const i = idPos(id);
@@ -8427,7 +8882,7 @@
   function rebuild() {
     const pinned = [], rest = [];
     for (let i = st.ids.length - 1; i >= 0; i--) {
-      const f = st.byId.get(st.ids[i]);
+      const f = flowOf(st.ids[i]);
       if (f && matches(f)) (f.pinned ? pinned : rest).push(f);
     }
     st.shown = pinned.length + rest.length;
@@ -8779,9 +9234,17 @@
       els.shell.hidden = false;
       setConn('live');
       if (!draftsRestored) {
-        draftsRestored = true;
-        restoreDrafts();
-        renderWork();
+        // The copies of the saved findings come with the findings: without them their tabs would go,
+        // so they are asked for again in the next round.
+        const wait = !fi.loaded && [].concat((session.get() || {}).drafts || []).some((o) => o && (o.flowId < 0 || o.from < 0));
+        if (wait) await fiLoad();
+        if (gen !== authGen) return;
+        if (!wait || fi.loaded) {
+          restoreDrafts();
+          draftsRestored = true;
+          saveSoon();
+        }
+        if (draftsRestored || !cmp.drafts.length) renderWork();
       }
       if (reset || changed || removed) onFlowsChanged(reset, changed, removed);
       icLoop();
@@ -8802,6 +9265,10 @@
     if (document.visibilityState === 'visible' && st.authed) schedule(0);
   });
 
+  function flowGone(d) {
+    const f = flowOf(d.flowId);
+    return !f || (!!d.flowFk && f._fk !== d.flowFk);
+  }
   function onFlowsChanged(reset, changed, removed) {
     refreshList();
     treeSync();
@@ -8810,13 +9277,12 @@
     if (reset || removed) {
       for (const d of cmp.drafts) {
         if (d.flowId == null) continue;
-        const f = st.byId.get(d.flowId);
-        if (!f || (d.flowFk && f._fk !== d.flowFk)) gone.add(d.flowId);
+        if (flowGone(d)) gone.add(d.flowId);
       }
     }
     if (gone.size) flowsGone(gone);
     if (det.id != null && (reset || (changed && changed.has(det.id)))) {
-      const f = st.byId.get(det.id);
+      const f = flowOf(det.id);
       if (f) {
         liveUpdate(f);
         if (sigOf(f) !== det.sig) refreshDetail();
@@ -8824,7 +9290,7 @@
     }
     tryReveal();
     // Its requests may have come later than the finding, or gone.
-    if (info && info.finding) renderInfoPane();
+    if (info && info.finds) renderInfoPane();
   }
 
   // ---------- Login ----------
@@ -8872,12 +9338,16 @@
     setView('traffic');
   }
   let started = false; // this page was signed in once already
-  function showLogin() {
+  let loginSaid = null; // the text under the code, made again when the language changes
+  function loginSay(text) { loginSaid = text; els.loginErr.textContent = text ? text() : ''; }
+  function showLogin(asked) {
     if (!els.login.hidden) return;
+    // The phone ended a session this tab had: say so, or the code asked for again looks like a fault.
+    const ended = !asked && !!sessionToken;
     wipeSession();
     els.shell.hidden = true;
     els.login.hidden = false;
-    els.loginErr.textContent = '';
+    loginSay(ended ? () => t('sessionEnded') : null);
     els.code.value = '';
     els.code.focus();
   }
@@ -8888,10 +9358,10 @@
     // to the login with a 401.
     if (loginBusy || els.login.hidden) return;
     const code = els.code.value.replace(/\D/g, '');
-    if (code.length !== 6) { els.loginErr.textContent = t('codeLen'); return; }
+    if (code.length !== 6) { loginSay(() => t('codeLen')); return; }
     loginBusy = true;
     els.loginBtn.disabled = true;
-    els.loginErr.textContent = '';
+    loginSay(null);
     try {
       const res = await fetch('/api/login', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
@@ -8909,17 +9379,17 @@
         start();
         return;
       }
-      if (res.status === 429) els.loginErr.textContent = t('tooMany');
+      if (res.status === 429) loginSay(() => t('tooMany'));
       else if (res.status === 401) {
         let j = {};
         try { j = await res.json(); } catch { /* no body */ }
-        if (j && j.rotated) els.loginErr.textContent = t('rotated');
-        else if (j && Number.isInteger(j.attemptsLeft)) els.loginErr.textContent = t('wrongCode', { n: j.attemptsLeft });
-        else els.loginErr.textContent = t('wrongCodeNoN');
-      } else els.loginErr.textContent = t('loginFailed', { n: res.status });
+        if (j && j.rotated) loginSay(() => t('rotated'));
+        else if (j && Number.isInteger(j.attemptsLeft)) loginSay(() => t('wrongCode', { n: j.attemptsLeft }));
+        else loginSay(() => t('wrongCodeNoN'));
+      } else loginSay(() => t('loginFailed', { n: res.status }));
       els.code.select();
     } catch {
-      els.loginErr.textContent = t('noConn');
+      loginSay(() => t('noConn'));
     } finally {
       loginBusy = false;
       els.loginBtn.disabled = false;
@@ -8937,7 +9407,7 @@
   // tab), and nothing waits for it.
   els.logoutBtn.addEventListener('click', () => {
     const headers = authHeaders();
-    showLogin();
+    showLogin(true);
     fetch('/api/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true, headers }).catch(() => {});
   });
 
@@ -9184,7 +9654,7 @@
 
   // The Clipboard API may be refused (no permission, an older browser), so fall back to a
   // hidden textarea.
-  async function copyText(text) {
+  async function copyText(text, said) {
     let ok = false;
     if (navigator.clipboard && window.isSecureContext) {
       try { await navigator.clipboard.writeText(text); ok = true; } catch { /* fall back */ }
@@ -9198,8 +9668,10 @@
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       ta.remove();
     }
-    toast(ok ? t('copied') : t('copyFailed'), !ok);
+    toast(ok ? said || t('copied') : t('copyFailed'), !ok);
   }
+  // A body that is no text goes from a file of its own.
+  const copyCommand = (text) => copyText(text, text.includes('--data-binary @body.bin') ? t('curlBodyFile') : '');
 
   // ---------- The open flow ----------
   //
@@ -9260,7 +9732,7 @@
       const same = det.id === id && det.d && !det.gone;
       stopDetail();
       if (det.id !== id) for (const k of Object.keys(bodyState)) delete bodyState[k];
-      const f = st.byId.get(id);
+      const f = flowOf(id);
       det.id = id;
       det.key = f ? f._fk : '';
       det.gone = false;
@@ -9294,14 +9766,14 @@
       if (det.ctl === ctl) det.ctl = null;
       if (gen === det.gen && det.dirty) {
         det.dirty = false;
-        const f = st.byId.get(id);
+        const f = flowOf(id);
         if (f && sigOf(f) !== det.sig) refreshDetail();
       }
     }
   }
   // The open flow changed on the phone.
   function refreshDetail() {
-    const id = det.id, f = st.byId.get(id);
+    const id = det.id, f = flowOf(id);
     if (id == null || !f || det.gone) return;
     if (f.protocol === 'WebSocket' && f.state === 'active' && det.d) {
       // A live WebSocket changes with every frame: its frames are fetched only while they are
@@ -9312,7 +9784,7 @@
         if (!det.wsTimer) {
           det.wsTimer = setTimeout(() => {
             det.wsTimer = 0;
-            const g = st.byId.get(id);
+            const g = flowOf(id);
             if (det.id === id && g && sigOf(g) !== det.sig) refreshDetail();
           }, wait);
         }
@@ -9353,7 +9825,7 @@
   }
   function renderDetail() {
     const d = det.d;
-    const live = st.byId.get(det.id);
+    const live = flowOf(det.id);
     renderHead(live && live._fk === d.summary._fk ? live : d.summary, d);
     renderTabs(d.summary, d);
     const ts = tabSigOf(d, det.tab);
@@ -9412,7 +9884,7 @@
       if (!det.d) return;
       det.tabSig = '';
       renderDetail();
-      const f = st.byId.get(det.id);
+      const f = flowOf(det.id);
       if (f && sigOf(f) !== det.sig) refreshDetail();
     });
   }
@@ -9532,7 +10004,7 @@
       if (res.status === 401) { showLogin(); return; }
       if (!res.ok) { toast(t('curlNone'), true); return; }
       const text = await res.text();
-      if (gen === authGen) copyText(text);
+      if (gen === authGen) copyCommand(text);
     } catch {
       toast(t('noConn'), true);
     }
@@ -9822,6 +10294,78 @@
       }
     }
     return out.join('');
+  }
+
+  // The same tokens as values for the tree: JSON.parse rounds long numbers, drops repeated keys and
+  // puts numeric ones first. An object is {pairs: [[key, value]]}, a number {num: its text}. Only
+  // for text JSON.parse has taken.
+  function jsonNodes(src) {
+    const stack = [], n = src.length;
+    let root, i = 0;
+    const put = (v) => {
+      const p = stack[stack.length - 1];
+      if (!p) root = v;
+      else if (Array.isArray(p)) p.push(v);
+      else { p.pairs.push([p.key, v]); p.key = null; }
+    };
+    while (i < n) {
+      const c = src[i];
+      if (c === '"') {
+        let j = i + 1;
+        while (src[j] !== '"') j += src[j] === '\\' ? 2 : 1;
+        const s = JSON.parse(src.slice(i, j + 1)), p = stack[stack.length - 1];
+        if (p && p.pairs && p.key === null) p.key = s; else put(s);
+        i = j + 1;
+      } else if (c === '{' || c === '[') {
+        const v = c === '[' ? [] : { pairs: [], key: null };
+        put(v);
+        stack.push(v);
+        i++;
+      } else if (c === '}' || c === ']') { stack.pop(); i++; }
+      else if (JSON_DELIM.has(c)) i++;
+      else {
+        let j = i;
+        while (j < n && !JSON_DELIM.has(src[j])) j++;
+        const w = src.slice(i, j);
+        put(w === 'null' ? null : w === 'true' ? true : w === 'false' ? false : { num: w });
+        i = j;
+      }
+    }
+    return root;
+  }
+  // XML with one element to a line. Only white space between elements changes: an element with text
+  // in it stays as it came, and so does XML that does not add up.
+  const XML_RE = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!(?!--|\[CDATA\[)(?:[^<>[\]]|\[[^\]]*\])*>|<\/?[^\s<>!?/](?:[^"'<>]|"[^"]*"|'[^']*')*>|[^<]+/y;
+  function prettyXml(src) {
+    const root = { at: 0, kids: [], keep: false }, stack = [root];
+    XML_RE.lastIndex = 0;
+    for (let i = 0; i < src.length; i = XML_RE.lastIndex) {
+      const m = XML_RE.exec(src), top = stack[stack.length - 1];
+      if (!m || stack.length > 500) return src;
+      const w = m[0];
+      if (w[0] !== '<' || w.startsWith('<![CDATA[')) {
+        if (w[0] === '<' || w.trim()) top.keep = true;
+      } else if (w[1] === '/') {
+        if (stack.length < 2 || w.slice(2, -1).trim() !== top.name) return src;
+        top.end = XML_RE.lastIndex;
+        top.close = w;
+        stack.pop();
+      } else {
+        const e = { at: i, end: XML_RE.lastIndex, open: w, kids: [], keep: /\sxml:space\s*=\s*["']preserve/.test(w) };
+        top.kids.push(e);
+        if (/^<[^!?]/.test(w) && !w.endsWith('/>')) { e.name = /^<([^\s>]+)/.exec(w)[1]; stack.push(e); }
+      }
+    }
+    if (stack.length > 1 || root.keep) return src;
+    const out = [];
+    const write = (e, pad) => {
+      if (e.keep || !e.kids.length) { out.push(pad + src.slice(e.at, e.end)); return; }
+      out.push(pad + e.open);
+      for (const k of e.kids) write(k, pad + '  ');
+      out.push(pad + e.close);
+    };
+    for (const k of root.kids) write(k, '');
+    return out.join('\n');
   }
 
   // ---------- Syntax highlighting ----------
@@ -10444,6 +10988,7 @@
   const jsonIndent = () => (pref.get('jsonIndent', '2') === '4' ? 4 : 2);
 
   // Collapsible JSON tree; children are built when a node is first opened.
+  // value: from jsonNodes.
   function jsonTree(value) {
     const root = h('div', 'jt');
     root.append(treeNode(null, value, 0));
@@ -10458,7 +11003,7 @@
   function leafSpan(v) {
     if (v === null) return h('span', 'j-null', 'null');
     if (typeof v === 'string') return strSpan('j-str', v);
-    if (typeof v === 'number') return h('span', 'j-num', String(v));
+    if (typeof v === 'object') return h('span', 'j-num', v.num);
     return h('span', 'j-bool', String(v));
   }
   function treeNode(key, v, depth) {
@@ -10466,10 +11011,9 @@
     const line = h('div', 'jt-l');
     node.append(line);
     if (key != null) line.append(typeof key === 'number' ? h('span', 'j-key', String(key)) : strSpan('j-key', key), h('span', 'tk-p', ': '));
-    if (v === null || typeof v !== 'object') { line.append(leafSpan(v)); return node; }
+    if (v === null || typeof v !== 'object' || v.num != null) { line.append(leafSpan(v)); return node; }
     const arr = Array.isArray(v);
-    const keys = arr ? null : Object.keys(v);
-    const count = arr ? v.length : keys.length;
+    const count = arr ? v.length : v.pairs.length;
     const [o, c] = arr ? ['[', ']'] : ['{', '}'];
     if (!count) { line.append(h('span', 'tk-p', o + c)); return node; }
     const tog = h('span', 'jt-t');
@@ -10480,11 +11024,16 @@
     const more = h('div', 'more');
     const addKids = () => {
       const end = Math.min(count, shown + 500);
-      for (; shown < end; shown++) kids.insertBefore(treeNode(arr ? shown : keys[shown], arr ? v[shown] : v[keys[shown]], depth + 1), more);
+      for (; shown < end; shown++) {
+        const [k, x] = arr ? [shown, v[shown]] : v.pairs[shown];
+        kids.insertBefore(treeNode(k, x, depth + 1), more);
+      }
       more.hidden = shown >= count;
       more.textContent = t('moreItems', { n: num(count - shown) });
     };
     more.addEventListener('click', addKids);
+    // What is not in the page yet, for the search.
+    node._rest = () => (arr ? v.slice(shown).map((x, i) => [shown + i, x]) : v.pairs.slice(shown));
     const set = (open) => {
       isOpen = open;
       if (open && !kids) {
@@ -10502,6 +11051,21 @@
     sum.addEventListener('click', () => set(true));
     set(depth < 2 && count <= 200);
     return node;
+  }
+
+  const countIn = (hay, needle) => { let n = 0; for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) n++; return n; };
+  // Matches in the parts of a JSON tree not drawn yet, a line of it at a time.
+  function countRest(root, needle) {
+    let n = 0;
+    const todo = [];
+    for (const e of root.querySelectorAll('.jt-n')) if (e._rest) for (const x of e._rest()) todo.push(x);
+    while (todo.length) {
+      const [k, v] = todo.pop(), key = (typeof k === 'number' ? k : JSON.stringify(k)) + ': ';
+      const inner = v === null || typeof v !== 'object' || v.num != null ? null : Array.isArray(v) ? v.map((x, i) => [i, x]) : v.pairs;
+      n += countIn((key + (inner ? '' : v && v.num != null ? v.num : JSON.stringify(v))).toLowerCase(), needle);
+      if (inner) for (const x of inner) todo.push(x);
+    }
+    return n;
   }
 
   // Protobuf as a tree: field number, wire type, value; nested messages open on demand.
@@ -10576,7 +11140,7 @@
   }
 
   // Marks every match of q in the text under root, across element boundaries but not across
-  // lines of a code view. Returns the marks grouped per match.
+  // lines of a code view. Returns the marks grouped per match; over: how many more there are.
   function markAll(root, q) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [], starts = [], lens = [];
@@ -10591,6 +11155,7 @@
     const hay = full.toLowerCase(), needle = q.toLowerCase(), found = [];
     for (let i = hay.indexOf(needle); i >= 0 && found.length < 5000; i = hay.indexOf(needle, i + needle.length)) found.push(i);
     const groups = new Array(found.length);
+    groups.over = found.length < 5000 ? 0 : countIn(hay.slice(found[4999] + needle.length), needle);
     let ni = nodes.length - 1;
     for (let k = found.length - 1; k >= 0; k--) {
       const s = found[k], e = s + needle.length, parts = [];
@@ -10666,7 +11231,7 @@
       const rb = iconBtn('replay', t('refreshBody'), () => { det.tabSig = ''; renderDetail(); }, 'ghost');
       hd.append(f, rb);
       det.grow = { flag: f, btn: rb, size: liveSize };
-      const live = st.byId.get(det.id);
+      const live = flowOf(det.id);
       updateGrow(live || { responseSize: liveSize });
     }
     if (a.kind === 'empty') { holder.replaceChildren(noneBox(t('emptyBody'))); restoreKeep(side, null); return; }
@@ -10675,6 +11240,9 @@
     const saved = bodyState[side] || {};
     let mode = modes.includes(saved.mode) ? saved.mode : modes[0];
     let groups = [], cur = -1, viewUrl = null, cv = null, extra = null, plainText = null, forceHl = false, searchWait = false;
+    // The text past what the view shows, and the matches out of sight (there, in branches not opened
+    // yet, or past those that are marked).
+    let rest = null, unseen = 0;
 
     const seg = h('div', 'seg');
     const segBtns = modes.map((m) => {
@@ -10760,11 +11328,16 @@
     function setCur(i, scroll) {
       if (cur >= 0 && groups[cur]) for (const m of groups[cur]) m.classList.remove('cur');
       cur = i;
-      hits.textContent = groups.length ? `${cur + 1}/${groups.length}` : q.value ? '0' : '';
+      hits.textContent = [groups.length ? `${cur + 1}/${groups.length}` : q.value ? '0' : '', unseen ? t('hitsMore', { n: num(unseen) }) : ''].filter(Boolean).join(' · ');
       if (cur >= 0 && groups[cur]) {
         for (const m of groups[cur]) m.classList.add('cur');
         const last = groups[cur][groups[cur].length - 1];
-        if (last && scroll !== false) last.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (last && scroll !== false) {
+          // A branch of the tree closed again opens for the match in it (a click that goes further
+          // would search anew and take these marks away).
+          for (let k = last.closest('.jt-kids[hidden]'); k; k = k.parentElement.closest('.jt-kids[hidden]')) k.parentElement.querySelector('.jt-t').dispatchEvent(new Event('click'));
+          last.scrollIntoView({ block: 'center', inline: 'nearest' });
+        }
       }
       save();
     }
@@ -10779,6 +11352,8 @@
       groups = [];
       const s = q.value;
       if (s && mode !== 'image') groups = markAll(view, s);
+      unseen = !s ? 0 : mode === 'tree' ? countRest(view, s.toLowerCase()) : rest ? countIn(rest(s.length - 1).toLowerCase(), s.toLowerCase()) : 0;
+      unseen += groups.over || 0;
       const want = keepCur && saved.cur >= 0 && saved.cur < groups.length ? saved.cur : groups.length ? 0 : -1;
       cur = -1;
       setCur(want, !keepCur);
@@ -10800,7 +11375,9 @@
       switch (a.kind) {
         case 'json': return [prettyJson(a.text, jsonIndent()), 'json', { unit: jsonIndent() }];
         case 'ndjson': return [a.text, 'json'];
-        case 'markup': case 'img': return [a.text, 'markup'];
+        case 'markup': case 'img':
+          // Not HTML: white space between its elements can be seen on the page.
+          return [((a.base.includes('xml') && !a.base.includes('html')) || /^\s*<\?xml/.test(a.text)) && a.text.length <= PLAIN_MAX ? prettyXml(a.text) : a.text, 'markup'];
         case 'sse': return [a.text, 'sse'];
         case 'form': return [a.text.split('&').filter(Boolean).join('\n'), 'form'];
         case 'multipart': {
@@ -10819,7 +11396,11 @@
         const pre = h('pre', 'code' + (wrapOn() ? '' : ' nowrap'));
         const cap = 4000000;
         pre.textContent = visBody(text.length > cap ? text.slice(0, cap) : text);
-        if (text.length > cap) pre.append(h('span', 'more', t('moreItems', { n: num(text.length - cap) })));
+        if (text.length > cap) {
+          pre.append(h('span', 'more', t('moreItems', { n: num(text.length - cap) })));
+          // back: so many characters before the cut, for a match across it.
+          rest = (back) => text.slice(cap - back);
+        }
         plainText = text;
         parts.push(note, pre);
         return null;
@@ -10835,7 +11416,8 @@
       if (cv) { cv.cancel(); det.views.delete(cv); }
       if (extra) { extra.cancel(); det.views.delete(extra); }
       cv = extra = null;
-      plainText = null;
+      plainText = rest = null;
+      unseen = 0;
       searchWait = false;
       tools.hidden = mode === 'image';
       seg.hidden = modes.length < 2;
@@ -10855,7 +11437,10 @@
           parts.push(extra.el);
         }
       } else if (mode === 'tree') {
-        parts.push(jsonTree(a.json));
+        const tr = jsonTree(jsonNodes(a.text));
+        // A branch opened while searching: its matches are marked too.
+        tr.addEventListener('click', (e) => { if (q.value && e.target.closest('.jt-t, .jt-sum, .more')) { saved.cur = cur; search(true); } });
+        parts.push(tr);
       } else if (mode === 'parts') {
         parts.push(partsView());
       } else if (mode === 'text') {
@@ -10863,7 +11448,12 @@
         cv = codeOrPlain(txt, 'text', null, parts);
       } else if (mode === 'hex') {
         const pre = h('pre', 'code hex', hexDump(b.bytes, 65536));
-        if (b.bytes.length > 65536) pre.append(h('span', 'more', t('moreBytes', { n: num(b.bytes.length - 65536) })));
+        if (b.bytes.length > 65536) {
+          pre.append(h('span', 'more', t('moreBytes', { n: num(b.bytes.length - 65536) })));
+          let all = '';
+          const cut = pre.firstChild.data.length;
+          rest = (back) => (all || (all = hexDump(b.bytes, b.bytes.length))).slice(cut - back);
+        }
         parts.push(pre);
       } else if (mode === 'proto') {
         parts.push(protoView(a.pb));
@@ -11333,14 +11923,16 @@
   function makeDraft(src, opts) {
     const o = opts || {};
     const d = {
-      id: ++cmp.seq, copy: !!o.copy, from: validId(o.from) ? o.from : null,
+      id: ++cmp.seq, copy: !!o.copy, from: Number.isSafeInteger(o.from) ? o.from : null,
       fromKey: typeof o.fromKey === 'string' ? o.fromKey.slice(0, 64) : '',
+      // The mark of its request in the collection as the tab read it (coMark); null: not read yet.
+      seen: null,
       method: 'GET', url: 'https://', headers: [], mode: 'none', text: '', crlf: false,
-      bin: null, binLen: 0, binName: '', ctAuto: '', mp: [], boundary: '', mpPrev: null, mpDirty: false, lost: 0, truncated: !!o.truncated, http1: false, busy: false, st: null,
+      bin: null, binLen: 0, binName: '', ctAuto: '', ctCame: null, mp: [], boundary: '', mpPrev: null, mpDirty: false, lost: 0, truncated: !!o.truncated, cutBody: '', http1: false, busy: false, st: null,
       // The tab: what it was made from (a captured flow, a request of a collection, neither), the
       // flow its answer comes from, and whether it was changed since.
-      src: '', flowId: null, flowFk: '', coll: null, into: null, name: '', auth: '', files: '',
-      edited: false, preview: false, open: true, wait: false, ro: false, failed: '', base: null, view: 'edit',
+      src: '', flowId: null, flowFk: '', coll: null, into: null, name: '', auth: '', au: null, files: '',
+      sentSig: '', sentWas: null, edited: false, preview: false, open: true, wait: false, ro: false, failed: '', base: null, view: 'edit',
     };
     if (!src) return d;
     d.method = typeof src.method === 'string' && src.method ? src.method.toUpperCase() : 'GET';
@@ -11383,15 +11975,16 @@
   function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveDrafts, 300); }
   function storedDraft(d, bodies) {
     const o = {
-      copy: d.copy, from: d.from, fromKey: d.fromKey, flowId: d.flowId, flowKey: d.flowFk, src: d.src, coll: d.coll, name: d.name,
+      copy: d.copy, from: d.from, fromKey: d.fromKey, flowId: d.flowId, flowKey: d.flowFk, src: d.src, coll: d.coll, into: d.into, auth: d.auth, au: d.au, seen: d.seen || (typeof d.sentWas === 'string' ? d.sentWas : null), name: d.name,
       edited: d.edited, preview: d.preview, open: d.open, plain: d.src !== '' && !d.edited,
+      sent: !!d.sentWas || (!!d.sentSig && d.sentSig === draftSig(d)),
     };
-    // An unchanged request is read again from the phone.
-    if (o.plain) return o;
+    // An unchanged request is read again from the phone; until then its tab needs a method and an address.
+    if (o.plain) return d.src === 'coll' ? Object.assign(o, { method: d.method, url: d.url }) : o;
     Object.assign(o, {
       method: d.method, url: d.url, headers: d.headers, mode: d.mode, text: d.text,
-      crlf: d.crlf, http1: d.http1, bin: null, binLen: d.binLen, binName: d.binName, lost: d.lost, truncated: d.truncated,
-      mp: [], boundary: d.boundary, ctAuto: d.ctAuto, mpPrev: d.mpPrev, mpDirty: d.mpDirty,
+      crlf: d.crlf, http1: d.http1, bin: null, binLen: d.binLen, binName: d.binName, lost: d.lost, truncated: d.truncated, cutBody: d.cutBody,
+      mp: [], boundary: d.boundary, ctAuto: d.ctAuto, ctCame: d.ctCame, mpPrev: d.mpPrev, mpDirty: d.mpDirty,
     });
     if (d.mode === 'bin') {
       if (bodies && d.bin && d.bin.length <= KEEP_BIN) o.bin = d.bin;
@@ -11416,6 +12009,8 @@
   function saveDrafts() {
     clearTimeout(saveTimer);
     saveTimer = 0;
+    // Those kept before the reload are still to be read.
+    if (!draftsRestored) return;
     // Held drafts are never kept: they live seconds, and a reload must not bring back their tokens.
     const keep = cmp.drafts.filter((x) => !x.held);
     if (!keep.length) { session.clear(); return; }
@@ -11429,19 +12024,28 @@
     const s = session.get();
     if (!s || !Array.isArray(s.drafts)) return;
     let active = null;
-    s.drafts.slice(0, MAX_DRAFTS + 1).forEach((o, i) => {
+    s.drafts.forEach((o, i) => {
       if (!o || typeof o !== 'object') return;
-      const known = (id, key) => validId(id) && typeof key === 'string' && !!key && flowKey(id) === key;
+      const known = (id, key) => Number.isSafeInteger(id) && typeof key === 'string' && !!key && flowKey(id) === key;
       const coll = o.coll && typeof o.coll === 'object' && typeof o.coll.id === 'string' && typeof o.coll.item === 'string' ? { id: o.coll.id, item: o.coll.item } : null;
       let d;
       if (o.plain) {
         if (o.src === 'flow' && known(o.from, o.fromKey)) d = flowDraft(o.from);
-        else if (o.src === 'coll' && coll) d = collDraft(coll, typeof o.name === 'string' ? o.name : '', '', '');
+        else if (o.src === 'coll' && coll) d = collDraft(coll, typeof o.name === 'string' ? o.name : '', typeof o.method === 'string' ? o.method.slice(0, 32) : '', typeof o.url === 'string' ? o.url : '');
         else return;
       } else {
         d = makeDraft(null, { copy: o.copy, from: o.from, fromKey: o.fromKey, truncated: o.truncated });
         d.src = o.src === 'flow' || (o.src === 'coll' && coll) ? o.src : '';
         d.coll = coll;
+        const to = o.into;
+        if (to && typeof to === 'object' && typeof to.id === 'string' && typeof to.name === 'string') {
+          d.into = { id: to.id, name: to.name, parent: typeof to.parent === 'string' ? to.parent : null };
+          if (typeof to.of === 'string') d.into.of = to.of;
+          if (to.auth && typeof to.auth === 'object' && typeof to.auth.type === 'string') d.into.auth = to.auth;
+        }
+        if (typeof o.auth === 'string') d.auth = o.auth;
+        if (o.au && typeof o.au === 'object') d.au = coAu({ authSet: o.au.set, authFrom: o.au.from });
+        if (coll && typeof o.seen === 'string') d.seen = o.seen;
         d.name = typeof o.name === 'string' ? o.name : '';
         d.edited = !!o.edited;
         if (typeof o.method === 'string') d.method = o.method.slice(0, 32);
@@ -11459,8 +12063,10 @@
         if (d.mode === 'bin' && !d.bin) { d.mode = 'none'; d.lost = d.binLen; d.binLen = 0; }
         if (typeof o.binName === 'string') d.binName = o.binName;
         if (Number.isSafeInteger(o.lost) && o.lost > 0) d.lost = o.lost;
+        if (typeof o.cutBody === 'string') d.cutBody = o.cutBody;
         if (typeof o.boundary === 'string' && BOUNDARY_RE.test(o.boundary)) d.boundary = o.boundary;
         if (typeof o.ctAuto === 'string') d.ctAuto = o.ctAuto;
+        if (o.ctCame && typeof o.ctCame.mode === 'string' && typeof o.ctCame.value === 'string') d.ctCame = { mode: o.ctCame.mode, value: o.ctCame.value };
         d.mpDirty = !!o.mpDirty;
         const pv = o.mpPrev;
         if (pv && typeof pv === 'object' && typeof pv.text === 'string' && typeof pv.formCt === 'string'
@@ -11478,13 +12084,19 @@
         }
       }
       if (known(o.flowId, o.flowKey)) { d.flowId = o.flowId; d.flowFk = o.flowKey; }
+      if (o.sent && d.flowId != null) {
+        // Known once it is read from the phone, unless it changed there.
+        if (o.plain) d.sentWas = coll ? o.seen : true;
+        else if (!d.lost) d.sentSig = draftSig(d);
+      }
       d.preview = !!o.preview;
       d.open = o.open !== false;
       if (d.open && i === s.active) active = d.id;
       cmp.drafts.push(d);
     });
     const first = cmp.drafts.find((x) => x.open);
-    cmp.active = active != null ? active : first ? first.id : null;
+    // One opened meanwhile stays in front.
+    if (cmp.active == null) cmp.active = active != null ? active : first ? first.id : null;
   }
   function clearDrafts() {
     clearTimeout(saveTimer);
@@ -11506,7 +12118,7 @@
 
   // A tab of a captured flow; its parts come from the phone (loadReq).
   function flowDraft(id) {
-    const f = st.byId.get(id);
+    const f = flowOf(id);
     const d = makeDraft(null, { from: id, fromKey: flowKey(id) });
     d.src = 'flow';
     d.flowId = id;
@@ -11529,10 +12141,11 @@
     return d;
   }
   // The request as it is on the phone, into a tab that shows it for the first time.
-  async function loadReq(d) {
-    const gen = authGen, coll = d.src === 'coll' ? d.coll : null;
+  // got: what the phone just said it is, to show at once.
+  async function loadReq(d, got) {
+    const gen = authGen, coll = got || d.src === 'coll' ? d.coll : null;
     try {
-      const c = await apiJson(coll ? `/api/collections/${encodeURIComponent(coll.id)}/items/${encodeURIComponent(coll.item)}` : `/api/flows/${encodeURIComponent(d.from)}/compose`);
+      const c = got || await apiJson(coll ? `/api/collections/${encodeURIComponent(coll.id)}/items/${encodeURIComponent(coll.item)}` : `/api/flows/${encodeURIComponent(d.from)}/compose`);
       if (gen !== authGen) return;
       const req = coll ? c && c.request : c;
       if (!req || typeof req !== 'object') throw new Error('bad request');
@@ -11542,20 +12155,28 @@
       const cut = !coll && !!det.d && det.id === d.from && !!det.d.requestBodyTruncated;
       const n = makeDraft(req, { truncated: cut });
       for (const k of ['method', 'url', 'headers', 'mode', 'text', 'crlf', 'bin', 'binLen', 'mp', 'boundary', 'truncated', 'http1']) d[k] = n[k];
+      ctCameWith(d);
+      // What the body was, to tell later whether it was changed; the flow may be gone by then.
+      d.cutBody = d.truncated ? coMark(draftPayload(d).bodyBase64) : '';
       if (coll) {
         if (typeof c.name === 'string') d.name = c.name;
         d.auth = typeof c.auth === 'string' ? c.auth : '';
+        d.au = coAu(c);
         d.files = Array.isArray(c.notes) && c.notes.length > 0 ? 'y' : '';
+        d.seen = coMark(req);
       }
       d.wait = false;
       d.base = draftSig(d);
+      // As it was when it was sent before the page was loaded anew.
+      if (d.sentWas && (!coll || d.sentWas === d.seen)) d.sentSig = d.base;
+      d.sentWas = null;
       d.view = d.mode === 'bin' ? 'view' : 'edit';
     } catch (e) {
       if (gen !== authGen || is401(e) || !d.wait) return;
       d.wait = false;
       d.failed = e instanceof HttpError && e.status === 404 ? t('gone') : t('loadFailed', { e: e.message });
     }
-    if (cmp.active === d.id) renderReq(d); else renderDraftTabs();
+    if (cmp.active === d.id) keepField(() => renderReq(d)); else renderDraftTabs();
   }
   function draftSig(d) {
     const ends = (s) => s.length + ':' + s.slice(0, 64) + s.slice(-64);
@@ -11569,7 +12190,7 @@
   const isDraft = (d) => !d.held && (d.edited || d.src === '');
 
   function openDetail(id, tab) {
-    const f = st.byId.get(id);
+    const f = flowOf(id);
     st.cursor = id;
     if (f && f.hold && ic.held.some((x) => x.hid === f.hold.hid)) { openHeld(f.hold.hid); return; }
     if (tab) det.pref = det.tab = tab;
@@ -11602,7 +12223,7 @@
       main.setAttribute('aria-selected', String(on));
       main.title = (d.held ? t('heldTab') + '\n' : '') + (d.name ? vis(d.name) + '\n' : '') + vis(draftTitle(d)) + '\n' + vis(d.url);
       if (d.held) main.append(h('span', 'dtab-held'));
-      const f = d.src === 'flow' ? st.byId.get(d.from) : null;
+      const f = d.src === 'flow' ? flowOf(d.from) : null;
       const m = f && !f._http ? PROTO_SHORT[f.protocol] || '?' : draftMethod(d) || '?';
       const label = d.name ? routeName(d.name, m) : f && !f._http ? vis(f._hostKey) : d.url.replace(/^https?:\/\//i, '') ? vis(draftPath(d)) : t('newRequest');
       main.append(h('span', 'badge ' + (f && !f._http ? 'proto' : methodCls(m)), vis(m).slice(0, 10)), h('span', 'dtab-l', label));
@@ -11645,9 +12266,10 @@
     saveSoon();
   }
   function addDraft(d) {
-    if (cmp.drafts.filter((x) => !x.preview).length >= MAX_DRAFTS) {
-      // The oldest draft without a tab gives its place.
-      const i = cmp.drafts.findIndex((x) => !x.open);
+    // A look at a request is never refused.
+    if (!d.preview && cmp.drafts.filter((x) => !x.preview).length >= MAX_DRAFTS) {
+      // The oldest tab with nothing changed in it gives its place; changes are never dropped.
+      const i = cmp.drafts.findIndex((x) => !x.edited && !x.preview && !x.held && !x.busy && x.id !== cmp.active);
       if (i < 0) { toast(t('tooManyDrafts'), true); return false; }
       cmp.drafts.splice(i, 1);
     }
@@ -11750,6 +12372,7 @@
   // ----- Editor -----
 
   function flagCtrl(el, body) {
+    if (!body) el.classList.toggle('has-var', /\{\{[^{}]{1,200}\}\}/.test(el.value));
     const bad = (body ? CTRL_BODY_1 : CTRL_1).test(el.value);
     if (!bad && !el.classList.contains('has-ctrl')) return;
     el.classList.toggle('has-ctrl', bad);
@@ -11799,6 +12422,14 @@
   const encQuery = (s) => encodeURIComponent(s).replace(/%(?:5B|5D|2C|3A|2F|40|24|3B|3F)/g, (m) => decodeURIComponent(m));
   const encForm = (s) => encodeURIComponent(s).replace(/%20/g, '+');
 
+  // A field of one line drops line breaks, and bytes that are not UTF-8 cannot be decoded: such a
+  // text is shown and edited percent-encoded, as it is in the request.
+  function keepsRaw(s) {
+    try { return /[\r\n]/.test(decodeURIComponent(s)); } catch { return true; }
+  }
+  // Typed into such a text: only what would end it is encoded.
+  const encRaw = (s) => s.replace(/[^\x21-\x7e]+|[&=#"<>]/g, encodeURIComponent);
+
   // A key/value table over "a=1&b=2". Rows keep their raw text until edited, so a pair nobody
   // touched goes out exactly as it came in.
   function pairsTable(rows, enc, write, show = dec) {
@@ -11807,8 +12438,11 @@
     tb.append(body);
     rows.forEach((r, i) => {
       const tr = h('tr');
-      const k = cellInput(show(r.rk), t('hKey'), (v) => { r.rk = enc(v); r.eq = true; write(false); });
-      const v = cellInput(show(r.rv), t('hValue'), (v) => { r.rv = enc(v); r.eq = true; write(false); });
+      const cell = (part, label) => {
+        const raw = show === dec && keepsRaw(r[part]);
+        return cellInput(raw ? r[part] : show(r[part]), label, (v) => { r[part] = (raw ? encRaw : enc)(v); r.eq = true; write(false); });
+      };
+      const k = cell('rk', t('hKey')), v = cell('rv', t('hValue'));
       tr.append(td('c-k', k), td('c-v', v), td('c-del', delBtn(() => { rows.splice(i, 1); write(true); })));
       body.append(tr);
     });
@@ -11857,7 +12491,7 @@
     clearTimeout(jsonTimer);
     const ui = cmp.ui = { d };
     els.wTop.replaceChildren(requestLine(d, ui), metaLine(d, ui));
-    const f = d.ro ? st.byId.get(d.from) : null;
+    const f = d.ro ? flowOf(d.from) : null;
     // A connection without HTTP has no request: its details take the whole place.
     els.wReq.hidden = els.wSplitter.hidden = !!f && !f._http;
     if (d.failed || d.wait) els.reqBody.replaceChildren(h('div', 'det-msg', d.failed || t('loading')));
@@ -11933,11 +12567,12 @@
     for (const k of ['col', 'row']) {
       const b = h('button', null, t(k === 'col' ? 'layCol' : 'layRow'));
       b.type = 'button';
-      b.setAttribute('aria-pressed', String(lay.dir === k));
-      b.addEventListener('click', () => { setLayout(k); for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b)); });
+      b.addEventListener('click', () => setLayout(k));
       seg.append(b);
     }
     line.append(det.meta, ui.note, h('span', 'grow'), ui.status, seg);
+    ui.lay = seg;
+    fitLayout();
     paintNote(d);
     return line;
   }
@@ -11945,8 +12580,9 @@
     const ui = cmp.ui;
     if (!ui || ui.d !== d || !ui.note) return;
     const kids = [];
-    if (d.coll) {
-      const c = co.list.find((x) => x.id === d.coll.id);
+    const own = d.coll || d.into;
+    if (own) {
+      const c = co.list.find((x) => x.id === own.id);
       if (c) kids.push(h('span', null, vis(c.name)));
       if (d.auth) kids.push(h('span', null, t('coAuth', { a: d.auth })));
     }
@@ -11968,6 +12604,7 @@
       d.flowId = d.from;
       d.flowFk = d.fromKey;
       d.sentId = null;
+      d.sentSig = '';
     }
     if (d.src === '' && !d.coll) return;
     if (d.src === '') d.src = 'coll';
@@ -11980,8 +12617,15 @@
   // How the request and the answer lie in the workspace, and the place of the divider.
   const lay = { dir: pref.get('layout') === 'row' ? 'row' : 'col', col: Number(pref.get('splitCol')) || 38, row: Number(pref.get('splitRow')) || 44 };
   function fitLayout() {
-    // Side by side needs room for both.
-    const dir = lay.dir === 'row' && els.work.clientWidth >= 720 ? 'row' : 'col';
+    // Side by side needs room for both; the choice waits for a wider window.
+    const wide = els.work.clientWidth >= 720, dir = lay.dir === 'row' && wide ? 'row' : 'col';
+    if (cmp.ui && cmp.ui.lay) {
+      const [col, row] = cmp.ui.lay.children;
+      col.setAttribute('aria-pressed', String(dir === 'col'));
+      row.setAttribute('aria-pressed', String(dir === 'row'));
+      row.disabled = !wide;
+      row.title = wide ? '' : t('layNarrow');
+    }
     els.wSplit.className = 'w-split ' + (dir === 'row' ? 'side' : 'col');
     els.wReq.style.flexBasis = lay[dir] + '%';
     els.wSplitter.setAttribute('aria-orientation', dir === 'row' ? 'vertical' : 'horizontal');
@@ -12013,7 +12657,7 @@
     url.setAttribute('aria-label', 'URL');
     url.value = d.url;
     if (d.ro) {
-      const f = st.byId.get(d.from);
+      const f = flowOf(d.from);
       const m = f && f._http ? f.method.toUpperCase() : (f && PROTO_SHORT[f.protocol]) || '?';
       url.readOnly = true;
       box.append(h('span', 'url-m ' + (f && f._http ? methodCls(m) : ''), vis(m)), urlW);
@@ -12113,17 +12757,20 @@
   }
   // Seen less: sending the captured request byte for byte, copies, exports, collections, deleting.
   function draftMenu(d) {
-    const id = d.flowId, s = id != null ? st.byId.get(id) : null;
+    const id = d.flowId, s = id != null ? flowOf(id) : null;
     const items = [];
     if (!d.ro && !d.held && !d.wait) {
       if (s) items.push({ label: replaying.has(s._fk) ? t('replaying') : t('replay'), icon: 'replay', disabled: replaying.has(s._fk), title: t('replayTitle'), onClick: () => replayFlow(id) });
-      items.push({ label: t('clone'), icon: 'clone', onClick: () => cloneDraft(d) },
+      if (!d.failed) items.push({ label: t('clone'), icon: 'clone', onClick: () => cloneDraft(d) },
         { label: t('coSaveTo'), icon: 'folder', onClick: () => saveDraftTo(d) }, { sep: true });
     }
     items.push({ label: t('copyUrl'), icon: 'copy', onClick: () => copyText(d.url) });
+    // The phone's command while the editor still has what was sent (a collection's variables are
+    // filled in there), else one of what is in the editor.
+    const live = !d.ro && !d.wait && !d.failed;
+    if (s && s._http && (!live || (d.src === 'flow' && d.flowId === d.from ? !d.edited : d.sentSig === draftSig(d)))) items.push({ label: t('copyCurl'), icon: 'term', onClick: () => copyCurl(id) });
+    else if (live) items.push({ label: t('copyCurl'), icon: 'term', disabled: !!validateDraft(d), onClick: () => copyCommand(draftCurl(d)) });
     if (s) {
-      // The command of the flow in the answer: what was really sent.
-      if (s._http && (!d.edited || d.flowId !== d.from)) items.push({ label: t('copyCurl'), icon: 'term', onClick: () => copyCurl(id) });
       items.push({ label: t('exportOne'), icon: 'down', onClick: () => exportHar([id], `${id}-${stamp()}`) });
       const ep = `${s.method.toUpperCase()} ${s.path.split('?')[0]}`;
       if (s._http) items.push({ label: t('postmanNode'), icon: 'down', onClick: () => openPostman([id], 1, ep, `${s.method.toUpperCase()} ${s._hostKey}${s.path.split('?')[0]}`) });
@@ -12136,15 +12783,55 @@
     if (!d.ro && !d.held && !d.wait) {
       items.push({ sep: true }, { check: true, label: t('http1Only'), checked: d.http1, title: t('http1Title'), onChange: (on) => { d.http1 = on; if (cmp.ui && cmp.ui.d === d) updateHdrNotes(d, cmp.ui); changed(d); paintNote(d); } });
     }
-    if (s) items.push({ sep: true }, { label: t('deleteOne'), icon: 'trash', danger: true, onClick: () => deleteFlows([id], false) });
+    // The copy of a saved finding goes with the finding.
+    if (s && id >= 0) items.push({ sep: true }, { label: t('deleteOne'), icon: 'trash', danger: true, onClick: () => deleteFlows([id], false) });
     return items;
+  }
+  // The request in the editor as a command, written as the phone writes it (export.rs, curl).
+  function draftCurl(d) {
+    if (d.mode === 'mp') mpPrepare(d, cmp.ui && cmp.ui.d === d ? cmp.ui : null, false);
+    const p = draftPayload(d), q = (s) => `'${s.replace(/'/g, "'\\''")}'`;
+    const out = ['curl'], has = (n) => p.headers.some((x) => x.name.toLowerCase() === n);
+    // With a body curl would send POST.
+    // For HEAD it would wait for a body unless told so.
+    if (p.method === 'HEAD' && !p.bodyBase64) out.push('-I');
+    else if (p.method !== 'GET' || p.bodyBase64) out.push('-X ' + p.method);
+    // curl reads [ ] { } in an address as a pattern.
+    if (/[[\]{}]/.test(p.url)) out.push('--globoff');
+    out.push(q(p.url));
+    const host = (/^https?:\/\/(?:[^/?#]*@)?([^/?#]*)/.exec(p.url) || ['', ''])[1];
+    for (const x of p.headers) {
+      const n = x.name.toLowerCase();
+      if (n === 'content-length' || (n === 'host' && x.value.trim().toLowerCase() === host.toLowerCase())) continue;
+      out.push('-H ' + q(x.value.trim() ? `${x.name}: ${x.value}` : x.name + ';'));
+    }
+    if (p.bodyBase64) {
+      let text = null;
+      try { text = utf8Strict.decode(b64bytes(p.bodyBase64)); } catch { /* not text */ }
+      // Else curl names a type of its own.
+      if (!has('content-type')) out.push("-H 'Content-Type:'");
+      out.push(text == null ? '--data-binary @body.bin' : '--data-raw ' + q(text));
+    }
+    if (has('accept-encoding')) out.push('--compressed');
+    if (d.http1) out.push('--http1.1');
+    return out.join(' \\\n  ');
   }
   // A second tab with the same request, to try another variant beside the first.
   function cloneDraft(d) {
+    // The variables and the authorization of the collection and the folder go with it too.
+    let into = d.into && { ...d.into };
+    if (d.coll) {
+      const { id, item } = d.coll, c = co.list.find((x) => x.id === id), at = coFind(c, item);
+      into = { id, name: c ? c.name : '', parent: at && at.up ? at.up.id : null, of: item };
+    }
     const n = makeDraft(null, { copy: true, from: d.from, fromKey: d.fromKey, truncated: d.truncated });
-    for (const k of ['method', 'url', 'mode', 'text', 'crlf', 'bin', 'binLen', 'binName', 'ctAuto', 'boundary', 'http1', 'mpDirty']) n[k] = d[k];
+    for (const k of ['method', 'url', 'mode', 'text', 'crlf', 'bin', 'binLen', 'binName', 'ctAuto', 'ctCame', 'boundary', 'http1', 'mpDirty', 'cutBody']) n[k] = d[k];
     n.headers = d.headers.map((x) => ({ ...x }));
     n.mp = d.mp.map((x) => ({ ...x }));
+    n.into = into;
+    n.auth = d.auth;
+    n.au = d.au;
+    coTake(n, co.list.find((x) => into && x.id === into.id));
     n.edited = true;
     addDraft(n);
   }
@@ -12207,7 +12894,7 @@
     return seg;
   }
   function drawSent(d, ui) {
-    const f = st.byId.get(d.from);
+    const f = flowOf(d.from);
     const c = bodyCard(d.from, 'request', f ? f.requestSize : 0, false, det.d);
     // The switch and the viewer's own buttons share one line.
     ui.bHd.hidden = true;
@@ -12363,6 +13050,28 @@
     if (file.size + (used || 0) > MAX_FILE) { toast(t('fileTooBig', { n: fmtSize(MAX_FILE) }), true); return null; }
     try { return new Uint8Array(await file.arrayBuffer()); } catch { toast(t('fileReadErr'), true); return null; }
   }
+  // The Content-Type goes with the kind of the body until the user writes one: d.ctAuto is the value
+  // this page put there, or the request came with (d.ctCame, and the kind it was for); CT_OFF, that
+  // the page took it away.
+  const CT_OFF = '\u0000';
+  function ctCameWith(d) {
+    const x = ctHeader(d);
+    // Without a body it is there for a reason of its own.
+    d.ctAuto = x && d.mode !== 'none' ? x.value : '';
+    d.ctCame = x ? { mode: d.mode, value: x.value } : null;
+  }
+  // built: the text is what a multipart form was built to.
+  function ctFollow(d, m, built) {
+    const x = ctHeader(d), came = d.ctCame;
+    if (x ? x.value !== d.ctAuto : d.ctAuto !== CT_OFF) return;
+    // The same body, only edited as text.
+    if (m === 'text' && x && (built || (d.text && came && x.value === came.value))) return;
+    const v = came && came.mode === m ? came.value : CT_FOR[m];
+    if (x && v) x.value = v;
+    else if (x) d.headers.splice(d.headers.indexOf(x), 1);
+    else if (v) d.headers.push({ on: true, name: 'Content-Type', value: v });
+    d.ctAuto = v || CT_OFF;
+  }
   const uiOf = (d, ui) => (ui && cmp.ui === ui && ui.d === d ? ui : null);
   // Content-Type from the file when the request has none, or has the one an earlier file set
   // (one typed by hand stays), shown in the headers.
@@ -12371,7 +13080,7 @@
     const x = ctHeader(d);
     // The multipart type the form set (its boundary) is not one typed by hand either.
     const fromForm = !!x && /^\s*multipart\//i.test(x.value) && !!d.boundary && ctBoundary(x.value) === d.boundary;
-    if (x && !fromForm && (!d.ctAuto || x.value !== d.ctAuto)) return;
+    if (x && !fromForm && (!d.ctAuto || x.value !== d.ctAuto || (d.ctCame && x.value === d.ctCame.value))) return;
     if (x) x.value = v;
     else d.headers.push({ on: true, name: 'Content-Type', value: v });
     d.ctAuto = v;
@@ -12430,12 +13139,12 @@
     while (mpClash(d.mp, b)) b = mpBoundary();
     d.boundary = b;
     let v = null;
-    if (!x) d.headers.push({ on: true, name: 'Content-Type', value: 'multipart/form-data; boundary=' + b });
+    if (!x) d.headers.push({ on: true, name: 'Content-Type', value: d.ctAuto = 'multipart/form-data; boundary=' + b });
     else if (isMp) v = withBoundary(x.value, b);
     else if (force) v = 'multipart/form-data; boundary=' + b;
     if (x && v != null && v !== x.value) {
       if (d.mpPrev && d.mpPrev.formCt === x.value) d.mpPrev.formCt = v;
-      if (d.ctAuto && d.ctAuto === x.value) d.ctAuto = v;
+      if (!isMp || d.ctAuto === x.value) d.ctAuto = v;
       x.value = v;
     } else if (x) return;
     if (uiOf(d, ui)) { drawHeaders(d, ui); updateHdrNotes(d, ui); updateCtHint(d, ui); }
@@ -12444,6 +13153,7 @@
   // Leaving the form: when it has fields the user changed and builds to text, the text becomes the
   // built body. Otherwise the text and the Content-Type from before the form come back (the
   // Content-Type only while it is still the one the form set); the fields stay for coming back.
+  // True when the text is the built body.
   function mpToText(d) {
     const prev = d.mpPrev;
     d.mpPrev = null;
@@ -12455,9 +13165,9 @@
     if (s != null) {
       d.crlf = s.includes('\r\n');
       d.text = d.crlf ? s.replace(/\r\n/g, '\n') : s;
-      return;
+      return true;
     }
-    if (!prev) { d.crlf = false; d.text = ''; return; }
+    if (!prev) { d.crlf = false; d.text = ''; return false; }
     d.text = prev.text;
     d.crlf = prev.crlf;
     const x = ctHeader(d);
@@ -12466,6 +13176,7 @@
       else x.value = prev.ct;
       d.ctAuto = prev.ctAuto;
     }
+    return false;
   }
   function mpTable(d, ui, hold) {
     const tb = h('table', 'etable');
@@ -12556,6 +13267,8 @@
         d.binLen = 0;
         d.binName = '';
         d.truncated = false;
+        ctFollow(d, 'none', false);
+        drawHeaders(d, ui);
         changed(d);
         drawBody(d, ui);
       }));
@@ -12571,8 +13284,8 @@
       b.setAttribute('aria-pressed', String(d.mode === m));
       b.addEventListener('click', () => {
         if (d.mode === m) return;
-        if (d.mode === 'mp') { mpToText(d); drawHeaders(d, ui); updateHdrNotes(d, ui); }
         if (m === 'mp') enterMp(d, ui);
+        else { ctFollow(d, m, d.mode === 'mp' && mpToText(d)); drawHeaders(d, ui); }
         d.mode = m;
         changed(d);
         drawBody(d, ui);
@@ -12661,7 +13374,7 @@
     el.hidden = !show;
     if (!show) return;
     el.replaceChildren(h('span', null, t('noCt')), btn(t('addCt', { v: want }), 'sm', () => {
-      d.headers.push({ on: true, name: 'Content-Type', value: want });
+      d.headers.push({ on: true, name: 'Content-Type', value: d.ctAuto = want });
       drawHeaders(d, ui);
       headersChanged(d, ui);
     }, 'plus'));
@@ -12711,28 +13424,40 @@
     if (!/^[A-Z]+$/.test(draftMethod(d))) return ['method', t('badMethod')];
     const u = d.url.trim();
     // The variables of a collection are put in on the phone.
-    if (collOf(d) && /\{\{[^{}]+\}\}/.test(u)) return null;
+    if (collOf(d)) { if (/\{\{[^{}]+\}\}/.test(u)) return null; }
+    else if (!d.held && /^(?:https?:\/\/)?[^/?#]*\{\{[^{}]+\}\}/i.test(u)) return ['url', t('varsNeedColl')];
     if (!/^https?:\/\/[^/?#\s]+/i.test(u)) return ['url', t('badUrl')];
     if (/[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/.test(u)) return ['url', t('badUrlSpace')];
+    // A held request keeps its host, whatever it is.
+    if (d.held) return null;
+    const to = draftUrl(d);
+    try { new URL(to); } catch { return ['url', t('badHost')]; }
+    // A browser takes more in a host than the phone does.
+    if (/[^\w.~!$&'()*+,;=:[\]-]/.test(/^https?:\/\/(?:[^/?#]*@)?([^/?#]*)/.exec(to)[1])) return ['url', t('badHost')];
     return null;
   }
-  // The scheme in lower case; characters outside ASCII after the host percent-encoded as UTF-8,
-  // as a browser does (the phone takes ASCII URLs only).
+  // The scheme in lower case; a host outside ASCII in punycode; after the host, the characters an
+  // address cannot have percent-encoded as UTF-8, as a browser does (the phone refuses them).
   function draftUrl(d) {
     let u = d.url.trim().replace(/^https?:/i, (x) => x.toLowerCase());
-    const m = /^https?:\/\/[^/?#]*/.exec(u);
-    if (m) u = m[0] + u.slice(m[0].length).replace(/[^\x00-\x7f]+/g, (x) => encodeURIComponent(x));
-    return u;
+    const m = /^(https?:\/\/)([^/?#]*@)?([^/?#]*)/.exec(u);
+    if (!m) return u;
+    const enc = (s) => s.replace(/[^\x00-\x7f]+|["<>`]/g, encodeURIComponent);
+    let host = m[3];
+    if (/[^\x00-\x7f]/.test(host)) try { host = new URL(m[1] + host).host; } catch { /* validateDraft says so */ }
+    return m[1] + enc(m[2] || '') + host + enc(u.slice(m[0].length));
   }
   // The flow a draft was made from, while the phone still has it (same id and start time): the
   // phone then files the new request under that flow's app.
   function draftFromId(d) {
     if (d.from == null || !d.fromKey) return null;
-    const f = st.byId.get(d.from);
+    const f = flowOf(d.from);
     return f && f._fk === d.fromKey ? d.from : null;
   }
   // The collection whose variables and authorization go with the request.
-  const collOf = (d) => (d.coll ? { id: d.coll.id, item: d.coll.item } : d.into ? { id: d.into.id } : null);
+  const collOf = (d) => (d.coll ? { id: d.coll.id, item: d.coll.item } : d.into ? { id: d.into.id, item: coHasFirst(d.into) ? d.into.of : d.into.parent || undefined, auth: d.into.auth || undefined } : null);
+  // A clone goes as the request it was made from (into.of) while the phone has that one.
+  const coHasFirst = (into) => !!into.of && (!co.loaded || !!coFind(co.list.find((c) => c.id === into.id), into.of));
   function draftPayload(d) {
     let body = '';
     if (d.mode === 'bin') body = d.bin || '';
@@ -12768,10 +13493,11 @@
       case 502: return t('sendFailed', { e: e || 'HTTP 502' });
       case 400: return t('sendBad');
       case 413: return t('sendTooBig');
-      case 422: { const m = /^No value for: (.+)$/.exec(e); return m ? t('coNoValue', { v: m[1] }) : e || t('sendBad'); }
+      case 422: { const m = /^No value for: (.+)$/.exec(e); return m ? t('coNoValue', { v: m[1] }) : coErr(e) || e || t('sendBad'); }
       case 403: return t('sendForbidden');
       case 405: case 501: return t('unavailable');
-      case 404: return flowId == null ? t('unavailable') : (await flowExists(flowId)) ? t('unavailable') : t('gone');
+      // The collection of the request is gone: no fault of the app's version.
+      case 404: return coErr(e) || (flowId == null ? t('unavailable') : (await flowExists(flowId)) ? t('unavailable') : t('gone'));
       default: return t('sendHttp', { n: res.status });
     }
   }
@@ -12797,11 +13523,12 @@
       }
       return;
     }
+    const of = collOf(d);
     // The Content-Type boundary and the one the form is built with agree before it goes.
-    if (d.mode === 'mp') mpPrepare(d, ui, false);
+    if (d.mode === 'mp') mpPrepare(d, cmp.ui && cmp.ui.d === d ? cmp.ui : null, false);
     const p = draftPayload(d);
-    if (collOf(d)) p.collection = collOf(d);
-    const json = JSON.stringify(p);
+    if (of) p.collection = of;
+    const json = JSON.stringify(p), sig = draftSig(d);
     if (json.length > MAX_POST) { setStatus(d, 'bad', t('sendTooBig')); return; }
     d.busy = true;
     d.preview = false;
@@ -12813,7 +13540,7 @@
       const id = await sentId(res);
       if (id != null) {
         setStatus(d, 'ok', t('sentAs', { n: id }), id);
-        revealSent(id, d);
+        revealSent(id, d, sig);
       } else setStatus(d, 'bad', res.ok ? t('sendHttp', { n: res.status }) : await errorOf(res, null));
     } catch {
       setStatus(d, 'bad', t('noConn'));
@@ -12853,8 +13580,9 @@
   // The new flow reaches the list through /api/changes: once it is there, its answer comes into
   // the tab it was sent from.
   const reveal = new Map();
-  function revealSent(id, d) {
-    reveal.set(id, { d, until: Date.now() + 20000 });
+  // sig: draftSig of what was sent (none for a replay: it repeats what was sent before).
+  function revealSent(id, d, sig) {
+    reveal.set(id, { d, sig, until: Date.now() + 20000 });
     if (!tryReveal()) schedule(0);
   }
   function tryReveal() {
@@ -12867,6 +13595,7 @@
       if (!cmp.drafts.includes(d) || (d.sentId != null && d.sentId > id)) continue;
       any = true;
       d.sentId = d.flowId = id;
+      if (r.sig) d.sentSig = r.sig;
       d.flowFk = flowKey(id);
       if (d.st && d.st.kind === 'ok') d.st = null;
       if (cmp.active === d.id) showAnswer(d);
@@ -12927,7 +13656,7 @@
     if (!x || typeof x !== 'object' || !Number.isSafeInteger(x.hid)) return null;
     return {
       hid: x.hid,
-      flowId: validId(x.flowId) ? x.flowId : null,
+      flowId: Number.isSafeInteger(x.flowId) ? x.flowId : null,
       method: typeof x.method === 'string' ? x.method : '',
       url: typeof x.url === 'string' ? x.url : '',
       host: typeof x.host === 'string' ? x.host : '',
@@ -13407,6 +14136,7 @@
     if (Number.isFinite(c.serverNowMs)) ic.offset = c.serverNowMs - Date.now();
     const fid = validId(c.flowId) ? c.flowId : null;
     const d = makeDraft(c, { from: fid, fromKey: fid != null ? flowKey(fid) : '' });
+    ctCameWith(d);
     d.held = {
       hid, flowId: fid, deadlineMs: Number.isFinite(c.deadlineMs) ? c.deadlineMs : 0, auto: autoOf(c.autoAction),
       state: 'held', note: '', origin: originOf(d.url), sig: '',
@@ -13571,7 +14301,7 @@
   const mk = {
     loaded: false, enabled: true, active: false, rules: [], bypass: [], limits: Object.assign({}, MK_LIMITS),
     sel: null,      // the rule in the editor: its id, 0 for a new one, null for none
-    draft: null, base: '', busy: false, up: null, timer: 0, msg: null, ui: null,
+    draft: null, base: '', from: null, busy: false, up: null, timer: 0, msg: null, ui: null,
     rev: null,      // the phone's revision of the rules as last read (/api/status tells a newer one)
     statusTouched: false, // the status was typed, not the 200 a new mock starts with
     hostsText: null, pathText: null, // the host and path fields as typed (the rule has them normalized)
@@ -13818,7 +14548,18 @@
   }
   async function mkPoll() {
     if (!els.mkDlg.open || mk.busy || document.visibilityState !== 'visible') return;
-    try { if (await mkLoad()) renderMkList(); } catch { /* next turn */ }
+    try {
+      if (!(await mkLoad())) return;
+      const calm = mk.sel > 0 && !mk.up && !mkDirty() && !mkHostsError() && !mkPathError();
+      // Deleted on the phone: an editor without changes goes to another rule, one with changes says so.
+      if (mk.sel > 0 && !mk.up && !mk.rules.some((x) => x.id === mk.sel)) {
+        if (calm) { mkEdit(mk.rules.length ? mk.rules[0].id : null); renderMk(); return; }
+        if (!mk.msg) mkSetMsg(t('mkRuleGone'), true);
+      }
+      // An editor without changes shows the rule as it is now, unless someone is in one of its fields.
+      const r = calm && !els.mkEd.contains(document.activeElement) ? mk.rules.find((x) => x.id === mk.sel) : null;
+      if (r && mkSig(mkNorm(mkClean(r))) !== mk.base) { mkEdit(mk.sel); renderMk(); } else renderMkList();
+    } catch { /* next turn */ }
   }
   async function mkClosePanel() {
     if (mkDirty() && !(await mkAskDiscard())) return;
@@ -13862,6 +14603,7 @@
     mk.hostsText = null;
     mk.pathText = null;
     mk.base = id === 0 ? '' : mkSig(mk.draft);
+    mk.from = mkSent(mk.draft);
   }
   function mkBlank() {
     return {
@@ -13934,18 +14676,22 @@
     }
     return '';
   }
+  // The rule as it goes to the phone. Only what the body kind uses: a text left from another kind
+  // would be saved and sent with every listing for nothing.
+  function mkSent(d) {
+    const copy = mkClean(JSON.parse(JSON.stringify(d)));
+    const cb = copy.body;
+    if (cb.kind !== 'inline') { delete cb.inlineText; delete cb.inlineBase64; }
+    if (cb.kind !== 'file') cb.file = null;
+    if (cb.kind !== 'findReplace') cb.replacements = [];
+    return copy;
+  }
   async function mkSave() {
     const d = mk.draft;
     if (!d || mk.busy || mk.up) return;
     const bad = mkCheck(d);
     if (bad) { mkSetMsg(cap(bad), true); return; }
-    const copy = mkClean(JSON.parse(JSON.stringify(d)));
-    // Only what the body kind uses goes to the phone: a text left from another kind would be
-    // saved and sent with every listing for nothing.
-    const cb = copy.body;
-    if (cb.kind !== 'inline') { delete cb.inlineText; delete cb.inlineBase64; }
-    if (cb.kind !== 'file') cb.file = null;
-    if (cb.kind !== 'findReplace') cb.replacements = [];
+    const copy = mkSent(d), from = mk.from;
     let known = null, isNew = mk.sel === 0;
     const r = await mkMutate((s) => {
       known = new Set(s.rules.map((x) => x.id));
@@ -13957,9 +14703,10 @@
         copy.enabled = true;
         s.rules.push(copy);
       } else {
-        // The switch in the list saves at once; the editor keeps what the phone has.
-        copy.enabled = s.rules[i].enabled !== false;
-        s.rules[i] = copy;
+        // The switch in the list saves at once; the editor keeps what the phone has. So do the
+        // fields not changed here, which may have been changed on the phone meanwhile.
+        copy.enabled = from.enabled = s.rules[i].enabled !== false;
+        s.rules[i] = ruMerge(s.rules[i], from, copy);
       }
     });
     if (!r.ok) {
@@ -14743,7 +15490,7 @@
   function mkReset() {
     if (mk.up) { mk.up.xhr.abort(); mk.up = null; }
     clearInterval(mk.timer);
-    Object.assign(mk, { loaded: false, enabled: true, active: false, rules: [], bypass: [], sel: null, draft: null, base: '', busy: false, timer: 0, msg: null, ui: null });
+    Object.assign(mk, { loaded: false, enabled: true, active: false, rules: [], bypass: [], sel: null, draft: null, base: '', from: null, busy: false, timer: 0, msg: null, ui: null });
     st.mocksActive = false;
     if (els.mkDlg.open) els.mkDlg.close();
     els.mkList.replaceChildren();
@@ -14971,7 +15718,7 @@
   function clickNode(n) {
     if (n.kind < 2) { toggleNode(n); return; }
     for (let i = st.ids.length - 1; i >= 0; i--) {
-      const f = st.byId.get(st.ids[i]);
+      const f = flowOf(st.ids[i]);
       if (f._appKey === n.path[0] && f._hostKey === n.path[1] && f._ep === n.path[2]) { openDetail(f.id); break; }
     }
     scheduleTree();
@@ -14984,7 +15731,7 @@
   function idsOfNode(n) {
     const out = [];
     for (const id of st.ids) {
-      const f = st.byId.get(id);
+      const f = flowOf(id);
       if (f._appKey === n.path[0] && (n.kind < 1 || f._hostKey === n.path[1]) && (n.kind < 2 || f._ep === n.path[2])) out.push(id);
     }
     return out;
@@ -14993,7 +15740,7 @@
   function latestPerEndpoint(ids) {
     const m = new Map();
     for (const id of ids) {
-      const f = st.byId.get(id);
+      const f = flowOf(id);
       if (f && f._http && f.protocol !== 'WebSocket') m.set(`${f._hostKey} ${f._ep}`, id);
     }
     return [...m.values()];
@@ -15112,7 +15859,32 @@
   // saved from the traffic) and the requests in them. The phone holds them; this page shows the
   // tree, opens a request in a tab and saves it back.
 
-  const co = { rev: null, list: [], loaded: false, open: new Set(), q: '', cursor: '', rows: [], ok: null, texts: null };
+  const co = { rev: null, list: [], was: [], at: new Map(), turn: 0, loaded: false, open: new Set(), q: '', cursor: '', rows: [], ok: null, texts: null };
+
+  // The core's errors are in English: the known ones in the page's language ('' for the rest).
+  const CO_ERRORS = [
+    [/^No value for: (.+)$/, 'coNoValue', 'v'],
+    [/^The file is not JSON/, 'coErrNotJson'],
+    [/^There are (\d+) collections already$/, 'coErrTooMany', 'n'],
+    [/^(?:The file is larger than|A collection takes at most) (\d+) MB$/, 'coErrTooLarge', 'n'],
+    [/^A collection has at most (\d+) folders and requests$/, 'coErrTooManyItems', 'n'],
+    [/^The collection is not there$/, 'coErrGone'],
+    [/^The item is not there$/, 'coErrItemGone'],
+    [/^There is another variable with the name/, 'coVarTaken'],
+    [/^Not a name of a variable/, 'coErrVarName'],
+    [/^(?:The URL must start with|The request has no URL)/, 'badUrl'],
+    [/^The method is not valid$/, 'badMethod'],
+    [/^(?:This is not a Postman collection|This collection has the old format|This is a Postman environment|The collection has no list of items)/, 'coErrFormat'],
+    [/^(?:The file is nested too deep|The collection has too many parts|Folders go at most|The collection is broken)/, 'coErrComplex'],
+    [/^The storage of the phone/, 'coErrStorage'],
+  ];
+  function coErr(e) {
+    for (const [re, key, v] of CO_ERRORS) {
+      const m = re.exec(e);
+      if (m) return t(key, v ? { [v]: v === 'n' ? num(Number(m[1])) : m[1] } : undefined);
+    }
+    return '';
+  }
 
   // null when it did not go through (a message was shown).
   async function coPost(path, body) {
@@ -15130,11 +15902,11 @@
     if (gen !== authGen || res.status === 401) return null;
     if (res.ok) return j || {};
     const e = j && typeof j.error === 'string' ? vis(j.error).slice(0, 300) : '';
-    toast(e ? t('coFailed', { e }) : unavailableOr(res, 'sendHttp'), true);
+    toast(e ? coErr(e) || t('coFailed', { e }) : unavailableOr(res, 'sendHttp'), true);
     return null;
   }
   async function coLoad() {
-    const gen = authGen;
+    const gen = authGen, turn = ++co.turn;
     try {
       const j = await apiJson('/api/collections');
       if (gen !== authGen || !j || !Array.isArray(j.collections)) return;
@@ -15142,6 +15914,8 @@
       co.list = j.collections.filter((c) => c && typeof c.id === 'string');
       co.loaded = true;
       renderColls();
+      // An older list may lack what was saved since: only the last one asked for decides.
+      if (turn === co.turn) coSync();
     } catch (e) {
       if (gen !== authGen || is401(e)) return;
       if (!co.loaded) { els.coEmpty.hidden = false; els.coEmpty.replaceChildren(h('div', null, e instanceof HttpError ? unavailableOr({ status: e.status }, 'sendHttp') : t('noConn'))); }
@@ -15151,8 +15925,88 @@
   function coStatus(rev) {
     if (Number.isSafeInteger(rev) && rev !== co.rev) coLoad();
   }
+  // Where an item is in a collection: the item and the folder it is in (null: none).
+  function coFind(c, id) {
+    const walk = (list, up) => {
+      for (const n of list || []) {
+        const x = n.id === id ? { n, up } : walk(n.items, n);
+        if (x) return x;
+      }
+      return null;
+    };
+    return c ? walk(c.items, null) : null;
+  }
+  const coItemAt = (x) => `/api/collections/${encodeURIComponent(x.id)}/items/${encodeURIComponent(x.item)}`;
+  // Tells one state of a request on the phone from another (FNV-1a): kept in place of the request.
+  function coMark(req) {
+    const s = JSON.stringify(req);
+    let x = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 0x01000193);
+    return s.length + ':' + (x >>> 0).toString(36);
+  }
+  // The open tabs after the phone's collections changed: one of a request that is gone is no longer
+  // tied to it, and the requests of a changed collection are read again.
+  function coSync() {
+    let cut = false, gone = false;
+    for (const d of cmp.drafts) {
+      const own = d.coll || d.into;
+      if (!own || d.held) continue;
+      const c = co.list.find((x) => x.id === own.id), at = d.coll && coFind(c, own.item);
+      if (at && at.n.name && at.n.name !== d.name) { d.name = at.n.name; cut = true; }
+      if (!d.coll) {
+        if (!c) { d.into = null; cut = true; if (cmp.active === d.id) keepField(() => renderReq(d)); }
+        else { coTake(d, c); if (d.into.parent && !coFind(c, d.into.parent)) d.into.parent = null; }
+      } else if (d.wait || d.failed) continue;
+      else if (!at) { coUntie(d, c, co.was.find((x) => x.id === own.id)); cut = gone = true; if (cmp.active === d.id) keepField(() => renderReq(d)); }
+      else if (co.at.get(c.id) !== c.updatedMs) coReread(d);
+    }
+    co.at = new Map(co.list.map((c) => [c.id, c.updatedMs]));
+    co.was = co.list;
+    if (gone) toast(t('gone'));
+    if (cut) { renderDraftTabs(); saveSoon(); }
+    // The name of the collection, known only now after a reload.
+    if (cmp.ui) paintNote(cmp.ui.d);
+  }
+  // An unchanged tab shows the request as it is now; one with changes keeps them, and saving asks.
+  async function coReread(d) {
+    const gen = authGen, at = d.coll, seen = d.seen;
+    let c;
+    try { c = await apiJson(coItemAt(at)); } catch { return; }
+    if (gen !== authGen || d.coll !== at || d.seen !== seen || d.wait || d.failed || !c || !c.request || !cmp.drafts.includes(d)) return;
+    d.au = coAu(c);
+    if (typeof c.auth === 'string' ? c.auth !== d.auth : d.auth) { d.auth = c.auth || ''; paintNote(d); }
+    const mark = coMark(c.request);
+    // Saved from here just now: this is how the phone keeps it.
+    if (seen == null) { d.seen = mark; saveSoon(); return; }
+    if (mark === seen || d.edited) return;
+    d.wait = true;
+    loadReq(d, c);
+  }
+  // Before saving over a request that was changed on the phone since the tab read it.
+  async function coMayReplace(d) {
+    if (d.seen == null) return true;
+    const gen = authGen, at = d.coll;
+    let c = null;
+    // Without an answer the saving itself says what is wrong.
+    try { c = await apiJson(coItemAt(at)); } catch { /* said below */ }
+    if (gen !== authGen || d.coll !== at) return false;
+    if (!c || !c.request || coMark(c.request) === d.seen) return true;
+    return await confirmDlg(() => [t('coChanged'), t('coChangedText'), t('mkReplaceOk')]) && gen === authGen && d.coll === at;
+  }
+  // The authorization in force for a request and what sets it: the request, a folder, or (null) the
+  // collection.
+  const coAu = (c) => (c.authSet && typeof c.authSet === 'object' && typeof c.authSet.type === 'string' ? { from: typeof c.authFrom === 'string' ? c.authFrom : null, set: c.authSet } : null);
+  // A tab no longer (or never) tied to a request takes that authorization along once what set it is
+  // gone (or is set on the request itself): the one of its place must not come in unasked.
+  // c: the collection as it is now.
+  function coTake(d, c) {
+    const au = d.au;
+    if (!d.into || d.into.auth || !au || !au.from) return;
+    if (au.from === d.into.of || !coFind(c, au.from)) d.into.auth = au.set;
+  }
   function coReset() {
-    Object.assign(co, { rev: null, list: [], loaded: false, q: '', cursor: '', rows: [] });
+    co.at.clear();
+    Object.assign(co, { rev: null, list: [], was: [], loaded: false, q: '', cursor: '', rows: [] });
     co.open.clear();
     els.coQ.value = '';
     els.coList.replaceChildren();
@@ -15301,22 +16155,49 @@
     const gone = new Set();
     const mark = (list) => { for (const i of list || []) { gone.add(i.id); mark(i.items); } };
     if (n) mark([n]);
-    for (const d of cmp.drafts) if (d.coll && d.coll.id === c.id && (!n || gone.has(d.coll.item))) coUntie(d);
+    for (const d of cmp.drafts) {
+      if (d.coll && d.coll.id === c.id && (!n || gone.has(d.coll.item))) coUntie(d, n ? c : null, c);
+      if (d.into && d.into.id === c.id) { if (!n) d.into = null; else if (gone.has(d.into.parent)) { if (d.au && gone.has(d.au.from) && !d.into.auth) d.into.auth = d.au.set; d.into.parent = null; } }
+    }
     toast(t('deleted'));
     renderWork();
     coLoad();
   }
-  function coUntie(d) {
-    d.coll = null;
-    d.auth = '';
+  // The request of a tab is gone from the phone. c: its collection, if that is still there; was: the
+  // collection as it was with the request in it.
+  function coUntie(d, c, was) {
+    // Not read yet: there is nothing to keep.
+    if (d.wait || d.failed) { d.wait = false; d.failed = t('gone'); return; }
+    const at = coFind(was, d.coll.item);
+    d.into = c ? { id: c.id, name: c.name, parent: at && at.up && coFind(c, at.up.id) ? at.up.id : null, of: d.coll.item } : null;
+    coTake(d, c);
+    d.coll = d.seen = null;
+    if (!c) d.auth = '';
     if (d.src === 'coll') d.src = '';
     d.preview = false;
-    if (d.wait) { d.wait = false; d.failed = ''; }
+    // What it shows is kept nowhere else now.
+    d.edited = true;
+    d.base = null;
   }
   async function coExport(c) {
-    const gen = authGen;
+    const gen = authGen, at = `/api/collections/${encodeURIComponent(c.id)}`;
     try {
-      const blob = await (await api(`/api/collections/${encodeURIComponent(c.id)}/export`)).blob();
+      let what = 'export';
+      const j = await apiJson(at + '/variables');
+      if (gen !== authGen) return;
+      // Tokens are among them: whoever gets the file could use them.
+      if (j && Array.isArray(j.variables) && j.variables.some((x) => x && x.value)) {
+        const v = await coDlg(() => [t('coExportTitle'), t('coExport')], (form) => {
+          const l = h('label', 'chk'), on = h('input');
+          on.type = 'checkbox';
+          l.append(on, h('span', null, t('coExportWith')));
+          form.append(h('div', 'dlg-hint', t('coExportText')), l);
+          return () => ({ values: on.checked });
+        });
+        if (!v || gen !== authGen) return;
+        if (!v.values) what = 'export-empty';
+      }
+      const blob = await (await api(`${at}/${what}`)).blob();
       if (gen === authGen) saveBlob(blob, `${fileSafe(c.name) || 'collection'}.postman_collection.json`);
     } catch (e) {
       if (gen === authGen && !is401(e)) toast(t('postmanFailed'), true);
@@ -15356,7 +16237,8 @@
   // ----- The dialog: one question at a time -----
 
   // build(form) makes the fields and gives a function that reads them (null: not filled in yet).
-  function coDlg(texts, build) {
+  // send(what was read): the dialog stays open with all that was typed until it gives true.
+  function coDlg(texts, build, send) {
     return new Promise((resolve) => {
       closePop();
       setMenu(false);
@@ -15364,19 +16246,28 @@
       co.texts();
       els.coForm.replaceChildren();
       const read = build(els.coForm);
-      let done = false;
+      let done = false, busy = false;
       const finish = (v) => {
         if (done) return;
         done = true;
         co.texts = co.ok = null;
+        document.body.append(els.toast);
         els.coDlg.removeEventListener('close', onClose);
         if (els.coDlg.open) els.coDlg.close();
         resolve(v);
       };
-      const onClose = () => finish(null);
+      // The event comes late: the one of the dialog before may find this one open already.
+      const onClose = () => { if (!els.coDlg.open) finish(null); };
       els.coDlg.addEventListener('close', onClose);
-      co.ok = () => { const v = read(); if (v != null) finish(v); };
+      co.ok = async () => {
+        const v = busy ? null : read();
+        if (v == null) return;
+        busy = true;
+        try { if (!send || await send(v)) finish(v); } finally { busy = false; }
+      };
       els.coDlg.showModal();
+      // What went wrong must be seen over the dialog (the top layer).
+      els.coDlg.append(els.toast);
       const f = els.coForm.querySelector('input[type="text"]:not([hidden])') || els.coForm.querySelector('select, input');
       if (f) { f.focus(); if (f.select) f.select(); }
     });
@@ -15434,6 +16325,7 @@
       const j = await coPost('', { name: v.fresh });
       if (!j || typeof j.id !== 'string') return null;
       v.id = j.id;
+      v.made = true;
       v.cname = v.fresh;
     } else v.cname = (co.list.find((c) => c.id === v.id) || { name: '' }).name;
     pref.set('lastColl', v.id);
@@ -15442,22 +16334,95 @@
   // Captured requests as they are: each goes into the folder of its host, once. name: the host or
   // the app they are of, offered for a new collection.
   async function saveFlows(ids, name) {
-    ids = ids.filter((id) => { const f = st.byId.get(id); return f && f._http && f.protocol !== 'WebSocket'; });
+    ids = ids.filter((id) => { const f = flowOf(id); return f && f._http && f.protocol !== 'WebSocket'; });
     if (!ids.length) { toast(t('coNothing'), true); return; }
-    const one = ids.length === 1 ? st.byId.get(ids[0]) : null;
+    const one = ids.length === 1 ? flowOf(ids[0]) : null;
     const v = await coChoose(one ? `${vis(one.method.toUpperCase())} ${vis(one._hostKey + one.path)}`.slice(0, 300) : name ? `${vis(name)} · ${requestsN(ids.length)}` : requestsN(ids.length), null, name);
     if (!v) return;
-    let added = 0, same = 0, cut = 0;
-    for (let i = 0; i < ids.length; i += 1000) {
-      const j = await coPost(`/${encodeURIComponent(v.id)}/flows`, { ids: ids.slice(i, i + 1000) });
-      if (!j) break;
-      added += Number(j.added) || 0;
-      same += Number(j.same) || 0;
-      cut += Number(j.withoutBody) || 0;
+    let added = 0, same = 0, cut = 0, vars = 0;
+    const saved = await coPickVars(v, ids, async (variables) => {
+      for (let i = 0; i < ids.length; i += 1000) {
+        const j = await coPost(`/${encodeURIComponent(v.id)}/flows`, { ids: ids.slice(i, i + 1000), variables });
+        if (!j) return i > 0;
+        added += Number(j.added) || 0;
+        same += Number(j.same) || 0;
+        cut += Number(j.withoutBody) || 0;
+        vars += Number(j.variables) || 0;
+      }
+      return true;
+    });
+    if (!saved) {
+      // A collection made for these requests goes with them.
+      if (v.made && await coPost(`/${encodeURIComponent(v.id)}/delete`, {})) coLoad();
+      return;
     }
-    if (added || same) toast([t('coAdded', { c: vis(v.cname), n: num(added) }), same ? t('coSame', { n: num(same) }) : '', cut ? t('coNoBody', { n: num(cut) }) : ''].filter(Boolean).join(' · '));
+    if (added || same) toast([t('coAdded', { c: vis(v.cname), n: num(added) }), same ? t('coSame', { n: num(same) }) : '', vars ? t('coVarsN', { n: num(vars) }) : '', cut ? t('coNoBody', { n: num(cut) }) : ''].filter(Boolean).join(' · '));
     co.open.add(v.id);
     coLoad();
+  }
+  // Which variables to make of the requests on their way into the collection v: put gets what was
+  // ticked, [] for none, and says whether it went through. False when it was called off. The core
+  // finds them (collections/proposals.rs).
+  async function coPickVars(v, ids, put) {
+    const j = await coPost(`/${encodeURIComponent(v.id)}/propose`, { ids });
+    if (!j) return false;
+    const rows = (Array.isArray(j.variables) ? j.variables : []).filter((p) => p && typeof p.key === 'string' && Array.isArray(p.places) && p.places.length).map((p) => ({ p, on: !!p.ticked }));
+    // Only the address of a single request: nothing worth a question.
+    if (!rows.length || (ids.length === 1 && rows.length === 1 && !rows[0].p.known)) return put([]);
+    // The variables the collection has: another value cannot take the name of one.
+    const there = new Map();
+    try {
+      const a = await apiJson(`/api/collections/${encodeURIComponent(v.id)}/variables`);
+      for (const x of a.variables) there.set(x.key, x.value == null ? '' : String(x.value));
+    } catch (e) {
+      if (is401(e)) return false;
+      // The core refuses a taken name as well.
+    }
+    const place = (x) => `${x.kind === 'base' ? 'URL' : x.kind === 'query' ? t('coVarInUrl', { name: vis(x.name) }) : vis(x.name).replace(/(^|-)[a-z]/g, (m) => m.toUpperCase())} · ${requestsN(Number(x.requests) || 0)}`;
+    return !!(await coDlg(() => [t('coVars'), t('mkSave')], (form) => {
+      const hold = h('div', 'mk-tbl'), tb = h('table', 'etable co-pick'), body = h('tbody'), foot = h('div', 'card-f');
+      for (const x of rows) {
+        const tr = h('tr'), on = h('input'), key = cellInput(x.p.key, t('hName'), (s) => { x.p.key = s; key.classList.remove('invalid'); });
+        key.maxLength = 120;
+        x.key = key;
+        on.type = 'checkbox';
+        on.checked = x.on;
+        on.setAttribute('aria-label', x.p.key);
+        const paint = () => { tr.className = x.on ? '' : 'off'; };
+        x.set = (v2) => { x.on = on.checked = v2; paint(); };
+        on.addEventListener('change', () => x.set(on.checked));
+        paint();
+        // The requests that have it know it by this name.
+        key.readOnly = !!x.p.known;
+        const val = cellInput(x.p.value, t('hValue'), (s) => { x.p.value = s; });
+        if (x.p.secret) val.classList.add('covered');
+        const what = h('div', 'co-where', x.p.places.slice(0, 3).map(place).join(', '));
+        if (x.p.update) what.append(' ', h('b', null, t('coVarUpdate')));
+        const cell = td('c-v', val);
+        cell.append(what);
+        tr.append(td('c-on', on), td('c-k', key), cell);
+        body.append(tr);
+      }
+      tb.append(body);
+      foot.append(btn(t('coVarsNone'), 'sm ghost', () => rows.forEach((x) => x.set(false))));
+      hold.append(tb, foot);
+      form.append(h('div', 'dlg-hint', t('coVarsPick', { name: vis(v.cname) })), hold);
+      return () => {
+        const picked = rows.filter((x) => x.on), names = new Set();
+        for (const x of picked) {
+          const k = x.p.key = x.p.key.trim();
+          if (!k || /[{}]/.test(k) || names.has(k) || (!x.p.known && there.has(k) && there.get(k) !== x.p.value)) { coBadName(x.key, k); return null; }
+          names.add(k);
+        }
+        return picked.map((x) => x.p);
+      };
+    }, put));
+  }
+  // The field of a name that no variable can have, or that another one has.
+  function coBadName(field, name) {
+    field.classList.add('invalid');
+    field.focus();
+    if (name) toast(t(/[{}]/.test(name) ? 'coErrVarName' : 'coVarTaken'), true);
   }
   // What is in the tab now, with the headers that are switched off too.
   function draftReq(d) {
@@ -15468,48 +16433,89 @@
       headers: d.headers.filter((x) => x.name.trim()).map((x) => (x.on ? { name: x.name.trim(), value: x.value } : { name: x.name.trim(), value: x.value, disabled: true })),
     };
   }
+  // The request as a collection is to keep it. A captured body of which the phone has only the
+  // beginning would pass there for a whole one: unless it was changed by hand, it is left out.
+  function coReq(d) {
+    const request = draftReq(d), cut = !!d.truncated && !!request.bodyBase64 && coMark(request.bodyBase64) === d.cutBody;
+    if (cut) {
+      request.bodyBase64 = '';
+      request.headers = request.headers.filter((x) => x.name.toLowerCase() !== 'content-encoding');
+    }
+    return { request, cut };
+  }
   async function saveDraftTo(d) {
     if (d.src === 'flow' && !d.edited && d.flowId === d.from) { saveFlows([d.from]); return; }
     const v = await coChoose('', d.name || `${draftMethod(d)} ${draftPath(d).split('?')[0]}`);
     if (v) await coAddRequest(d, v.id, v.cname, v.name, null);
   }
   async function coAddRequest(d, id, cname, name, parent) {
-    const body = { name, request: draftReq(d) };
-    if (parent) body.parent = parent;
+    // The signature after it: a form gets its Content-Type there.
+    const { request, cut } = coReq(d), body = { name, request }, sig = draftSig(d);
+    // Its own authorization (or none) goes along; for a saved request too.
+    const auth = d.into ? d.into.auth : d.coll && d.au && d.au.from === d.coll.item ? d.au.set : null;
+    if (auth) body.auth = auth;
+    // '': beside the others of the collection, not in the folder of its host.
+    if (parent != null) body.parent = parent;
     const j = await coPost(`/${encodeURIComponent(id)}/request`, body);
     if (!j) return;
     if (j.item) {
       d.coll = { id, item: j.item };
+      d.into = null;
       d.name = name;
-      if (d.src === '') d.src = 'coll';
-      settled(d);
+      // Whatever it was made from: it is read again and reverted to as the collection has it.
+      d.src = 'coll';
+      d.seen = null;
+      settled(d, sig, true);
     }
     co.open.add(id);
-    toast(t('coAdded', { c: vis(cname), n: num(1) }));
+    toast(t('coAdded', { c: vis(cname), n: num(1) }) + (cut ? ' · ' + t('coNoBody', { n: num(1) }) : ''));
     coLoad();
   }
   // The tab and what is stored are the same again.
-  function settled(d) {
+  // sig: draftSig of what was stored; the user may have typed on since. redraw: the buttons of the
+  // address line change too.
+  function settled(d, sig, redraw) {
     clearTimeout(sigTimer);
-    d.base = draftSig(d);
-    d.edited = false;
+    d.base = sig;
+    d.edited = draftSig(d) !== sig;
     d.preview = false;
-    if (cmp.active === d.id) renderReq(d); else renderDraftTabs();
+    if (redraw && cmp.active === d.id) keepField(() => renderReq(d)); else { paintNote(d); renderDraftTabs(); }
     saveSoon();
   }
+  // The field being typed in, with its caret, is there again after draw() has made the fields anew.
+  function keepField(draw) {
+    // The address line and the parts of the request, the fields of each in their order.
+    const parts = () => [els.wTop, ...els.reqBody.children].map((e) => [...e.querySelectorAll('input, select, textarea')]);
+    const a = document.activeElement, was = parts(), p = was.findIndex((x) => x.includes(a)), i = p < 0 ? -1 : was[p].indexOf(a);
+    const at = i >= 0 && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
+    draw();
+    if (i < 0 || a.isConnected) return;
+    const b = (parts()[p] || [])[i], label = (e) => e.getAttribute('aria-label');
+    if (!b || b === document.activeElement || label(b) !== label(a)) return;
+    b.focus({ preventScroll: true });
+    if (at && b.selectionStart != null) b.setSelectionRange(...at);
+  }
   async function saveToItem(d) {
-    if (d.wait || d.failed || d.busy) return;
+    // One at a time: a second would find the request changed by the first.
+    if (d.saving || d.wait || d.failed || d.busy) return;
+    d.saving = true;
+    try { await saveItem(d); } finally { d.saving = false; }
+  }
+  async function saveItem(d) {
+    if (d.coll && !(await coMayReplace(d))) return;
     if (!d.coll) {
       if (d.into) {
-        const name = await coAsk(() => t('coSaveTitle'), () => t('coReqName'), `${draftMethod(d)} ${draftPath(d).split('?')[0]}`, () => t('mkSave'));
-        if (name) await coAddRequest(d, d.into.id, d.into.name, name, d.into.parent);
+        const name = await coAsk(() => t('coSaveTitle'), () => t('coReqName'), d.name || `${draftMethod(d)} ${draftPath(d).split('?')[0]}`, () => t('mkSave'));
+        if (name) await coAddRequest(d, d.into.id, d.into.name, name, d.into.parent || (d.into.of ? '' : null));
       } else await saveDraftTo(d);
       return;
     }
-    const j = await coPost(`/${encodeURIComponent(d.coll.id)}/items/${encodeURIComponent(d.coll.item)}`, { request: draftReq(d) });
+    const { request, cut } = coReq(d), sig = draftSig(d);
+    const j = await coPost(`/${encodeURIComponent(d.coll.id)}/items/${encodeURIComponent(d.coll.item)}`, { request });
     if (!j) return;
-    settled(d);
-    toast(t('coSaved'));
+    settled(d, sig, false);
+    toast(t('coSaved') + (cut ? ' · ' + t('coNoBody', { n: num(1) }) : ''));
+    d.seen = null;
     coLoad();
   }
 
@@ -15522,12 +16528,13 @@
       const j = await apiJson(at);
       if (gen !== authGen) return;
       rows = (j && Array.isArray(j.variables) ? j.variables : []).filter((x) => x && typeof x.key === 'string')
-        .map((x) => ({ key: x.key, value: x.value == null ? '' : String(x.value), disabled: !!x.disabled }));
+        .map((x) => ({ key: x.key, value: x.value == null ? '' : String(x.value), disabled: !!x.disabled, was: x.key, secret: !!x.secret, uses: Number(x.uses) || 0 }));
     } catch (e) {
       if (gen === authGen && !is401(e)) toast(t('loadFailed', { e: e.message }), true);
       return;
     }
-    const v = await coDlg(() => [`${t('coVars')}: ${coName(c)}`, t('mkSave')], (form) => {
+    const before = [...rows];
+    await coDlg(() => [`${t('coVars')}: ${coName(c)}`, t('mkSave')], (form) => {
       const hold = h('div', 'mk-tbl');
       const draw = () => {
         const tb = h('table', 'etable'), body = h('tbody');
@@ -15539,7 +16546,11 @@
           on.checked = !x.disabled;
           on.setAttribute('aria-label', t('hName'));
           on.addEventListener('change', () => { x.disabled = !on.checked; tr.className = x.disabled ? 'off' : ''; });
-          tr.append(td('c-on', on), td('c-k', cellInput(x.key, t('hName'), (s) => { x.key = s; })), td('c-v', cellInput(x.value, t('hValue'), (s) => { x.value = s; })),
+          const val = cellInput(x.value, t('hValue'), (s) => { x.value = s; });
+          if (x.secret) val.classList.add('covered');
+          const key = x.field = cellInput(x.key, t('hName'), (s) => { x.key = s; key.classList.remove('invalid'); });
+          key.maxLength = 120;
+          tr.append(td('c-on', on), td('c-k', key), td('c-v', val),
             td('c-del', delBtn(() => { rows.splice(i, 1); draw(); })));
           body.append(tr);
         });
@@ -15549,9 +16560,46 @@
       };
       draw();
       form.append(h('div', 'dlg-hint', t('coVarsHint')), hold);
-      return () => rows.filter((x) => x.key.trim()).map((x) => ({ ...x, key: x.key.trim() }));
+      return () => {
+        const kept = rows.filter((x) => x.key.trim() || x.value).map((x) => ({ x, key: x.key.trim() }));
+        for (const { x, key } of kept) {
+          // An imported collection may have a name twice already: only a name given here is refused.
+          if (!key || (key !== x.was && (/[{}]/.test(key) || kept.some((y) => y.x !== x && y.key === key)))) { coBadName(x.field, key); return null; }
+        }
+        return kept.map(({ x, key }) => ({ key, value: x.value, disabled: x.disabled, was: x.was }));
+      };
+    }, async (v) => {
+      const gone = before.filter((b) => b.uses > 0 && !v.some((x) => x.key === b.was || x.was === b.was));
+      if (gone.length && !(await confirmDlg(() => [t('coDelQ', { c: gone.map((x) => vis(x.was)).join(', ') }),
+        t('coVarDelText', { n: gone.length === 1 ? num(gone[0].uses) : gone.map((x) => `${vis(x.was)} (${num(x.uses)})`).join(', ') }), t('deleteAction')]))) return false;
+      if (!await coPost(`/${encodeURIComponent(c.id)}/variables`, { variables: v })) return false;
+      coRenamed(c.id, new Map(v.filter((x) => x.was && x.was !== x.key).map((x) => [x.was, x.key])));
+      toast(t('coSaved'));
+      coLoad();
+      return true;
     });
-    if (v && await coPost(`/${encodeURIComponent(c.id)}/variables`, { variables: v })) { toast(t('coSaved')); coLoad(); }
+  }
+  // The open requests of a collection get the new names of its variables, as those on the phone did.
+  function coRenamed(id, names) {
+    if (!names.size) return;
+    const put = (s) => s.replace(/\{\{([^{}\r\n]{1,200})\}\}/g, (m, k) => (names.has(k.trim()) ? `{{${names.get(k.trim())}}}` : m));
+    for (const d of cmp.drafts) {
+      const own = d.coll || d.into;
+      if (!own || own.id !== id || d.wait) continue;
+      d.url = put(d.url);
+      for (const x of d.headers) { x.name = put(x.name); x.value = put(x.value); }
+      if (typeof d.text === 'string') d.text = put(d.text);
+      for (const f of d.mp) { f.name = put(f.name); if (f.kind === 'text') f.value = put(f.value); }
+      if (d.mpPrev) d.mpPrev.text = put(d.mpPrev.text);
+      const auth = (a) => (a && Array.isArray(a[a.type]) ? { ...a, [a.type]: a[a.type].map((x) => (x && typeof x.value === 'string' ? { ...x, value: put(x.value) } : x)) } : a);
+      if (d.into && d.into.auth) d.into.auth = auth(d.into.auth);
+      if (d.au) d.au = { ...d.au, set: auth(d.au.set) };
+      if (!d.edited && d.base != null) d.base = draftSig(d);
+      // The phone put the new names into its copy too.
+      d.seen = null;
+      if (cmp.active === d.id) renderReq(d);
+    }
+    saveSoon();
   }
 
   // ---------- What was found ----------
@@ -15560,7 +16608,8 @@
   // work area in place of the open tab. The app says the same of each (app/lib/findings.dart).
 
   const FI_PAGE = 200;
-  const fi = { on: true, rev: null, list: [], loaded: false, busy: false, at: 0, chip: 'all', key: null, shown: FI_PAGE };
+  const FI_TABS = { __proto__: null, Confirmed: 'sure', FalsePositive: 'wrong' };
+  const fi = { on: true, rev: null, list: [], saved: [], loaded: false, busy: false, at: 0, tab: 'open', levels: {}, kept: false, key: null, shown: FI_PAGE };
   const FI_TEXT = { __proto__: null,
     SecretKey: 'fdSecret', TokenElsewhere: 'fdTokenElsewhere', PasswordInUrl: 'fdPasswordUrl', TokenInUrl: 'fdTokenUrl', CleartextLogin: 'fdCleartextLogin',
     Cleartext: 'fdCleartext', JwtForgeable: 'fdJwtForge', JwtLong: 'fdJwtLong', PasswordInResponse: 'fdPasswordAnswer', ClientTrusted: 'fdClientTrusted',
@@ -15626,10 +16675,9 @@
     if ((s.revision !== fi.rev || (s.on !== false) !== fi.on) && Date.now() - fi.at > 1000) fiLoad();
     if (els.ruDlg.open && s.rules !== ru.state && !ru.busy && !ru.reading) ruFetch().then((ok) => { if (ok) renderRu(); });
   }
-  async function fiLoad() {
-    if (fi.busy) return;
+  function fiLoad() { return fi.busy || (fi.busy = fiRead()); }
+  async function fiRead() {
     const gen = authGen;
-    fi.busy = true;
     try {
       const d = await apiJson('/api/findings');
       if (gen === authGen) fiApply(d);
@@ -15639,13 +16687,47 @@
     fi.rev = d.state.revision;
     fi.on = d.state.on !== false;
     fi.list = (Array.isArray(d.findings) ? d.findings : []).filter((f) => f && typeof f.key === 'string' && f.found);
+    // Those the user saved, each with its copy of the request.
+    fi.saved = (Array.isArray(d.saved) ? d.saved : []).filter((f) => f && typeof f.key === 'string' && f.found && f.flow && f.flow.id < 0);
+    copies.clear();
+    for (const f of fi.saved) copies.set(f.flow.id, prep(f.flow));
+    // The tabs of the copies that were deleted.
+    const gone = new Set(cmp.drafts.filter((x) => x.flowId < 0 && flowGone(x)).map((x) => x.flowId));
+    if (gone.size) flowsGone(gone);
     fi.loaded = true;
-    if (info && info.finding) info.finding = fi.list.find((f) => f.key === info.finding.key) || { ...info.finding, flows: [] };
+    if (info && info.finds) fiFollow(info);
     renderFinds();
     renderInfoPane();
   }
+  // The same problem of a host in several of its endpoints, with the same mark, is one in the list.
+  function fiGroups(list) {
+    const by = new Map();
+    for (const f of list) {
+      const k = JSON.stringify([f.group, f.verdict]);
+      if (by.has(k)) by.get(k).push(f); else by.set(k, [f]);
+    }
+    return [...by.values()];
+  }
+  const fiKey = (g) => JSON.stringify([g[0].group, g[0].verdict, !!g[0].flow]);
+  // What is open, as the core has it now. x.alone: one endpoint, not all that have the problem.
+  function fiFollow(x) {
+    const keys = new Set(x.finds.map((f) => f.key)), was = x.finds[0];
+    const all = x.saved ? fi.saved : fi.list;
+    const marked = (v) => all.filter((f) => (x.alone ? keys.has(f.key) : f.group === was.group && f.verdict === v));
+    let now = marked(x.verdict);
+    if (!now.length) {
+      // Marked elsewhere: on the phone, or each on its own.
+      const moved = all.find((f) => keys.has(f.key));
+      now = moved ? marked(moved.verdict) : x.finds.map((f) => ({ ...f, flows: [] }));
+    }
+    x.finds = now;
+    x.verdict = now[0].verdict;
+    if (x.back) fiFollow(x.back);
+    fi.key = fiKey((x.back || x).finds);
+  }
   function fiReset() {
-    Object.assign(fi, { on: true, rev: null, list: [], loaded: false, busy: false, at: 0, chip: 'all', key: null, shown: FI_PAGE });
+    copies.clear();
+    Object.assign(fi, { on: true, rev: null, list: [], saved: [], loaded: false, busy: false, at: 0, tab: 'open', levels: {}, kept: false, key: null, shown: FI_PAGE });
     info = null;
     els.fiList.replaceChildren();
     els.fiChips.replaceChildren();
@@ -15690,54 +16772,84 @@
   }
 
   function renderFinds() {
-    const isFalse = (f) => f.verdict === 'FalsePositive';
-    const open = fi.list.filter((f) => !isFalse(f)), wrong = fi.list.filter(isFalse), sure = fi.list.filter((f) => f.verdict === 'Confirmed');
-    const worst = open.some((f) => f.found.level === 'High') ? ' bad' : open.some((f) => f.found.level === 'Medium') ? '' : ' calm';
-    els.fiN.hidden = !open.length;
-    els.fiN.textContent = open.length > 99 ? '99+' : String(open.length);
+    // By what the user said of them; what is counted in the rail is all but the false ones.
+    const by = (v) => fiGroups(fi.list.filter((f) => (FI_TABS[f.verdict] || 'open') === v));
+    const sets = { open: by('open'), sure: by('sure'), wrong: by('wrong') }, real = [...sets.open, ...sets.sure];
+    const worst = real.some((g) => g[0].found.level === 'High') ? ' bad' : real.some((g) => g[0].found.level === 'Medium') ? '' : ' calm';
+    els.fiN.hidden = !real.length;
+    els.fiN.textContent = real.length > 99 ? '99+' : String(real.length);
     els.fiN.className = 'n' + worst;
     if (view !== 'finds') return;
-    els.fiMore.title = t('findingsSaveFalse');
-    els.fiMore.setAttribute('aria-label', els.fiMore.title);
-    const sets = { all: open, sure, wrong };
-    for (const l of ['High', 'Medium', 'Low']) sets[l] = open.filter((f) => riskOf(f.found.level) === RISKS[l]);
-    // The last one of a chip was marked: back to all.
-    if (fi.chip !== 'all' && !sets[fi.chip].length) fi.chip = 'all';
-    const chips = [['all', `${t('typeAll')} ${num(open.length)}`]];
-    for (const l of ['High', 'Medium', 'Low']) if (sets[l].length) chips.push([l, `${t(RISKS[l].many)} ${num(sets[l].length)}`]);
-    if (sure.length) chips.push(['sure', `${t('findingConfirmed')} ${num(sure.length)}`]);
-    if (wrong.length) chips.push(['wrong', `${t('findingsFalse')} ${num(wrong.length)}`]);
-    paintChips(els.fiChips, fi.list.length ? chips : [], (k) => k === fi.chip, (k) => { fi.chip = k === fi.chip ? 'all' : k; fi.shown = FI_PAGE; els.fiList.scrollTop = 0; renderFinds(); });
-    const list = sets[fi.chip];
+    const kept = fiGroups(fi.saved), at = document.activeElement;
+    for (const [b, label] of [[els.fiMore, t('findingsSaveFalse')], [els.fiBack, t('findings')], [els.fiKept, t('findingsSaved')]]) { b.title = label; b.setAttribute('aria-label', label); }
+    // The saved ones are a list of their own, in place of the others.
+    els.fiTitle.textContent = t(fi.kept ? 'findingsSaved' : 'findings');
+    els.fiBack.hidden = !fi.kept;
+    els.fiKept.hidden = fi.kept || !kept.length;
+    els.fiRules.hidden = els.fiMore.hidden = fi.kept;
+    els.fiTabBox.hidden = fi.kept || !fi.list.length;
+    els.vFinds.classList.toggle('flat', els.fiTabBox.hidden);
+    for (const b of els.fiTabs) {
+      b.setAttribute('aria-selected', String(b.dataset.fi === fi.tab));
+      b.querySelector('.n').textContent = num(sets[b.dataset.fi].length);
+    }
+    const groups = fi.kept ? kept : sets[fi.tab], on = (!fi.kept && fi.levels[fi.tab]) || new Set();
+    const counts = ['High', 'Medium', 'Low'].map((l) => [l, groups.filter((g) => riskOf(g[0].found.level) === RISKS[l]).length]).filter(([, n]) => n);
+    // The last one of a level was marked or is gone: nothing to choose there.
+    for (const l of on) if (!counts.some(([k]) => k === l)) on.delete(l);
+    // All of one level: no choice to offer.
+    paintChips(els.fiChips, fi.kept || counts.length < 2 ? [] : counts.map(([l, n]) => [l, `${t(RISKS[l].many)} ${num(n)}`]), (l) => on.has(l), (l) => {
+      // Of the tab that is open now: the chips stay when another tab has the same.
+      const now = fi.levels[fi.tab] || (fi.levels[fi.tab] = new Set());
+      if (!now.delete(l)) now.add(l);
+      fiTop();
+    });
+    const list = fi.kept || !on.size ? groups : groups.filter((g) => [...on].some((l) => riskOf(g[0].found.level) === RISKS[l]));
     const kids = list.slice(0, fi.shown).map(fiCard);
     if (list.length > fi.shown) kids.push(restBtn(list.length - fi.shown, 'fi-more', () => { fi.shown += FI_PAGE; renderFinds(); }));
     repaint(els.fiList, kids);
-    els.fiEmpty.hidden = !!fi.list.length;
-    if (!fi.list.length) {
-      els.fiEmpty.replaceChildren(...(!fi.loaded ? [t('loading')] : fi.on ? [h('div', 't', t('findingsNone')), t('findingsNoneText')] : [t('findingsOff')]));
+    els.fiEmpty.hidden = !!list.length;
+    if (!list.length) {
+      const none = fi.kept ? 'findingsSavedNone' : !fi.list.length ? 'findingsNone' : { open: 'findingsNoOpen', sure: 'findingsNoConfirmed', wrong: 'findingsNoFalse' }[fi.tab];
+      els.fiEmpty.replaceChildren(...(!fi.loaded ? [t('loading')] : fi.on || fi.kept || fi.list.length ? [h('div', 't', t(none)), t(none + 'Text')] : [t('findingsOff')]));
     }
+    // The button that was pressed is gone: its counterpart takes the focus.
+    if (at && at.hidden) (at === els.fiKept ? els.fiBack : at === els.fiBack && !els.fiKept.hidden ? els.fiKept : els.fiTabs[0]).focus();
   }
+  // Another part of the findings: from its start.
+  function fiTop() {
+    fi.shown = FI_PAGE;
+    els.fiList.scrollTop = 0;
+    renderFinds();
+  }
+  for (const b of els.fiTabs) b.addEventListener('click', () => { fi.tab = b.dataset.fi; fiTop(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  els.fiKept.append(icon('mark'));
+  els.fiBack.append(icon('chev'));
+  els.fiKept.addEventListener('click', () => { fi.kept = true; fiTop(); });
+  els.fiBack.addEventListener('click', () => { fi.kept = false; fiTop(); });
   function restBtn(n, cls, onClick) {
     const b = btn(t('rulesMoreN', { n: num(n) }), cls, onClick);
     b.dataset.key = 'more';
     return b;
   }
-  function fiCard(f) {
-    const b = h('button', 'fi-card' + (f.key === fi.key ? ' on' : ''));
+  function fiCard(g) {
+    const f = g[0], key = fiKey(g), b = h('button', 'fi-card' + (key === fi.key ? ' on' : ''));
     b.type = 'button';
-    b.dataset.key = f.key;
-    b._x = f;
+    b.dataset.key = key;
+    b._x = g;
     const one = h('span', 'fi-1'), two = h('span', 'fi-2');
     one.append(h('span', null, fiTitle(f.found)), riskBadge(f.found.level));
-    if (f.path) two.append(methodBadge(f.method));
-    const u = h('span', 'fi-u', vis(f.host + f.path));
+    if (f.path && g.length === 1) two.append(methodBadge(f.method));
+    const u = h('span', 'fi-u', vis(g.length > 1 ? f.host : f.host + f.path));
     u.title = u.textContent;
     two.append(u);
-    const state = f.verdict === 'FalsePositive' ? null : fiState(f);
+    if (g.length > 1) two.append(h('span', 'fi-n', t('endpointsN', { n: num(g.length) })));
+    // A tab says it of all in it; the saved ones are together.
+    const state = f.verdict && !f.flow ? null : fiState(f);
     if (state) two.append(state);
-    if (f.flows.length > 1) two.append(h('span', 'fi-n', '×' + num(f.flows.length)));
+    if (g.length === 1 && f.flows.length > 1) two.append(h('span', 'fi-n', '×' + num(f.flows.length)));
     b.append(one, two);
-    b.addEventListener('click', () => { fi.key = b._x.key; showInfo({ finding: b._x, reveal: false, shown: 20 }); renderFinds(); });
+    b.addEventListener('click', () => { fi.key = fiKey(b._x); showInfo({ finds: b._x, verdict: b._x[0].verdict, saved: !!b._x[0].flow, reveal: false, shown: 20 }); renderFinds(); });
     return b;
   }
 
@@ -15752,7 +16864,7 @@
     els.infoPane.hidden = !info;
     if (!info) { els.infoPane.replaceChildren(); return; }
     const box = h('div', 'info-in');
-    if (info.finding) fiInfo(box, info.finding);
+    if (info.finds) fiInfo(box, info.finds);
     const was = els.infoPane.firstChild;
     if (was && was._info === info && was.isEqualNode(box)) return;
     box._info = info;
@@ -15776,9 +16888,15 @@
   }
   // A secret as it is shown until asked for: its start tells what it is, dots stand for the rest.
   const masked = (s) => s.slice(0, s.length >= 24 ? 8 : s.length >= 12 ? 3 : 0) + '••••••••';
-  function fiInfo(box, f) {
+  function fiInfo(box, g) {
+    const f = g[0], back = info.back;
+    let to = null;
+    if (back) {
+      to = iconBtn('chev', t('endpointsN', { n: num(back.finds.length) }), () => showInfo(back), 'ghost back');
+      to.dataset.key = 'back';
+    }
     const x = f.found, text = String(x.text || ''), secret = x.secret ? String(x.secret) : '', at = secret ? text.indexOf(secret) : -1;
-    infoHead(box, fiTitle(x), null, [riskBadge(x.level), fiState(f), h('span', null, fiSays(x, 'refs'))]);
+    infoHead(box, fiTitle(x), to, [riskBadge(x.level), fiState(f), h('span', null, fiSays(x, 'refs'))]);
 
     const card = h('div', 'card'), head = h('div', 'card-h');
     if (f.path) head.append(methodBadge(f.method));
@@ -15793,15 +16911,21 @@
     if (at < 0) ev.textContent = visLines(text);
     else ev.append(visLines(text.slice(0, at)), h('mark', riskOf(x.level).tone, visLines(info.reveal ? secret : masked(secret))), visLines(text.slice(at + secret.length)));
     card.append(head, ev, h('div', 'fi-pl', FI_PLACES[x.place] ? t(FI_PLACES[x.place]) : ''));
-    box.append(card);
+    if (g.length === 1) box.append(card);
+    else {
+      const s = h('div', 'info-s'), list = h('div', 'card');
+      for (const e of g) list.append(fiEndpoint(e));
+      s.append(h('h3', null, t('endpointsN', { n: num(g.length) })), list);
+      box.append(s);
+    }
 
     infoPart(box, t('findingWhy'), fiSays(x, 'why'));
     infoPart(box, t('findingFix'), fiSays(x, 'fix'));
 
-    const ids = f.flows.filter((id) => st.byId.has(id)).reverse();
+    const ids = [...new Set(g.flatMap((e) => e.flows))].filter((id) => flowOf(id)).sort((a, b) => b - a);
     if (ids.length) {
       const s = h('div', 'info-s'), list = h('div', 'card');
-      for (const id of ids.slice(0, info.shown)) list.append(fiReq(st.byId.get(id)));
+      for (const id of ids.slice(0, info.shown)) list.append(fiReq(flowOf(id)));
       if (ids.length > info.shown) list.append(restBtn(ids.length - info.shown, 'ghost fi-more', () => { info.shown += 100; renderInfoPane(); }));
       s.append(h('h3', null, `${t('findingRequests')} · ${num(ids.length)}`), list);
       box.append(s);
@@ -15809,14 +16933,30 @@
 
     const acts = h('div', 'info-b');
     for (const [v, label, cls, ico] of [['Confirmed', 'findingConfirmed', 'ok', 'check'], ['FalsePositive', 'findingFalse', 'no', 'close']]) {
-      const b = btn(t(label), cls, () => fiMark(f, f.verdict === v ? null : v), ico);
+      const b = btn(t(label), cls, () => fiMark(g, f.verdict === v ? null : v), ico);
       b.dataset.key = v;
       b.setAttribute('aria-pressed', String(f.verdict === v));
       // Its requests are gone: there is nothing to say of it any more.
-      b.disabled = !!info.busy || !f.flows.length;
+      b.disabled = !!info.busy || !g.some((e) => e.flows.length);
       acts.append(b);
     }
+    const kept = new Set(fi.saved.map((e) => e.key)), on = g.every((e) => kept.has(e.key));
+    const keep = btn(t(on ? 'findingSaved' : 'findingSave'), on ? 'kept' : '', () => fiSave(g, !on), 'mark');
+    keep.dataset.key = 'keep';
+    keep.setAttribute('aria-pressed', String(on));
+    keep.disabled = !!info.busy || (!on && !g.some((e) => e.flows.length));
+    acts.append(keep);
     box.append(acts);
+  }
+  // One of the endpoints that have the problem; a click opens it with what was found in it.
+  function fiEndpoint(f) {
+    const b = h('button', 'fi-req');
+    b.type = 'button';
+    b.dataset.key = 'e' + f.key;
+    b.append(methodBadge(f.method), h('span', 'fi-u', vis(f.path)));
+    if (f.flows.length > 1) b.append(h('span', 'fi-n', '×' + num(f.flows.length)));
+    b.addEventListener('click', () => showInfo({ finds: [f], verdict: f.verdict, saved: info.saved, alone: true, back: info, reveal: false, shown: 20 }));
+    return b;
   }
   function fiReq(f) {
     const b = h('button', 'fi-req');
@@ -15826,18 +16966,28 @@
     b.addEventListener('click', () => openDetail(f.id));
     return b;
   }
-  async function fiMark(f, verdict) {
+  const fiMark = (g, verdict) => fiSend(g, '/api/findings/mark', { verdict }, (x) => { x.verdict = verdict; });
+  // Saves findings with a copy of their request, or deletes them from the saved ones once asked.
+  async function fiSave(g, on) {
+    const at = info;
+    if (!on && !(await confirmDlg(() => [t('findingUnsaveTitle'), t('findingUnsaveText'), t('remove')]))) return;
+    if (info !== at) return;
+    const gone = () => { if (at.saved && info === at) info = at.back || null; };
+    await fiSend(g, '/api/findings/save', { saved: on }, () => { if (on) toast(t('findingSavedText')); else gone(); });
+    if (!info) renderWork();
+  }
+  async function fiSend(g, path, body, done) {
     if (info.busy) return;
     const gen = authGen, at = info;
     at.busy = true;
     try {
-      const res = await postJson('/api/findings/mark', JSON.stringify({ key: f.key, verdict }));
+      const res = await postJson(path, JSON.stringify({ keys: g.map((f) => f.key), ...body }));
       if (gen !== authGen || res.status === 401) return;
       const d = res.ok ? await res.json() : null, bad = d ? '' : await errorOf(res);
       if (gen !== authGen) return;
       // Before it is drawn: a button that is off cannot take the focus back.
       at.busy = false;
-      if (d) fiApply(d); else toast(bad, true);
+      if (d) { done(at); fiApply(d); } else toast(bad, true);
     } catch { if (gen === authGen) toast(t('noConn'), true); } finally {
       at.busy = false;
       if (gen === authGen) renderInfoPane();
@@ -16585,7 +17735,7 @@
     e.preventDefault();
     if (!st.sel.has(it.id)) { clearSel(); st.cursor = it.id; renderRows(); }
     const ids = selectionOr(it.id);
-    const one = ids.length === 1 ? st.byId.get(ids[0]) : null;
+    const one = ids.length === 1 ? flowOf(ids[0]) : null;
     const items = [];
     if (one) {
       items.push({ label: t('openSent'), onClick: () => openDetail(one.id) });
@@ -16597,7 +17747,7 @@
       items.push({ sep: true });
     }
     items.push(
-      { label: t('coSaveTo'), icon: 'folder', disabled: !ids.some((id) => { const f = st.byId.get(id); return f._http && f.protocol !== 'WebSocket'; }), onClick: () => saveFlows(ids) },
+      { label: t('coSaveTo'), icon: 'folder', disabled: !ids.some((id) => { const f = flowOf(id); return f._http && f.protocol !== 'WebSocket'; }), onClick: () => saveFlows(ids) },
       { label: t('exportHar'), icon: 'down', onClick: () => exportHar(ids, ids.length === 1 ? `${ids[0]}-${stamp()}` : null) },
       { label: t('postmanNode'), icon: 'down', onClick: () => openPostman(ids, ids.length, ids.length === 1 ? `${one.method} ${one.path.split('?')[0]}` : () => t('selectedWhat'), one ? `${one.method} ${one._hostKey}` : 'HttpSapsan') },
       { sep: true },
@@ -16609,9 +17759,10 @@
   // ---------- Splitters ----------
 
   let panelW = Number(pref.get('panelW', 336)) || 336;
+  const panelFits = (w) => Math.round(Math.max(260, Math.min(w, 640, window.innerWidth - 480)));
+  // panelW stays as chosen: a narrow window takes from it only for as long as it is narrow.
   function fitPanes() {
-    panelW = Math.round(Math.max(260, Math.min(panelW, 640, window.innerWidth - 480)));
-    els.panel.style.width = panelW + 'px';
+    els.panel.style.width = panelFits(panelW) + 'px';
     fitLayout();
   }
   // An edge to drag, or to move with the arrow keys: move(event) while dragging, step(±1) for a
@@ -16641,8 +17792,8 @@
       save();
     });
   }
-  const setPanelW = (w) => { panelW = w; fitPanes(); };
-  splitter(els.splitter, (e) => setPanelW(e.clientX - els.panel.getBoundingClientRect().left), (d) => setPanelW(panelW + d * 24), () => pref.set('panelW', panelW));
+  const setPanelW = (w) => { panelW = panelFits(w); fitPanes(); };
+  splitter(els.splitter, (e) => setPanelW(e.clientX - els.panel.getBoundingClientRect().left), (d) => setPanelW(panelFits(panelW) + d * 24), () => pref.set('panelW', panelW));
   splitter(els.wSplitter, (e) => {
     const r = els.wSplit.getBoundingClientRect(), dir = fitLayout();
     setSplit(dir, dir === 'row' ? (e.clientX - r.left) / r.width * 100 : (e.clientY - r.top) / r.height * 100, false);
@@ -16676,7 +17827,11 @@
     const tg = e.target;
     const typing = tg instanceof HTMLInputElement || tg instanceof HTMLTextAreaElement || tg instanceof HTMLSelectElement || tg.isContentEditable;
     if (e.key === 'Escape') {
-      if (!els.harMenu.hidden) { setMenu(false); els.harBtn.focus(); } else if (typing) tg.blur();
+      if (!els.harMenu.hidden) { setMenu(false); els.harBtn.focus(); } else if (typing) {
+        // The browser would empty a search field without an "input" event, and what it filters would stay.
+        if (tg.type === 'search' && tg.value) { e.preventDefault(); tg.value = ''; tg.dispatchEvent(new Event('input', { bubbles: true })); }
+        tg.blur();
+      }
       else if (st.sel.size) clearSel();
       else if (info) showInfo(null);
       else { const d = activeDraft(); if (d && d.preview) closeDraft(d.id); }
@@ -16741,6 +17896,7 @@
     pr = new Intl.PluralRules(LOCALE);
     closePop();
     staticTexts();
+    loginSay(loginSaid);
     applyTheme();
     paintFilters();
     paintFoldBtn();

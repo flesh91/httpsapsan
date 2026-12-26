@@ -1,9 +1,23 @@
-import 'l10n.dart';
-import 'src/rust/api/model.dart';
-
 /// What the app says of the security findings the core made (core/src/findings.rs): a title, why
 /// it matters and how to fix it for each rule, in the language of the app, and the entries of the
 /// OWASP lists and of CWE it belongs to.
+library;
+
+import 'l10n.dart';
+import 'src/rust/api/model.dart';
+
+/// Findings of one [Finding.group] with the same mark: the same problem of a host in several of its
+/// endpoints, which the list shows as one. Never empty; the worst, latest one is first.
+typedef FindingGroup = List<Finding>;
+
+/// [all] by groups, in the order of the first of each.
+List<FindingGroup> groupFindings(Iterable<Finding> all) {
+  final groups = <(String, FindingVerdict?), FindingGroup>{};
+  for (final f in all) {
+    (groups[(f.group, f.verdict)] ??= []).add(f);
+  }
+  return groups.values.toList();
+}
 
 String findingTitle(FlowFinding f) {
   final s = f.subject;

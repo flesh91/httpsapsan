@@ -3,7 +3,7 @@
 //! many requests is one line in the list, told from the others by its key; what the user says of it
 //! (confirmed, or a mistake of the rule) is kept in a file and stays for later requests.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ use crate::export::header;
 use crate::store::{now_ms, FlowStore, Sample};
 
 /// Grows with every change of the rules: the flows kept from before are checked again.
-pub const VERSION: i32 = 5;
+pub const VERSION: i32 = 6;
 
 /// What flows are cached under: another number when the built-in rules, the custom ones or a switch
 /// change, the same after a restart.
@@ -75,7 +75,10 @@ impl Findings {
             if let Ok(b) = std::fs::read(&file) {
                 match serde_json::from_slice(&b) {
                     Ok(m) => marks.by_key = m,
-                    Err(e) => log::warn!("findings: {e}"),
+                    Err(e) => {
+                        log::warn!("findings: {e}");
+                        let _ = crate::disk::put_aside(&file);
+                    }
                 }
             }
             marks.file = Some(file);
@@ -163,6 +166,7 @@ impl Findings {
                 let entry = all.entry(key.clone()).or_insert_with(|| Finding {
                     verdict: marks.get(&key).copied(),
                     key,
+                    group: group(s, f),
                     method: s.method.clone(),
                     host: s.host.clone(),
                     path: if whole_host(f.custom.as_ref().and_then(|c| c.base).unwrap_or(f.rule)) { String::new() } else { path_shape(&s.path) },
@@ -180,44 +184,62 @@ impl Findings {
             }
         });
         let mut out: Vec<Finding> = all.into_values().collect();
-        out.sort_by(|a, b| {
-            let rank = |f: &Finding| (f.verdict == Some(FindingVerdict::FalsePositive), std::cmp::Reverse(f.found.level), f.found.unproven);
-            rank(a).cmp(&rank(b)).then(b.last_ms.cmp(&a.last_ms)).then_with(|| a.key.cmp(&b.key))
-        });
+        sort(&mut out);
         out
     }
 
-    pub fn mark(&self, store: &FlowStore, key: &str, verdict: Option<FindingVerdict>) -> Result<()> {
-        let example = match verdict {
-            Some(_) => {
-                let f = self.list(store).into_iter().find(|f| f.key == key).context("finding not found")?;
-                example(&f)
+    /// Those the user saved, in the same order and with the same marks.
+    pub fn saved(&self, store: &FlowStore) -> Vec<Finding> {
+        let mut out = store.saved.list();
+        let marks = self.marks.lock();
+        out.iter_mut().for_each(|f| f.verdict = marks.by_key.get(&f.key).map(|m| m.verdict));
+        drop(marks);
+        sort(&mut out);
+        out
+    }
+
+    /// Saves those of `keys` that are in the list, or deletes them from the saved ones.
+    pub fn save(&self, store: &FlowStore, keys: &[impl AsRef<str>], on: bool) -> Result<()> {
+        if on {
+            let keys: HashSet<&str> = keys.iter().map(AsRef::as_ref).collect();
+            let found: Vec<Finding> = self.list(store).into_iter().filter(|f| keys.contains(f.key.as_str())).collect();
+            anyhow::ensure!(!found.is_empty(), "finding not found");
+            store.saved.add(store, found)?;
+        } else {
+            store.saved.remove(keys)?;
+        }
+        self.moved();
+        Ok(())
+    }
+
+    /// Marks those of `keys` that are in the list or saved, or takes their marks off.
+    pub fn mark(&self, store: &FlowStore, keys: &[impl AsRef<str>], verdict: Option<FindingVerdict>) -> Result<()> {
+        let keys: HashSet<&str> = keys.iter().map(AsRef::as_ref).collect();
+        let new: Vec<(String, Mark)> = match verdict {
+            Some(verdict) => {
+                let found = self.saved(store).into_iter().chain(self.list(store)).filter(|f| keys.contains(f.key.as_str()));
+                let new: Vec<_> = found.map(|f| (f.key.clone(), Mark { verdict, at_ms: now_ms(), example: example(&f) })).collect();
+                anyhow::ensure!(!new.is_empty(), "finding not found");
+                new
             }
-            None => Value::Null,
+            None => Vec::new(),
         };
         {
             let mut marks = self.marks.lock();
-            let before = match verdict {
-                Some(verdict) => marks.by_key.insert(key.to_owned(), Mark { verdict, at_ms: now_ms(), example }),
-                None => marks.by_key.remove(key),
-            };
+            let mut next = marks.by_key.clone();
+            // One whose requests went meanwhile keeps the mark it had.
+            next.retain(|k, _| verdict.is_some() || !keys.contains(k.as_str()));
+            next.extend(new);
+            // Not saved, not marked: it would come back after a restart.
             if let Some(file) = &marks.file {
-                let tmp = file.with_extension("json.tmp");
-                let saved = serde_json::to_vec(&marks.by_key).map_err(anyhow::Error::from);
-                let saved = saved.and_then(|v| std::fs::write(&tmp, v).and_then(|()| std::fs::rename(&tmp, file)).context("findings.json"));
-                if let Err(e) = saved {
-                    // Not saved, so not marked: it would come back after a restart.
-                    match before {
-                        Some(m) => marks.by_key.insert(key.to_owned(), m),
-                        None => marks.by_key.remove(key),
-                    };
-                    return Err(e);
-                }
+                crate::disk::replace(file, &serde_json::to_vec(&next)?).context("findings.json")?;
             }
+            marks.by_key = next;
         }
-        // Its flows count as changed even when their level stays: the app and the desktop page read
-        // the list again, whichever of them marked it.
-        store.mark_risks(|s, c| self.risk(s, c), |s, c| c.findings.iter().any(|f| self::key(s, f) == key));
+        // Their flows count as changed even when their level stays: the app and the desktop page
+        // read the list again, whichever of them marked it.
+        store.mark_risks(|s, c| self.risk(s, c), |s, c| c.findings.iter().any(|f| keys.contains(key(s, f).as_str())));
+        store.saved.marked(&keys);
         self.moved();
         Ok(())
     }
@@ -1359,14 +1381,29 @@ fn path_shape(path: &str) -> String {
 }
 
 fn key(s: &FlowSummary, f: &FlowFinding) -> String {
-    let rule = format!("{:?}", f.rule);
     let kind = f.custom.as_ref().and_then(|c| c.base).unwrap_or(f.rule);
-    // The days of a token change with every token.
-    let subject = if f.rule == FindingRule::JwtLong { "" } else { f.subject.as_str() };
     match whole_host(kind) {
-        true => [&rule, subject, &s.host].join("|"),
-        false => [&rule, subject, &s.method, &s.host, &path_shape(&s.path)].join("|"),
+        true => group(s, f),
+        false => [&format!("{:?}", f.rule), subject(f), &s.method, &s.host, &path_shape(&s.path)].join("|"),
     }
+}
+
+/// The worst first, those marked false last.
+fn sort(all: &mut [Finding]) {
+    all.sort_by(|a, b| {
+        let rank = |f: &Finding| (f.verdict == Some(FindingVerdict::FalsePositive), std::cmp::Reverse(f.found.level), f.found.unproven);
+        rank(a).cmp(&rank(b)).then(b.last_ms.cmp(&a.last_ms)).then_with(|| a.key.cmp(&b.key))
+    });
+}
+
+/// The same problem of the same host, whichever of its endpoints it is in.
+fn group(s: &FlowSummary, f: &FlowFinding) -> String {
+    [&format!("{:?}", f.rule), subject(f), &s.host].join("|")
+}
+
+/// The days of a token change with every token.
+fn subject(f: &FlowFinding) -> &str {
+    if f.rule == FindingRule::JwtLong { "" } else { &f.subject }
 }
 
 /// The form of a secret without the secret: its first characters, then `a`, `A` and `0` for the rest.
@@ -1435,7 +1472,7 @@ fn hay_fields(fields: &[Field]) -> String {
 fn custom_haystack(f: &Flow, place: crate::security_rules::Place) -> Option<String> {
     use crate::security_rules::Place as P;
     let text = match place {
-        P::Url => f.s.path.clone(),
+        P::Url => f.d.url.clone(),
         P::RequestHeader => f.d.request_headers.iter().map(|h| format!("{}: {}", h.name, h.value)).collect::<Vec<_>>().join("\n"),
         P::ResponseHeader => f.d.response_headers.iter().map(|h| format!("{}: {}", h.name, h.value)).collect::<Vec<_>>().join("\n"),
         P::RequestBody => {
@@ -1454,6 +1491,32 @@ fn custom_haystack(f: &Flow, place: crate::security_rules::Place) -> Option<Stri
     (!text.is_empty()).then_some(text)
 }
 
+/// Whether a rule asks for this method: one, or several as the editor's hint writes them,
+/// "GET / POST".
+fn method_fits(rule: &str, method: &str) -> bool {
+    let mut any = true;
+    for m in rule.split(|c: char| matches!(c, '/' | ',') || c.is_whitespace()).filter(|m| !m.is_empty()) {
+        if m.eq_ignore_ascii_case(method) {
+            return true;
+        }
+        any = false;
+    }
+    any
+}
+
+/// Whether a rule asks for this host: names or masks, with a port or without, or addresses
+/// pasted whole; several with commas or spaces between them.
+fn host_fits(rule: &str, s: &FlowSummary) -> bool {
+    let hosts: Vec<String> = rule
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .map(|h| h.split_once("://").map_or(h, |(_, rest)| rest))
+        .filter_map(|h| h.split(['/', '?', '#']).next())
+        .filter(|h| !h.is_empty())
+        .map(str::to_owned)
+        .collect();
+    crate::intercept::host_matches(&hosts, &s.host, s.port as u16)
+}
+
 /// The line the match sits on, trimmed, as the finding's text.
 fn match_line(hay: &str, start: usize, end: usize) -> String {
     let from = hay[..start].rfind('\n').map_or(0, |i| i + 1);
@@ -1469,10 +1532,7 @@ impl Findings {
         crate::security_rules::with(|rules| {
             for c in rules {
                 let r = &c.rule;
-                if !r.enabled
-                    || (!r.host.is_empty() && !crate::engine::glob_match(&r.host.to_ascii_lowercase(), &f.s.host.to_ascii_lowercase()))
-                    || (!r.method.is_empty() && !r.method.eq_ignore_ascii_case(&f.s.method))
-                {
+                if !r.enabled || !host_fits(&r.host, &f.s) || !method_fits(&r.method, &f.s.method) {
                     continue;
                 }
                 let say = |base| CustomFinding { title: r.title.clone(), why: r.why.clone(), fix: r.fix.clone(), base };
@@ -1481,8 +1541,11 @@ impl Findings {
                         let places = if r.places.is_empty() { CUSTOM_PLACES } else { &r.places };
                         for &place in places {
                             let Some(hay) = custom_haystack(f, place) else { continue };
-                            if let Some(m) = regex.find(&hay) {
-                                out.add_custom(&r.id, r.risk(), r.unproven, custom_place(place), match_line(&hay, m.start(), m.end()), Some(m.as_str().to_owned()), say(None));
+                            let find = |hay: &str| regex.find(hay).map(|m| (match_line(hay, m.start(), m.end()), m.as_str().to_owned()));
+                            // A pattern for the beginning of the path does not fit the whole address.
+                            let path = || (place == crate::security_rules::Place::Url).then(|| find(&f.s.path)).flatten();
+                            if let Some((text, matched)) = find(&hay).or_else(path) {
+                                out.add_custom(&r.id, r.risk(), r.unproven, custom_place(place), text, Some(matched), say(None));
                                 break;
                             }
                         }
@@ -1563,6 +1626,8 @@ mod tests {
             self.found_by(&Findings::default())
         }
         fn found_by(&self, f: &Findings) -> Vec<FlowFinding> {
+            // The rules are one for all the tests: none runs while another one changes them.
+            let _g = crate::security_rules::TEST_GUARD.lock();
             f.inspect(&Sample { detail: self.d.clone(), request: self.request.clone(), response: self.response.clone() })
         }
         fn rules(&self) -> Vec<FindingRule> {
@@ -1893,6 +1958,7 @@ mod tests {
 
     #[test]
     fn the_same_finding_is_one_line_and_a_false_one_goes() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
         let store = FlowStore::new();
         let findings = on(&store);
         let order = |n: i32| req(&format!("GET https://api.shop.example/v2/orders/{n}")).answer(json!({ "total": n }));
@@ -1905,7 +1971,7 @@ mod tests {
         assert_eq!(store.detail(ids[0]).unwrap().summary.risk, Some(RiskLevel::Medium));
 
         let _ = store.take_changes();
-        findings.mark(&store, &list[1].key, Some(FindingVerdict::FalsePositive)).unwrap();
+        findings.mark(&store, &[&list[1].key], Some(FindingVerdict::FalsePositive)).unwrap();
         assert_eq!(store.take_changes().1.iter().map(|s| (s.id, s.risk)).collect::<Vec<_>>(), [(ids[0], None), (ids[1], None)]);
         // A later request of the same kind is known to be a mistake, too.
         let next = order(20419).put(&store);
@@ -1914,9 +1980,126 @@ mod tests {
         let list = findings.list(&store);
         assert_eq!((list[1].verdict, list[1].flows.len()), (Some(FindingVerdict::FalsePositive), 3));
 
-        findings.mark(&store, &list[1].key, None).unwrap();
+        findings.mark(&store, &[&list[1].key], None).unwrap();
         assert_eq!(store.detail(next).unwrap().summary.risk, Some(RiskLevel::Medium));
-        assert!(findings.mark(&store, "no such", Some(FindingVerdict::Confirmed)).is_err());
+        assert!(findings.mark(&store, &["no such"], Some(FindingVerdict::Confirmed)).is_err());
+    }
+
+    #[test]
+    fn one_problem_in_many_endpoints_is_one_group_and_is_marked_at_once() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
+        let store = FlowStore::new();
+        let findings = on(&store);
+        let put = |path: &str| {
+            let id = req(&format!("GET https://api.shop.example{path}")).answer(json!({ "total": 5 })).put(&store);
+            findings.check(&store, id);
+            id
+        };
+        let ids = ["/v2/orders/20417", "/v2/orders/20417/items", "/v3/orders/20417/state", "/v2/accounts/20417"].map(put);
+        let list = findings.list(&store);
+        assert_eq!(list.len(), 4, "each endpoint has a mark of its own");
+        let orders: Vec<&Finding> = list.iter().filter(|f| f.found.subject == "orders").collect();
+        assert!(orders.len() == 3 && orders.iter().all(|f| f.group == orders[0].group));
+        assert_eq!(list.iter().filter(|f| f.group == orders[0].group).count(), 3);
+        let other = req("GET https://pay.shop.example/v2/orders/20417").answer(json!({ "total": 5 })).put(&store);
+        findings.check(&store, other);
+        assert!(findings.list(&store).iter().any(|f| f.host == "pay.shop.example" && f.group != orders[0].group));
+
+        let keys: Vec<&str> = orders.iter().map(|f| f.key.as_str()).chain(["no longer there"]).collect();
+        findings.mark(&store, &keys, Some(FindingVerdict::FalsePositive)).unwrap();
+        let risk = |id: i64| store.detail(id).unwrap().summary.risk;
+        assert_eq!(ids.map(risk), [None, None, None, Some(RiskLevel::Medium)]);
+        // An endpoint seen later was not looked at: it is not hidden with them.
+        let later = put("/v2/orders/20417/invoice");
+        assert_eq!(risk(later), Some(RiskLevel::Medium));
+        let now = findings.list(&store);
+        assert!(now.iter().any(|f| f.verdict.is_none() && f.path.ends_with("/invoice") && f.group == orders[0].group));
+        findings.mark(&store, &keys, None).unwrap();
+        assert!(findings.list(&store).iter().all(|f| f.verdict.is_none()));
+    }
+
+    #[test]
+    fn a_saved_finding_stays_with_its_request() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
+        let dir = std::env::temp_dir().join(format!("httpsapsan-saved-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = FlowStore::new();
+        let findings = on(&store);
+        let put = |path: &str| {
+            let id = req(&format!("GET https://api.shop.example{path}")).answer(json!({ "total": 5 })).put(&store);
+            findings.check(&store, id);
+            id
+        };
+        let ids = ["/v2/orders/20417", "/v3/orders/20417/state"].map(put);
+        let keys: Vec<String> = findings.list(&store).into_iter().map(|f| f.key).collect();
+        assert!(findings.save(&store, &keys, true).is_err() && findings.saved(&store).is_empty(), "there is no folder yet");
+        store.saved.load(&dir);
+        findings.save(&store, &keys, true).unwrap();
+        findings.save(&store, &keys, true).unwrap();
+        let saved = findings.saved(&store);
+        assert_eq!(saved.iter().flat_map(|f| f.flows.clone()).collect::<HashSet<i64>>(), HashSet::from([-1, -2]), "each once");
+        assert!(findings.save(&store, &["no such"], true).is_err());
+
+        // The copy is no request of the list, and the request going takes nothing from it.
+        assert_eq!(store.all_summaries().len(), 2);
+        store.remove(&ids);
+        assert!(findings.list(&store).is_empty());
+        store.remove(&[-1, -2]);
+        store.clear();
+        let copy = findings.saved(&store).into_iter().find(|f| f.path == "/v2/orders/{id}").unwrap();
+        let id = copy.flows[0];
+        assert_eq!(store.detail(id).unwrap().summary.path, "/v2/orders/20417");
+        assert_eq!(store.with_record(id, |r| r.response_body.clone()).unwrap(), br#"{"total":5}"#);
+        assert!(store.with_record(id, crate::export::curl).unwrap().contains("https://api.shop.example/v2/orders/20417"));
+
+        // It can be marked without its request, and is there after a restart.
+        let told = store.saved.revision();
+        findings.mark(&store, &["another"], None).unwrap();
+        assert_eq!(store.saved.revision(), told);
+        findings.mark(&store, &[&copy.key], Some(FindingVerdict::Confirmed)).unwrap();
+        assert_ne!(store.saved.revision(), told, "the app reads it again though no request of it is left");
+        assert_eq!(findings.saved(&store).iter().filter(|f| f.verdict == Some(FindingVerdict::Confirmed)).count(), 1);
+        let files = |dir: &std::path::Path| std::fs::read_dir(dir.join("saved_findings")).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with("list")).count();
+        assert_eq!(files(&dir), 4, "the details and the answer of each");
+        std::fs::write(dir.join("saved_findings/9.res"), "left by a crash").unwrap();
+        std::fs::write(dir.join("saved_findings/list.json.tmp"), "left by a crash").unwrap();
+        let later = FlowStore::new();
+        later.saved.load(&dir);
+        assert_eq!((later.saved.list().len(), files(&dir)), (2, 4));
+        assert!(!dir.join("saved_findings/list.json.tmp").exists());
+        assert_eq!(later.with_record(id, |r| r.response_body.len()), Some(11));
+
+        // Deleted: its request goes from the disk with it.
+        findings.save(&store, &[&copy.key], false).unwrap();
+        assert!(findings.saved(&store).len() == 1 && store.detail(id).is_none() && files(&dir) == 2);
+
+        // A list that is there but does not open: nothing of it is cleaned up or written over.
+        let (list, away) = (dir.join("saved_findings/list.json"), dir.join("away"));
+        std::fs::rename(&list, &away).unwrap();
+        std::fs::create_dir(&list).unwrap();
+        let shut = FlowStore::new();
+        shut.saved.load(&dir);
+        assert!(shut.saved.remove(&["any"]).is_err() && files(&dir) == 2);
+        std::fs::remove_dir(&list).unwrap();
+        std::fs::rename(&away, &list).unwrap();
+
+
+        // A list that cannot be read is put aside, and the next copy does not take its files.
+        std::fs::write(dir.join("saved_findings/list.json"), "{").unwrap();
+        let broken = FlowStore::new();
+        broken.saved.load(&dir);
+        assert_eq!((broken.saved.list().len(), files(&dir)), (0, 2));
+        let id = req("GET https://api.shop.example/v2/orders/20417").answer(json!({ "total": 5 })).put(&broken);
+        broken.cut(id);
+        let findings = on(&broken);
+        findings.check(&broken, id);
+        let key = findings.list(&broken)[0].key.clone();
+        findings.save(&broken, &[&key], true).unwrap();
+        assert_eq!(files(&dir), 4);
+        assert!(dir.join("saved_findings/list.unread.json").exists());
+        // Its request had broken off: the copy knows.
+        assert!(broken.with_record(broken.saved.list()[0].flows[0], |r| r.request_incomplete()).unwrap());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -2151,7 +2334,54 @@ mod tests {
     }
 
     #[test]
+    fn a_custom_rule_looks_in_the_whole_address() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
+        let found = |rule: Value, line: &str| {
+            crate::security_rules::set(&json!([rule]).to_string(), None).unwrap();
+            let c: Vec<_> = req(line).found().into_iter().filter(|x| x.rule == Custom).collect();
+            crate::security_rules::clear();
+            c
+        };
+        let regex = |regex: &str| json!({ "id": "zz4", "title": "T", "level": "high", "regex": regex, "places": ["url"] });
+        // The example of the guide.
+        let c = found(regex(r"https?://(dev|test|stage)\."), "GET https://test.example.com/api?a=1");
+        assert_eq!((c.len(), c[0].place, c[0].text.as_str()), (1, FindingPlace::Url, "https://test.example.com/api?a=1"));
+        assert!(found(regex(r"https?://(dev|test|stage)\."), "GET https://api.example.com/test.").is_empty());
+        let host = json!({ "id": "zz4", "title": "T", "level": "high", "contains": "test.example.com", "places": ["url"] });
+        assert_eq!(found(host, "GET https://test.example.com/api").len(), 1);
+        // Rules for the path work as before.
+        assert_eq!(found(regex("^/v1/"), "GET https://a.example/v1/x")[0].text, "/v1/x");
+        assert_eq!(found(regex("[?&]debug=1$"), "GET https://a.example/v1/x?debug=1").len(), 1);
+        assert!(found(regex("^/v1/"), "GET https://a.example/v2/v1/").is_empty());
+    }
+
+    #[test]
+    fn a_custom_rule_takes_several_methods_and_a_host_with_a_port() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
+        let hits = |host: &str, method: &str, asked: &str| {
+            let rule = json!([{ "id": "zz5", "title": "T", "level": "high", "contains": "/v2/", "places": ["url"], "host": host, "method": method }]);
+            crate::security_rules::set(&rule.to_string(), None).unwrap();
+            let mut r = req(&format!("{asked} https://api.shop.example/v2/x"));
+            r.d.summary.port = 8801;
+            let hit = r.found().iter().any(|x| x.rule == Custom);
+            crate::security_rules::clear();
+            hit
+        };
+        for method in ["", " ", "POST", "post", "GET, POST", "GET / POST", "GET/POST", "GET POST"] {
+            assert!(hits("", method, "POST"), "{method}");
+        }
+        assert!(!hits("", "GET / PUT", "POST") && !hits("", "GET", "POST"));
+        for host in ["api.shop.example", "*.Shop.example", "api.shop.example:8801", "https://api.shop.example:8801/v2", "a.example:1, api.shop.example:8801", "a.example api.shop.example", " https://api.shop.example/v2?a=1 "] {
+            assert!(hits(host, "", "GET"), "{host}");
+        }
+        for host in ["shop.example", "api.shop.example:443", "https://pay.shop.example/v2", "a.example, api.shop.example:443"] {
+            assert!(!hits(host, "", "GET"), "{host}");
+        }
+    }
+
+    #[test]
     fn what_is_low_is_not_reported() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
         let store = FlowStore::new();
         let findings = on(&store);
         let versioned = |url: &str| {
@@ -2168,6 +2398,7 @@ mod tests {
 
     #[test]
     fn the_export_has_the_form_of_a_secret_and_not_the_secret() {
+        let _g = crate::security_rules::TEST_GUARD.lock();
         let dir = std::env::temp_dir().join(format!("httpsapsan-findings-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
@@ -2177,7 +2408,7 @@ mod tests {
         let id = req(API).answer(json!({ "k": stripe() })).put(&store);
         findings.check(&store, id);
         let key = findings.list(&store)[0].key.clone();
-        findings.mark(&store, &key, Some(FindingVerdict::FalsePositive)).unwrap();
+        findings.mark(&store, &[&key], Some(FindingVerdict::FalsePositive)).unwrap();
         store.clear();
         // Another run of the app: the requests are gone, the example is not.
         let later = Findings::default();

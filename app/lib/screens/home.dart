@@ -23,6 +23,7 @@ import '../widgets/brand.dart';
 import '../widgets/capture_button.dart';
 import '../widgets/common.dart';
 import '../widgets/live.dart';
+import '../widgets/steady_list.dart';
 import '../widgets/swipe_away.dart';
 import 'analytics.dart';
 import 'compose.dart';
@@ -32,6 +33,7 @@ import 'intercept.dart';
 import 'mocks.dart';
 import '../mock.dart';
 import '../widgets/held.dart';
+import '../widgets/undo_bar.dart';
 import '../theme.dart' show accentOf;
 import 'apps.dart';
 import 'cert_wizard.dart';
@@ -45,13 +47,9 @@ import 'welcome.dart';
 /// The sections of the bottom navigation.
 enum HomeTab { overview, traffic, hosts, analytics }
 
-/// The section shown last. Picture-in-picture swaps the whole navigator out, so the home screen
-/// is built anew after it, and should come back to the same section.
+/// The section shown last. The home screen may be built anew (the activity was gone while capture
+/// ran on), and should come back to the same section. The floating window leads back to it too.
 HomeTab _lastTab = HomeTab.overview;
-
-/// After the floating window, which shows the traffic, the overview gives way to the traffic; the
-/// hosts and the analytics are where the user was looking, and stay.
-HomeTab _firstTab() => capture.takeOpenedFromPip() && _lastTab == HomeTab.overview ? HomeTab.traffic : _lastTab;
 
 /// Starts the next home screen on the overview again, for tests.
 @visibleForTesting
@@ -67,7 +65,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late HomeTab _tab = _lastTab = _firstTab();
+  late HomeTab _tab = _lastTab;
 
   /// The Hosts section's kind filter ('all', 'decrypted', 'tunnelled'), which the overview sets.
   final _hostKind = ValueNotifier<String>('all');
@@ -100,6 +98,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// says that another does, as other apps do. That one is the system's own (see canPop;
   /// MainActivity before Android 16), or goes to the background if the window is not to be had.
   Future<void> _back() async {
+    // An open search closes first, as in other apps.
+    if (_searches[_tab] case final search? when search.searching) {
+      search.closeSearch();
+      return;
+    }
     if (_floats && await Host.enterPip()) {
       _stay();
       return;
@@ -252,6 +255,8 @@ class CaptureFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Over the keyboard it would cover what little is left of the screen.
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) return const SizedBox.shrink();
     // A restart with a new app list keeps showing Stop (busy), not Start, for the second it takes.
     final running = capture.sessionOn;
     final pick = !running && !capture.settings.hasScope;
@@ -699,12 +704,22 @@ class _BottomNav extends StatelessWidget {
   }
 }
 
-/// Saves every request as a HAR file and says where.
+/// Saves every request as a HAR file and says where, or why it could not.
 Future<void> _exportHar(BuildContext context) async {
-  final har = await core.exportHar(ids: frb.Int64List(0));
-  final stamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
-  final path = await Host.saveFile('httpsapsan-$stamp.har', 'application/json', Uint8List.fromList(utf8.encode(har)));
-  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.savedTo(path))));
+  // Not of the menu's context: a long export may outlive the section it was asked from.
+  final messenger = ScaffoldMessenger.of(context);
+  void say(String text) => messenger.showSnackBar(SnackBar(content: Text(text)));
+  try {
+    // The core still has what was swiped away while its Undo is offered. No ids are all requests to
+    // it, so with nothing left one that nothing has (the saved findings are below zero).
+    final ids = [if (capture.hasHiddenFlows) for (final f in capture.sessionFlows) f.id.toInt()];
+    if (capture.hasHiddenFlows && ids.isEmpty) ids.add(0);
+    final har = await core.exportHar(ids: frb.Int64List.fromList(ids));
+    final stamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+    say(t.savedTo(await Host.saveFile('httpsapsan-$stamp.har', Uint8List.fromList(utf8.encode(har)))));
+  } catch (e) {
+    say(coreErrorText(e));
+  }
 }
 
 /// The header's "⋮": a new request, Settings (opened now and then, so not a section of the bottom navigation),
@@ -839,15 +854,16 @@ class _TrafficTab extends StatefulWidget {
   State<_TrafficTab> createState() => _TrafficTabState();
 }
 
-class _TrafficTabState extends State<_TrafficTab> {
-  // The search lives in the capture, which outlives this section (picture-in-picture rebuilds
-  // the home screen): the field opens with it, and follows it when "View all" clears it.
+class _TrafficTabState extends State<_TrafficTab> implements _Search {
+  // The search lives in the capture, which outlives this section (the home screen may be built
+  // anew): the field opens with it, and follows it when "View all" clears it.
   late bool _searching = capture.query.isNotEmpty;
   late final _search = TextEditingController(text: capture.query);
 
   @override
   void initState() {
     super.initState();
+    _searches[HomeTab.traffic] = this;
     capture.addListener(_followQuery);
   }
 
@@ -860,7 +876,18 @@ class _TrafficTabState extends State<_TrafficTab> {
   }
 
   @override
+  bool get searching => _searching;
+
+  @override
+  void closeSearch() {
+    setState(() => _searching = false);
+    _search.clear();
+    capture.setQuery('');
+  }
+
+  @override
   void dispose() {
+    if (_searches[HomeTab.traffic] == this) _searches.remove(HomeTab.traffic);
     capture.removeListener(_followQuery);
     _search.dispose();
     super.dispose();
@@ -875,6 +902,8 @@ class _TrafficTabState extends State<_TrafficTab> {
       builder: (context) {
         final flows = capture.visible;
         final filters = capture.filter.active;
+        final narrowed = capture.trafficFiltered;
+        final bar = _FilterBar.shows(capture.filter);
         return Scaffold(
           appBar: AppBar(
             title: _searching ? _HeaderSearch(controller: _search, hint: t.searchHint, onChanged: capture.setQuery) : const BrandTitle(),
@@ -894,19 +923,14 @@ class _TrafficTabState extends State<_TrafficTab> {
                   ),
                   _SearchButton(
                     open: _searching,
-                    onPressed: () => setState(() {
-                      _searching = !_searching;
-                      if (!_searching) {
-                        _search.clear();
-                        capture.setQuery('');
-                      }
-                    }),
+                    onPressed: _searching ? closeSearch : () => setState(() => _searching = true),
                   ),
                   // Nothing to clear (only pinned requests stay anyway): off, as on the Hosts section.
                   IconButton(
-                    tooltip: t.clear,
+                    key: const ValueKey('traffic-delete'),
+                    tooltip: narrowed ? t.deleteShownFlows : t.clear,
                     icon: const Icon(Icons.delete_sweep_outlined),
-                    onPressed: capture.sessionFlows.any((f) => !f.pinned) ? capture.clear : null,
+                    onPressed: flows.any((f) => !f.pinned) ? () => _deleteShownFlows(context) : null,
                   ),
                   MocksIndicator(),
                   InterceptShield(),
@@ -928,13 +952,15 @@ class _TrafficTabState extends State<_TrafficTab> {
                   child: SingleChildScrollView(child: HeldSection()),
                 ),
               if (capture.all.isNotEmpty || capture.filter.active > 0) _QuickFilters(),
-              if (_FilterBar.others(capture.filter) > 0) _FilterBar(total: capture.all.length, shown: flows.length),
+              if (bar) _FilterBar(total: capture.sessionFlows.length, shown: flows.length),
               Expanded(
                 child: flows.isEmpty
-                    ? _Empty(running: capture.running)
+                    ? capture.sessionFlows.isEmpty
+                          ? _Empty(running: capture.running)
+                          : _NoMatches(total: capture.sessionFlows.length, onReset: capture.showAllTraffic)
                     : _FlowList(
                         flows: flows,
-                        roomAbove: _FilterBar.others(capture.filter) == 0,
+                        roomAbove: !bar,
                         onOpen: (id) => _open(FlowDetailScreen(id: id)),
                       ),
               ),
@@ -947,6 +973,15 @@ class _TrafficTabState extends State<_TrafficTab> {
 }
 
 /// The search of a section, in place of the header's title while it is open.
+/// The search of a section, for Back: see [_searches].
+abstract interface class _Search {
+  bool get searching;
+  void closeSearch();
+}
+
+/// The sections with a search, while they are built.
+final _searches = <HomeTab, _Search>{};
+
 class _HeaderSearch extends StatelessWidget {
   const _HeaderSearch({required this.controller, required this.hint, required this.onChanged});
   final TextEditingController controller;
@@ -999,7 +1034,7 @@ class _HostsTab extends StatefulWidget {
   State<_HostsTab> createState() => _HostsTabState();
 }
 
-class _HostsTabState extends State<_HostsTab> {
+class _HostsTabState extends State<_HostsTab> implements _Search {
   // Kept in the capture, as the search of [_TrafficTab]: the field opens with it, and follows it
   // when the overview clears it.
   late bool _searching = capture.hostQuery.isNotEmpty;
@@ -1009,6 +1044,7 @@ class _HostsTabState extends State<_HostsTab> {
   @override
   void initState() {
     super.initState();
+    _searches[HomeTab.hosts] = this;
     capture.addListener(_followQuery);
   }
 
@@ -1021,7 +1057,18 @@ class _HostsTabState extends State<_HostsTab> {
   }
 
   @override
+  bool get searching => _searching;
+
+  @override
+  void closeSearch() {
+    setState(() => _searching = false);
+    _search.clear();
+    capture.setHostQuery('');
+  }
+
+  @override
   void dispose() {
+    if (_searches[HomeTab.hosts] == this) _searches.remove(HomeTab.hosts);
     capture.removeListener(_followQuery);
     _search.dispose();
     super.dispose();
@@ -1065,13 +1112,7 @@ class _HostsTabState extends State<_HostsTab> {
                   ),
                   _SearchButton(
                     open: _searching,
-                    onPressed: () => setState(() {
-                      _searching = !_searching;
-                      if (!_searching) {
-                        _search.clear();
-                        capture.setHostQuery('');
-                      }
-                    }),
+                    onPressed: _searching ? closeSearch : () => setState(() => _searching = true),
                   ),
                   IconButton(
                     key: const ValueKey('hosts-delete'),
@@ -1105,16 +1146,19 @@ bool _hostsNarrowed(String kind) => kind != 'all' || capture.hostQuery.trim().is
 
 /// The hosts of [groups] the Hosts section shows: its chips ([kind]), filter and search.
 List<HostGroup> _shownHosts(List<HostGroup> groups, String kind) {
-  final q = capture.hostQuery.trim().toLowerCase();
+  final q = hostSearchedFor(capture.hostQuery);
   final f = capture.hostFilter;
   return groups.where((g) {
     if (kind == 'decrypted' && !g.decrypted) return false;
     if (kind == 'tunnelled' && g.decrypted) return false;
     if (!f.matches(g)) return false;
     if (q.isEmpty) return true;
-    return g.host.toLowerCase().contains(q) || g.endpoints.keys.any((e) => e.$2.toLowerCase().contains(q));
+    return searchFinds(g.host, q) || g.endpoints.keys.any((e) => _endpointFound(g.host, e.$2, q));
   }).toList();
 }
+
+/// With the host before the path, as in a pasted address.
+bool _endpointFound(String host, String path, String q) => searchFinds('$host$path', q);
 
 /// What the Hosts section's delete button takes: the ids of the unpinned requests of the hosts
 /// shown (requests hidden while a snack bar offers Undo are not among them), the hosts that go
@@ -1154,28 +1198,77 @@ class _HostsToDelete {
 Future<void> _deleteShownHosts(BuildContext context, String kind, {required bool narrowed}) async {
   final what = _HostsToDelete.of(_shownHosts(capture.sessionHostGroups, kind));
   if (what.requests == 0) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      title: Text(narrowed ? t.deleteShownHostsTitle : t.clearAllTitle),
-      content: Text(t.deleteHostsText(what.hosts, what.requests, what.pinned)),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: Theme.of(c).colorScheme.error, foregroundColor: Theme.of(c).colorScheme.onError),
-          onPressed: () => Navigator.pop(c, true),
-          child: Text(narrowed ? t.delete : t.clear),
-        ),
-      ],
-    ),
+  final ok = await _askDelete(
+    context,
+    title: narrowed ? t.deleteShownHostsTitle : t.clearAllTitle,
+    text: t.deleteHostsText(what.hosts, what.requests, what.pinned),
+    button: narrowed ? t.delete : t.clear,
   );
-  if (ok != true) return;
-  // The core's Clear would also take requests a pending Undo still needs: then the ids go.
-  if (narrowed || capture.hasHiddenFlows) {
-    await capture.deleteFlowIds(what.ids);
-  } else {
-    await capture.clear();
-  }
+  if (ok) await _deleteCounted(what.ids, all: !narrowed);
+}
+
+/// The traffic's Clear, after the same question: every request, or with a search or a filter only
+/// those shown, which the question then says. Pinned requests stay either way.
+Future<void> _deleteShownFlows(BuildContext context) async {
+  final narrowed = capture.trafficFiltered;
+  final going = [for (final f in capture.visible) if (!f.pinned) f];
+  final ids = [for (final f in going) f.id.toInt()];
+  final pinned = capture.visible.length - going.length;
+  if (going.isEmpty) return;
+  final ok = await _askDelete(
+    context,
+    title: narrowed ? t.deleteShownFlowsTitle : t.clearAllTitle,
+    text: narrowed ? t.deleteFlowsText(going.length, pinned) : t.deleteHostsText({for (final f in going) f.host}.length, going.length, pinned),
+    button: narrowed ? t.delete : t.clear,
+  );
+  if (ok) await _deleteCounted(ids, all: !narrowed);
+}
+
+/// The core's Clear, for [all], would also take requests a pending Undo still needs: then the
+/// [ids] go.
+Future<void> _deleteCounted(List<int> ids, {required bool all}) =>
+    all && !capture.hasHiddenFlows ? capture.clear() : capture.deleteFlowIds(ids);
+
+Future<bool> _askDelete(BuildContext context, {required String title, required String text, required String button}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(c).colorScheme.error, foregroundColor: Theme.of(c).colorScheme.onError),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(button),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// Says what a swipe took away and offers Undo. [gone] deletes it for good once that is over: the
+/// snack bar went, or the screen it was swiped on was left.
+void _offerUndo(BuildContext context, String text, {required VoidCallback undo, required VoidCallback gone}) {
+  final messenger = ScaffoldMessenger.of(context);
+  var offered = true;
+  showUndo(
+    messenger,
+    SnackBar(
+      content: Text(text),
+      persist: false,
+      action: SnackBarAction(label: t.undo, onPressed: undo),
+    ),
+  ).then((reason) {
+    if (offered && reason != SnackBarClosedReason.action) gone();
+    offered = false;
+  });
+  ModalRoute.of(context)?.popped.then((_) {
+    if (!offered) return;
+    offered = false;
+    gone();
+    messenger.hideCurrentSnackBar();
+  });
 }
 
 /// The apps to capture, from the menu: the picked apps as rows (a swipe removes one), and a
@@ -1187,7 +1280,7 @@ class ScopeAppsScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: capture,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(title: Text(t.selectedApps)),
+      appBar: AppBar(title: screenTitle(t.selectedApps)),
       body: capture.settings.hasScope
           ? ListView(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
@@ -1355,6 +1448,18 @@ class _ScopeAppsListState extends State<ScopeAppsList> {
   /// The apps on the screen already: one that joins them opens its row, the first ones are just there.
   Set<String>? _shown;
 
+  /// Names asked for one by one until the list of the apps is there; '' while asked.
+  final _names = <String, String>{};
+
+  String _name(String package) {
+    if (_names[package] case final name?) return name;
+    _names[package] = '';
+    Host.appLabel(package).catchError((_) => null).then((name) {
+      if (mounted) setState(() => _names[package] = name ?? package);
+    });
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final picked = capture.settings.onlyApps;
@@ -1374,6 +1479,7 @@ class _ScopeAppsListState extends State<ScopeAppsList> {
     return FutureBuilder<List<InstalledApp>>(
       // Names of the installed apps (cached).
       future: Host.listApps(),
+      initialData: Host.knownApps,
       builder: (context, snap) {
         final labels = {for (final a in snap.data ?? const <InstalledApp>[]) a.package: a.label};
         return column([
@@ -1383,7 +1489,7 @@ class _ScopeAppsListState extends State<ScopeAppsList> {
               animate: before != null && !before.contains(picked[i]),
               child: Column(
                 children: [
-                  _AppRow(package: picked[i], label: labels[picked[i]] ?? picked[i], index: i, showPackage: widget.packages),
+                  _AppRow(package: picked[i], label: labels[picked[i]] ?? (snap.hasData ? picked[i] : _name(picked[i])), index: i, showPackage: widget.packages),
                   line,
                 ],
               ),
@@ -1440,9 +1546,8 @@ class _AppRow extends StatelessWidget {
     // The list can change during capture (from the overview): the VPN takes it on a restart,
     // once Undo is no longer offered, so an Undo restarts nothing.
     capture.scheduleRestart();
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
+    unawaited(showUndo(
+        messenger,
         SnackBar(
           content: Text(flows == 0 ? t.appRemoved(label) : t.appRemovedWithFlows(label, flows)),
           persist: false,
@@ -1455,9 +1560,9 @@ class _AppRow extends StatelessWidget {
             },
           ),
         ),
-      ).closed.then((reason) {
+      ).then((reason) {
         if (reason != SnackBarClosedReason.action) capture.deleteAppFlows(package, token);
-      });
+      }));
   }
 
   @override
@@ -1559,9 +1664,8 @@ class _WholePhoneRow extends StatelessWidget {
   /// Ends the whole-phone choice, with Undo in a snack bar.
   Future<void> _remove(ScaffoldMessengerState messenger) async {
     final restoreFilters = await capture.removeWholePhone();
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
+    unawaited(showUndo(
+        messenger,
         SnackBar(
           content: Text(t.appRemoved(t.wholePhone)),
           persist: false,
@@ -1577,7 +1681,7 @@ class _WholePhoneRow extends StatelessWidget {
             },
           ),
         ),
-      );
+      ));
   }
 
   @override
@@ -1676,6 +1780,25 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) => sectionEmpty(hosts ? EmptySection.hosts : EmptySection.traffic);
 }
 
+/// The search and the filters leave nothing of the [total]: said, with the way back, rather than
+/// what a section says before anything was captured.
+class _NoMatches extends StatelessWidget {
+  const _NoMatches({super.key, required this.total, required this.onReset, this.inList = false});
+  final int total;
+  final VoidCallback onReset;
+  final bool inList;
+
+  @override
+  Widget build(BuildContext context) => EmptyState(
+    key: const ValueKey('no-matches'),
+    icon: Icons.search_off_rounded,
+    title: t.noMatches,
+    text: t.shown(0, total),
+    inList: inList,
+    extra: OutlinedButton(onPressed: onReset, child: Text(t.resetFilters)),
+  );
+}
+
 enum EmptySection { overview, traffic, hosts, analytics }
 
 /// A section's empty view: what it will show. How to get there the floating button says by itself.
@@ -1729,6 +1852,41 @@ class _HostListState extends State<_HostList> {
   static const _maxEndpoints = 50;
   String get _kind => widget.kind.value;
 
+  final _scroll = ScrollController();
+  bool get _scrolled => _scroll.hasClients && _scroll.offset > 0;
+
+  /// The hosts in the order shown last.
+  List<String> _order = const [];
+
+  /// How often a host was swiped away and stayed for its pinned requests: its card is a new one
+  /// then, as the one swiped is gone.
+  final Map<String, int> _swiped = {};
+
+  /// The most recent host is on top, so they change places with every request. Not while the list
+  /// is scrolled: the hosts keep their order then, with new ones over them.
+  List<HostGroup> _steady(List<HostGroup> groups) {
+    if (_scrolled) {
+      final at = {for (final (i, h) in _order.indexed) h: i};
+      final fresh = [for (final g in groups) if (!at.containsKey(g.host)) g];
+      // One that is not here now keeps its place: Undo brings it back there.
+      _order = [for (final g in fresh) g.host, ..._order];
+      return [...fresh, ...groups.where((g) => at.containsKey(g.host)).toList()..sort((a, b) => at[a.host]!.compareTo(at[b.host]!))];
+    }
+    _order = [for (final g in groups) g.host];
+    return groups;
+  }
+
+  /// Back at the top: in their own order again, also when no request comes to say so.
+  bool _scrollEnded(ScrollEndNotification n) {
+    // Not here: a scroll may end in the middle of a layout.
+    if (n.depth == 0 && !_scrolled) {
+      scheduleMicrotask(() {
+        if (mounted) setState(() {});
+      });
+    }
+    return false;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1747,6 +1905,7 @@ class _HostListState extends State<_HostList> {
   @override
   void dispose() {
     widget.kind.removeListener(_kindChanged);
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -1754,14 +1913,41 @@ class _HostListState extends State<_HostList> {
 
   @override
   Widget build(BuildContext context) {
-    final q = capture.hostQuery.trim().toLowerCase();
-    final groups = _shownHosts(widget.groups, _kind);
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 88),
-      itemCount: groups.length + 1,
-      itemBuilder: (context, i) => i == 0 ? _header(context, groups.length) : _card(context, groups[i - 1], q),
+    final q = hostSearchedFor(capture.hostQuery);
+    final groups = _shownHosts(_steady(widget.groups), _kind);
+    const header = ValueKey('hosts-header'), none = ValueKey('hosts-none');
+    late final places = <Key, int>{
+      header: 0,
+      if (groups.isEmpty) none: 1,
+      for (final (i, g) in groups.indexed) _cardKey(g): i + 1,
+    };
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: _scrollEnded,
+      child: SteadyList(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 88),
+        itemCount: 1 + math.max(1, groups.length),
+        placeOf: (key) => places[key],
+        itemBuilder: (context, i) {
+          if (i == 0) return KeyedSubtree(key: header, child: _header(context, groups.length));
+          if (groups.isEmpty) {
+            return _NoMatches(
+              key: none,
+              total: widget.groups.length,
+              inList: true,
+              onReset: () {
+                widget.kind.value = 'all';
+                capture.showAllHosts();
+              },
+            );
+          }
+          return _card(context, groups[i - 1], q);
+        },
+      ),
     );
   }
+
+  Key _cardKey(HostGroup g) => ValueKey(['host', g.host, ?_swiped[g.host]].join('-'));
 
   /// A search over hosts and endpoints, the kind chips (they count the hosts the filter leaves),
   /// and with a filter on, how many are shown.
@@ -1870,32 +2056,38 @@ class _HostListState extends State<_HostList> {
   Widget _card(BuildContext context, HostGroup g, String q) {
     var endpoints = g.endpointList;
     // A search that matched endpoints shows those, unfolded.
-    final byEndpoint = q.isNotEmpty && !g.host.toLowerCase().contains(q);
-    if (byEndpoint) endpoints = endpoints.where((e) => e.$2.toLowerCase().contains(q)).toList();
+    final byEndpoint = q.isNotEmpty && !searchFinds(g.host, q);
+    if (byEndpoint) endpoints = endpoints.where((e) => _endpointFound(g.host, e.$2, q)).toList();
     final open = _open.contains(g.host) || byEndpoint;
-    // A swipe either way removes the host with all its requests; Undo in the snack bar brings
-    // it back, and the requests are deleted for good when the snack bar goes.
+    // A swipe either way removes the host with its requests; Undo in the snack bar brings it back,
+    // and the requests are deleted for good when the snack bar goes. Pinned ones stay, as after
+    // every deletion of many.
+    int pinned() => capture.sessionFlows.where((f) => f.pinned && f.host == g.host).length;
     return SwipeAway(
-      key: ValueKey('host-${g.host}'),
+      key: _cardKey(g),
       color: tonesOf(context).act.bg,
       radius: BorderRadius.circular(Radii.md),
       margin: const EdgeInsets.symmetric(vertical: 4),
       label: Icon(Icons.delete_outline_rounded, color: tonesOf(context).act.fg),
-      onDismissed: (_) {
-        final host = g.host;
-        capture.hideHost(host);
-        _open.remove(host);
+      confirmDismiss: (_) async {
+        if (capture.sessionFlows.any((f) => !f.pinned && f.host == g.host)) return true;
+        // Nothing to take away: the card comes back, and says why.
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(t.hostRemoved(host)),
-              persist: false,
-              action: SnackBarAction(label: t.undo, onPressed: () => capture.restoreHost(host)),
-            ),
-          ).closed.then((reason) {
-            if (reason != SnackBarClosedReason.action) capture.deleteHost(host);
-          });
+          ..showSnackBar(SnackBar(content: Text(t.pinnedStay(pinned()))));
+        return false;
+      },
+      onDismissed: (_) {
+        final host = g.host, stay = pinned();
+        if (stay > 0) _swiped.update(host, (n) => n + 1, ifAbsent: () => 1);
+        capture.hideHost(host);
+        _open.remove(host);
+        _offerUndo(
+          context,
+          t.hostRemoved(host, stay),
+          undo: () => capture.restoreHost(host),
+          gone: () => capture.deleteHost(host),
+        );
       },
       child: _cardBody(context, g, endpoints, open),
     );
@@ -2157,8 +2349,8 @@ class PickedFlowsScreen extends StatelessWidget {
   );
 }
 
-/// Newest first, pinned ones in their own group on top. A swipe either way deletes; pinning
-/// and every other action are in the long-press menu.
+/// Newest first, pinned ones in their own group on top. A swipe either way deletes, with Undo in
+/// the snack bar; pinning and every other action are in the long-press menu.
 class _FlowList extends StatelessWidget {
   const _FlowList({required this.flows, required this.onOpen, this.showHost = true, this.filters = true, this.roomAbove = false});
   final List<FlowSummary> flows;
@@ -2187,23 +2379,35 @@ class _FlowList extends StatelessWidget {
       ),
     );
     final items = <Object>[if (pinned.isNotEmpty) '#pinned', ...pinned, if (pinned.isNotEmpty && rest.isNotEmpty) '#rest', ...rest];
-    return ListView.builder(
+    // Pinned or not, a request is another row: it moves to the other group at once.
+    Key keyOf(Object item) => ValueKey(item is FlowSummary ? (item.id.toInt(), item.pinned) : item);
+    late final places = {for (final (i, item) in items.indexed) item is FlowSummary ? item.id.toInt() : item: i};
+    return SteadyList(
       // With the margin of the first card, as much as there is between two cards.
       padding: EdgeInsets.only(top: roomAbove ? 0 : 4, bottom: 88),
       itemCount: items.length,
+      placeOf: (key) {
+        final item = (key as ValueKey<Object>).value;
+        final i = places[item is (int, bool) ? item.$1 : item];
+        return i != null && keyOf(items[i]) == key ? i : null;
+      },
       itemBuilder: (context, i) {
         final item = items[i];
-        if (item == '#pinned') return header(t.pinned, Icons.push_pin);
-        if (item == '#rest') return const SizedBox(height: 6);
+        if (item == '#pinned') return KeyedSubtree(key: keyOf(item), child: header(t.pinned, Icons.push_pin));
+        if (item == '#rest') return SizedBox(key: keyOf(item), height: 6);
         final f = item as FlowSummary;
         final margin = EdgeInsets.fromLTRB(10, roomAbove && i == 0 ? 0 : 4, 10, 4);
         return SwipeAway(
-          key: ValueKey('${f.id}-${f.pinned}'),
+          key: keyOf(f),
           color: tonesOf(context).act.bg,
           radius: BorderRadius.circular(Radii.md),
           margin: margin,
           label: Icon(Icons.delete_outline_rounded, color: tonesOf(context).act.fg),
-          onDismissed: (_) => capture.delete(f.id),
+          onDismissed: (_) {
+            final id = f.id.toInt();
+            capture.hideFlow(id);
+            _offerUndo(context, t.deleted, undo: () => capture.restoreFlow(id), gone: () => capture.deleteHiddenFlow(id));
+          },
           child: FlowRow(
             flow: f,
             margin: margin,
@@ -2475,10 +2679,14 @@ class _FilterBar extends StatelessWidget {
   final int shown;
 
   /// Filters the quick chips do not show: what makes this bar worth a row.
-  static int others(FlowFilter f) {
+  static int _others(FlowFilter f) {
     final quickStatus = f.status.contains('4xx') && f.status.contains('5xx') ? 2 : 0;
     return f.active - f.methods.length - quickStatus - (f.onlyFindings ? 1 : 0);
   }
+
+  /// Also while only the selected hosts are captured: it filters nothing here, but the requests to
+  /// the other hosts are missing, and this is where one looks for them.
+  static bool shows(FlowFilter f) => _others(f) > 0 || capture.settings.scopeOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -2498,8 +2706,19 @@ class _FilterBar extends StatelessWidget {
         capture.filterChanged();
       },
     );
+    final names = f.apps.isEmpty ? const <String, String>{} : _sessionApps(f.apps);
     final chips = <Widget>[
-      for (final a in f.apps.toList()) chip(a.split('.').last, () => f.apps.remove(a), avatar: AppIcon(package: a, size: 18)),
+      // Not a filter to take off with one tap: it opens the window it was turned on in.
+      if (capture.settings.scopeOnly)
+        ActionChip(
+          key: const ValueKey('scope-only-chip'),
+          avatar: const Icon(Icons.filter_center_focus, size: 16),
+          label: Text(t.scopeOnlyChip(capture.settings.scopeHosts.length)),
+          onPressed: () => _showFilterSheet(context),
+        ),
+      for (final a in f.apps.toList())
+        // An app with no requests left has no name here: the end of its package.
+        chip(names[a] == a ? a.split('.').last : names[a]!, () => f.apps.remove(a), avatar: AppIcon(package: a, size: 18)),
       // 4xx/5xx and the methods are in the quick filters; the other classes only here.
       for (final s in ['2xx', '3xx', 'error'])
         if (f.status.contains(s)) chip(s == 'error' ? t.fErrors : s, () => f.status.remove(s), color: statusClassColor(context, s)),
@@ -2550,10 +2769,7 @@ class _FilterBar extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
               child: TextButton(
-                onPressed: () {
-                  f.reset();
-                  capture.filterChanged();
-                },
+                onPressed: capture.resetTrafficFilters,
                 child: FittedBox(fit: BoxFit.scaleDown, child: Text(t.resetFilters)),
               ),
             ),
@@ -2582,6 +2798,10 @@ class _FilterSheetState extends State<_FilterSheet> {
   late bool captureOnly = capture.settings.scopeOnly;
   String _q = '';
 
+  /// The rows of the hosts, in the order the window opened with: the ticked ones first (also those
+  /// not seen in this session), then the rest by traffic. A tick or a new request moves none.
+  late final Set<String> _rows = {...hosts};
+
   void _apply() {
     capture.filter.assign(f);
     final hostsChanged = hosts.join('\n') != capture.settings.scopeHosts.join('\n') || captureOnly != capture.settings.scopeOnly;
@@ -2596,7 +2816,11 @@ class _FilterSheetState extends State<_FilterSheet> {
     Navigator.pop(context);
   }
 
-  void _reset() => setState(f.reset);
+  void _reset() => setState(() {
+    f.reset();
+    hosts = [];
+    captureOnly = false;
+  });
 
   Widget _group(String title, Map<String, String> options, Set<String> selected, {bool status = false, bool icons = false}) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -2633,11 +2857,9 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   Widget _hosts(ThemeData theme) {
     final counts = {for (final (h, n) in capture.hostCounts()) h: n};
-    // Ticked hosts first (also those not seen in this session), then the rest by traffic.
-    final list = <String>[
-      ...hosts,
-      ...counts.keys.where((h) => !hosts.contains(h)),
-    ].where((h) => _q.isEmpty || h.toLowerCase().contains(_q.toLowerCase())).toList();
+    _rows.addAll(counts.keys);
+    final q = _q.trim().toLowerCase();
+    final list = _rows.where((h) => h.toLowerCase().contains(q)).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Column(
@@ -2692,7 +2914,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           if (list.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(t.noHostsYet, style: theme.textTheme.bodySmall),
+              child: Text(q.isEmpty ? t.noHostsYet : t.noMatches, style: theme.textTheme.bodySmall),
             ),
           for (final host in list.take(200))
             CheckboxListTile(
@@ -2705,6 +2927,8 @@ class _FilterSheetState extends State<_FilterSheet> {
               secondary: counts[host] == null ? null : Text('${counts[host]}', style: theme.textTheme.labelSmall),
               onChanged: (v) => setState(() {
                 v == true ? hosts.add(host) : hosts.remove(host);
+                // A ticked host filters the list, as every other choice in this window.
+                if (v == true) f.onlyScope = true;
                 if (hosts.isEmpty) {
                   f.onlyScope = false;
                   captureOnly = false;
@@ -2915,7 +3139,7 @@ class _SessionFilterSheetState extends State<SessionFilterSheet> {
                           onSelected: (v) => _toggle(f.hosts, h, v),
                         ),
                     ]),
-                  _section(t.fStatus, hint: t.hostsFilterStatusHint, [
+                  _section(t.fStatus, hint: identical(widget.target, capture.hostFilter) ? t.hostsFilterStatusHint : null, [
                     for (final e in {'2xx': '2xx', '3xx': '3xx', '4xx': '4xx', '5xx': '5xx', 'error': t.fErrors}.entries)
                       StatusFilterChip(
                         key: ValueKey('host-filter-status-${e.key}'),

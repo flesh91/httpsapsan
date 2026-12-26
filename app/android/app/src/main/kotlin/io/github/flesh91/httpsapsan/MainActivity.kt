@@ -252,12 +252,12 @@ class MainActivity : FlutterActivity() {
                 }.start()
             }
             "appIcon" -> background(result) { appIcon(call.argument<String>("package")!!) }
+            "appLabel" -> background(result) { appLabel(call.argument<String>("package")!!) }
             "trustState" -> background(result) { CertInstaller.trustState(this, call.argument<ByteArray>("der")!!) }
             "saveFile" -> background(result) {
                 CertInstaller.saveToDownloads(
                     this,
                     call.argument<String>("name")!!,
-                    call.argument<String>("mime")!!,
                     call.argument<ByteArray>("bytes")!!,
                 )
             }
@@ -496,10 +496,6 @@ class MainActivity : FlutterActivity() {
         // See-through while it floats: what is under it shows only faintly, the text stays
         // readable. The whole window at once; see [onFlutterSurfaceViewCreated].
         window.attributes = window.attributes.apply { alpha = if (isInPictureInPictureMode) pipAlpha else 1f }
-        // The window became the whole screen: the activity is started. One closed is stopped by now.
-        if (!isInPictureInPictureMode && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
-            channel?.invokeMethod("pipOpened", null)
-        }
         channel?.invokeMethod("pipChanged", isInPictureInPictureMode)
     }
 
@@ -786,6 +782,10 @@ class MainActivity : FlutterActivity() {
             )
         }.sortedBy { (it["label"] as String).lowercase() }
     }
+
+    private fun appLabel(pkg: String): String? = runCatching {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrNull()
 
     private fun appIcon(pkg: String): ByteArray? = runCatching {
         val drawable = packageManager.getApplicationIcon(pkg)

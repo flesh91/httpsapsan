@@ -20,6 +20,7 @@ import 'package:netsieve/widgets/brand.dart';
 import 'package:netsieve/widgets/pip_view.dart';
 import 'package:netsieve/widgets/common.dart';
 import 'package:netsieve/widgets/held.dart';
+import 'package:netsieve/widgets/steady_list.dart';
 
 /// The overview and the bottom navigation, on made-up flows: no core and no Android host.
 
@@ -407,27 +408,20 @@ void main() {
     });
   }
 
-  testWidgets('the floating window opens on the traffic when the overview was left', (tester) async {
+  testWidgets('a home screen built anew comes back to the section that was left', (tester) async {
     capture.settings.onlyApps = ['com.example.shop'];
     capture.debugSetFlows(_sample());
-    Future<void> leave({required bool opened}) async {
-      await _unmount(tester); // the window takes the place of the navigator
-      capture.openedFromPip = opened;
+    Future<void> anew() async {
+      await _unmount(tester);
       await _pumpHome(tester);
     }
 
     await _pumpHome(tester);
-    // Closed, not opened: the overview, as it was left.
-    await leave(opened: false);
+    await anew();
     expect(find.byKey(const ValueKey('capture-card')), findsOneWidget);
-    await leave(opened: true);
-    expect(find.byKey(const ValueKey('capture-card')), findsNothing);
-    expect(find.text('/v1/cart'), findsOneWidget);
-    expect(capture.openedFromPip, isFalse);
-    // The hosts stay where the user was.
     await tester.tap(find.byKey(const ValueKey('nav-hosts')));
     await _slide(tester);
-    await leave(opened: true);
+    await anew();
     expect(find.text('/v1/cart'), findsNothing);
     expect(find.text('api.example.com'), findsWidgets);
     await _unmount(tester);
@@ -795,7 +789,7 @@ void main() {
     final card = tester.getRect(find.descendant(of: find.byType(FlowRow).first, matching: find.byType(InkWell)).first);
     expect(chip.top - bar.bottom, moreOrLessEquals(card.top - chip.bottom, epsilon: 0.6));
     // The cards scrolled away are cut as far below the chips, not at them.
-    final list = tester.getRect(find.ancestor(of: find.byType(FlowRow).first, matching: find.byType(ListView)).first);
+    final list = tester.getRect(find.ancestor(of: find.byType(FlowRow).first, matching: find.byType(SteadyList)).first);
     expect(list.top - chip.bottom, moreOrLessEquals(chip.top - bar.bottom, epsilon: 0.6));
     await _unmount(tester);
   });
@@ -1678,7 +1672,7 @@ void main() {
 
     test('a host another app uses too stays, also with the requests cleared', () async {
       choose(['api.example.com', 'cdn.example.net']);
-      capture.debugOnBatch(FlowBatch(cleared: true, removed: Int64List(0), flows: const [], heldCount: 0, heldGeneration: 0));
+      capture.debugOnBatch(FlowBatch(cleared: true, removed: Int64List(0), flows: const [], heldCount: 0, heldGeneration: 0, savedRevision: 0));
       await capture.removeScopeApp(shop);
       expect(capture.settings.scopeHosts, ['cdn.example.net']);
       expect(capture.settings.scopeOnly, isTrue);

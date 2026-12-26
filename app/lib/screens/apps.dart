@@ -7,6 +7,7 @@ import '../l10n.dart';
 import '../main.dart';
 import '../widgets/app_trust.dart';
 import '../widgets/common.dart';
+import '../widgets/undo_bar.dart';
 import 'home.dart';
 
 /// Which apps the picker lists.
@@ -99,13 +100,13 @@ class _AppsScreenState extends State<AppsScreen> {
     if (!mounted) return;
     setState(() {});
     // Its requests go with it, as on the overview; a second tap keeps them.
-    _messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+    if (_messenger case final m?) {
+      unawaited(showUndo(m, SnackBar(
         content: Text(flows == 0 ? t.appRemoved(a.label) : t.appRemovedWithFlows(a.label, flows)),
         persist: false,
         action: SnackBarAction(label: t.undo, onPressed: () => _toggle(a)),
-      ));
+      )));
+    }
   }
 
   /// The whole phone instead of the picked apps: with apps in the list, not without asking.
@@ -144,9 +145,9 @@ class _AppsScreenState extends State<AppsScreen> {
   Widget build(BuildContext context) {
     final picked = capture.settings.onlyApps.toSet();
     final wholePhone = capture.settings.captureWholePhone;
-    final q = _query.toLowerCase();
+    final q = _query.trim().toLowerCase();
     final all = _apps ?? const <InstalledApp>[];
-    bool matches(InstalledApp a) => q.isEmpty || a.label.toLowerCase().contains(q) || a.package.contains(q);
+    bool matches(InstalledApp a) => q.isEmpty || a.label.toLowerCase().contains(q) || a.package.toLowerCase().contains(q);
     final found = all.where(matches).toList();
     final users = found.where((a) => _isUser(a, picked)).length;
     final systems = found.where((a) => a.system).length;
@@ -214,6 +215,15 @@ class _AppsScreenState extends State<AppsScreen> {
                         ],
                       ]),
                       if (capture.forecastApplies) const AppTrustLegend(),
+                      if (q.isNotEmpty && apps.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 24),
+                          child: Text(
+                            t.noMatches,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ),
                       const SizedBox(height: 2),
                     ]),
                   );

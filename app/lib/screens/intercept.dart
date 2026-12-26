@@ -1,14 +1,19 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
+import '../format.dart' show coreErrorText;
 import '../host.dart';
 import '../intercept.dart';
 import '../l10n.dart';
 import '../main.dart';
 import '../src/rust/api/model.dart';
 import '../widgets/common.dart';
+import '../widgets/leave_guard.dart';
 import 'desktop.dart';
 import 'mocks.dart';
 import '../widgets/held.dart';
+import '../widgets/undo_bar.dart';
 
 /// Intercept on the phone: the switch, the held requests, the rules with their editor, the time
 /// to decide and what happens when it runs out. Held requests are decided from their rows here
@@ -29,7 +34,7 @@ Future<void> releaseAllHeld(BuildContext context) async {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(t.interceptReleased(n)), persist: false));
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('$e')));
+    messenger.showSnackBar(SnackBar(content: Text(t.interceptReleaseFailed(coreErrorText(e)))));
   }
 }
 
@@ -153,7 +158,7 @@ class _InterceptScreenState extends State<InterceptScreen> {
           final limits = capture.interceptLimits;
           final seconds = (_timer ?? s.interceptTimeoutS.toDouble()).round();
           return Scaffold(
-            appBar: AppBar(title: Text(t.interceptTitle)),
+            appBar: AppBar(title: screenTitle(t.interceptTitle)),
             body: ListView(
               padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
               children: [
@@ -442,6 +447,9 @@ class RuleTarget extends ChangeNotifier {
 
   List<String> get methodList => [for (final m in methodChoices) if (methods.contains(m)) m];
 
+  /// What is set here, to compare: an editor asks before it loses a change.
+  List<Object?> get state => [appList.join(','), package.text.trim(), hosts.text, pathKind, path.text, methodList.join(','), httpsOnly];
+
   @override
   void dispose() {
     hosts.dispose();
@@ -518,6 +526,7 @@ class RuleTargetCards extends StatelessWidget {
                     isDense: true,
                     suffixIcon: IconButton(tooltip: t.interceptAddPackage, icon: const Icon(Icons.add), onPressed: r.addPackage),
                   ),
+                  onChanged: (_) => r.changed(),
                   onSubmitted: (_) => r.addPackage(),
                 ),
               ],
@@ -635,6 +644,7 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
     _target
       ..addListener(_changed)
       ..loadLabels();
+    _opened = _state;
   }
 
   void _changed() {
@@ -648,6 +658,10 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
   }
 
   bool get _valid => _target.valid;
+
+  List<Object?> get _state => [_action, ..._target.state];
+  late final List<Object?> _opened;
+  bool _done = false;
 
   InterceptRule _build() {
     final old = widget.rule;
@@ -663,32 +677,45 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
     );
   }
 
+  /// While [work] is done the screen is on its way out: "back" asks nothing then.
+  Future<R> _leaving<R>(Future<R> work) async {
+    _done = true;
+    try {
+      return await work;
+    } catch (_) {
+      _done = false;
+      rethrow;
+    }
+  }
+
   Future<void> _save() async {
     if (!_valid) return;
-    await capture.saveInterceptRule(_build());
+    // Typed but not added with "+": without it the rule would be for every app.
+    _target.addPackage();
+    await _leaving(capture.saveInterceptRule(_build()));
     if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _delete() async {
     final rule = widget.rule!;
     final messenger = ScaffoldMessenger.of(context);
-    final at = await capture.deleteInterceptRule(rule.id);
+    final at = await _leaving(capture.deleteInterceptRule(rule.id));
     if (!mounted) return;
     Navigator.of(context).pop();
     if (at < 0) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+    unawaited(showUndo(messenger, SnackBar(
         content: Text(t.interceptRuleDeleted),
+        // With an action it would stay until it is dismissed.
+        persist: false,
         action: SnackBarAction(label: t.undo, onPressed: () => capture.restoreInterceptRule(rule, at)),
-      ));
+      )));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return LeaveGuard(changed: () => !_done && !listEquals(_state, _opened), child: Scaffold(
       appBar: AppBar(
-        title: Text(widget.rule == null ? t.interceptNewRule : t.interceptEditRule),
+        title: screenTitle(widget.rule == null ? t.interceptNewRule : t.interceptEditRule),
         actions: [
           if (widget.rule != null)
             IconButton(
@@ -735,6 +762,6 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

@@ -44,6 +44,11 @@ pub struct FlowRecord {
 }
 
 impl FlowRecord {
+    /// A flow that ended, read from a file.
+    pub(crate) fn stored(detail: FlowDetail, request_body: Vec<u8>, response_body: Vec<u8>) -> Self {
+        Self { detail, request_body, response_body, ..Default::default() }
+    }
+
     /// The recorded body is known not to be all of the request's: it is still coming, broke off, or
     /// was larger than what is kept.
     pub fn request_incomplete(&self) -> bool {
@@ -142,6 +147,8 @@ pub struct FlowStore {
     next_id: AtomicI64,
     pub body_limit: AtomicI64,
     pub(crate) history: Mutex<Switch>,
+    /// Copies of requests with a saved finding, under negative ids.
+    pub(crate) saved: crate::saved::Saved,
     /// Takes the ids of the flows that ended, for the security check (findings.rs).
     pub(crate) ended: OnceCell<Sender<i64>>,
     /// Moves when flows with findings leave the list or come back from the disk.
@@ -250,6 +257,7 @@ impl FlowStore {
             next_id: AtomicI64::new(1),
             body_limit: AtomicI64::new(16 * 1024 * 1024),
             history: Mutex::new(Switch::default()),
+            saved: Default::default(),
             ended: OnceCell::new(),
             risky_moved: AtomicU64::new(0),
         }
@@ -511,10 +519,21 @@ impl FlowStore {
     }
 
     pub fn detail(&self, id: i64) -> Option<FlowDetail> {
-        self.inner.lock().flows.get(&id).map(|r| r.detail.clone())
+        if id < 0 {
+            return self.saved.detail(id);
+        }
+        self.inner.lock().flows.get(&id).map(|r| {
+            let mut detail = r.detail.clone();
+            // One that broke off is a part too; one still coming is not known to be.
+            detail.request_body_truncated |= detail.summary.state != "active" && r.request_incomplete();
+            detail
+        })
     }
 
     pub fn with_record<T>(&self, id: i64, f: impl FnOnce(&FlowRecord) -> T) -> Option<T> {
+        if id < 0 {
+            return self.saved.record(id).map(|r| f(&r));
+        }
         self.load_bodies(id);
         self.inner.lock().flows.get(&id).map(f)
     }
@@ -542,6 +561,11 @@ impl FlowStore {
         }
         let now = rec.body_len();
         inner.body_bytes = inner.body_bytes.saturating_sub(len) + now;
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_next_id(&self, id: i64) {
+        self.next_id.store(id, Ordering::Relaxed);
     }
 
     /// Puts the flows kept on disk before those captured since; their ids go on from there.
@@ -644,7 +668,10 @@ impl FlowStore {
             let bodies = rec.on_disk.is_none().then(|| (rec.request_body.clone(), rec.response_body.clone()));
             bytes += rec.request_body.len() + rec.response_body.len();
             rec.saved = Some(now);
-            rows.push(Row { detail: rec.detail.clone(), bodies });
+            let mut detail = rec.detail.clone();
+            // One that broke off is not to pass for a whole one after a restart.
+            detail.request_body_truncated |= rec.request_incomplete();
+            rows.push(Row { detail, bodies });
             inner.unsaved.remove(&id);
         }
         #[cfg(test)]

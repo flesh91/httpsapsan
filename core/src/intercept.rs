@@ -180,7 +180,7 @@ fn split_host_port(pattern: &str) -> (&str, Option<u16>) {
     }
 }
 
-fn host_matches(hosts: &[String], host: &str, port: u16) -> bool {
+pub(crate) fn host_matches(hosts: &[String], host: &str, port: u16) -> bool {
     if hosts.is_empty() {
         return true;
     }

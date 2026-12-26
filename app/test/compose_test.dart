@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show PlatformInt64;
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show AnyhowException, PlatformInt64;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsieve/l10n.dart';
 import 'package:netsieve/body_file.dart';
@@ -12,6 +12,7 @@ import 'package:netsieve/screens/flow_detail.dart';
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
+import 'package:netsieve/widgets/format_json.dart';
 import 'package:netsieve/widgets/highlight.dart';
 import 'package:netsieve/widgets/send_button.dart';
 
@@ -20,13 +21,19 @@ import 'package:netsieve/widgets/send_button.dart';
 
 class _Core implements RustLibApi {
   final sent = <ComposeRequest>[];
+  Object? error;
+  bool accept = false;
 
   @override
   Future<PlatformInt64> crateApiSendRequest({required ComposeRequest request}) async {
     sent.add(request);
+    if (accept) return 5;
     // Not a flow to open: the composer stays on screen and shows the error.
-    throw Exception('test: not sent');
+    throw error ?? Exception('test: not sent');
   }
+
+  @override
+  Future<FlowDetail?> crateApiGetFlow({required PlatformInt64 id}) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
@@ -44,7 +51,10 @@ void main() {
   RustLib.initMock(api: _core);
 
   setUp(() {
-    _core.sent.clear();
+    _core
+      ..sent.clear()
+      ..error = null
+      ..accept = false;
     setLanguage('en');
   });
 
@@ -269,7 +279,6 @@ void main() {
     final args = saved.single.arguments as Map;
     expect(saved.single.method, 'saveFile');
     expect(args['name'], 'upload.zip');
-    expect(args['mime'], 'application/zip');
     expect(args['bytes'], bin);
     expect(find.text(t.savedTo('Download/HttpSapsan/upload.zip')), findsOneWidget);
   });
@@ -492,6 +501,241 @@ void main() {
       await tester.tap(find.byTooltip(t.formRemoveField));
       await tester.pumpAndSettle();
       expect(find.text(t.formEmpty), findsOneWidget);
+    });
+  });
+
+  group('what goes out is what is on the screen', () {
+    Finder field(String text) => find.byWidgetPredicate((w) => w is EditableText && w.controller.text == text);
+
+    Future<void> open(WidgetTester tester, ComposeRequest r) async {
+      tester.view.physicalSize = const Size(1080, 2400 * 3);
+      tester.view.devicePixelRatio = 2.6;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(ComposeScreen(initial: r)));
+      await tester.pumpAndSettle();
+    }
+
+    ComposeRequest get(String url, {List<Header> headers = const []}) =>
+        ComposeRequest(method: 'GET', url: url, headers: headers, body: Uint8List(0), http1Only: false);
+
+    testWidgets('an edited parameter leaves the other ones byte for byte', (tester) async {
+      await open(tester, get('https://a.example/x?sig=aB%2fc%2B~!&flag&q=a+b&empty=&page=1&%E9=%zz#top'));
+      await tester.enterText(field('1'), '2 3');
+      await send(tester);
+      expect(_core.sent.single.url, startsWith('https://a.example/x?sig=aB%2fc%2B~!&flag&q=a+b&empty=&page=2%203&%E9=%zz'));
+      // Put back, the address is the one it came with.
+      await tester.enterText(field('2 3'), '1');
+      await send(tester);
+      expect(_core.sent.last.url, 'https://a.example/x?sig=aB%2fc%2B~!&flag&q=a+b&empty=&page=1&%E9=%zz#top');
+    });
+
+    testWidgets('an address edited in a captured request is completed as in a new one', (tester) async {
+      await open(tester, get('https://a.example/x'));
+      await tester.enterText(field('https://a.example/x'), 'b.example/y z');
+      await send(tester);
+      expect(_core.sent.single.url, 'https://b.example/y%20z');
+    });
+
+    testWidgets('an error of the core is said in the language of the app', (tester) async {
+      setLanguage('uk');
+      await open(tester, get('https://a.example/x'));
+      for (final (error, text) in [
+        ('URL\n\nCaused by:\n    invalid port number', 'Адреса запиту неправильна. Перевірте її.'),
+        ('URL must start with http:// or https://', t.collError('The URL must start with http:// or https://')),
+        ('method', t.mockMethodInvalid),
+        ('odd', 'Запит не надіслано: odd'),
+      ]) {
+        _core.error = AnyhowException(error);
+        await send(tester);
+        expect(find.text(text), findsOneWidget, reason: error);
+        ScaffoldMessenger.of(tester.element(find.byType(ComposeScreen))).clearSnackBars();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a parameter and a header with a value and no name are marked; Send still works', (tester) async {
+      await open(tester, get('https://a.example/x?a=1', headers: const [Header(name: 'accept', value: '*/*')]));
+      expect(find.text(t.rowNoName), findsNothing);
+      await tester.enterText(field('a'), '');
+      await tester.pump();
+      expect(find.text(t.rowNoName), findsOneWidget);
+      await tester.enterText(field('accept'), '');
+      await tester.pump();
+      expect(find.text(t.rowNoName), findsNWidgets(2));
+      await send(tester);
+      expect((_core.sent.single.url, _core.sent.single.headers.length), ('https://a.example/x', 0));
+    });
+
+    testWidgets('Format JSON says it when the text is no JSON, and keeps big numbers', (tester) async {
+      await open(tester, _req(Uint8List.fromList(utf8.encode('{"id":12345678901234567890}'))));
+      await tester.tap(find.text(t.formatJson));
+      await tester.pumpAndSettle();
+      expect(field('{\n  "id": 12345678901234567890\n}'), findsOneWidget);
+      await tester.enterText(field('{\n  "id": 12345678901234567890\n}'), 'a=1');
+      await tester.tap(find.text(t.formatJson));
+      await tester.pumpAndSettle();
+      expect(find.text(t.notJson(1)), findsOneWidget);
+      expect(field('a=1'), findsOneWidget);
+    });
+
+    const type = 'multipart/form-data; boundary=orig';
+    final form = Uint8List.fromList(utf8.encode('--orig\r\nContent-Disposition: form-data; name="a"\r\n\r\nold\r\n--orig--\r\n'));
+
+    testWidgets('a field changed in the form is in the body as is, and the other way round', (tester) async {
+      await open(tester, _req(form, headers: const [Header(name: 'Content-Type', value: type)]));
+      await tester.enterText(field('old'), 'new');
+      await tester.tap(find.text(t.bodyModeRaw));
+      await tester.pumpAndSettle();
+      await send(tester);
+      List<MultipartPart> parts() => parseMultipart(
+          _core.sent.last.body, _core.sent.last.headers.singleWhere((h) => h.name.toLowerCase() == 'content-type').value)!;
+      expect(utf8.decode(parts().single.body), 'new');
+
+      final raw = tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .map((w) => w.controller)
+          .singleWhere((c) => c.text.contains('form-data; name='));
+      raw.text = raw.text.replaceFirst('new', 'raw');
+      await tester.tap(find.text(t.bodyModeMultipart));
+      await tester.pumpAndSettle();
+      expect(field('raw'), findsOneWidget);
+      expect(field('new'), findsNothing);
+      await send(tester);
+      expect(utf8.decode(parts().single.body), 'raw');
+    });
+
+    testWidgets('lines typed into a field go as a browser sends them, and the body stays text', (tester) async {
+      await open(tester, _req(form, headers: const [Header(name: 'Content-Type', value: type)]));
+      await tester.enterText(field('old'), 'one\ntwo');
+      await tester.tap(find.text(t.bodyModeRaw));
+      await tester.pumpAndSettle();
+      expect(find.text(t.formatJson), findsOneWidget);
+      await send(tester);
+      expect(utf8.decode(_core.sent.single.body), contains('\r\n\r\none\r\ntwo\r\n'));
+    });
+
+    testWidgets('a binary body of a changed form is cleared to nothing, not to the form as it came', (tester) async {
+      final bytes = Uint8List.fromList([
+        ...utf8.encode('--orig\r\nContent-Disposition: form-data; name="a"\r\n\r\nold\r\n'),
+        ...utf8.encode('--orig\r\nContent-Disposition: form-data; name="b"\r\n\r\nx\r\n--orig--\r\n'),
+      ]);
+      final host = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('netsieve/host');
+      host.setMockMethodCallHandler(channel, (_) async => {'name': 'cat.png', 'mime': 'image/png', 'bytes': Uint8List.fromList([0, 0xff])});
+      addTearDown(() => host.setMockMethodCallHandler(channel, null));
+      await open(tester, _req(bytes, headers: const [Header(name: 'Content-Type', value: type)]));
+      await tester.enterText(field('old'), 'new');
+      await tester.tap(find.text(t.formFileField));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, t.name).last, 'file');
+      await tester.tap(find.text(t.bodyModeRaw));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.clear));
+      await tester.pumpAndSettle();
+      await send(tester);
+      expect(_core.sent.single.body, isEmpty);
+    });
+
+    test('a long body with a string that does not end is told at once', () {
+      final body = '{"payload":"${r'{\"event\":\"open\",\"ts\":17},' * 2500}';
+      final watch = Stopwatch()..start();
+      expect(formatJsonBody(body).text, isNull);
+      expect(formatJsonBody('$body\\').text, isNull);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+      // Variables are looked for up to there only, and in whole texts as before.
+      expect(formatJsonBody('{\n"id": {{id}},\n"a": "x').line, 3);
+      expect(formatJsonBody(r'{"id":{{id}},"a":"\"{{b}}\""}').text, '{\n  "id": {{id}},\n  "a": "\\"{{b}}\\""\n}');
+    });
+
+    testWidgets('a field without a name is there after a look at the body as is', (tester) async {
+      await open(tester, _req(form, headers: const [Header(name: 'Content-Type', value: type)]));
+      final names = tester.widgetList<EditableText>(find.byType(EditableText)).map((w) => w.controller).toList();
+      names[names.indexWhere((c) => c.text == 'old') - 1].text = '';
+      for (final mode in [t.bodyModeRaw, t.bodyModeMultipart]) {
+        await tester.tap(find.text(mode));
+        await tester.pumpAndSettle();
+      }
+      expect(field('old'), findsOneWidget);
+    });
+
+    testWidgets('a look at the body as is and back rewrites nothing', (tester) async {
+      await open(tester, _req(form, headers: const [Header(name: 'Content-Type', value: type)]));
+      await tester.tap(find.text(t.bodyModeRaw));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.bodyModeMultipart));
+      await tester.pumpAndSettle();
+      expect(field('old'), findsOneWidget);
+      await send(tester);
+      expect(_core.sent.single.body, form);
+      expect(_core.sent.single.headers.single.value, type);
+    });
+  });
+
+  group('back in the editor', () {
+    Finder field(String text) => find.byWidgetPredicate((w) => w is EditableText && w.controller.text == text);
+    final ask = find.byKey(const ValueKey('leave-confirm'));
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.pumpWidget(_app(Builder(
+        builder: (c) => TextButton(
+          onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => ComposeScreen(initial: _req(Uint8List(0))))),
+          child: const Text('open'),
+        ),
+      )));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks only about changes; to stay keeps them, to discard leaves', (tester) async {
+      await open(tester);
+      await back(tester);
+      expect(find.byType(ComposeScreen), findsNothing);
+
+      await open(tester);
+      await tester.enterText(field('https://api.example.com/upload'), 'https://api.example.com/other');
+      await back(tester);
+      expect(ask, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('leave-stay')));
+      await tester.pumpAndSettle();
+      expect(field('https://api.example.com/other'), findsOneWidget);
+      // Typed back to what it was, there is nothing to lose.
+      await tester.enterText(field('https://api.example.com/other'), 'https://api.example.com/upload');
+      await back(tester);
+      expect(find.byType(ComposeScreen), findsNothing);
+
+      await open(tester);
+      await tester.enterText(field('https://api.example.com/upload'), 'https://api.example.com/other');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('leave-discard')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ComposeScreen), findsNothing);
+    });
+
+    testWidgets('one that was sent asks again only when it changed since', (tester) async {
+      _core.accept = true;
+      await open(tester);
+      await tester.enterText(field('https://api.example.com/upload'), 'https://api.example.com/other');
+      await tester.tap(find.text(t.send));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      Navigator.of(tester.element(find.byType(FlowDetailScreen))).pop();
+      await tester.pumpAndSettle();
+      await tester.enterText(field('https://api.example.com/other'), 'https://api.example.com/third');
+      await back(tester);
+      expect(ask, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('leave-stay')));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('https://api.example.com/third'), 'https://api.example.com/other');
+      await back(tester);
+      expect(ask, findsNothing);
+      expect(find.byType(ComposeScreen), findsNothing);
     });
   });
 }

@@ -58,7 +58,16 @@ class DashboardTab extends StatelessWidget {
               // Nothing picked and not running: one big "+" over the whole screen, as before the
               // Overview existed; the picker offers the whole phone at its top.
               if (!capture.settings.hasScope && !session && flows.isEmpty)
-                Expanded(child: _AddAppsHero())
+                Expanded(
+                  child: Column(
+                    children: [
+                      // They are there without any app, too.
+                      if (capture.savedFindings.isNotEmpty)
+                        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: SavedFindingsRow()),
+                      Expanded(child: _AddAppsHero()),
+                    ],
+                  ),
+                )
               else
                 Expanded(
                   child: ListView(
@@ -76,6 +85,10 @@ class DashboardTab extends StatelessWidget {
                         const SizedBox(height: 12),
                         // Not const, too.
                         FindingsRow(),
+                      ],
+                      if (capture.savedFindings.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        SavedFindingsRow(),
                       ],
                       if (flows.isNotEmpty) ...[
                         const SizedBox(height: 16),

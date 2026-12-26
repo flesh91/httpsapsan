@@ -217,6 +217,23 @@ class StringsPt extends Strings {
   String get deleteShownHostsTitle => 'Excluir os hosts exibidos?';
 
   @override
+  String get deleteShownFlows => 'Excluir as requisições exibidas';
+
+  @override
+  String get deleteShownFlowsTitle => 'Excluir as requisições exibidas?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n requisições serão excluídas.',
+      one: '$n requisição será excluída.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Limpar tudo?';
 
   @override
@@ -353,23 +370,6 @@ class StringsPt extends Strings {
   String get licencesText => 'Componentes do núcleo e pacotes Flutter e Dart';
 
   @override
-  String get openShort => 'Abrir';
-
-  @override
-  String get launchShort => 'Iniciar';
-
-  @override
-  String get restartShort => 'Reiniciar';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Abrir $app';
-  }
-
-  @override
-  String get cannotOpenApp => 'Este app não tem uma tela para abrir';
-
-  @override
   String get resetFilters => 'Redefinir';
 
   @override
@@ -439,6 +439,11 @@ class StringsPt extends Strings {
 
   @override
   String get scopeOnly => 'Capturar só hosts selecionados';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Só hosts selecionados: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -552,6 +557,10 @@ class StringsPt extends Strings {
 
   @override
   String get saveHar => 'Salvar como HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL copiado. Salve o corpo binário à parte como body.bin';
 
   @override
   String copied(String what) {
@@ -790,7 +799,7 @@ class StringsPt extends Strings {
   String get requestsOverTime => 'Requisições ao longo do tempo';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Pico: $peak req/min · Média: $avg req/min';
   }
 
@@ -1213,6 +1222,18 @@ class StringsPt extends Strings {
   String get cancel => 'Cancelar';
 
   @override
+  String get leaveEditTitle => 'Descartar as alterações?';
+
+  @override
+  String get leaveEditText => 'O que você alterou aqui não foi salvo.';
+
+  @override
+  String get leaveEditStay => 'Continuar editando';
+
+  @override
+  String get leaveEditLeave => 'Descartar';
+
+  @override
   String get makeNew => 'Gerar novo';
 
   @override
@@ -1615,6 +1636,11 @@ class StringsPt extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Não é um host: $hosts. Digite um nome como api.example.com, sem https:// nem caminho.';
+  }
+
+  @override
   String get interceptAnyHost => 'qualquer host';
 
   @override
@@ -1782,7 +1808,52 @@ class StringsPt extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces =>
+      'o endereço tem espaços ou caracteres de controle';
+
+  @override
+  String get heldErrOnlyPath =>
+      'só o caminho e os parâmetros podem mudar: o esquema, o host e a porta ficam';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'o valor do cabeçalho $name tem uma quebra de linha ou um caractere não permitido';
+  }
+
+  @override
   String get heldNotHeld => 'Esta requisição não está mais retida';
+
+  @override
+  String notJson(int line) {
+    return 'Isto não é JSON: verifique a linha $line.';
+  }
+
+  @override
+  String get rowNoName => 'Sem nome, não é enviado nem salvo.';
+
+  @override
+  String get urlWrong => 'O endereço da requisição está errado. Verifique-o.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'A requisição não foi enviada: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Não foi possível salvar o arquivo.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Não foi possível deixar as requisições passarem: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Suas mudanças não foram com ela. Elas continuam aqui: você pode enviá-las como cópia.';
+
+  @override
+  String get collVarNameFixed =>
+      'As requisições usam este nome. Ele pode ser mudado nas variáveis da coleção.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2648,6 +2719,96 @@ class StringsPt extends Strings {
   String get collSaved => 'Salvo';
 
   @override
+  String get collVars => 'Variáveis';
+
+  @override
+  String collVarsPick(String name) {
+    return 'O que estiver marcado vira variáveis de “$name”. Os valores já foram tirados das requisições.';
+  }
+
+  @override
+  String get collVarsOffer => 'Sugeridas';
+
+  @override
+  String get collVarsMore => 'Podem ser adicionadas';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Salvar, variáveis: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Sem variáveis';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name na URL';
+  }
+
+  @override
+  String get collVarUpdate => 'será atualizada';
+
+  @override
+  String get collVarOld =>
+      'A coleção tem outro valor, ele será trocado por este.';
+
+  @override
+  String get collVarBefore => 'Antes e depois';
+
+  @override
+  String get collVarSkip => 'Não transformar';
+
+  @override
+  String get collVarTaken => 'Esse nome já existe';
+
+  @override
+  String get collVarBadName => 'O nome não pode ter chaves';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Escreva $example em uma requisição e o valor entra no envio.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Ainda não há variáveis';
+
+  @override
+  String get collVarAdd => 'Adicionar variável';
+
+  @override
+  String get collVarsFresh =>
+      'O token expirou? Salve o host nesta coleção de novo ou cole aqui o novo valor: ele muda em todas as requisições.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Requisições que não serão enviadas sem ela: $n';
+  }
+
+  @override
+  String get collVarOff => 'desativada';
+
+  @override
+  String get collVarOn => 'Ativada';
+
+  @override
+  String get collExportTitle => 'Exportar também os valores?';
+
+  @override
+  String get collExportText =>
+      'As variáveis podem ter tokens e chaves. O que está escrito nas próprias requisições vai para o arquivo como está.';
+
+  @override
+  String get collExportWith => 'Com os valores';
+
+  @override
+  String get collExportEmpty => 'Sem os valores';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'variáveis: $n';
+  }
+
+  @override
   String get collErrGone => 'A coleção não existe mais.';
 
   @override
@@ -2776,6 +2937,29 @@ class StringsPt extends Strings {
   String get findingsNoFalse => 'Nenhuma falha marcada como falsa ainda';
 
   @override
+  String get findingsOpen => 'Abertas';
+
+  @override
+  String get findingsConfirmed => 'Confirmadas';
+
+  @override
+  String get findingsNoOpen => 'Nenhuma falha aberta';
+
+  @override
+  String get findingsNoOpenText => 'As novas aparecerão aqui.';
+
+  @override
+  String get findingsNoConfirmed => 'Nenhuma falha confirmada ainda';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Abra uma falha e toque em “Confirmada” se o problema for real.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Abra uma falha e toque em “Falsa” se não houver problema.';
+
+  @override
   String get finding => 'Falha';
 
   @override
@@ -2795,6 +2979,33 @@ class StringsPt extends Strings {
 
   @override
   String get findingRequests => 'Requisições com esta falha';
+
+  @override
+  String get findingSave => 'Salvar';
+
+  @override
+  String get findingSaved => 'Salva';
+
+  @override
+  String get findingSavedText =>
+      'Salva com a requisição. Ela continua em “Falhas salvas” mesmo que você exclua o tráfego.';
+
+  @override
+  String get findingsSaved => 'Falhas salvas';
+
+  @override
+  String get findingsSavedNone => 'Nenhuma falha salva';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Abra uma falha e toque em “Salvar”. Ela continua aqui mesmo sem a requisição, o host ou o app.';
+
+  @override
+  String get findingUnsaveTitle => 'Excluir a falha salva?';
+
+  @override
+  String get findingUnsaveText =>
+      'As requisições salvas com ela também serão excluídas.';
 
   @override
   String get findingRequestHeader => 'Cabeçalho da requisição';
@@ -2916,9 +3127,6 @@ class StringsPt extends Strings {
   @override
   String get fdPersonalClearWhy =>
       'Qualquer pessoa no mesmo Wi-Fi pode ler o telefone, o nome ou a data de nascimento do usuário.';
-
-  @override
-  String get routesChip => 'Do código';
 
   @override
   String get rulesTitle => 'Regras de segurança';
@@ -3138,129 +3346,6 @@ class StringsPt extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Rotas do código';
-
-  @override
-  String get routesPickApp => 'Escolher um app';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Rotas: $routes · Hosts: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'suspeitas';
-
-  @override
-  String get routesUnseen => 'não vistas';
-
-  @override
-  String get routesNone => 'Nenhuma rota encontrada';
-
-  @override
-  String get routesNoneText =>
-      'Não foi possível ler as rotas do código deste app.';
-
-  @override
-  String get route => 'Rota';
-
-  @override
-  String get routeWhereInCode => 'Onde no código';
-
-  @override
-  String get routeClass => 'Classe';
-
-  @override
-  String get routeMethod => 'Método';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parâmetros';
-
-  @override
-  String get routeInTraffic => 'No tráfego';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n requisições';
-  }
-
-  @override
-  String get routeNotSeen => 'não vista';
-
-  @override
-  String get routeCheck => 'verificar';
-
-  @override
-  String get routeFix => 'Como corrigir';
-
-  @override
-  String get routeCompose => 'Criar uma requisição';
-
-  @override
-  String get routeReasonInternal => 'Rota de serviço';
-
-  @override
-  String get routeReasonAdmin => 'Rota de administração';
-
-  @override
-  String get routeReasonDebug => 'Rota de depuração';
-
-  @override
-  String get routeReasonTestServer => 'Servidor de teste';
-
-  @override
-  String get routeReasonOldVersion => 'Versão antiga';
-
-  @override
-  String get routeReasonCleartext => 'Sem criptografia';
-
-  @override
-  String get routeWhyInternal =>
-      'O nome parece interno e o app não a chamou. Se o servidor não verifica permissões, qualquer um pode acessá-la.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Uma rota de administração no código do app. Se o servidor não verifica permissões, um usuário comum pode acessá-la.';
-
-  @override
-  String get routeWhyDebug =>
-      'Uma rota de depuração ou de documentação. Num servidor real pode vazar dados ou configurações.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Uma rota num host de teste. Servidores de teste costumam ser menos protegidos e ter dados reais.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Uma versão antiga da API havendo uma mais nova. Versões antigas costumam ficar sem correção.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Esta rota é chamada por HTTP simples. Qualquer um na mesma rede pode ler e alterar.';
-
-  @override
-  String get routeFixAuthz =>
-      'Remova a rota do app e feche-a no servidor com permissões de administrador.';
-
-  @override
-  String get routeFixDebug =>
-      'Desligue a rota em tudo que não seja uma build de depuração.';
-
-  @override
-  String get routeFixTestServer =>
-      'Proteja o servidor de teste como produção, ou não ponha dados reais nele.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Remova a versão antiga no servidor assim que ninguém a usar.';
-
-  @override
-  String get routeFixCleartext => 'Mude para HTTPS e desligue o HTTP simples.';
 
   @override
   String get fdCleartextFix =>
@@ -3694,6 +3779,23 @@ class StringsPtBr extends StringsPt {
   String get deleteShownHostsTitle => 'Excluir os hosts exibidos?';
 
   @override
+  String get deleteShownFlows => 'Excluir as requisições exibidas';
+
+  @override
+  String get deleteShownFlowsTitle => 'Excluir as requisições exibidas?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n requisições serão excluídas.',
+      one: '$n requisição será excluída.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Limpar tudo?';
 
   @override
@@ -3830,23 +3932,6 @@ class StringsPtBr extends StringsPt {
   String get licencesText => 'Componentes do núcleo e pacotes Flutter e Dart';
 
   @override
-  String get openShort => 'Abrir';
-
-  @override
-  String get launchShort => 'Iniciar';
-
-  @override
-  String get restartShort => 'Reiniciar';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Abrir $app';
-  }
-
-  @override
-  String get cannotOpenApp => 'Este app não tem uma tela para abrir';
-
-  @override
   String get resetFilters => 'Redefinir';
 
   @override
@@ -3916,6 +4001,11 @@ class StringsPtBr extends StringsPt {
 
   @override
   String get scopeOnly => 'Capturar só hosts selecionados';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Só hosts selecionados: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -4029,6 +4119,10 @@ class StringsPtBr extends StringsPt {
 
   @override
   String get saveHar => 'Salvar como HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL copiado. Salve o corpo binário à parte como body.bin';
 
   @override
   String copied(String what) {
@@ -4267,7 +4361,7 @@ class StringsPtBr extends StringsPt {
   String get requestsOverTime => 'Requisições ao longo do tempo';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Pico: $peak req/min · Média: $avg req/min';
   }
 
@@ -4690,6 +4784,18 @@ class StringsPtBr extends StringsPt {
   String get cancel => 'Cancelar';
 
   @override
+  String get leaveEditTitle => 'Descartar as alterações?';
+
+  @override
+  String get leaveEditText => 'O que você alterou aqui não foi salvo.';
+
+  @override
+  String get leaveEditStay => 'Continuar editando';
+
+  @override
+  String get leaveEditLeave => 'Descartar';
+
+  @override
   String get makeNew => 'Gerar novo';
 
   @override
@@ -5092,6 +5198,11 @@ class StringsPtBr extends StringsPt {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Não é um host: $hosts. Digite um nome como api.example.com, sem https:// nem caminho.';
+  }
+
+  @override
   String get interceptAnyHost => 'qualquer host';
 
   @override
@@ -5259,7 +5370,52 @@ class StringsPtBr extends StringsPt {
   }
 
   @override
+  String get heldErrUrlSpaces =>
+      'o endereço tem espaços ou caracteres de controle';
+
+  @override
+  String get heldErrOnlyPath =>
+      'só o caminho e os parâmetros podem mudar: o esquema, o host e a porta ficam';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'o valor do cabeçalho $name tem uma quebra de linha ou um caractere não permitido';
+  }
+
+  @override
   String get heldNotHeld => 'Esta requisição não está mais retida';
+
+  @override
+  String notJson(int line) {
+    return 'Isto não é JSON: verifique a linha $line.';
+  }
+
+  @override
+  String get rowNoName => 'Sem nome, não é enviado nem salvo.';
+
+  @override
+  String get urlWrong => 'O endereço da requisição está errado. Verifique-o.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'A requisição não foi enviada: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Não foi possível salvar o arquivo.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Não foi possível deixar as requisições passarem: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Suas mudanças não foram com ela. Elas continuam aqui: você pode enviá-las como cópia.';
+
+  @override
+  String get collVarNameFixed =>
+      'As requisições usam este nome. Ele pode ser mudado nas variáveis da coleção.';
 
   @override
   String heldRuleAdded(String what) {
@@ -6125,6 +6281,96 @@ class StringsPtBr extends StringsPt {
   String get collSaved => 'Salvo';
 
   @override
+  String get collVars => 'Variáveis';
+
+  @override
+  String collVarsPick(String name) {
+    return 'O que estiver marcado vira variáveis de “$name”. Os valores já foram tirados das requisições.';
+  }
+
+  @override
+  String get collVarsOffer => 'Sugeridas';
+
+  @override
+  String get collVarsMore => 'Podem ser adicionadas';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Salvar, variáveis: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Sem variáveis';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name na URL';
+  }
+
+  @override
+  String get collVarUpdate => 'será atualizada';
+
+  @override
+  String get collVarOld =>
+      'A coleção tem outro valor, ele será trocado por este.';
+
+  @override
+  String get collVarBefore => 'Antes e depois';
+
+  @override
+  String get collVarSkip => 'Não transformar';
+
+  @override
+  String get collVarTaken => 'Esse nome já existe';
+
+  @override
+  String get collVarBadName => 'O nome não pode ter chaves';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Escreva $example em uma requisição e o valor entra no envio.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Ainda não há variáveis';
+
+  @override
+  String get collVarAdd => 'Adicionar variável';
+
+  @override
+  String get collVarsFresh =>
+      'O token expirou? Salve o host nesta coleção de novo ou cole aqui o novo valor: ele muda em todas as requisições.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Requisições que não serão enviadas sem ela: $n';
+  }
+
+  @override
+  String get collVarOff => 'desativada';
+
+  @override
+  String get collVarOn => 'Ativada';
+
+  @override
+  String get collExportTitle => 'Exportar também os valores?';
+
+  @override
+  String get collExportText =>
+      'As variáveis podem ter tokens e chaves. O que está escrito nas próprias requisições vai para o arquivo como está.';
+
+  @override
+  String get collExportWith => 'Com os valores';
+
+  @override
+  String get collExportEmpty => 'Sem os valores';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'variáveis: $n';
+  }
+
+  @override
   String get collErrGone => 'A coleção não existe mais.';
 
   @override
@@ -6253,6 +6499,29 @@ class StringsPtBr extends StringsPt {
   String get findingsNoFalse => 'Nenhuma falha marcada como falsa ainda';
 
   @override
+  String get findingsOpen => 'Abertas';
+
+  @override
+  String get findingsConfirmed => 'Confirmadas';
+
+  @override
+  String get findingsNoOpen => 'Nenhuma falha aberta';
+
+  @override
+  String get findingsNoOpenText => 'As novas aparecerão aqui.';
+
+  @override
+  String get findingsNoConfirmed => 'Nenhuma falha confirmada ainda';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Abra uma falha e toque em “Confirmada” se o problema for real.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Abra uma falha e toque em “Falsa” se não houver problema.';
+
+  @override
   String get finding => 'Falha';
 
   @override
@@ -6272,6 +6541,33 @@ class StringsPtBr extends StringsPt {
 
   @override
   String get findingRequests => 'Requisições com esta falha';
+
+  @override
+  String get findingSave => 'Salvar';
+
+  @override
+  String get findingSaved => 'Salva';
+
+  @override
+  String get findingSavedText =>
+      'Salva com a requisição. Ela continua em “Falhas salvas” mesmo que você exclua o tráfego.';
+
+  @override
+  String get findingsSaved => 'Falhas salvas';
+
+  @override
+  String get findingsSavedNone => 'Nenhuma falha salva';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Abra uma falha e toque em “Salvar”. Ela continua aqui mesmo sem a requisição, o host ou o app.';
+
+  @override
+  String get findingUnsaveTitle => 'Excluir a falha salva?';
+
+  @override
+  String get findingUnsaveText =>
+      'As requisições salvas com ela também serão excluídas.';
 
   @override
   String get findingRequestHeader => 'Cabeçalho da requisição';
@@ -6393,9 +6689,6 @@ class StringsPtBr extends StringsPt {
   @override
   String get fdPersonalClearWhy =>
       'Qualquer pessoa no mesmo Wi-Fi pode ler o telefone, o nome ou a data de nascimento do usuário.';
-
-  @override
-  String get routesChip => 'Do código';
 
   @override
   String get rulesTitle => 'Regras de segurança';
@@ -6615,129 +6908,6 @@ class StringsPtBr extends StringsPt {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Rotas do código';
-
-  @override
-  String get routesPickApp => 'Escolher um app';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Rotas: $routes · Hosts: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'suspeitas';
-
-  @override
-  String get routesUnseen => 'não vistas';
-
-  @override
-  String get routesNone => 'Nenhuma rota encontrada';
-
-  @override
-  String get routesNoneText =>
-      'Não foi possível ler as rotas do código deste app.';
-
-  @override
-  String get route => 'Rota';
-
-  @override
-  String get routeWhereInCode => 'Onde no código';
-
-  @override
-  String get routeClass => 'Classe';
-
-  @override
-  String get routeMethod => 'Método';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parâmetros';
-
-  @override
-  String get routeInTraffic => 'No tráfego';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n requisições';
-  }
-
-  @override
-  String get routeNotSeen => 'não vista';
-
-  @override
-  String get routeCheck => 'verificar';
-
-  @override
-  String get routeFix => 'Como corrigir';
-
-  @override
-  String get routeCompose => 'Criar uma requisição';
-
-  @override
-  String get routeReasonInternal => 'Rota de serviço';
-
-  @override
-  String get routeReasonAdmin => 'Rota de administração';
-
-  @override
-  String get routeReasonDebug => 'Rota de depuração';
-
-  @override
-  String get routeReasonTestServer => 'Servidor de teste';
-
-  @override
-  String get routeReasonOldVersion => 'Versão antiga';
-
-  @override
-  String get routeReasonCleartext => 'Sem criptografia';
-
-  @override
-  String get routeWhyInternal =>
-      'O nome parece interno e o app não a chamou. Se o servidor não verifica permissões, qualquer um pode acessá-la.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Uma rota de administração no código do app. Se o servidor não verifica permissões, um usuário comum pode acessá-la.';
-
-  @override
-  String get routeWhyDebug =>
-      'Uma rota de depuração ou de documentação. Num servidor real pode vazar dados ou configurações.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Uma rota num host de teste. Servidores de teste costumam ser menos protegidos e ter dados reais.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Uma versão antiga da API havendo uma mais nova. Versões antigas costumam ficar sem correção.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Esta rota é chamada por HTTP simples. Qualquer um na mesma rede pode ler e alterar.';
-
-  @override
-  String get routeFixAuthz =>
-      'Remova a rota do app e feche-a no servidor com permissões de administrador.';
-
-  @override
-  String get routeFixDebug =>
-      'Desligue a rota em tudo que não seja uma build de depuração.';
-
-  @override
-  String get routeFixTestServer =>
-      'Proteja o servidor de teste como produção, ou não ponha dados reais nele.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Remova a versão antiga no servidor assim que ninguém a usar.';
-
-  @override
-  String get routeFixCleartext => 'Mude para HTTPS e desligue o HTTP simples.';
 
   @override
   String get fdCleartextFix =>

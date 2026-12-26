@@ -11,6 +11,7 @@ import 'l10n.dart';
 import 'theme.dart';
 import 'screens/home.dart';
 import 'widgets/pip_view.dart';
+import 'widgets/screens_watch.dart';
 import 'src/rust/frb_generated.dart';
 
 final capture = CaptureController();
@@ -63,6 +64,7 @@ class HttpSapsanApp extends StatelessWidget {
           supportedLocales: [for (final l in appLanguages) T.of(l).locale],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const HomeScreen(),
+          navigatorObservers: [screensWatch],
           // In picture-in-picture the window shows the compact view, whichever
           // screen was open when the app was left.
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -70,9 +72,12 @@ class HttpSapsanApp extends StatelessWidget {
             value: systemBars(Theme.of(context).brightness),
             child: ListenableBuilder(
               listenable: capture,
-              builder: (context, _) => capture.pip
-                  ? PipView(flows: capture.visible, live: capture.running, held: capture.holdsInNotifications ? const [] : capture.interceptState?.held ?? const [])
-                  : child!,
+              builder: (context, _) => UnderPip(
+                window: capture.pip
+                    ? PipView(flows: capture.visible, live: capture.running, held: capture.holdsInNotifications ? const [] : capture.interceptState?.held ?? const [])
+                    : null,
+                child: ButtonsPlate(child: child!),
+              ),
             ),
           ),
           debugShowCheckedModeBanner: false,

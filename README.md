@@ -66,6 +66,8 @@ Usually, to see what an Android app sends, you need a computer, a proxy, and bot
 
 **Edit and send again.** Repeat a request as it was, or change anything in it. You can also start from scratch or paste a curl command.
 
+**Collections with variables.** Save a request or a whole host to use it later. HttpSapsan suggests variables for the server address, tokens and ids, so a new token is changed in one place.
+
 </td>
 </tr>
 </table>
@@ -100,7 +102,7 @@ Usually, to see what an Android app sends, you need a computer, a proxy, and bot
 
 **Every finding explains itself.** Where it is, why it matters and how to fix it, with the requests it came from. Secrets stay covered until you want to see them.
 
-**You decide.** Mark a finding as confirmed or false. What the traffic alone does not prove is marked "to check".
+**You decide.** Mark a finding as confirmed or false, or save it with a copy of its request: it stays even when you clear the list. What the traffic alone does not prove is marked "to check".
 
 **74 rules, and your own.** Turn off any rule, write one with plain text or a regex, or start from a built-in one. Share your rules as a JSON file.
 
@@ -174,7 +176,7 @@ Flutter does not read this file: bundle the saved certificate with the debug bui
 
 - **Kept on the phone.** There is no HttpSapsan server, no account and no analytics. Traffic goes on to the servers your apps use. Host names are looked up at your network's DNS server, or at 1.1.1.1 if the network offers no IPv4 one.
 - **Your own certificate.** Its key is made on your phone and never leaves it, not even in an Android backup.
-- **History under control.** Requests older than 7 days are deleted when HttpSapsan starts; pinned ones stay until you delete them. You can clear the list at any time (pinned requests stay), or turn the history off, which deletes all that was saved.
+- **History under control.** Requests older than 7 days are deleted when HttpSapsan starts; pinned ones stay until you delete them. You can clear the list at any time (pinned requests stay), or turn the history off, which deletes the saved requests. Findings and collections you saved stay until you delete them.
 
 A capture holds passwords and tokens. Look through a HAR file before you give it to anyone, and remove the certificate when you no longer need it.
 

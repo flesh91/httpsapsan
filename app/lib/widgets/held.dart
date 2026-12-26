@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../format.dart';
 import '../intercept.dart';
 import '../l10n.dart';
 import '../main.dart';
@@ -70,7 +71,7 @@ Future<DecideResult> decideFromUi(BuildContext context, int hid, InterceptDecisi
   try {
     r = await capture.decideHeld(hid, decision);
   } catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text('$e')));
+    messenger?.showSnackBar(SnackBar(content: Text(coreErrorText(e))));
     return const DecideResult(status: DecideStatus.notFound);
   }
   // Decided on this phone already (a tap on a row that was on its way out): nothing to say.
@@ -91,7 +92,7 @@ Future<DecideResult> skipFromUi(BuildContext context, {required int hid, require
   try {
     r = await capture.skipHeld(hid: hid, host: host, path: path);
   } catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text('$e')));
+    messenger?.showSnackBar(SnackBar(content: Text(coreErrorText(e))));
     return const DecideResult(status: DecideStatus.notFound);
   }
   messenger

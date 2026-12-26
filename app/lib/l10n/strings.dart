@@ -456,6 +456,24 @@ abstract class Strings {
   /// **'Delete the hosts shown?'**
   String get deleteShownHostsTitle;
 
+  /// No description provided for @deleteShownFlows.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the requests shown'**
+  String get deleteShownFlows;
+
+  /// No description provided for @deleteShownFlowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the requests shown?'**
+  String get deleteShownFlowsTitle;
+
+  /// What Clear removes on the traffic while a filter or a search narrows the list. May be followed by deleteHostsPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} request will be deleted.} other{{n} requests will be deleted.}}'**
+  String deleteFlowsText(int n);
+
   /// No description provided for @clearAllTitle.
   ///
   /// In en, this message translates to:
@@ -678,36 +696,6 @@ abstract class Strings {
   /// **'Components of the core, Flutter and Dart packages'**
   String get licencesText;
 
-  /// No description provided for @openShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get openShort;
-
-  /// No description provided for @launchShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Launch'**
-  String get launchShort;
-
-  /// No description provided for @restartShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Restart'**
-  String get restartShort;
-
-  /// No description provided for @openAppNamed.
-  ///
-  /// In en, this message translates to:
-  /// **'Open {app}'**
-  String openAppNamed(String app);
-
-  /// No description provided for @cannotOpenApp.
-  ///
-  /// In en, this message translates to:
-  /// **'This app has no screen to open'**
-  String get cannotOpenApp;
-
   /// No description provided for @resetFilters.
   ///
   /// In en, this message translates to:
@@ -845,6 +833,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Capture only selected hosts'**
   String get scopeOnly;
+
+  /// A chip over the requests while scopeOnly is on: only the {n} selected hosts are captured. Short: it stands in a row.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected hosts only: {n}'**
+  String scopeOnlyChip(int n);
 
   /// No description provided for @scopeOnlyText.
   ///
@@ -1055,6 +1049,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Save as HAR'**
   String get saveHar;
+
+  /// No description provided for @curlBodyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'cURL copied. Save the binary body separately as body.bin'**
+  String get curlBodyFile;
 
   /// No description provided for @copied.
   ///
@@ -1444,7 +1444,7 @@ abstract class Strings {
   ///
   /// In en, this message translates to:
   /// **'Peak: {peak} req/min · Avg: {avg} req/min'**
-  String peakAvg(int peak, int avg);
+  String peakAvg(int peak, String avg);
 
   /// No description provided for @statusDistribution.
   ///
@@ -2130,6 +2130,30 @@ abstract class Strings {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @leaveEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the changes?'**
+  String get leaveEditTitle;
+
+  /// No description provided for @leaveEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed here is not saved.'**
+  String get leaveEditText;
+
+  /// No description provided for @leaveEditStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get leaveEditStay;
+
+  /// No description provided for @leaveEditLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get leaveEditLeave;
+
   /// No description provided for @makeNew.
   ///
   /// In en, this message translates to:
@@ -2796,6 +2820,12 @@ abstract class Strings {
   /// **'Not a host: {hosts}. Enter a name like api.example.com, without https:// or a path; a port after a colon.'**
   String interceptHostInvalid(String hosts);
 
+  /// No description provided for @hostInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a host: {hosts}. Enter a name like api.example.com, without https:// or a path.'**
+  String hostInvalid(String hosts);
+
   /// No description provided for @interceptAnyHost.
   ///
   /// In en, this message translates to:
@@ -3084,11 +3114,77 @@ abstract class Strings {
   /// **'Not accepted: {error}'**
   String heldInvalid(String error);
 
+  /// No description provided for @heldErrUrlSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'the URL has spaces or control characters'**
+  String get heldErrUrlSpaces;
+
+  /// No description provided for @heldErrOnlyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'only the path and the query can change: the scheme, the host and the port stay'**
+  String get heldErrOnlyPath;
+
+  /// No description provided for @heldErrHeaderValue.
+  ///
+  /// In en, this message translates to:
+  /// **'the value of the header {name} has a line break or a character that is not allowed'**
+  String heldErrHeaderValue(String name);
+
   /// No description provided for @heldNotHeld.
   ///
   /// In en, this message translates to:
   /// **'This request is no longer held'**
   String get heldNotHeld;
+
+  /// The text of a body cannot be formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not JSON: check line {line}.'**
+  String notJson(int line);
+
+  /// No description provided for @rowNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a name it is neither sent nor saved.'**
+  String get rowNoName;
+
+  /// No description provided for @urlWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of the request is wrong. Check it.'**
+  String get urlWrong;
+
+  /// {error}: the core's words, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was not sent: {error}'**
+  String requestNotSent(String error);
+
+  /// No description provided for @bodyNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved.'**
+  String get bodyNotSaved;
+
+  /// {error}: the core's words, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'The requests were not let through: {error}'**
+  String interceptReleaseFailed(String error);
+
+  /// No description provided for @heldEditsKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes did not go with it. They are still here: you can send them as a copy.'**
+  String get heldEditsKept;
+
+  /// No description provided for @collVarNameFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests use this name. It can be changed in the variables of the collection.'**
+  String get collVarNameFixed;
 
   /// A host or a path.
   ///
@@ -4392,6 +4488,156 @@ abstract class Strings {
   /// **'Saved'**
   String get collSaved;
 
+  /// No description provided for @collVars.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get collVars;
+
+  /// No description provided for @collVarsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'What is ticked becomes variables of “{name}”. The values are already taken from the requests.'**
+  String collVarsPick(String name);
+
+  /// No description provided for @collVarsOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get collVarsOffer;
+
+  /// No description provided for @collVarsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be added'**
+  String get collVarsMore;
+
+  /// No description provided for @collVarsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save, variables: {n}'**
+  String collVarsSave(int n);
+
+  /// No description provided for @collVarsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Without variables'**
+  String get collVarsNone;
+
+  /// No description provided for @collVarInUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} in the URL'**
+  String collVarInUrl(String name);
+
+  /// No description provided for @collVarUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'will be updated'**
+  String get collVarUpdate;
+
+  /// No description provided for @collVarOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The collection has another value, it will be replaced with this one.'**
+  String get collVarOld;
+
+  /// No description provided for @collVarBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before and after'**
+  String get collVarBefore;
+
+  /// No description provided for @collVarSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a variable'**
+  String get collVarSkip;
+
+  /// No description provided for @collVarTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is already taken'**
+  String get collVarTaken;
+
+  /// No description provided for @collVarBadName.
+  ///
+  /// In en, this message translates to:
+  /// **'A name cannot have braces in it'**
+  String get collVarBadName;
+
+  /// No description provided for @collVarsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write {example} in a request, and the value is put in when it is sent.'**
+  String collVarsHint(String example);
+
+  /// No description provided for @collVarsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No variables yet'**
+  String get collVarsEmpty;
+
+  /// No description provided for @collVarAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a variable'**
+  String get collVarAdd;
+
+  /// No description provided for @collVarsFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a token expired? Save the host to this collection again or paste the new value here: it changes in all the requests.'**
+  String get collVarsFresh;
+
+  /// No description provided for @collVarDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests that will not be sent without it: {n}'**
+  String collVarDeleteText(int n);
+
+  /// No description provided for @collVarOff.
+  ///
+  /// In en, this message translates to:
+  /// **'switched off'**
+  String get collVarOff;
+
+  /// No description provided for @collVarOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched on'**
+  String get collVarOn;
+
+  /// No description provided for @collExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the values too?'**
+  String get collExportTitle;
+
+  /// No description provided for @collExportText.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables may hold tokens and keys. What is written in the requests themselves goes into the file as it is.'**
+  String get collExportText;
+
+  /// No description provided for @collExportWith.
+  ///
+  /// In en, this message translates to:
+  /// **'With the values'**
+  String get collExportWith;
+
+  /// No description provided for @collExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the values'**
+  String get collExportEmpty;
+
+  /// No description provided for @collSavedVarsN.
+  ///
+  /// In en, this message translates to:
+  /// **'variables: {n}'**
+  String collSavedVarsN(int n);
+
   /// No description provided for @collErrGone.
   ///
   /// In en, this message translates to:
@@ -4608,6 +4854,48 @@ abstract class Strings {
   /// **'No finding is marked as false yet'**
   String get findingsNoFalse;
 
+  /// No description provided for @findingsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get findingsOpen;
+
+  /// No description provided for @findingsConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get findingsConfirmed;
+
+  /// No description provided for @findingsNoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No open findings'**
+  String get findingsNoOpen;
+
+  /// No description provided for @findingsNoOpenText.
+  ///
+  /// In en, this message translates to:
+  /// **'New ones will show up here.'**
+  String get findingsNoOpenText;
+
+  /// No description provided for @findingsNoConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'No confirmed findings yet'**
+  String get findingsNoConfirmed;
+
+  /// No description provided for @findingsNoConfirmedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a finding and tap “Confirmed” if the problem is real.'**
+  String get findingsNoConfirmedText;
+
+  /// No description provided for @findingsNoFalseText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a finding and tap “False” if there is no problem.'**
+  String get findingsNoFalseText;
+
   /// No description provided for @finding.
   ///
   /// In en, this message translates to:
@@ -4649,6 +4937,54 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Requests with this finding'**
   String get findingRequests;
+
+  /// No description provided for @findingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get findingSave;
+
+  /// No description provided for @findingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get findingSaved;
+
+  /// No description provided for @findingSavedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved with its request. It stays in “Saved findings” even if you delete the traffic.'**
+  String get findingSavedText;
+
+  /// No description provided for @findingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved findings'**
+  String get findingsSaved;
+
+  /// No description provided for @findingsSavedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved findings'**
+  String get findingsSavedNone;
+
+  /// No description provided for @findingsSavedNoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a finding and tap “Save”. It stays here even when its request, host or app is gone.'**
+  String get findingsSavedNoneText;
+
+  /// No description provided for @findingUnsaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the saved finding?'**
+  String get findingUnsaveTitle;
+
+  /// No description provided for @findingUnsaveText.
+  ///
+  /// In en, this message translates to:
+  /// **'The requests saved with it are deleted, too.'**
+  String get findingUnsaveText;
 
   /// No description provided for @findingRequestHeader.
   ///
@@ -4811,12 +5147,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Anyone on the same Wi-Fi can read the user\'s phone, name or date of birth.'**
   String get fdPersonalClearWhy;
-
-  /// No description provided for @routesChip.
-  ///
-  /// In en, this message translates to:
-  /// **'From code'**
-  String get routesChip;
 
   /// No description provided for @rulesTitle.
   ///
@@ -5189,222 +5519,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'{n, plural, =0{No new rules} one{{n} rule added} other{{n} rules added}}'**
   String rulesImported(int n);
-
-  /// No description provided for @routesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Routes from code'**
-  String get routesTitle;
-
-  /// No description provided for @routesPickApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an app'**
-  String get routesPickApp;
-
-  /// No description provided for @routesSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Routes: {routes} · Hosts: {hosts}'**
-  String routesSummary(int routes, int hosts);
-
-  /// No description provided for @routesSuspicious.
-  ///
-  /// In en, this message translates to:
-  /// **'suspicious'**
-  String get routesSuspicious;
-
-  /// No description provided for @routesUnseen.
-  ///
-  /// In en, this message translates to:
-  /// **'not seen'**
-  String get routesUnseen;
-
-  /// No description provided for @routesNone.
-  ///
-  /// In en, this message translates to:
-  /// **'No routes found'**
-  String get routesNone;
-
-  /// No description provided for @routesNoneText.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not read routes from this app\'s code.'**
-  String get routesNoneText;
-
-  /// No description provided for @route.
-  ///
-  /// In en, this message translates to:
-  /// **'Route'**
-  String get route;
-
-  /// No description provided for @routeWhereInCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Where in the code'**
-  String get routeWhereInCode;
-
-  /// No description provided for @routeClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Class'**
-  String get routeClass;
-
-  /// No description provided for @routeMethod.
-  ///
-  /// In en, this message translates to:
-  /// **'Method'**
-  String get routeMethod;
-
-  /// No description provided for @routeHost.
-  ///
-  /// In en, this message translates to:
-  /// **'Host'**
-  String get routeHost;
-
-  /// No description provided for @routeParams.
-  ///
-  /// In en, this message translates to:
-  /// **'Parameters'**
-  String get routeParams;
-
-  /// No description provided for @routeInTraffic.
-  ///
-  /// In en, this message translates to:
-  /// **'In traffic'**
-  String get routeInTraffic;
-
-  /// No description provided for @routeSeenN.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} requests'**
-  String routeSeenN(int n);
-
-  /// No description provided for @routeNotSeen.
-  ///
-  /// In en, this message translates to:
-  /// **'not seen'**
-  String get routeNotSeen;
-
-  /// No description provided for @routeCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'to check'**
-  String get routeCheck;
-
-  /// No description provided for @routeFix.
-  ///
-  /// In en, this message translates to:
-  /// **'How to fix'**
-  String get routeFix;
-
-  /// No description provided for @routeCompose.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a request'**
-  String get routeCompose;
-
-  /// No description provided for @routeReasonInternal.
-  ///
-  /// In en, this message translates to:
-  /// **'Service route'**
-  String get routeReasonInternal;
-
-  /// No description provided for @routeReasonAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin route'**
-  String get routeReasonAdmin;
-
-  /// No description provided for @routeReasonDebug.
-  ///
-  /// In en, this message translates to:
-  /// **'Debug route'**
-  String get routeReasonDebug;
-
-  /// No description provided for @routeReasonTestServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Test server'**
-  String get routeReasonTestServer;
-
-  /// No description provided for @routeReasonOldVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Old version'**
-  String get routeReasonOldVersion;
-
-  /// No description provided for @routeReasonCleartext.
-  ///
-  /// In en, this message translates to:
-  /// **'Without encryption'**
-  String get routeReasonCleartext;
-
-  /// No description provided for @routeWhyInternal.
-  ///
-  /// In en, this message translates to:
-  /// **'The name looks internal and the app did not call it. If the server does not check rights, anyone can reach it.'**
-  String get routeWhyInternal;
-
-  /// No description provided for @routeWhyAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'An admin route in the app\'s code. If the server does not check rights, an ordinary user may reach it.'**
-  String get routeWhyAdmin;
-
-  /// No description provided for @routeWhyDebug.
-  ///
-  /// In en, this message translates to:
-  /// **'A debug or docs route. On a live server it can leak data or settings.'**
-  String get routeWhyDebug;
-
-  /// No description provided for @routeWhyTestServer.
-  ///
-  /// In en, this message translates to:
-  /// **'A route on a test host. Test servers are often less protected and hold real data.'**
-  String get routeWhyTestServer;
-
-  /// No description provided for @routeWhyOldVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'An old API version while a newer one exists. Old versions are often left unpatched.'**
-  String get routeWhyOldVersion;
-
-  /// No description provided for @routeWhyCleartext.
-  ///
-  /// In en, this message translates to:
-  /// **'This route is called over plain HTTP. Anyone on the same network can read and change it.'**
-  String get routeWhyCleartext;
-
-  /// No description provided for @routeFixAuthz.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove the route from the app and close it on the server with administrator rights.'**
-  String get routeFixAuthz;
-
-  /// No description provided for @routeFixDebug.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn the route off on anything that is not a debug build.'**
-  String get routeFixDebug;
-
-  /// No description provided for @routeFixTestServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Protect the test server like production, or keep real data off it.'**
-  String get routeFixTestServer;
-
-  /// No description provided for @routeFixOldVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop the old version on the server once nothing uses it.'**
-  String get routeFixOldVersion;
-
-  /// No description provided for @routeFixCleartext.
-  ///
-  /// In en, this message translates to:
-  /// **'Move to HTTPS and turn off plain HTTP.'**
-  String get routeFixCleartext;
 
   /// No description provided for @fdCleartextFix.
   ///

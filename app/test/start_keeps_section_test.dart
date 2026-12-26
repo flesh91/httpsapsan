@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsieve/capture.dart';
+import 'package:netsieve/host.dart';
 import 'package:netsieve/l10n.dart';
 import 'package:netsieve/main.dart';
 import 'package:netsieve/screens/home.dart';
@@ -21,6 +24,7 @@ void main() {
   RustLib.initMock(api: _Core());
 
   var allowed = true;
+  Completer<Object?>? apps;
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('netsieve/host'),
@@ -28,7 +32,8 @@ void main() {
         'prepareVpn' => allowed,
         'startVpn' => 5,
         'dnsServer' => '192.0.2.1',
-        'listApps' => <Object>[],
+        'listApps' => apps == null ? <Object>[] : await apps!.future,
+        'appLabel' => 'Shop',
         _ => null,
       },
     );
@@ -58,6 +63,33 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+
+  testWidgets('over the keyboard there is no Start: it covered the buttons there', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: const HomeScreen()));
+    await tester.pump();
+    expect(find.text(t.start), findsOneWidget);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    expect(find.text(t.start), findsNothing);
+    tester.view.resetViewInsets();
+    await tester.pump();
+    expect(find.text(t.start), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a picked app has its name before the list of all apps is there', (tester) async {
+    apps = Completer<Object?>();
+    Host.knownApps = null;
+    unawaited(Host.listApps(refresh: true));
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: const HomeScreen()));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Shop'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    apps!.complete(<Object>[]);
+    apps = null;
+  });
 
   testWidgets('Start and Stop leave the section, and the button changes with them', (tester) async {
     allowed = true;

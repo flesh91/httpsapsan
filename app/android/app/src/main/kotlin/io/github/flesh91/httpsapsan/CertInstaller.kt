@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
+import android.webkit.MimeTypeMap
 import android.security.KeyChain
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -50,18 +51,24 @@ object CertInstaller {
         return mapOf("user" to user, "system" to system, "logsMissing" to logsMissing(context))
     }
 
-    /** Saves a file to Downloads/HttpSapsan; returns a path to show the user. */
-    fun saveToDownloads(context: Context, name: String, mime: String, bytes: ByteArray): String {
+    /**
+     * Saves a file to Downloads/HttpSapsan; returns a path to show the user. The type comes from the
+     * name: with any other the system adds the type's extension to it ("flow-1.har.json").
+     */
+    fun saveToDownloads(context: Context, name: String, bytes: ByteArray): String {
+        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.MIME_TYPE, mime)
+            put(MediaStore.Downloads.MIME_TYPE, type ?: "application/octet-stream")
             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/HttpSapsan")
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: error("cannot create $name in Downloads")
         resolver.openOutputStream(uri)!!.use { it.write(bytes) }
-        return "Download/HttpSapsan/$name"
+        // Another file of this name was there already: "flow-1 (1).har".
+        val saved = resolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        return "Download/HttpSapsan/${saved ?: name}"
     }
 
     /**

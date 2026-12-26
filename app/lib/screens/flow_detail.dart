@@ -36,8 +36,12 @@ import 'mocks.dart';
 import '../mock.dart';
 
 class FlowDetailScreen extends StatefulWidget {
-  const FlowDetailScreen({super.key, required this.id, this.editHeld});
+  const FlowDetailScreen({super.key, required this.id, this.editHeld, this.repeated = false});
   final int id;
+
+  /// Opened by "Repeat" of another request: the second of two quick taps lands on the "Repeat" of
+  /// this screen, which sends nothing for a moment.
+  final bool repeated;
 
   /// Opens the editor of this held request at once (Edit in its notification).
   final int? editHeld;
@@ -65,6 +69,9 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
   FlowDetail? _detail;
   Timer? _poll;
 
+  /// Runs while a tap on "Repeat" is still one of the screen before.
+  Timer? _justOpened;
+
   /// The request was held while this screen was open: once it is not, the bar says what came of it.
   bool _wasHeld = false;
   _Resolved? _resolved;
@@ -81,6 +88,7 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
     _poll = Timer.periodic(const Duration(milliseconds: 700), (_) {
       if (_detail == null || _detail!.summary.state == 'active') _load();
     });
+    if (widget.repeated) _justOpened = Timer(const Duration(milliseconds: 700), () {});
     _heldKey = _heldKeyNow();
     _shown.add(this);
     capture.addListener(_onCapture);
@@ -92,6 +100,7 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
     _shown.remove(this);
     capture.removeListener(_onCapture);
     _poll?.cancel();
+    _justOpened?.cancel();
     super.dispose();
   }
 
@@ -165,7 +174,7 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
       r = await capture.decideHeld(hid, d);
     } catch (e) {
       r = const DecideResult(status: DecideStatus.notFound);
-      _snack('$e');
+      _snack(coreErrorText(e));
     }
     if (!mounted) return;
     setState(() {
@@ -308,9 +317,13 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
   }
 
   Future<void> _saveHar() async {
-    final har = await core.exportHar(ids: frb.Int64List.fromList([widget.id]));
-    final path = await Host.saveFile('flow-${widget.id}.har', 'application/json', Uint8List.fromList(utf8.encode(har)));
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.savedTo(path))));
+    try {
+      final har = await core.exportHar(ids: frb.Int64List.fromList([widget.id]));
+      final path = await Host.saveFile('flow-${widget.id < 0 ? 'saved${-widget.id}' : widget.id}.har', Uint8List.fromList(utf8.encode(har)));
+      _snack(t.savedTo(path));
+    } catch (e) {
+      _snack(coreErrorText(e));
+    }
   }
 
   @override
@@ -329,7 +342,8 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
         shape: const Border(),
         notificationPredicate: (_) => false,
         actions: [
-          IconButton(
+          // The copy kept with a saved finding is in no list to pin it in.
+          if (widget.id >= 0) IconButton(
             tooltip: s.pinned ? t.unpin : t.pin,
             icon: Icon(s.pinned ? Icons.push_pin : Icons.push_pin_outlined),
             onPressed: () async {
@@ -338,10 +352,25 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
             },
           ),
           if (http) ...[
-            IconButton(tooltip: t.replay, icon: const Icon(Icons.replay), onPressed: () => replayFlow(context, widget.id)),
+            ValueListenableBuilder(
+              valueListenable: replaying,
+              builder: (context, ids, _) => ids.contains(widget.id)
+                  ? IconButton(
+                      tooltip: t.sending,
+                      icon: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      onPressed: null,
+                    )
+                  : IconButton(
+                      tooltip: t.replay,
+                      icon: const Icon(Icons.replay),
+                      onPressed: () {
+                        if (!(_justOpened?.isActive ?? false)) replayFlow(context, widget.id);
+                      },
+                    ),
+            ),
             IconButton(tooltip: t.editAndSend, icon: const Icon(Icons.edit_note), onPressed: () => editAndSend(context, widget.id)),
           ],
-          // Every flow has something here (Delete), so the menu never opens empty.
+          // Every flow has something here (Delete), so the menu never opens empty; a copy is always HTTP.
           PopupMenuButton<String>(
             onSelected: (v) async {
               switch (v) {
@@ -367,7 +396,7 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
                   value: 'mock',
                   child: Text(s.status == null ? t.mockFromRequest : t.mockFromResponse),
                 ),
-              PopupMenuItem(value: 'delete', child: Text(t.deleteRequest)),
+              if (widget.id >= 0) PopupMenuItem(value: 'delete', child: Text(t.deleteRequest)),
             ],
           ),
         ],
@@ -384,22 +413,45 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
         // A connection without HTTP has nothing to split into tabs: only why.
         body: http
             ? TabBarView(children: [
-                _RequestTab(detail: d, id: widget.id),
-                _ResponseTab(detail: d, id: widget.id),
-                if (ws) _WsMessages(messages: d.wsMessages),
+                _KeptTab(child: _RequestTab(detail: d, id: widget.id)),
+                _KeptTab(child: _ResponseTab(detail: d, id: widget.id)),
+                if (ws) _KeptTab(child: _WsMessages(messages: d.wsMessages)),
               ])
             : _NotDecrypted(detail: d),
       ),
     );
     if (!http) return scaffold;
-    // Opens on the response (the frames of a WebSocket), as the web view does. Keyed by the
-    // WebSocket, so a flow that turns into one (the upgrade answered) opens its frames.
+    // Opens on the response (the frames of a WebSocket), as the web view does; a held request on
+    // itself: there is no response yet, and the decision is about it. Keyed by the WebSocket, so a
+    // flow that turns into one (the upgrade answered) opens its frames; not by the hold, so the
+    // tab stays where it is once decided.
     return DefaultTabController(
       key: ValueKey(ws),
       length: ws ? 3 : 2,
-      initialIndex: ws ? 2 : 1,
+      initialIndex: ws ? 2 : (s.hold != null || capture.heldForFlow(widget.id) != null ? 0 : 1),
       child: scaffold,
     );
+  }
+}
+
+/// A tab that stays as it was left (the mode of the body, its search, what is folded, the place
+/// in the list) while another one is shown.
+class _KeptTab extends StatefulWidget {
+  const _KeptTab({required this.child});
+  final Widget child;
+
+  @override
+  State<_KeptTab> createState() => _KeptTabState();
+}
+
+class _KeptTabState extends State<_KeptTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 
@@ -486,7 +538,9 @@ TextSpan urlSpan(BuildContext context, String url) {
   ]);
 }
 
-/// The title of the screen: the app the request is from, with its icon.
+/// The title of the screen: the app the request is from, with its icon. Beside the buttons of a
+/// narrow phone little room is left: a name that does not fit gets smaller, then goes on to a
+/// second line, and only then is cut.
 class FlowTitle extends StatelessWidget {
   const FlowTitle({super.key, required this.app, required this.otherwise});
   final AppInfo? app;
@@ -494,18 +548,36 @@ class FlowTitle extends StatelessWidget {
   /// The title when the app is not known.
   final String otherwise;
 
+  static const _smallest = 14.0;
+
   @override
-  Widget build(BuildContext context) => Row(children: [
-        if (app case final app?) ...[AppIcon(package: app.package, size: 28), const SizedBox(width: 10)],
-        Flexible(
-          child: Text(
-            app?.label ?? otherwise,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final name = app?.label ?? otherwise;
+        final style = DefaultTextStyle.of(context).style.copyWith(fontWeight: FontWeight.w600);
+        final full = style.fontSize ?? 22;
+        final p = TextPainter(
+          text: TextSpan(text: name, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final width = p.width + 1;
+        p.dispose();
+        final roomy = width <= box.maxWidth - (app == null ? 0 : 38);
+        final icon = roomy ? 28.0 : 24.0, gap = roomy ? 10.0 : 6.0;
+        final fit = full * (box.maxWidth - (app == null ? 0 : icon + gap)) / width;
+        return Row(children: [
+          if (app case final app?) ...[AppIcon(package: app.package, size: icon), SizedBox(width: gap)],
+          Flexible(
+            child: Text(
+              name,
+              maxLines: roomy || fit >= _smallest ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: roomy ? null : math.max(_smallest, fit), height: roomy ? null : 1.15),
+            ),
           ),
-        ),
-      ]);
+        ]);
+      });
 }
 
 /// What the request was and how it went, always visible above the tabs: method and status with
@@ -598,7 +670,8 @@ class ConnectionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = detail;
     final s = d.summary;
-    final ver = d.httpVersion;
+    // The core has "HTTP/2.0" for the protocol it calls HTTP/2.
+    final ver = d.httpVersion.replaceFirst(RegExp(r'(?<=^HTTP/[23])\.0$'), '');
     final name = t.protocolName(s.protocol);
     final proto = ver.isNotEmpty && ver != s.protocol ? '$name · $ver' : (ver.isNotEmpty ? ver : name);
     final tls = d.tlsSni != null || d.tlsAlpn != null || s.scheme == 'https' || s.scheme == 'wss' || s.protocol == 'TLS tunnel';
@@ -608,11 +681,13 @@ class ConnectionSection extends StatelessWidget {
       initiallyOpen: initiallyOpen,
       trailing: Padding(
         padding: const EdgeInsets.only(left: 8, right: 8),
-        child: Text(
-          [if (proto.isNotEmpty) proto, if (s.method.isNotEmpty) tls ? d.tlsVersion ?? 'TLS' : t.noTls].join(' · '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: plain.copyWith(fontSize: 12, color: Theme.of(context).colorScheme.outline),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            [if (proto.isNotEmpty) proto, if (s.method.isNotEmpty) tls ? d.tlsVersion ?? 'TLS' : t.noTls].join(' · '),
+            maxLines: 1,
+            style: plain.copyWith(fontSize: 12, color: Theme.of(context).colorScheme.outline),
+          ),
         ),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -878,7 +953,7 @@ class _RequestTab extends StatelessWidget {
         child: KeyValueTable(rows: [for (final h in headers) (h.name, h.value)], code: true, secrets: true),
       ),
       if (cookies.isNotEmpty) Section(title: t.cookies, count: cookies.length, child: KeyValueTable(rows: cookies, code: true, allSecret: true)),
-      BodySection(id: id, response: false, done: s.state != 'active', headers: detail.requestHeaders, url: detail.url),
+      BodySection(id: id, response: false, done: s.state != 'active', size: _bodySize(s, s.requestSize), headers: detail.requestHeaders, url: detail.url),
     ]);
   }
 }
@@ -913,10 +988,14 @@ class _ResponseTab extends StatelessWidget {
         child: KeyValueTable(rows: [for (final h in headers) (h.name, h.value)], code: true, secrets: true),
       ),
       if (setCookies.isNotEmpty) Section(title: t.setCookies, count: setCookies.length, child: KeyValueTable(rows: setCookies, code: true, allSecret: true)),
-      BodySection(id: id, response: true, done: s.state != 'active', headers: detail.responseHeaders, url: detail.url),
+      BodySection(id: id, response: true, done: s.state != 'active', size: _bodySize(s, s.responseSize), headers: detail.responseHeaders, url: detail.url),
     ]);
   }
 }
+
+/// The size of a side as its body section watches it: a WebSocket's grows with its frames, which
+/// are not a body.
+int _bodySize(FlowSummary s, num size) => s.protocol == 'WebSocket' ? 0 : size.toInt();
 
 enum _Mode { pretty, tree, parts, text, hex }
 
@@ -928,12 +1007,16 @@ class BodySection extends StatefulWidget {
     required this.id,
     required this.response,
     required this.done,
+    this.size = 0,
     this.headers = const [],
     this.url = '',
   });
   final int id;
   final bool response;
   final bool done;
+
+  /// How much of this side has come so far: the body is read again as it grows.
+  final int size;
 
   /// The headers of this side, for the name of a saved file (Content-Disposition).
   final List<Header> headers;
@@ -956,8 +1039,9 @@ class _BodySectionState extends State<BodySection> {
   /// Built views of the modes that are not text (tree, image).
   final Map<_Mode, Widget> _views = {};
 
-  /// Text and Hex as documents, made on first use.
-  final Map<_Mode, CodeDoc> _docs = {};
+  /// Text and Hex as documents, made on first use, with the bytes each was made of. One of an
+  /// earlier read is shown until the next is made, so the page does not jump.
+  final Map<_Mode, (Uint8List, CodeDoc)> _docs = {};
   final Set<_Mode> _building = {};
 
   /// The user asked to highlight a body past the size limit.
@@ -967,6 +1051,12 @@ class _BodySectionState extends State<BodySection> {
   /// The theme the cached views were built for.
   Brightness? _builtFor;
   int _loads = 0;
+
+  /// The next read of a body still coming in, whether one is under way, and the pause between
+  /// two: a second, longer for a body that takes long to read.
+  Timer? _refresh;
+  bool _reading = false;
+  Duration _pause = const Duration(seconds: 1);
 
   final _codeKey = GlobalKey<CodeViewState>();
   final _search = TextEditingController();
@@ -988,6 +1078,7 @@ class _BodySectionState extends State<BodySection> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _refresh?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -995,12 +1086,42 @@ class _BodySectionState extends State<BodySection> {
   @override
   void didUpdateWidget(covariant BodySection old) {
     super.didUpdateWidget(old);
-    if (old.done != widget.done) _load();
+    if (old.done != widget.done) {
+      _load();
+    } else if (!widget.done && old.size != widget.size) {
+      _refreshSoon();
+    }
+  }
+
+  /// Reads the grown body again, once a pause. Nothing more is kept of one cut at the capture
+  /// limit, and a picture is of use only whole.
+  void _refreshSoon({bool again = false}) {
+    final b = _body;
+    if (_refresh != null || (b != null && (b.truncated || _isImage(b)))) return;
+    // The first bytes are shown at once.
+    final first = !again && !_reading && (b == null || b.bytes.isEmpty);
+    _refresh = Timer(first ? Duration.zero : _pause, () {
+      _refresh = null;
+      if (!mounted || widget.done) return;
+      // A read under way is not overtaken, a selection is not taken away, and what is on the other
+      // tab waits until it is shown.
+      final tab = DefaultTabController.maybeOf(context)?.index;
+      final hidden = tab != null && tab != (widget.response ? 1 : 0);
+      if (hidden || _reading || (_codeKey.currentState?.hasSelection ?? false)) {
+        _refreshSoon(again: true);
+      } else {
+        _load();
+      }
+    });
   }
 
   /// Reads the body and prepares it; a newer load supersedes one still under way.
   Future<void> _load() async {
     final load = ++_loads;
+    final took = Stopwatch()..start();
+    _refresh?.cancel();
+    _refresh = null;
+    _reading = true;
     try {
       final b = await core.getBody(id: widget.id, response: widget.response, decode: true);
       final p = b == null || b.bytes.isEmpty ? null : await _prepare(b, _highlightAll);
@@ -1010,10 +1131,12 @@ class _BodySectionState extends State<BodySection> {
         _prep = p;
         _highlighting = false;
         _views.clear();
-        _docs.clear();
-        _building.clear();
       });
     } finally {
+      if (load == _loads) {
+        _reading = false;
+        _pause = Duration(milliseconds: math.max(1000, 5 * took.elapsedMilliseconds));
+      }
       // A read that failed must not leave the "highlight all" spinner turning.
       if (mounted && load == _loads && _highlighting) setState(() => _highlighting = false);
     }
@@ -1028,7 +1151,7 @@ class _BodySectionState extends State<BodySection> {
       return prepareInline(b.bytes) ? prepareBody(req) : await compute(prepareBody, req);
     } catch (_) {
       // Whatever went wrong, the body can still be read as text.
-      return PreparedBody(pretty: textDoc(b.bytes));
+      return PreparedBody(pretty: textDoc(req));
     }
   }
 
@@ -1044,25 +1167,29 @@ class _BodySectionState extends State<BodySection> {
     await _load();
   }
 
-  /// The document a text mode shows; null while a large one is still being made.
+  /// The document a text mode shows; null while the first of a large body is still being made.
   CodeDoc? _docFor(_Mode m, BodyView b) {
     if (m == _Mode.pretty) return _prep?.pretty;
-    final doc = _docs[m];
-    if (doc != null || _building.contains(m)) return doc;
     final bytes = b.bytes;
+    final last = _docs[m];
+    if (last != null && identical(last.$1, bytes)) return last.$2;
+    if (_building.contains(m)) return last?.$2;
+    final req = BodyRequest(bytes, b.contentType ?? '');
     if (m == _Mode.hex || bytes.length < inlineLimit) {
-      return _docs[m] = m == _Mode.hex ? hexDoc(bytes) : textDoc(bytes);
+      final doc = m == _Mode.hex ? hexDoc(bytes) : textDoc(req);
+      _docs[m] = (bytes, doc);
+      return doc;
     }
     _building.add(m);
-    compute(textDoc, bytes).catchError((Object _) => textDoc(bytes)).then((d) {
-      if (mounted && identical(_body?.bytes, bytes)) {
-        setState(() {
-          _docs[m] = d;
-          _building.remove(m);
-        });
-      }
+    compute(textDoc, req).catchError((Object _) => textDoc(req)).then((d) {
+      if (!mounted) return;
+      // Of a body read again meanwhile too: newer than what is shown, and the next one is made then.
+      setState(() {
+        _docs[m] = (bytes, d);
+        _building.remove(m);
+      });
     });
-    return null;
+    return last?.$2;
   }
 
   /// Finds the query in [doc] again when either changed.
@@ -1084,10 +1211,10 @@ class _BodySectionState extends State<BodySection> {
   /// its first bytes are in the file.
   Future<void> _saveBytes(String name, Uint8List bytes, {bool truncated = false}) async {
     try {
-      final path = await Host.saveFile(name, mimeForName(name), bytes);
+      final path = await Host.saveFile(name, bytes);
       _snack(truncated ? t.savedTruncated(path, bytes.length) : t.savedTo(path));
     } catch (e) {
-      _snack('$e');
+      _snack(coreErrorText(e));
     }
   }
 
@@ -1109,7 +1236,7 @@ class _BodySectionState extends State<BodySection> {
 
   void _copyAll(BodyView b) {
     final pb = _prep?.pb;
-    Clipboard.setData(ClipboardData(text: pb != null ? protobufToText(pb) : utf8.decode(b.bytes, allowMalformed: true)));
+    Clipboard.setData(ClipboardData(text: pb != null ? protobufToText(pb) : decodeText(b.bytes, b.contentType ?? '')));
   }
 
   @override
@@ -1130,16 +1257,15 @@ class _BodySectionState extends State<BodySection> {
         Flexible(
           child: Padding(
             // Without the buttons after it the size keeps the distance they would to the edge.
-            padding: EdgeInsets.only(right: has ? 0 : 8),
-            child: Text(
-              size,
-              style: plain.copyWith(fontSize: 12, color: theme.colorScheme.outline),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            padding: EdgeInsets.only(left: 8, right: has ? 0 : 8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(size, style: plain.copyWith(fontSize: 12, color: theme.colorScheme.outline), maxLines: 1),
             ),
           ),
         ),
-        if (has && _searchable(_mode, b)) _wrapButton(context),
+        // Hex has columns, which wrapping would break: it scrolls sideways instead.
+        if (has && _searchable(_mode, b) && _mode != _Mode.hex) _wrapButton(context),
         if (has)
           IconButton(
             tooltip: t.copy,
@@ -1200,7 +1326,7 @@ class _BodySectionState extends State<BodySection> {
           : CodeView(
               key: _codeKey,
               doc: doc,
-              wrap: _wrap,
+              wrap: _wrap && !hex,
               lineNumbers: !hex,
               guides: !hex,
               fontSize: hex ? 11 : 12,
@@ -1214,18 +1340,28 @@ class _BodySectionState extends State<BodySection> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<_Mode>(
         showSelectedIcon: false,
-        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        style: const ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
+        ),
         segments: [
           for (final m in modes)
             ButtonSegment(
               value: m,
-              label: Text(switch (m) {
-                _Mode.pretty => t.pretty,
-                _Mode.tree => t.tree,
-                _Mode.parts => t.bodyParts,
-                _Mode.text => t.text,
-                _Mode.hex => t.hex,
-              }),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  switch (m) {
+                    _Mode.pretty => t.pretty,
+                    _Mode.tree => t.tree,
+                    _Mode.parts => t.bodyParts,
+                    _Mode.text => t.text,
+                    _Mode.hex => t.hex,
+                  },
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ),
         ],
         selected: {_mode},
@@ -1291,6 +1427,7 @@ class _BodySectionState extends State<BodySection> {
       icon: const Icon(Icons.wrap_text, size: 20),
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.secondaryContainer : null),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.onSecondaryContainer : null),
       ),
       onPressed: () {
         // Kept in the settings, so every body opens the way it was last read.
@@ -1358,7 +1495,7 @@ class _BodySectionState extends State<BodySection> {
     }
     // A form's fields as a table, its secrets hidden; the raw body (whole) is under Text.
     if (_mode == _Mode.pretty && _isForm(b)) {
-      return KeyValueTable(rows: formRows(utf8.decode(b.bytes, allowMalformed: true)), code: true, secrets: true);
+      return KeyValueTable(rows: formRows(decodeText(b.bytes, b.contentType ?? '')), code: true, secrets: true);
     }
     return Image.memory(b.bytes, errorBuilder: (_, _, _) => Text(t.cannotRenderImage));
   }
@@ -1556,6 +1693,8 @@ class HoldDecisionBar extends StatelessWidget {
     final warn = interceptColor(context);
     Widget label(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
     final act = busy ? null : true;
+    // Room for the words of three buttons in a row; the main one has the longest.
+    const style = ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)));
     return Material(
       key: const ValueKey('hold-bar'),
       color: scheme.surfaceContainer,
@@ -1603,18 +1742,22 @@ class HoldDecisionBar extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
+                      flex: 4,
                       child: FilledButton(
                         key: const ValueKey('hold-forward'),
+                        style: style,
                         onPressed: act == null ? null : onForward,
                         child: label(t.heldForward),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
+                      flex: 3,
                       child: Tooltip(
                         message: t.heldEditForward,
                         child: FilledButton.tonal(
                           key: const ValueKey('hold-edit'),
+                          style: style,
                           onPressed: act == null ? null : onEdit,
                           child: label(t.heldEdit),
                         ),
@@ -1622,10 +1765,12 @@ class HoldDecisionBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
+                      flex: 3,
                       child: Tooltip(
                         message: t.heldDropHint,
                         child: OutlinedButton(
                           key: const ValueKey('hold-drop'),
+                          style: style,
                           onPressed: act == null ? null : onDrop,
                           child: label(t.heldDrop),
                         ),

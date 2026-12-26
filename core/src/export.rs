@@ -40,21 +40,51 @@ fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
+/// Whether a Host header says what curl says by itself for this address.
+fn is_host_of(value: &str, url: &str) -> bool {
+    let plain = |s: &str, port: &str| s.trim().strip_suffix(port).unwrap_or(s.trim()).to_ascii_lowercase();
+    let (port, rest) = match url.split_once("://") {
+        Some((s, rest)) if s.eq_ignore_ascii_case("https") => (":443", rest),
+        Some((_, rest)) => (":80", rest),
+        None => (":80", url),
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+    value.trim().is_empty() || plain(value, port) == plain(host, port)
+}
+
 pub fn curl(rec: &FlowRecord) -> String {
     let d = &rec.detail;
+    let has_body = !rec.request_body.is_empty();
     let mut parts = vec!["curl".to_owned()];
-    if d.summary.method != "GET" {
-        parts.push(format!("-X {}", d.summary.method));
+    // Its own patterns: {a,b} would send two requests, [x] is an error.
+    if d.url.contains(['[', ']', '{', '}']) {
+        parts.push("-g".into());
+    }
+    match d.summary.method.as_str() {
+        // With a body curl sends a POST unless it is told otherwise.
+        "GET" if !has_body => {}
+        // After -X HEAD curl waits for a body that never comes; -I takes no data, though.
+        "HEAD" if !has_body => parts.push("-I".into()),
+        m if m.bytes().all(|b| b.is_ascii_alphabetic()) => parts.push(format!("-X {m}")),
+        // A method may have ` and $ in it, which a shell would run.
+        m => parts.push(format!("-X {}", shell_quote(m))),
     }
     parts.push(shell_quote(&d.url));
     for h in &d.request_headers {
         let name = h.name.to_ascii_lowercase();
-        if name.starts_with(':') || name == "content-length" || name == "host" {
+        if name.starts_with(':') || name == "content-length" || (name == "host" && is_host_of(&h.value, &d.url)) {
             continue;
         }
-        parts.push(format!("-H {}", shell_quote(&format!("{}: {}", h.name, h.value))));
+        // "Name:" would take the header out: one without a value is written "Name;".
+        let line = if h.value.trim().is_empty() { format!("{};", h.name) } else { format!("{}: {}", h.name, h.value) };
+        parts.push(format!("-H {}", shell_quote(&line)));
     }
-    if !rec.request_body.is_empty() {
+    if has_body {
+        // Else curl says it is a form.
+        if header(&d.request_headers, "content-type").is_none() {
+            parts.push("-H 'Content-Type:'".into());
+        }
         match std::str::from_utf8(&rec.request_body) {
             Ok(text) => parts.push(format!("--data-raw {}", shell_quote(text))),
             Err(_) => parts.push("--data-binary @body.bin".into()),
@@ -119,10 +149,11 @@ pub fn har_entry(rec: &FlowRecord) -> Option<Value> {
         "bodySize": d.summary.request_size,
     });
     if !rec.request_body.is_empty() {
-        request["postData"] = json!({
-            "mimeType": req_mime,
-            "text": String::from_utf8_lossy(&rec.request_body),
-        });
+        // HAR 1.2 has "encoding" for answers only, so the comment says it too.
+        request["postData"] = match std::str::from_utf8(&rec.request_body) {
+            Ok(text) => json!({"mimeType": req_mime, "text": text}),
+            Err(_) => json!({"mimeType": req_mime, "text": b64(&rec.request_body), "encoding": "base64", "comment": "A binary body, in base64"}),
+        };
     }
     // HAR counts the making of the connection into the entry's time, and TLS into "connect"; the
     // rest of the duration that no step took (held by intercept, a delay of a rule) is "blocked".
@@ -197,6 +228,13 @@ mod tests {
     use super::*;
     use std::io::Write;
 
+    /// The HAR files and the desktop page say the version of the app.
+    #[test]
+    fn the_core_has_the_version_of_the_app() {
+        let app = include_str!("../../app/pubspec.yaml").lines().find_map(|l| l.strip_prefix("version: ")).unwrap();
+        assert_eq!(app.split('+').next(), Some(env!("CARGO_PKG_VERSION")));
+    }
+
     #[test]
     fn a_har_entry_times_its_steps() {
         use crate::api::model::{FlowSummary, Timings};
@@ -223,6 +261,45 @@ mod tests {
         let e = har_entry(&rec).unwrap();
         assert_eq!(e["timings"], json!({"blocked": 0, "dns": -1, "connect": -1, "ssl": -1, "send": 0, "wait": 100, "receive": 0}));
         assert_eq!(e["time"], 100);
+    }
+
+    fn sent(method: &str, url: &str, headers: &[(&str, &str)], body: &[u8]) -> FlowRecord {
+        let mut rec = FlowRecord::default();
+        rec.detail.summary.method = method.into();
+        rec.detail.url = url.into();
+        rec.detail.request_headers = headers.iter().map(|(n, v)| Header { name: (*n).into(), value: (*v).into() }).collect();
+        rec.request_body = body.to_vec();
+        rec
+    }
+
+    #[test]
+    fn a_curl_command_sends_the_same_request() {
+        let of = |method: &str, url: &str, headers: &[(&str, &str)], body: &[u8]| curl(&sent(method, url, headers, body)).replace(" \\\n  ", " ");
+        assert_eq!(of("GET", "https://a.example/x", &[], b""), "curl 'https://a.example/x'");
+        assert_eq!(of("GET", "https://a.example/{a,b}", &[], b""), "curl -g 'https://a.example/{a,b}'");
+        assert_eq!(of("GET", r#"https://a.example/?f=[{"a":1}]"#, &[], b""), r#"curl -g 'https://a.example/?f=[{"a":1}]'"#);
+        assert_eq!(of("HEAD", "https://a.example/", &[], b""), "curl -I 'https://a.example/'");
+        assert_eq!(of("X`id`", "https://a.example/", &[], b""), "curl -X 'X`id`' 'https://a.example/'");
+        assert_eq!(of("HEAD", "https://a.example/", &[("content-type", "a/b")], b"x"), "curl -X HEAD 'https://a.example/' -H 'content-type: a/b' --data-raw 'x'");
+        assert_eq!(of("GET", "https://a.example/", &[("content-type", "a/b")], b"x"), "curl -X GET 'https://a.example/' -H 'content-type: a/b' --data-raw 'x'");
+        // A Host of its own goes along; the one curl writes itself does not.
+        assert_eq!(of("GET", "http://a.example:81/", &[("Host", "b.example")], b""), "curl 'http://a.example:81/' -H 'Host: b.example'");
+        for (url, host) in [("http://a.example:81/", "a.example:81"), ("https://a.example/", "A.example:443"), ("https://u:p@a.example?x", "a.example"), ("http://[::1]:80/", "[::1]")] {
+            assert!(!of("GET", url, &[("host", host)], b"").contains("-H"), "{url} {host}");
+        }
+        assert_eq!(of("GET", "https://a.example/", &[("X-Empty", ""), ("X-A", "1")], b""), "curl 'https://a.example/' -H 'X-Empty;' -H 'X-A: 1'");
+        assert_eq!(of("POST", "https://a.example/", &[], b"hi"), "curl -X POST 'https://a.example/' -H 'Content-Type:' --data-raw 'hi'");
+        assert_eq!(of("POST", "https://a.example/", &[], b""), "curl -X POST 'https://a.example/'");
+        assert_eq!(of("POST", "https://a.example/", &[("content-type", "a/b")], b"\xff"), "curl -X POST 'https://a.example/' -H 'content-type: a/b' --data-binary @body.bin");
+    }
+
+    #[test]
+    fn a_har_keeps_the_bytes_of_a_binary_request() {
+        let post = |body: &[u8]| har_entry(&sent("POST", "https://a.example/", &[("content-type", "a/b")], body)).unwrap()["request"]["postData"].clone();
+        let bytes = [0x00, 0xff, 0xfe, 0x0a, 0x0d, 0x80, 0x41, 0x42];
+        let v = post(&bytes);
+        assert_eq!((&v["text"], &v["encoding"], &v["mimeType"]), (&json!(b64(&bytes)), &json!("base64"), &json!("a/b")));
+        assert_eq!(post("я".as_bytes()), json!({"mimeType": "a/b", "text": "я"}));
     }
 
     #[test]

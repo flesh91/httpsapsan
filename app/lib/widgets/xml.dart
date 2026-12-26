@@ -1,8 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../json_text.dart';
 import 'common.dart';
 import 'highlight.dart';
 import 'json_tree.dart';
@@ -272,7 +271,7 @@ class _XmlNodeViewState extends State<_XmlNodeView> {
           if (inner != null)
             for (final child in inner) _XmlNodeView(node: child, depth: widget.depth + 1)
           else if (json != null)
-            Padding(padding: const EdgeInsets.only(left: 28), child: JsonTree(value: json.$1))
+            Padding(padding: const EdgeInsets.only(left: 28), child: JsonTree(value: json))
           else if (simple != null && simple.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(left: 32),
@@ -310,15 +309,10 @@ class _XmlNodeViewState extends State<_XmlNodeView> {
         );
     }
   }
-  /// JSON carried inside a text value; a record so that a decoded `null` still counts.
-  static (Object?,)? _nestedJson(String text) {
+  /// JSON carried inside a text value.
+  static JsonNode? _nestedJson(String text) {
     final t = text.trim();
-    if (!(t.startsWith('{') || t.startsWith('['))) return null;
-    try {
-      return (jsonDecode(t),);
-    } catch (_) {
-      return null;
-    }
+    return t.startsWith('{') || t.startsWith('[') ? JsonNode.parse(t) : null;
   }
 
   static Color _valueColor(String v, CodeColors c) {

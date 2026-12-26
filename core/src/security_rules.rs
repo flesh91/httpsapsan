@@ -153,7 +153,7 @@ pub fn switch(id: &str, on: bool, dir: Option<&Path>) -> Result<()> {
     let mut next = switches(|s| s.read().clone());
     next.insert(id.to_owned(), on);
     if let Some(dir) = dir {
-        std::fs::write(dir.join(SWITCHES_FILE), serde_json::to_string(&next)?).context("cannot save the rules")?;
+        crate::disk::replace(&dir.join(SWITCHES_FILE), &serde_json::to_vec(&next)?).context("cannot save the rules")?;
     }
     switches(|s| *s.write() = next);
     note_state();
@@ -268,7 +268,7 @@ pub fn set_from(from: Option<i32>, json: &str, dir: Option<&Path>) -> Result<boo
     }
     let compiled = compile(rules)?;
     if let Some(dir) = dir {
-        std::fs::write(dir.join(RULES_FILE), json).context("cannot save the rules")?;
+        crate::disk::replace(&dir.join(RULES_FILE), json.as_bytes()).context("cannot save the rules")?;
     }
     *RULES.write() = compiled;
     note_state();
@@ -282,19 +282,22 @@ pub fn json() -> String {
     serde_json::to_string_pretty(&rules).unwrap_or_else(|_| "[]".to_owned())
 }
 
-/// Reads the saved rules at start. A broken file is ignored, not fatal.
+/// Reads the saved rules at start. A broken file is put aside, not fatal.
 pub fn load(dir: &Path) {
-    if let Ok(text) = std::fs::read_to_string(dir.join(RULES_FILE)) {
-        if let Err(e) = set(&text, None) {
-            log::warn!("security rules: {e}");
+    let read = |name: &str, put: &dyn Fn(&str) -> Result<()>| {
+        let file = dir.join(name);
+        let Ok(bytes) = std::fs::read(&file) else { return };
+        if let Err(e) = std::str::from_utf8(&bytes).map_err(Into::into).and_then(put) {
+            log::warn!("{name}: {e}");
+            let _ = crate::disk::put_aside(&file);
         }
-    }
-    if let Ok(text) = std::fs::read_to_string(dir.join(SWITCHES_FILE)) {
-        match serde_json::from_str(&text) {
-            Ok(m) => switches(|s| *s.write() = m),
-            Err(e) => log::warn!("security rules, switches: {e}"),
-        }
-    }
+    };
+    read(RULES_FILE, &|text| set(text, None));
+    read(SWITCHES_FILE, &|text| {
+        let m = serde_json::from_str(text)?;
+        switches(|s| *s.write() = m);
+        Ok(())
+    });
     note_state();
 }
 
@@ -312,7 +315,7 @@ pub fn clear() {
 }
 
 #[cfg(test)]
-pub static TEST_GUARD: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
+pub static TEST_GUARD: parking_lot::ReentrantMutex<()> = parking_lot::ReentrantMutex::new(());
 
 #[cfg(test)]
 mod tests {
@@ -390,6 +393,18 @@ mod tests {
         with(|rs| assert!(rs.len() == 1 && rs[0].rule.enabled));
         assert_eq!((switched("HS-1001"), switched("HS-1002")), (Some(false), None));
         assert_eq!(state(), was, "the same after a restart: nothing is checked twice");
+        // Files that cannot be read are kept beside the ones the next save makes.
+        clear();
+        for name in [RULES_FILE, SWITCHES_FILE] {
+            std::fs::write(dir.join(name), "[{").unwrap();
+        }
+        load(&dir);
+        switch("HS-1003", true, Some(&dir)).unwrap();
+        set("[]", Some(&dir)).unwrap();
+        let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        names.sort();
+        assert_eq!(names, [RULES_FILE.to_owned(), format!("{RULES_FILE}.unread"), SWITCHES_FILE.to_owned(), format!("{SWITCHES_FILE}.unread")]);
+        assert_eq!(switched("HS-1001"), None);
         clear();
         std::fs::remove_dir_all(&dir).ok();
     }

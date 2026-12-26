@@ -13,11 +13,14 @@ import '../host.dart';
 import '../intercept.dart';
 import '../l10n.dart';
 import '../main.dart';
+import '../syntax.dart' show boundaryOf;
 import '../src/rust/api.dart' as core;
 import '../src/rust/api/model.dart';
 import '../widgets/common.dart';
+import '../widgets/format_json.dart';
 import '../widgets/held.dart';
 import '../widgets/highlight.dart';
+import '../widgets/leave_guard.dart';
 import '../widgets/send_button.dart';
 import 'collections.dart';
 import 'flow_detail.dart';
@@ -45,6 +48,7 @@ class ComposeScreen extends StatefulWidget {
         saved = null,
         place = null,
         typeGiven = false,
+        imported = false,
         onImport = null;
 
   /// A request of a collection, also with what of it is switched off.
@@ -53,10 +57,11 @@ class ComposeScreen extends StatefulWidget {
         held = null,
         sourceId = null,
         typeGiven = false,
+        imported = false,
         onImport = null;
 
   /// A request made from nothing: it can be filled in from a curl command, which goes to [onImport].
-  const ComposeScreen.fresh({super.key, required this.initial, this.typeGiven = false, required ValueChanged<CurlRequest> this.onImport})
+  const ComposeScreen.fresh({super.key, required this.initial, this.typeGiven = false, this.imported = false, required ValueChanged<CurlRequest> this.onImport})
       : held = null,
         saved = null,
         place = null,
@@ -69,6 +74,7 @@ class ComposeScreen extends StatefulWidget {
         saved = null,
         place = null,
         typeGiven = false,
+        imported = false,
         onImport = null;
 
   final ComposeRequest initial;
@@ -87,6 +93,9 @@ class ComposeScreen extends StatefulWidget {
   /// The Content-Type of [initial], or that it has none, was the user's own choice: a chosen file
   /// or a JSON body does not set another.
   final bool typeGiven;
+
+  /// [initial] is of a curl command: nobody has it but this screen, so leaving asks about it.
+  final bool imported;
 
   /// The held request is open in an editor, perhaps with changes: it is not opened a second time.
   static bool isEditing(int hid) => _ComposeScreenState._editing.contains(hid);
@@ -130,7 +139,7 @@ class _NewRequestScreenState extends State<NewRequestScreen> {
 
   @override
   Widget build(BuildContext context) => 
-      ComposeScreen.fresh(key: ValueKey(_imports), initial: _request, typeGiven: _typeGiven, onImport: _import);
+      ComposeScreen.fresh(key: ValueKey(_imports), initial: _request, typeGiven: _typeGiven, imported: _imports > 0, onImport: _import);
 }
 
 /// Asks for a curl command; [text] is in the field at once. Null when it was closed without one.
@@ -208,15 +217,57 @@ class _CurlDialogState extends State<_CurlDialog> {
 }
 
 class _Row {
-  _Row(String name, String value, {this.auto, this.enabled = true, this.was})
-      : name = TextEditingController(text: name),
+  _Row(String name, String value, {this.auto, this.enabled = true})
+      : _nameCame = null,
+        _valueCame = null,
+        name = TextEditingController(text: name),
         value = ValueTextController(text: value);
+
+  /// A query parameter as the URL has it; without a [value] there is no "=" after its name.
+  _Row.query(String name, String? value, {this.enabled = true})
+      : _nameCame = name,
+        _valueCame = value,
+        name = TextEditingController(text: _decode(name)),
+        value = ValueTextController(text: _decode(value ?? ''));
+
   final TextEditingController name;
   final TextEditingController value;
   bool enabled;
 
-  /// A query parameter that was switched off in the collection, as it is there.
-  final Header? was;
+  /// The name and the value of a query parameter with the escapes they came with.
+  final String? _nameCame, _valueCame;
+
+  static String _decode(String s) {
+    try {
+      return Uri.decodeQueryComponent(s);
+    } catch (_) {
+      return s;
+    }
+  }
+
+  /// The parameter for the URL: what nobody edited stays byte for byte, for a signed address is
+  /// good only as it was. With [variables] the "{{name}}" in what was edited stay too.
+  ({String name, String? value}) query({required bool variables}) {
+    final n = _nameCame, v = _valueCame ?? '';
+    return (
+      name: n != null && name.text == _decode(n) ? n : _encode(name.text, variables),
+      value: n != null && value.text == _decode(v) ? _valueCame : _encode(value.text, variables),
+    );
+  }
+
+  /// As the web page writes it: a space as %20, and the marks a query may have as they are.
+  static String _encode(String s, bool variables) {
+    String part(String s) => Uri.encodeQueryComponent(s)
+        .replaceAll('+', '%20')
+        .replaceAllMapped(RegExp('%(?:5B|5D|2C|3A|2F|40|24|3B|3F)'), (m) => Uri.decodeComponent(m[0]!));
+    return variables ? s.splitMapJoin(urlVariable, onMatch: (m) => m[0]!, onNonMatch: part) : part(s);
+  }
+
+  /// Goes into the URL when it is switched on: it has a name, or came without one ("?=1").
+  bool get inQuery => name.text.trim().isNotEmpty || switch (_nameCame) { null => false, final n => name.text == _decode(n) };
+
+  /// A value without a name: it goes nowhere.
+  bool get nameless => !inQuery && value.text.isNotEmpty;
 
   /// The value as it came (from the captured request) or as the composer set it: while the
   /// field still holds it, the user has not typed it, and a chosen file may set it.
@@ -230,11 +281,13 @@ class _FormRow {
   _FormRow.text(String name, String value, {this.contentType, this.crlf = false})
       : isFile = false,
         name = TextEditingController(text: name),
+        _came = value,
         value = ValueTextController(text: value);
 
   _FormRow.file(String name, {this.filename, this.contentType, this.bytes})
       : isFile = true,
         crlf = false,
+        _came = '',
         name = TextEditingController(text: name),
         value = TextEditingController();
 
@@ -245,14 +298,18 @@ class _FormRow {
   final bool isFile;
   final TextEditingController name;
   final TextEditingController value;
-  bool crlf;
+  final bool crlf;
+
+  /// The value as it came: only that one keeps the line breaks it had, in what is typed they go as
+  /// "\r\n" (as a browser sends a form), and the body stays text.
+  final String _came;
   String? filename;
   String? contentType;
   Uint8List? bytes;
 
   MultipartField get field => isFile
       ? MultipartField.file(name.text, filename: filename, contentType: contentType, bytes: bytes)
-      : MultipartField.text(name.text, value.text, contentType: contentType, crlf: crlf);
+      : MultipartField.text(name.text, value.text, contentType: contentType, crlf: crlf || value.text != _came);
 }
 
 /// The text of the fields.
@@ -336,7 +393,7 @@ class _CellState extends State<_Cell> {
 /// A name and a value with the controls of their row, all level with the last line of the text, over
 /// one quiet line. A row that is [off] is not sent and looks so; it can still be edited.
 class _FieldRow extends StatelessWidget {
-  const _FieldRow({super.key, this.leading, required this.name, required this.value, required this.remove, this.off = false});
+  const _FieldRow({this.leading, required this.name, required this.value, required this.remove, this.off = false});
   final Widget? leading;
   final Widget name;
   final Widget value;
@@ -369,6 +426,29 @@ class _FieldRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: lead, height: controls, child: Center(child: remove)),
+        ]),
+      );
+}
+
+/// Says under a [row] that has a value and no name that it goes nowhere.
+class _Named extends StatelessWidget {
+  const _Named({super.key, required this.name, required this.value, required this.nameless, required this.row});
+  final TextEditingController name;
+  final TextEditingController value;
+  final bool Function() nameless;
+  final Widget row;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([name, value]),
+        child: row,
+        builder: (context, row) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          row!,
+          if (nameless())
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 4, bottom: 6),
+              child: Text(t.rowNoName, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+            ),
         ]),
       );
 }
@@ -407,11 +487,8 @@ class _ComposeScreenState extends State<ComposeScreen> {
   static final _editing = <int>{};
 
   late String _method = widget.initial.method.toUpperCase();
-  late final _url = TextEditingController(text: widget.initial.url.split('?').first);
-  late final List<_Row> _params = [
-    for (final (k, v) in queryRows(widget.initial.url)) _Row(k, v),
-    for (final h in widget.saved?.queryOff ?? const <Header>[]) _offParam(h),
-  ];
+  late final _url = VariableTextController(text: widget.initial.url.split('?').first);
+  late final List<_Row> _params = _queryRows(widget.initial.url, widget.saved?.queryOff ?? const []);
   late final List<_Row> _headers = [
     if (widget.saved case final s?)
       for (final h in s.headers) _Row(h.name, h.value, auto: h.value, enabled: !h.disabled)
@@ -420,9 +497,14 @@ class _ComposeScreenState extends State<ComposeScreen> {
         _Row(h.name, h.value, auto: widget.typeGiven && h.name.toLowerCase() == 'content-type' ? null : h.value),
   ];
 
-  static _Row _offParam(Header h) {
-    final (k, v) = queryRows('?${h.name}=${h.value}').firstOrNull ?? (h.name, h.value);
-    return _Row(k, v, enabled: false, was: h);
+  static List<_Row> _queryRows(String url, List<Header> off) {
+    final q = url.indexOf('?');
+    return [
+      for (final part in q < 0 ? const <String>[] : url.substring(q + 1).split('#').first.split('&'))
+        if (part.isNotEmpty)
+          if (part.indexOf('=') case final eq) _Row.query(eq < 0 ? part : part.substring(0, eq), eq < 0 ? null : part.substring(eq + 1)),
+      for (final h in off) _Row.query(h.name, h.value, enabled: false),
+    ];
   }
 
   /// The body as text (line breaks as "\n") when it comes back unchanged through the field.
@@ -463,15 +545,24 @@ class _ComposeScreenState extends State<ComposeScreen> {
   String _formOrigContentType = '';
   List<MultipartField> _fieldsBase = const [];
 
-  /// The URL and query as they came: the URL goes out as it came (its query bytes untouched)
-  /// until one of them is edited.
-  late final String _urlBase = widget.initial.url.split('?').first.trim();
-  late final List<(String, String)> _paramsBase = [for (final p in queryRows(widget.initial.url)) if (p.$1.isNotEmpty) p];
+  /// The body and its Content-Type as the form was left: while they stay so, the form comes back
+  /// with its rows, those without a name too.
+  (Uint8List, String)? _formLeft;
+
+  /// The URL as it came: it goes out so until it or a parameter is edited.
+  late String _urlCame = widget.initial.url;
+  String get _urlBase => _urlCame.split('?').first.trim();
+
+  /// What the fields had when the screen opened, or when they were last sent or saved.
+  List<Object?>? _kept;
 
   /// What came of the held request when this screen's decision was not taken: someone else came
   /// first, the app left, or it is not held any more. Null while it is held (or not a held one).
   DecideResult? _heldEnd;
   bool _deciding = false;
+
+  /// A decision that closes this screen is on its way: "back" asks nothing then.
+  bool _leaving = false;
 
   /// The held request's deadline as the held list last had it (null before it was seen there).
   int? _liveDeadline;
@@ -481,6 +572,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
   @override
   void initState() {
     super.initState();
+    _cameCut = _sourceCut();
     // Once, not by autofocus: that would open the keyboard again whenever the field scrolls back.
     if (_fresh && widget.initial.url.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -492,11 +584,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
     final ct = _header('content-type');
     final fields = ct == null
         ? null
-        : [
-            for (final f in multipartFields(widget.initial.body, ct) ?? const <MultipartField>[])
-              // A file field nothing was chosen in: said so, rather than a file of 0 bytes.
-              f.isFile && f.filename == '' && (f.bytes?.isEmpty ?? true) ? MultipartField.file(f.name, contentType: f.contentType) : f,
-          ];
+        : _fieldsOf(widget.initial.body, ct);
     if (fields != null && fields.isNotEmpty) {
       _fields.addAll(fields.map(_FormRow.of));
       _formOrigBody = widget.initial.body;
@@ -509,7 +597,32 @@ class _ComposeScreenState extends State<ComposeScreen> {
       _editing.add(h.hid.toInt());
       capture.addListener(_onCapture);
     }
+    if (!widget.imported) _kept = _state();
   }
+
+  static List<MultipartField> _fieldsOf(Uint8List body, String contentType) => [
+        for (final f in multipartFields(body, contentType) ?? const <MultipartField>[])
+          // A file field nothing was chosen in: said so, rather than a file of 0 bytes.
+          f.isFile && f.filename == '' && (f.bytes?.isEmpty ?? true) ? MultipartField.file(f.name, contentType: f.contentType) : f,
+      ];
+
+  /// What the fields have, to compare; a row with nothing in it is no change.
+  List<Object?> _state() => [
+        _method,
+        _url.text.trim(),
+        for (final rows in [_params, _headers]) ...[
+          for (final r in rows)
+            if (r.name.text.isNotEmpty || r.value.text.isNotEmpty) (r.name.text, r.value.text, r.enabled),
+          null,
+        ],
+        if (_form && _formEdited)
+          for (final f in _formFields()) (f.name, f.value, f.filename, f.contentType, f.bytes)
+        else
+          _binary ?? _body.text,
+        _http1,
+      ];
+
+  bool get _changed => _kept == null || !listEquals(_kept, _state());
 
   @override
   void dispose() {
@@ -524,7 +637,11 @@ class _ComposeScreenState extends State<ComposeScreen> {
   /// The held list changed: if this request left it without a decision from here, say so.
   void _onCapture() {
     final h = widget.held;
-    if (!mounted || h == null || _heldEnd != null || _deciding) return;
+    if (!mounted || h == null || _deciding) return;
+    if (_heldEnd != null) {
+      _readEnd();
+      return;
+    }
     final st = capture.interceptState;
     if (st == null) return;
     final live = st.held.where((x) => x.hid == h.hid).firstOrNull;
@@ -535,22 +652,49 @@ class _ComposeScreenState extends State<ComposeScreen> {
       return;
     }
     setState(() => _heldEnd = const DecideResult(status: DecideStatus.notFound));
+    _readEnd();
   }
 
-  /// The URL or the query was changed here.
-  bool get _urlEdited {
-    if (_url.text.trim() != _urlBase) return true;
-    final now = [for (final r in _params) if (r.enabled && r.name.text.isNotEmpty) (r.name.text, r.value.text)];
-    if (now.length != _paramsBase.length) return true;
-    for (var i = 0; i < now.length; i++) {
-      if (now[i] != _paramsBase[i]) return true;
+  bool _readingEnd = false;
+
+  /// What came of the request that is not held any more: its record tells, perhaps a little later
+  /// than the held list.
+  Future<void> _readEnd() async {
+    if (_readingEnd || _heldEnd?.status != DecideStatus.notFound) return;
+    _readingEnd = true;
+    try {
+      final trace = (await core.getFlow(id: widget.held!.flowId))?.intercept;
+      if (!mounted || trace == null || heldOutcomeText(trace.outcome) == null) return;
+      setState(() => _heldEnd = DecideResult(
+            status: trace.outcome == HoldOutcome.clientGone ? DecideStatus.gone : DecideStatus.alreadyDecided,
+            outcome: trace.outcome,
+            decidedBy: trace.decidedBy,
+          ));
+    } catch (e) {
+      debugPrint('held: $e');
+    } finally {
+      _readingEnd = false;
     }
-    return false;
   }
+
+  /// The parameters that go into the URL, each as it is written there.
+  List<String> _query({required bool variables}) => [
+        for (final r in _params)
+          if (r.enabled && r.inQuery)
+            if (r.query(variables: variables) case (:final name, :final value)) value == null ? name : '$name=$value',
+      ];
+
+  /// The URL or the query was changed here.
+  bool get _urlEdited =>
+      _url.text.trim() != _urlBase ||
+      !listEquals(_query(variables: true), [
+        for (final r in _queryRows(_urlCame, const []))
+          if (r.query(variables: true) case (:final name, :final value)) value == null ? name : '$name=$value',
+      ]);
 
   /// The URL to send: as it came while unchanged, else rebuilt from the fields. With [variables]
   /// the "{{name}}" in its query stay as they are, for the collection to put their values in.
-  String _urlToSend({bool variables = false}) => _urlEdited ? _fullUrl(variables: variables) : widget.initial.url;
+  String _urlToSend({bool variables = false}) => _urlEdited ? _fullUrl(variables: variables) : _urlCame;
 
   bool get _fresh => widget.onImport != null;
 
@@ -613,12 +757,28 @@ class _ComposeScreenState extends State<ComposeScreen> {
 
   late bool _typeGiven = widget.typeGiven;
 
-  /// What a new request lacks to be sent: the scheme, a header for the name and password of the
-  /// address and, once, the type of a JSON body. All are shown in the fields.
+  /// What the address and a new request lack to be sent: the scheme, a header for the name and
+  /// password of the address and, once, the type of a JSON body. All are shown in the fields.
   void _complete() {
+    // The address a request came with goes as it came.
+    if (_fresh || _url.text.trim() != _urlBase) _completeUrl();
+    if (!_fresh || _typeGiven || _form || _binary != null || _body.text.trim().isEmpty || _ctRow() != null) return;
+    try {
+      jsonDecode(_body.text);
+    } on FormatException {
+      return;
+    }
+    _typeGiven = true;
+    _setContentType('application/json');
+  }
+
+  void _completeUrl() {
     var url = _url.text.trim();
-    // The scheme may be in the variable the address starts with.
-    if (!hasScheme(url) && !url.startsWith('{{')) url = 'https://$url';
+    // The scheme may be in the variable the address starts with. A request of a collection that
+    // came without one stays so: the collection knows what it is.
+    if (!hasScheme(url) && !url.startsWith('{{') && (_fresh || hasScheme(_urlBase))) {
+      url = '${_urlBase.startsWith('http://') ? 'http' : 'https'}://$url';
+    }
     // One with variables stays in the address: the core makes the header once their values are in.
     if (splitLogin(url) case (url: final rest, login: final login?) when !login.contains('{{')) {
       if (_header('authorization') == null) {
@@ -629,14 +789,6 @@ class _ComposeScreenState extends State<ComposeScreen> {
     }
     url = tidyTemplate(url);
     if (url != _url.text) _url.text = _urlBefore = url;
-    if (_typeGiven || _form || _binary != null || _body.text.trim().isEmpty || _ctRow() != null) return;
-    try {
-      jsonDecode(_body.text);
-    } on FormatException {
-      return;
-    }
-    _typeGiven = true;
-    _setContentType('application/json');
   }
 
   void _snack(String text) {
@@ -712,17 +864,72 @@ class _ComposeScreenState extends State<ComposeScreen> {
     return false;
   }
 
+  /// Reads the fields of the body as it is now; those of a body nobody touched since stay, with
+  /// what they have. True when it goes out as it is while the fields do not change.
+  bool _readForm() {
+    final raw = composeBodyBytes(binary: _binary, text: _body.text, crlf: _crlf);
+    final type = _header('content-type') ?? '';
+    final left = _formLeft;
+    final untouched = left != null && left.$2 == type && listEquals(raw, left.$1);
+    if (!untouched && (_formOrigBody == null || !listEquals(raw, _formOrigBody))) {
+      _fieldsBase = _fieldsOf(raw, type);
+      _fields
+        ..clear()
+        ..addAll(_fieldsBase.map(_FormRow.of));
+    }
+    // With another boundary in its Content-Type nobody could read it.
+    final boundary = boundaryOf(type);
+    final whole = _fieldsBase.isNotEmpty && boundary != null && latin1.decode(raw).contains('--$boundary');
+    _formOrigBody = whole ? raw : null;
+    _formOrigContentType = type;
+    return whole;
+  }
+
+  /// The changed form becomes the body "as is" shows and sends: there is one body, not two.
+  void _writeForm() {
+    final same = !_changed;
+    final body = _formBody();
+    _fieldsBase = _formFields();
+    _formOrigBody = body;
+    _formOrigContentType = multipartContentType(_boundary);
+    _showBody(body);
+    _form = false;
+    _ctOffByForm = const [];
+    // Sent or saved as the form already.
+    if (same) _kept = _state();
+  }
+
+  /// Puts [bytes] into the text field when they are small text that comes back unchanged through
+  /// it, otherwise into the binary card.
+  void _showBody(Uint8List bytes) {
+    final text = bytes.length <= _textFileLimit ? editableBody(bytes) : null;
+    if (text != null) {
+      _binary = null;
+      _body.text = text.text;
+      _crlf = text.crlf;
+    } else {
+      // The text it had is not of this body: "Clear" leaves nothing.
+      _binary = bytes;
+      _body.text = '';
+      _crlf = false;
+    }
+  }
+
   void _setMode(bool form) {
     if (form == _form) return;
     setState(() {
       if (form) {
-        if (_fields.isEmpty) {
-          final raw = composeBodyBytes(binary: _binary, text: _body.text, crlf: _crlf);
-          final parsed = multipartFields(raw, _header('content-type') ?? '');
-          if (parsed != null) _fields.addAll(parsed.map(_FormRow.of));
-        }
-        _enterForm();
+        _enterForm(keepContentType: _readForm());
+      } else if (_formEdited && _formFields().isNotEmpty) {
+        _writeForm();
       } else {
+        if (_formEdited) {
+          // Every field was removed.
+          _binary = null;
+          _body.text = '';
+          _formOrigBody = null;
+          _fieldsBase = const [];
+        }
         _form = false;
         // The header the form set goes back to what it was, so the body as it is goes with it.
         final row = _ctRow();
@@ -740,6 +947,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
         }
         _ctOffByForm = const [];
       }
+      if (!form) _formLeft = (composeBodyBytes(binary: _binary, text: _body.text, crlf: _crlf), _header('content-type') ?? '');
     });
   }
 
@@ -770,14 +978,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
     final f = await _pick();
     if (f == null || !mounted) return;
     setState(() {
-      final text = f.bytes.length <= _textFileLimit ? editableBody(f.bytes) : null;
-      if (text != null) {
-        _binary = null;
-        _body.text = text.text;
-        _crlf = text.crlf;
-      } else {
-        _binary = f.bytes;
-      }
+      _showBody(f.bytes);
       _setContentType(_mimeOf(f));
     });
   }
@@ -820,16 +1021,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
     return buildMultipart(fields, _boundary);
   }
 
-  static String _query(String s, bool variables) => variables
-      ? s.splitMapJoin(urlVariable, onMatch: (m) => m[0]!, onNonMatch: Uri.encodeQueryComponent)
-      : Uri.encodeQueryComponent(s);
-
-  String _fullUrl({bool variables = false}) {
-    final rows = _params.where((r) => r.enabled && r.name.text.isNotEmpty);
-    if (rows.isEmpty) return _url.text.trim();
-    final q = rows.map((r) => '${_query(r.name.text, variables)}=${_query(r.value.text, variables)}').join('&');
-    return withQuery(_url.text.trim(), q);
-  }
+  String _fullUrl({bool variables = false}) => withQuery(_url.text.trim(), _query(variables: variables).join('&'));
 
   List<Header> _headersToSend() => [
         for (final r in _headers)
@@ -866,7 +1058,8 @@ class _ComposeScreenState extends State<ComposeScreen> {
       ],
       queryOff: [
         for (final p in _params)
-          if (!p.enabled && p.name.text.isNotEmpty) _offQuery(p),
+          if (!p.enabled && p.inQuery)
+            if (p.query(variables: true) case (:final name, :final value)) Header(name: name, value: value ?? ''),
       ],
       body: r.body,
       http1Only: r.http1Only,
@@ -874,20 +1067,42 @@ class _ComposeScreenState extends State<ComposeScreen> {
     );
   }
 
-  /// A switched-off parameter as it would stand in the URL; one nobody edited, as it was.
-  static Header _offQuery(_Row p) {
-    if (p.was case final was?) {
-      final before = _offParam(was);
-      if (before.name.text == p.name.text && before.value.text == p.value.text) return was;
+  /// The request as it was saved, with variables of the collection in the places of their values.
+  void _take(CollectionRequest r) {
+    final nameless = _params.where((p) => p.nameless).toList();
+    _urlCame = r.url;
+    _url.text = _urlBefore = r.url.split('?').first;
+    _params
+      ..clear()
+      ..addAll(_queryRows(r.url, r.queryOff))
+      ..addAll(nameless);
+    final rows = [for (final h in _headers) if (h.name.text.trim().isNotEmpty) h].iterator;
+    for (final h in r.headers) {
+      // The encoding of a body that was left out has a row and is not among them.
+      do {
+        if (!rows.moveNext()) return;
+      } while (rows.current.name.text.trim() != h.name);
+      if (rows.current.value.text != h.value) rows.current.value.text = h.value;
     }
-    return Header(name: _query(p.name.text, true), value: _query(p.value.text, true));
   }
+
+  /// Whether the body of the captured request was not recorded whole; null when it is gone.
+  Future<bool?> _sourceCut() async {
+    if (widget.sourceId case final id?) {
+      try {
+        return (await core.getFlow(id: id))?.requestBodyTruncated;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// What was known when the editor opened: the request may leave the list while it is open.
+  late final Future<bool?> _cameCut;
 
   /// The captured body this request came with was not recorded whole, and nobody changed it.
   Future<bool> _cutBody(CollectionRequest r) async {
-    final id = widget.sourceId;
-    if (id == null || r.body.isEmpty || !listEquals(r.body, widget.initial.body)) return false;
-    return (await core.getFlow(id: id))?.requestBodyTruncated ?? false;
+    if (widget.sourceId == null || r.body.isEmpty || !listEquals(r.body, widget.initial.body)) return false;
+    return await _sourceCut() ?? await _cameCut ?? false;
   }
 
   /// Puts the request back into its collection, or asks for one when it is in none; from then on
@@ -896,18 +1111,29 @@ class _ComposeScreenState extends State<ComposeScreen> {
     if (_noUrl()) return;
     setState(() {
       _saving = true;
-      if (_fresh) _complete();
+      _complete();
     });
     try {
       final request = _requestToSave();
+      final state = _state();
       final CollectionPlace? place;
+      final cut = await _cutBody(request);
+      if (!mounted) return;
+      final sent = cut ? withoutBody(request) : request;
       if (_place case final p?) {
-        place = await updateInCollection(p, request);
-        if (mounted) _snack(t.collSaved);
+        place = await updateInCollection(p, sent);
+        _kept = state;
+        if (mounted) _snack([t.collSaved, if (cut) t.collNoBodyN(1)].join(' · '));
       } else {
-        final cut = await _cutBody(request);
-        if (!mounted) return;
-        place = await saveRequestToCollection(context, cut ? withoutBody(request) : request, cut: cut);
+        final saved = await saveRequestToCollection(context, sent, cut: cut);
+        place = saved?.place;
+        if (saved != null) {
+          _kept = state;
+          if (mounted && (saved.request.url != sent.url || !listEquals(saved.request.headers, sent.headers))) {
+            setState(() => _take(saved.request));
+            _kept = _state();
+          }
+        }
       }
       if (place != null && mounted) setState(() => _place = place);
     } catch (e) {
@@ -923,10 +1149,12 @@ class _ComposeScreenState extends State<ComposeScreen> {
     if (_noUrl()) return;
     setState(() {
       _sending = true;
-      if (_fresh) _complete();
+      // Not held any more, its copy is a request like any other.
+      if (widget.held == null || _heldEnd != null) _complete();
     });
     try {
       var request = _request(variables: _place != null);
+      final state = _state();
       if (_place case final p?) {
         try {
           request = await core.collectionResolve(id: p.collection, item: p.item, request: request);
@@ -941,9 +1169,15 @@ class _ComposeScreenState extends State<ComposeScreen> {
           ? await core.sendRequest(request: request)
           : await core.sendRequestFrom(request: request, source: source);
       if (!mounted) return;
+      _kept = state;
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => FlowDetailScreen(id: id)));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      final error = coreErrorText(e);
+      // Variables have values only in a collection, which this one is not in yet.
+      final names = {if (_place == null && error.startsWith('URL')) for (final m in urlVariable.allMatches(_url.text)) m[0]!};
+      _snack(names.isEmpty
+          ? t.sendError(error)
+          : t.collError('No value for: ${names.map((n) => n.substring(2, n.length - 2)).join(', ')}'));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -955,7 +1189,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
   Future<void> _decide(InterceptDecision Function() make) async {
     final h = widget.held!;
     if (_deciding) return;
-    setState(() => _deciding = true);
+    setState(() => _deciding = _leaving = true);
     final d = make();
     DecideResult r;
     try {
@@ -970,14 +1204,37 @@ class _ComposeScreenState extends State<ComposeScreen> {
       case DecideStatus.ok:
         Navigator.of(context).pop(outcomeOfDecision(d));
       case DecideStatus.invalid:
-        setState(() => _deciding = false);
+        setState(() => _deciding = _leaving = false);
         _snack(t.heldInvalid(r.error ?? ''));
       default:
         setState(() {
-          _deciding = false;
+          _deciding = _leaving = false;
           _heldEnd = r;
         });
+        _readEnd();
     }
+  }
+
+  /// "+15 s": more time for the changes; the screen stays.
+  Future<void> _extend() async {
+    if (_deciding) return;
+    setState(() => _deciding = true);
+    DecideResult r;
+    try {
+      r = await capture.decideHeld(widget.held!.hid.toInt(), extendDecision());
+    } catch (e) {
+      r = const DecideResult(status: DecideStatus.notFound);
+    }
+    if (!mounted) return;
+    setState(() {
+      _deciding = false;
+      if (r.status == DecideStatus.ok) {
+        _liveDeadline = r.deadlineMs?.toInt() ?? _liveDeadline;
+      } else {
+        _heldEnd = r;
+      }
+    });
+    _readEnd();
   }
 
   /// "Edit and let through": the request as the fields have it. The URL is the held one, byte
@@ -1008,6 +1265,9 @@ class _ComposeScreenState extends State<ComposeScreen> {
               if (gone) ...[
                 const SizedBox(height: 4),
                 Text(t.heldGoneText, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+              ] else if (_changed) ...[
+                const SizedBox(height: 4),
+                Text(t.heldEditsKept, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
               ],
               const SizedBox(height: 8),
               Align(
@@ -1083,10 +1343,11 @@ class _ComposeScreenState extends State<ComposeScreen> {
       contentType: _header('content-type'),
     );
     try {
-      final path = await Host.saveFile(name, mimeForName(name), bytes);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.savedTo(path))));
+      final path = await Host.saveFile(name, bytes);
+      _snack(t.savedTo(path));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      debugPrint('saveFile: $e');
+      _snack(t.bodyNotSaved);
     }
   }
 
@@ -1209,16 +1470,20 @@ class _ComposeScreenState extends State<ComposeScreen> {
         if (r.isFile)
           fileRow(r)
         else
-          _FieldRow(
+          _Named(
             key: ObjectKey(r),
-            name: _Cell(controller: r.name, hint: t.name, style: nameStyle),
-            value: _Cell(controller: r.value, hint: t.value, style: _code, last: true, multiline: true),
-            remove: remove(r),
+            name: r.name,
+            value: r.value,
+            nameless: () => r.name.text.isEmpty && r.value.text.isNotEmpty,
+            row: _FieldRow(
+              name: _Cell(controller: r.name, hint: t.name, style: nameStyle),
+              value: _Cell(controller: r.value, hint: t.value, style: _code, last: true, multiline: true),
+              remove: remove(r),
+            ),
           ),
       Wrap(spacing: 4, children: [
         _RowButton(
-          // Line breaks in a new value go as "\r\n", as a browser sends a form.
-          onPressed: () => setState(() => _fields.add(_FormRow.text('', '', crlf: true))),
+          onPressed: () => setState(() => _fields.add(_FormRow.text('', ''))),
           icon: Icons.add,
           label: t.formTextField,
         ),
@@ -1251,13 +1516,18 @@ class _ComposeScreenState extends State<ComposeScreen> {
 
   Widget _rows(List<_Row> rows) => Column(children: [
         for (final r in rows)
-          _FieldRow(
+          _Named(
             key: ObjectKey(r),
-            off: !r.enabled,
-            leading: Checkbox(value: r.enabled, onChanged: (v) => setState(() => r.enabled = v ?? true), visualDensity: VisualDensity.compact),
-            name: _cell(r.name, t.name, _nameStyle(Theme.of(context))),
-            value: _cell(r.value, t.value, _code, last: true),
-            remove: IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => rows.remove(r))),
+            name: r.name,
+            value: r.value,
+            nameless: () => r.nameless,
+            row: _FieldRow(
+              off: !r.enabled,
+              leading: Checkbox(value: r.enabled, onChanged: (v) => setState(() => r.enabled = v ?? true), visualDensity: VisualDensity.compact),
+              name: _cell(r.name, t.name, _nameStyle(Theme.of(context))),
+              value: _cell(r.value, t.value, _code, last: true),
+              remove: IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => rows.remove(r))),
+            ),
           ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -1310,7 +1580,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
   @override
   Widget build(BuildContext context) {
     final held = widget.held;
-    return Scaffold(
+    return LeaveGuard(changed: () => !_leaving && _changed, child: Scaffold(
       bottomNavigationBar: held == null ? null : _heldBar(context),
       appBar: AppBar(
         titleSpacing: 0,
@@ -1330,6 +1600,19 @@ class _ComposeScreenState extends State<ComposeScreen> {
                 if (_heldEnd == null) _heldRing(held),
               ]),
         actions: [
+          if (held != null && _heldEnd == null)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Tooltip(
+                message: t.heldExtendHint,
+                child: TextButton.icon(
+                  key: const ValueKey('compose-held-extend'),
+                  onPressed: _deciding ? null : _extend,
+                  icon: const Icon(Icons.more_time_rounded),
+                  label: Text(t.heldExtend(heldExtendSeconds)),
+                ),
+              ),
+            ),
           // A held request is decided from the bar below; Send is for a request of its own.
           if (held == null) ...[
             IconButton(
@@ -1395,14 +1678,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
           title: t.body,
           trailing: _binary != null || _form
               ? null
-              : TextButton(
-                  onPressed: () {
-                    try {
-                      _body.text = const JsonEncoder.withIndent('  ').convert(jsonDecode(_body.text));
-                    } catch (_) {}
-                  },
-                  child: Text(t.formatJson),
-                ),
+              : FormatJsonButton(body: _body),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(
               spacing: 8,
@@ -1413,8 +1689,8 @@ class _ComposeScreenState extends State<ComposeScreen> {
                   showSelectedIcon: false,
                   style: const ButtonStyle(visualDensity: VisualDensity.compact),
                   segments: [
-                    ButtonSegment(value: false, label: Text(t.bodyModeRaw)),
-                    ButtonSegment(value: true, label: Text(t.bodyModeMultipart)),
+                    for (final (form, name) in [(false, t.bodyModeRaw), (true, t.bodyModeMultipart)])
+                      ButtonSegment(value: form, label: FittedBox(fit: BoxFit.scaleDown, child: Text(name, maxLines: 1, softWrap: false))),
                   ],
                   selected: {_form},
                   onSelectionChanged: (s) => _setMode(s.first),
@@ -1469,6 +1745,6 @@ class _ComposeScreenState extends State<ComposeScreen> {
             ),
           ),
       ]),
-    );
+    ));
   }
 }

@@ -13,6 +13,7 @@ import 'package:netsieve/main.dart';
 import 'package:netsieve/screens/collections.dart';
 import 'package:netsieve/screens/compose.dart';
 import 'package:netsieve/screens/home.dart';
+import 'package:netsieve/screens/variables.dart';
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
@@ -32,7 +33,7 @@ class _Core implements RustLibApi {
   final resolved = <(String, String?, ComposeRequest)>[];
   final sent = <ComposeRequest>[];
   Object? error;
-  CollectionAdded added = const CollectionAdded(added: 1, same: 0, withoutBody: 0);
+  CollectionAdded added = const CollectionAdded(added: 1, same: 0, withoutBody: 0, variables: 0);
   CollectionRequest compose = _kept('GET', 'https://api.shop.example/v2/cart');
 
   /// Holds the answer to "open" back.
@@ -86,15 +87,31 @@ class _Core implements RustLibApi {
   }
 
   @override
-  Future<String> crateApiCollectionExport({required String id}) async {
-    _ask('export $id');
+  Future<String> crateApiCollectionExport({required String id, required bool values}) async {
+    _ask('export $id${values ? '' : ' empty'}');
     return '{"info":{}}';
   }
 
   @override
-  Future<CollectionAdded> crateApiCollectionAddFlows({required String id, required Int64List flowIds}) async {
-    _ask('add $id ${flowIds.toList()}');
+  Future<CollectionAdded> crateApiCollectionAddFlows({required String id, required Int64List flowIds, required List<VariableProposal> variables}) async {
+    _ask(['add $id ${flowIds.toList()}', for (final v in variables) '${v.key}=${v.value}'].join(' '));
     return added;
+  }
+
+  List<VariableProposal> offered = const [];
+  List<CollectionVariable> variables = const [];
+
+  @override
+  Future<List<VariableProposal>> crateApiCollectionPropose({required String id, required Int64List flowIds}) async => offered;
+
+  @override
+  Future<List<CollectionVariable>> crateApiCollectionVariables({required String id}) async => variables;
+
+  @override
+  Future<void> crateApiCollectionSetVariables({required String id, required List<CollectionVariable> variables}) async {
+    _ask('variables $id ${[for (final v in variables) '${v.was == v.key ? '' : '${v.was}>'}${v.key}=${v.value}${v.disabled ? ' off' : ''}']}');
+    this.variables = [for (final v in variables) _variable(v.key, v.value, off: v.disabled, uses: v.uses)];
+    revision += BigInt.one;
   }
 
   @override
@@ -161,6 +178,29 @@ CollectionRequest _kept(
   http1Only: http1Only,
   files: files,
 );
+
+CollectionVariable _variable(String key, String value, {bool secret = false, bool off = false, int uses = 0}) =>
+    CollectionVariable(key: key, value: value, disabled: off, was: key, secret: secret, uses: uses);
+
+VariableProposal _offer(String key, String value, {String part = 'header', String name = '', String prefix = '', bool on = true, bool secret = false, bool known = false, bool update = false}) =>
+    VariableProposal(
+      key: key,
+      value: value,
+      found: value,
+      ticked: on,
+      secret: secret,
+      known: known,
+      update: update,
+      requests: 3,
+      places: [VariablePlace(host: 'api.shop.example', kind: part, name: name, prefix: prefix, any: false, requests: 3)],
+    );
+
+final _offers = [
+  _offer('baseUrl', 'https://api.shop.example', part: 'base'),
+  _offer('token', 'demo-token-7f3a91c4e2', name: 'authorization', prefix: 'bearer ', secret: true, known: true, update: true),
+  _offer('deviceId', 'demo-device-5c0e7d1a', name: 'x-device-id', secret: true),
+  _offer('storeId', '1024', part: 'query', name: 'store_id', on: false),
+];
 
 CollectionHeader _header(String name, String value, {bool off = false}) => CollectionHeader(name: name, value: value, disabled: off);
 
@@ -245,7 +285,7 @@ void main() {
       ..resolved.clear()
       ..sent.clear()
       ..error = null
-      ..added = const CollectionAdded(added: 1, same: 0, withoutBody: 0)
+      ..added = const CollectionAdded(added: 1, same: 0, withoutBody: 0, variables: 0)
       ..compose = _kept('GET', 'https://api.shop.example/v2/cart')
       ..changed([_info('c1', 'Shop', _shop), _info('c2', 'Weather', const [])]);
     collections.debugReset();
@@ -508,7 +548,7 @@ void main() {
       // An edited query is escaped, but not its variables.
       await tester.enterText(_field('a b'), 'c&d {{who}}');
       await tap(tester, _key('compose-save'));
-      expect(_core.saved.last.$4.url, '{{base}}/users/:id?lang={{lang}}&q=c%26d+{{who}}');
+      expect(_core.saved.last.$4.url, '{{base}}/users/:id?lang={{lang}}&q=c%26d%20{{who}}');
       await unmount(tester);
     });
 
@@ -623,12 +663,48 @@ void main() {
       await tap(tester, _key('collection-choose-c1'));
       expect(find.text(t.collSavedNoBody('Shop')), findsOneWidget);
       expect((_core.saved.single.$4.body.length, _core.saved.single.$4.headers.length), (0, 0));
+      // Saved again, now in its place: still without the part of a body the editor shows, though
+      // the request has left the list.
+      _core.flow = null;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tap(tester, _key('compose-save'));
+      expect((_core.saved.last.$4.body.length, _core.saved.last.$4.headers.length, _core.saved.length), (0, 0, 2));
+      expect(find.text('${t.collSaved} · ${t.collNoBodyN(1)}'), findsOneWidget);
       await unmount(tester);
       _core.flow = _detail(cut: false);
       await show(tester, ComposeScreen(initial: request, sourceId: 7));
       await tap(tester, _key('compose-save'));
       await tap(tester, _key('collection-choose-c1'));
       expect(utf8.decode(_core.saved.last.$4.body), 'half');
+      await unmount(tester);
+    });
+
+    testWidgets('variables go into their own headers though one was left out', (tester) async {
+      _core
+        ..flow = _detail(cut: true)
+        ..variables = [_variable('token', 'abcdef0123456789', secret: true)];
+      addTearDown(() => _core
+        ..flow = null
+        ..variables = const []);
+      final request = ComposeRequest(
+        method: 'POST',
+        url: 'https://a.example/',
+        headers: const [Header(name: 'X-First', value: '1'), Header(name: 'Content-Encoding', value: 'gzip'), Header(name: 'Authorization', value: 'Bearer abcdef0123456789'), Header(name: 'X-Last', value: '2')],
+        body: Uint8List.fromList(utf8.encode('half')),
+        http1Only: false,
+      );
+      await show(tester, ComposeScreen(initial: request, sourceId: 7));
+      await tap(tester, _key('compose-save'));
+      await tap(tester, _key('collection-choose-c1'));
+      await tap(tester, _key('variables-save'));
+      const kept = {'X-First': '1', 'Authorization': 'Bearer {{token}}', 'X-Last': '2'};
+      Map<String, String> headers() => {for (final h in _core.saved.last.$4.headers) h.name: h.value};
+      expect(headers(), kept);
+      // What the editor has is what was saved.
+      await tap(tester, _key('compose-save'));
+      expect(_core.saved, hasLength(2));
+      expect(headers(), kept);
       await unmount(tester);
     });
 
@@ -710,10 +786,10 @@ void main() {
 
     testWidgets('saves it to the chosen collection and says how it went', (tester) async {
       for (final (added, text) in [
-        (const CollectionAdded(added: 1, same: 0, withoutBody: 0), t.collSavedTo('Shop')),
-        (const CollectionAdded(added: 1, same: 0, withoutBody: 1), t.collSavedNoBody('Shop')),
-        (const CollectionAdded(added: 0, same: 1, withoutBody: 0), t.collAlreadyIn('Shop')),
-        (const CollectionAdded(added: 0, same: 0, withoutBody: 0), t.collFlowGone),
+        (const CollectionAdded(added: 1, same: 0, withoutBody: 0, variables: 0), t.collSavedTo('Shop')),
+        (const CollectionAdded(added: 1, same: 0, withoutBody: 1, variables: 0), t.collSavedNoBody('Shop')),
+        (const CollectionAdded(added: 0, same: 1, withoutBody: 0, variables: 0), t.collAlreadyIn('Shop')),
+        (const CollectionAdded(added: 0, same: 0, withoutBody: 0, variables: 0), t.collFlowGone),
       ]) {
         _core.added = added;
         await menu(tester, _flow());
@@ -763,6 +839,262 @@ void main() {
     });
   });
 
+  group('variables', () {
+    tearDown(() => _core
+      ..offered = const []
+      ..variables = const []);
+
+    Future<void> save(WidgetTester tester) async {
+      _core.offered = _offers;
+      await show(tester, Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => showFlowActions(c, _flow()), child: const Text('open')))));
+      await tap(tester, find.text('open'));
+      await tap(tester, _key('flow-action-collection'));
+    }
+
+    testWidgets('what is offered is chosen, renamed and saved with the request', (tester) async {
+      _core.variables = [_variable('token', 'old', secret: true), _variable('city', 'Kyiv')];
+      _core.added = const CollectionAdded(added: 1, same: 0, withoutBody: 0, variables: 3);
+      await save(tester);
+      await tap(tester, _key('collection-choose-c1'));
+      expect(find.text(t.collVarsPick('Shop')), findsOneWidget);
+      expect(find.text(t.collVarsSave(3)), findsOneWidget);
+      expect(find.text(t.collVarUpdate), findsOneWidget);
+      // Secrets are covered; what they are stays readable.
+      expect(find.textContaining('7f3a91c4e2'), findsNothing);
+      expect(find.text('https://api.shop.example'), findsOneWidget);
+      expect(find.text('Authorization · ${t.requestsN(3)}'), findsOneWidget);
+
+      await tap(tester, _key('variable-on-storeId'));
+      expect(find.text(t.collVarsSave(4)), findsOneWidget);
+      await tap(tester, _key('variable-row-deviceId'));
+      expect(find.textContaining('{{deviceId}}', findRichText: true), findsOneWidget);
+      for (final (name, wrong) in [('token', t.collVarTaken), ('city', t.collVarTaken), ('a}', t.collVarBadName)]) {
+        await tester.enterText(_key('variable-name'), name);
+        await tester.pump();
+        expect(find.text(wrong), findsOneWidget);
+        expect(tester.widget<FilledButton>(_key('variable-done')).onPressed, isNull);
+      }
+      await tester.enterText(_key('variable-name'), 'phone');
+      await tester.pump();
+      await tap(tester, _key('variable-done'));
+      // One the collection knows keeps its name.
+      await tap(tester, _key('variable-row-token'));
+      expect(tester.widget<TextField>(_key('variable-name')).readOnly, isTrue);
+      expect(tester.widget<TextField>(_key('variable-value')).obscureText, isTrue);
+      await tap(tester, _key('variable-eye'));
+      expect(tester.widget<TextField>(_key('variable-value')).obscureText, isFalse);
+      await tap(tester, _key('variable-done'));
+      await tap(tester, _key('variable-row-baseUrl'));
+      await tap(tester, _key('variable-skip'));
+      await tap(tester, _key('variables-save'));
+      expect(_core.calls.last, 'add c1 [7] token=demo-token-7f3a91c4e2 phone=demo-device-5c0e7d1a storeId=1024');
+      expect(find.text('${t.collSavedTo('Shop')} · ${t.collSavedVarsN(3)}'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('without them it is saved as before; going back saves nothing and leaves no empty collection', (tester) async {
+      _core.added = const CollectionAdded(added: 1, same: 0, withoutBody: 0, variables: 0);
+      await save(tester);
+      await tap(tester, _key('collection-choose-c1'));
+      await tap(tester, _key('variables-none'));
+      expect(_core.calls, ['add c1 [7]']);
+      await unmount(tester);
+
+      _core.calls.clear();
+      await save(tester);
+      await tap(tester, _key('collection-choose-new'));
+      await name(tester, 'Fresh');
+      await tap(tester, find.byType(BackButton));
+      expect(_core.calls, ['create Fresh', 'delete new']);
+      await unmount(tester);
+
+      // Nothing but the address of one request: no question.
+      _core.calls.clear();
+      await save(tester);
+      _core.offered = [_offers.first];
+      await tap(tester, _key('collection-choose-c1'));
+      expect(_core.calls, ['add c1 [7]']);
+      await unmount(tester);
+    });
+
+    testWidgets('the menu of a collection opens them: add, rename, switch off, delete', (tester) async {
+      _core.variables = [_variable('token', 'demo-token-7f3a91c4e2', secret: true, uses: 2), _variable('city', 'Kyiv')];
+      await show(tester, const CollectionScreen(id: 'c1'));
+      await tap(tester, _key('collection-menu'));
+      await tap(tester, find.text(t.collVars));
+      expect(find.text(t.collVarsHint('{{token}}')), findsOneWidget);
+      expect(find.textContaining('7f3a91c4e2'), findsNothing);
+      await tap(tester, _key('variables-eye'));
+      expect(find.text('demo-token-7f3a91c4e2'), findsOneWidget);
+
+      await tap(tester, _key('variables-add'));
+      expect(tester.widget<FilledButton>(_key('variable-dialog-save')).onPressed, isNull);
+      await tester.enterText(_key('variable-name'), 'city');
+      await tester.pump();
+      expect(find.text(t.collVarTaken), findsOneWidget);
+      await tester.enterText(_key('variable-name'), 'lang');
+      await tester.enterText(_key('variable-value'), 'uk');
+      await tester.pump();
+      await tap(tester, _key('variable-dialog-save'));
+      expect(_core.calls.last, 'variables c1 [token=demo-token-7f3a91c4e2, city=Kyiv, null>lang=uk]');
+
+      await tap(tester, _key('variable-city'));
+      await tester.enterText(_key('variable-name'), 'town');
+      await tester.pump();
+      await tap(tester, _key('variable-switch'));
+      await tap(tester, _key('variable-dialog-save'));
+      expect(_core.calls.last, 'variables c1 [token=demo-token-7f3a91c4e2, city>town=Kyiv off, lang=uk]');
+      expect(find.textContaining(t.collVarOff), findsOneWidget);
+
+      _core.variables = [_variable('token', 'x', uses: 2)];
+      await tap(tester, _key('variable-delete-token'));
+      expect(find.text(t.collVarDeleteText(2)), findsOneWidget);
+      await tap(tester, _key('variable-delete-yes'));
+      expect(_core.calls.last, 'variables c1 []');
+      expect(find.textContaining(t.collVarsEmpty), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('a value of several lines keeps them', (tester) async {
+      final key = '-----BEGIN-----\nAAA\nBBB\n-----END-----';
+      _core.variables = [_variable('pem', key)];
+      await show(tester, const VariablesScreen(id: 'c1'));
+      await tap(tester, _key('variable-pem').first);
+      final field = find.descendant(of: _key('variable-value'), matching: find.byType(EditableText));
+      await tester.showKeyboard(field);
+      tester.testTextInput.updateEditingValue(TextEditingValue(text: '${key}x', selection: TextSelection.collapsed(offset: key.length + 1)));
+      await tester.pump();
+      await tap(tester, _key('variable-dialog-save'));
+      expect(_core.calls.last, 'variables c1 [pem=${key}x]');
+      await unmount(tester);
+    });
+
+    testWidgets('several lines pasted into a covered value stay, and a long name is cut', (tester) async {
+      const key = '-----BEGIN-----\nAAA\n-----END-----';
+      _core.variables = [_variable('pem', 'old', secret: true)];
+      await show(tester, const VariablesScreen(id: 'c1'));
+      await tap(tester, _key('variable-pem').first);
+      EditableText field() => tester.widget(find.descendant(of: _key('variable-value'), matching: find.byType(EditableText)));
+      // "Next" in the name comes to it, and does not show it.
+      await tap(tester, _key('variable-name'));
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      expect(field().obscureText, isTrue);
+      await tap(tester, _key('variable-value'));
+      expect(field().obscureText, isFalse);
+      tester.testTextInput.updateEditingValue(const TextEditingValue(text: key, selection: TextSelection.collapsed(offset: key.length)));
+      await tester.pump();
+      // Covered again, it is edited again only after a tap.
+      await tap(tester, _key('variable-eye'));
+      expect((field().obscureText, field().readOnly), (true, true));
+      await tap(tester, _key('variable-value'));
+      expect(field().obscureText, isFalse);
+      await tester.enterText(_key('variable-name'), 'k' * 130);
+      await tester.pump();
+      await tap(tester, _key('variable-dialog-save'));
+      expect(_core.calls.last, 'variables c1 [pem>${'k' * 120}=$key]');
+      await unmount(tester);
+    });
+
+    testWidgets('of several with one name only the touched one changes; a value has no line break', (tester) async {
+      Future<void> show2() async {
+        await show(tester, const VariablesScreen(id: 'c1'));
+      }
+
+      _core.variables = [_variable('dup', 'one'), _variable('other', 'x'), _variable('dup', 'two')];
+      await show2();
+      await tap(tester, _key('variable-dup').first);
+      await tester.enterText(_key('variable-value'), 'first\n');
+      await tap(tester, _key('variable-dialog-save'));
+      expect(_core.calls.last, 'variables c1 [dup=first, other=x, dup=two]');
+      await tap(tester, _key('variable-delete-dup').first);
+      await tap(tester, _key('variable-delete-yes'));
+      expect(_core.calls.last, 'variables c1 [other=x, dup=two]');
+
+      // Taken on the web page while the dialog was open.
+      final before = _core.calls.length;
+      await tap(tester, _key('variables-add'));
+      await tester.enterText(_key('variable-name'), 'lang');
+      await tester.pump();
+      _core.variables = [..._core.variables, _variable('lang', 'uk')];
+      await tap(tester, _key('variable-dialog-save'));
+      expect(_core.calls.length, before);
+      expect(find.text(t.collVarTaken), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('a request saved from the editor takes the variables whose values it has', (tester) async {
+      _core.variables = [
+        _variable('baseUrl', 'https://api.shop.example'),
+        _variable('token', 'demo-token-7f3a91c4e2', secret: true),
+        _variable('store', '1024'),
+        _variable('one', '1'),
+        _variable('off', 'demo-token-7f3a91c4e2', off: true),
+      ];
+      const url = 'https://api.shop.example/v2/cart?sig=a%2fb&store=1024&page=1';
+      ComposeRequest request() => ComposeRequest(
+            method: 'GET',
+            url: url,
+            headers: const [Header(name: 'Authorization', value: 'Bearer demo-token-7f3a91c4e2')],
+            body: Uint8List(0),
+            http1Only: false,
+          );
+      await show(tester, ComposeScreen(initial: request()));
+      await tap(tester, _key('compose-save'));
+      await tap(tester, _key('collection-choose-c1'));
+      expect(find.text(t.collVarsSave(3)), findsOneWidget);
+      await tap(tester, _key('variables-save'));
+      expect(_core.saved.single.$4.url, '{{baseUrl}}/v2/cart?sig=a%2fb&store={{store}}&page=1');
+      expect(_core.saved.single.$4.headers.single.value, 'Bearer {{token}}');
+      // The next save does not put the values back.
+      expect(_field('{{baseUrl}}/v2/cart'), findsOneWidget);
+      await tap(tester, _key('compose-save'));
+      expect(_core.saved.last.$4.url, '{{baseUrl}}/v2/cart?sig=a%2fb&store={{store}}&page=1');
+      expect(_core.saved.last.$4.headers.single.value, 'Bearer {{token}}');
+      await unmount(tester);
+
+      // Without them it is saved as it is; with none of the values in it nothing is asked.
+      for (final variables in [_core.variables, [_variable('token', 'another-token-0a1b')]]) {
+        _core
+          ..saved.clear()
+          ..variables = variables;
+        await show(tester, ComposeScreen(initial: request()));
+        await tap(tester, _key('compose-save'));
+        await tap(tester, _key('collection-choose-c1'));
+        if (variables.length > 1) await tap(tester, _key('variables-none'));
+        expect(_core.saved.single.$4.url, url);
+        await unmount(tester);
+      }
+    });
+
+    testWidgets('an export asks whether the values go along', (tester) async {
+      _core.variables = [_variable('token', 'x', secret: true)];
+      for (final (key, call) in [('collection-export-with', 'export c1'), ('collection-export-empty', 'export c1 empty')]) {
+        await show(tester, const CollectionScreen(id: 'c1'));
+        await tap(tester, _key('collection-menu'));
+        await tap(tester, find.text(t.collExport));
+        await tap(tester, _key(key));
+        expect(_core.calls.last, call);
+        await unmount(tester);
+      }
+    });
+
+    testWidgets('a request shows its variables marked, and no host when the folder says it', (tester) async {
+      _core.changed([
+        _info('c1', 'Shop', [_folder('f1', 'api.shop.example'), _item('r1', 'f1', 'GET', '{{baseUrl}}/v2/cart?client={{deviceId}}')]),
+      ]);
+      await show(tester, const CollectionScreen(id: 'c1'));
+      expect(find.textContaining('baseUrl', findRichText: true), findsNothing);
+      final marked = <String>[];
+      tester.widget<Text>(find.byWidgetPredicate((w) => w is Text && (w.semanticsLabel?.startsWith('/v2/') ?? false))).textSpan!.visitChildren((s) {
+        if (s is TextSpan && s.style?.backgroundColor != null) marked.add(s.text!.replaceAll('\u200B', ''));
+        return true;
+      });
+      expect(marked, ['{{deviceId}}']);
+      await unmount(tester);
+    });
+  });
+
   testWidgets('a long press on a host keeps its latest request of every endpoint, in a collection named after it', (tester) async {
     capture.debugSetFlows([
       _flow(id: 1, path: '/v2/items?page=1'),
@@ -803,13 +1135,13 @@ void main() {
     await press(_key('host-action-collection'));
     await press(_key('collection-choose-new'));
     expect(tester.widget<TextField>(_key('collection-name')).controller!.text, 'api.shop.example');
-    _core.added = const CollectionAdded(added: 3, same: 0, withoutBody: 1);
+    _core.added = const CollectionAdded(added: 3, same: 0, withoutBody: 1, variables: 0);
     await press(_key('collection-name-done'));
     expect(_core.calls, ['create api.shop.example', 'add new [3, 2, 6]']);
     expect(find.text('${t.collSavedTo('api.shop.example')} · ${t.requestsN(3)} · ${t.collNoBodyN(1)}'), findsOneWidget);
     // Into one that has them all: nothing new. (The fake's new one has the key of the row above it.)
     _core.changed([_info('c1', 'Shop', _shop)]);
-    _core.added = const CollectionAdded(added: 0, same: 3, withoutBody: 0);
+    _core.added = const CollectionAdded(added: 0, same: 3, withoutBody: 0, variables: 0);
     await hold('api.shop.example');
     await press(_key('host-action-collection'));
     await press(_key('collection-choose-c1'));
@@ -819,6 +1151,67 @@ void main() {
     await hold('pinned.example');
     expect(_key('host-action-collection'), findsNothing);
     expect(find.byType(HostFlowsScreen), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a big host is saved with its variables though its row, and that of a request, leaves the list meanwhile', (tester) async {
+    final host = [for (var i = 1; i <= 78; i++) _flow(id: i, path: '/v2/route/a$i')];
+    capture.debugSetFlows(host);
+    addTearDown(() => capture.debugSetFlows([]));
+    addTearDown(() => _core.offered = const []);
+    _core.offered = _offers;
+    tester.view.physicalSize = const Size(412, 900) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    Future<void> press(Finder f) async {
+      await tester.tap(f);
+      await settle();
+    }
+
+    // Other hosts come in and take the place of the row.
+    Future<void> crowd() async {
+      capture.debugSetFlows([...host, for (var i = 0; i < 60; i++) _flow(id: 1000 + i, host: 'h$i.example', path: '/x')]);
+      capture.filterChanged();
+      await settle();
+    }
+
+    await tester.pumpWidget(_app(const HomeScreen()));
+    await settle();
+    await press(_key('nav-hosts'));
+    await tester.longPress(find.text('api.shop.example').first);
+    await settle();
+    expect(find.text(t.endpointsN(78)), findsOneWidget);
+    await crowd();
+    await press(_key('host-action-collection'));
+    await press(_key('collection-choose-new'));
+    await press(_key('collection-name-done'));
+    expect(find.byType(ChooseVariablesScreen), findsOneWidget);
+    await press(_key('variables-save'));
+    expect(_core.calls.last, startsWith('add new ['));
+    expect(_core.calls.last, contains('baseUrl='));
+    expect(','.allMatches(_core.calls.last.split(']').first).length, 77);
+
+    // The fake's new one has the key of the row above it.
+    _core.changed([_info('c1', 'Shop', _shop)]);
+    capture.debugSetFlows(host);
+    capture.filterChanged();
+    await settle();
+    await press(_key('nav-traffic'));
+    await tester.longPress(find.byType(FlowRow).first);
+    await settle();
+    // The list is cleared on the web page.
+    capture.debugSetFlows([]);
+    capture.filterChanged();
+    await settle();
+    await tester.ensureVisible(_key('flow-action-collection'));
+    await press(_key('flow-action-collection'));
+    expect(_key('collection-chooser'), findsOneWidget);
     await unmount(tester);
   });
 }

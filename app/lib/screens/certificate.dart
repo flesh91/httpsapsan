@@ -159,7 +159,7 @@ class _CertificateScreenState extends State<CertificateScreen>
                   ? null
                   : () => _run(() async {
                         final path = await Host.saveFile(
-                            'httpsapsan-ca-${ca.subjectHash}.crt', 'application/x-x509-ca-cert', utf8.encode(ca.pem));
+                            'httpsapsan-ca-${ca.subjectHash}.crt', utf8.encode(ca.pem));
                         if (mounted) setState(() => _saved = path);
                         return null;
                       }),
@@ -221,7 +221,7 @@ class _CertificateScreenState extends State<CertificateScreen>
         final manual = !rootBuild || (root == RootState.absent && !capture.trust.system);
         final trusted = capture.trust.user || capture.trust.system;
         return Scaffold(
-          appBar: AppBar(title: Text(t.certificate)),
+          appBar: AppBar(title: screenTitle(t.certificate)),
           body: ListView(
             padding: clearOfNavBar(context, const EdgeInsets.all(16)),
             children: [

@@ -358,6 +358,16 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('the main button is the widest, and the words have the room the padding took', (tester) async {
+      await open(tester);
+      Size size(String key) => tester.getSize(find.byKey(ValueKey(key)));
+      expect(size('hold-forward').width, greaterThan(size('hold-edit').width));
+      expect(size('hold-edit').width, moreOrLessEquals(size('hold-drop').width, epsilon: 0.1));
+      final button = tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('hold-forward')));
+      expect(button.style!.padding!.resolve({}), const EdgeInsets.symmetric(horizontal: 8));
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('AlreadyDecided: the web page came first, the bar says what it did', (tester) async {
       await open(tester);
       _core.answer = (_, _) => const DecideResult(status: DecideStatus.alreadyDecided, decidedBy: DecidedBy.web, outcome: HoldOutcome.synthetic);
@@ -769,6 +779,56 @@ void main() {
     await tester.pump();
     expect(ring('22'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('time and changes of a held request', () {
+    const url = 'https://api.bank.com/v1/pay?a=1';
+
+    Future<void> open(WidgetTester tester, int hid) async {
+      tester.view.physicalSize = const Size(1080, 2400 * 2);
+      tester.view.devicePixelRatio = 2.6;
+      addTearDown(tester.view.reset);
+      _hold([_held(hid, url: url, leftMs: 6800)]);
+      await tester.pumpWidget(_app0(ComposeScreen.held(held: _heldDetail(hid, url: url, body: Uint8List(0)))));
+      await tester.pump();
+    }
+
+    testWidgets('+15 s in the editor gives more time and keeps what was typed', (tester) async {
+      await open(tester, 31);
+      _core.answer = (_, d) {
+        final item = _held(31, url: url, leftMs: 21800);
+        // The held list has the new deadline too, as the core's does.
+        if (d.kind == DecisionKind.extend) _core.held = [item];
+        return DecideResult(status: DecideStatus.ok, deadlineMs: item.deadlineMs);
+      };
+      await tester.enterText(find.widgetWithText(TextField, '1'), '2');
+      await tester.tap(find.byKey(const ValueKey('compose-held-extend')));
+      await tester.pump();
+      await tester.pump();
+      expect(_core.decisions.single.$2.kind, DecisionKind.extend);
+      expect(find.descendant(of: find.byKey(const ValueKey('compose-held-ring')), matching: find.text('22')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('compose-held-edit')));
+      await tester.pump();
+      expect(_core.decisions.last.$2.edited!.url, endsWith('?a=2'));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the time ran out: said what became of it and that the changes are still here', (tester) async {
+      await open(tester, 32);
+      await tester.enterText(find.widgetWithText(TextField, '1'), '2');
+      _core.flows[132] =
+          _flow(132, state: 'done', trace: const InterceptTrace(outcome: HoldOutcome.autoForwarded, decidedBy: DecidedBy.timer, heldMs: 8000));
+      _hold([]);
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining(t.heldOutcomeAutoForwarded), findsOneWidget);
+      expect(find.text(t.heldEditsKept), findsOneWidget);
+      expect(find.byKey(const ValueKey('compose-held-extend')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('compose-held-send')));
+      await tester.pump();
+      expect(_core.sentFrom.single.$1.url, endsWith('?a=2'));
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   group('the floating window', () {

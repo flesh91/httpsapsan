@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `cmp`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`, `hash`, `partial_cmp`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `cmp`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`, `hash`, `partial_cmp`
 
 class AppInfo {
   final int uid;
@@ -112,14 +112,22 @@ class CollectionAdded {
   /// Added without their body, which was not recorded whole.
   final int withoutBody;
 
+  /// Variables that are new or got another value.
+  final int variables;
+
   const CollectionAdded({
     required this.added,
     required this.same,
     required this.withoutBody,
+    required this.variables,
   });
 
   @override
-  int get hashCode => added.hashCode ^ same.hashCode ^ withoutBody.hashCode;
+  int get hashCode =>
+      added.hashCode ^
+      same.hashCode ^
+      withoutBody.hashCode ^
+      variables.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -128,7 +136,8 @@ class CollectionAdded {
           runtimeType == other.runtimeType &&
           added == other.added &&
           same == other.same &&
-          withoutBody == other.withoutBody;
+          withoutBody == other.withoutBody &&
+          variables == other.variables;
 }
 
 class CollectionHeader {
@@ -287,6 +296,55 @@ class CollectionRequest {
           body == other.body &&
           http1Only == other.http1Only &&
           files == other.files;
+}
+
+/// A variable of a collection.
+class CollectionVariable {
+  final String key;
+  final String value;
+  final bool disabled;
+
+  /// The name it had: under a new one the requests are changed too. None for a new variable.
+  final String? was;
+
+  /// To be covered on the screen. Not read when it is saved, as the number of requests.
+  final bool secret;
+
+  /// Requests that have it.
+  final int uses;
+
+  const CollectionVariable({
+    required this.key,
+    required this.value,
+    required this.disabled,
+    this.was,
+    required this.secret,
+    required this.uses,
+  });
+
+  static Future<CollectionVariable> default_() =>
+      RustLib.instance.api.crateApiModelCollectionVariableDefault();
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      value.hashCode ^
+      disabled.hashCode ^
+      was.hashCode ^
+      secret.hashCode ^
+      uses.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CollectionVariable &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          value == other.value &&
+          disabled == other.disabled &&
+          was == other.was &&
+          secret == other.secret &&
+          uses == other.uses;
 }
 
 /// A request to send from HttpSapsan (replay or edited copy of a captured one).
@@ -633,6 +691,9 @@ class EditedRequest {
 class Finding {
   /// Tells it from the others, also after a restart.
   final String key;
+
+  /// The same for the same problem of a host in its other endpoints: the lists show them as one.
+  final String group;
   final String method;
   final String host;
 
@@ -650,6 +711,7 @@ class Finding {
 
   const Finding({
     required this.key,
+    required this.group,
     required this.method,
     required this.host,
     required this.path,
@@ -663,6 +725,7 @@ class Finding {
   @override
   int get hashCode =>
       key.hashCode ^
+      group.hashCode ^
       method.hashCode ^
       host.hashCode ^
       path.hashCode ^
@@ -678,6 +741,7 @@ class Finding {
       other is Finding &&
           runtimeType == other.runtimeType &&
           key == other.key &&
+          group == other.group &&
           method == other.method &&
           host == other.host &&
           path == other.path &&
@@ -2163,6 +2227,120 @@ class Timings {
           waitMs == other.waitMs &&
           receiveMs == other.receiveMs &&
           reused == other.reused;
+}
+
+class VariablePlace {
+  final String host;
+
+  /// "base" (the address), "header" or "query".
+  final String kind;
+
+  /// Of the header or the parameter.
+  final String name;
+
+  /// What stands before the value: "bearer ".
+  final String prefix;
+
+  /// Any value there is replaced: a token that has expired too.
+  final bool any;
+  final int requests;
+
+  const VariablePlace({
+    required this.host,
+    required this.kind,
+    required this.name,
+    required this.prefix,
+    required this.any,
+    required this.requests,
+  });
+
+  static Future<VariablePlace> default_() =>
+      RustLib.instance.api.crateApiModelVariablePlaceDefault();
+
+  @override
+  int get hashCode =>
+      host.hashCode ^
+      kind.hashCode ^
+      name.hashCode ^
+      prefix.hashCode ^
+      any.hashCode ^
+      requests.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VariablePlace &&
+          runtimeType == other.runtimeType &&
+          host == other.host &&
+          kind == other.kind &&
+          name == other.name &&
+          prefix == other.prefix &&
+          any == other.any &&
+          requests == other.requests;
+}
+
+/// Something of captured requests that can be a variable of the collection they go into. Saving
+/// takes the chosen ones, whose name and value may have been changed.
+class VariableProposal {
+  final String key;
+  final String value;
+
+  /// The value as it is in the requests.
+  final String found;
+
+  /// Chosen unless the user says otherwise.
+  final bool ticked;
+  final bool secret;
+
+  /// The collection has this variable; `update`: with another value.
+  final bool known;
+  final bool update;
+
+  /// Requests that have it.
+  final int requests;
+  final List<VariablePlace> places;
+
+  const VariableProposal({
+    required this.key,
+    required this.value,
+    required this.found,
+    required this.ticked,
+    required this.secret,
+    required this.known,
+    required this.update,
+    required this.requests,
+    required this.places,
+  });
+
+  static Future<VariableProposal> default_() =>
+      RustLib.instance.api.crateApiModelVariableProposalDefault();
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      value.hashCode ^
+      found.hashCode ^
+      ticked.hashCode ^
+      secret.hashCode ^
+      known.hashCode ^
+      update.hashCode ^
+      requests.hashCode ^
+      places.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VariableProposal &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          value == other.value &&
+          found == other.found &&
+          ticked == other.ticked &&
+          secret == other.secret &&
+          known == other.known &&
+          update == other.update &&
+          requests == other.requests &&
+          places == other.places;
 }
 
 class WsMessage {

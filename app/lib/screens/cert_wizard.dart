@@ -117,7 +117,7 @@ class _CertWizardState extends State<CertWizard> with WidgetsBindingObserver {
 
   Future<void> _save(CaInfo ca) => _run(() async {
         final path = await Host.saveFile(
-            'httpsapsan-ca-${ca.subjectHash}.crt', 'application/x-x509-ca-cert', utf8.encode(ca.pem));
+            'httpsapsan-ca-${ca.subjectHash}.crt', utf8.encode(ca.pem));
         if (!mounted) return;
         setState(() {
           _file = path.split('/').last;

@@ -14,7 +14,6 @@ class Host {
   static void onEvents({
     required void Function() captureStopped,
     required void Function(bool) pipChanged,
-    void Function()? pipOpened,
     required void Function(String) pipAction,
     required void Function() desktopStopped,
     required void Function() openDesktop,
@@ -28,8 +27,6 @@ class Host {
       // that needs root failed).
       if (rootBuild && call.method == 'rootChanged') rootChanged(RootState.parse(call.arguments as String?));
       if (call.method == 'captureStopped') captureStopped();
-      // Before pipChanged(false), and only when the window became the whole screen.
-      if (call.method == 'pipOpened') pipOpened?.call();
       if (call.method == 'pipChanged') pipChanged(call.arguments == true);
       if (call.method == 'pipAction') pipAction(call.arguments as String? ?? '');
       // Android 12+: the floating window swiped to the edge of the screen (true) or back.
@@ -173,6 +170,9 @@ class Host {
   static Future<Uint8List?> appIcon(String package) =>
       _icons.putIfAbsent(package, () => _ch.invokeMethod<Uint8List>('appIcon', {'package': package}));
 
+  /// The name of one app, at once: the list of all of them takes seconds after a start.
+  static Future<String?> appLabel(String package) => _ch.invokeMethod<String>('appLabel', {'package': package});
+
   static Future<({bool user, bool system, bool logsMissing})> trustState(Uint8List der) async {
     final m = await _ch.invokeMapMethod<String, bool>('trustState', {'der': der}) ?? {};
     return (user: m['user'] ?? false, system: m['system'] ?? false, logsMissing: m['logsMissing'] ?? false);
@@ -183,8 +183,8 @@ class Host {
 
   static Future<void> openNetworkSettings() => _ch.invokeMethod<void>('openNetworkSettings');
 
-  static Future<String> saveFile(String name, String mime, Uint8List bytes) async =>
-      (await _ch.invokeMethod<String>('saveFile', {'name': name, 'mime': mime, 'bytes': bytes}))!;
+  static Future<String> saveFile(String name, Uint8List bytes) async =>
+      (await _ch.invokeMethod<String>('saveFile', {'name': name, 'bytes': bytes}))!;
 
   /// The largest file [pickFile] reads (MainActivity.PICK_LIMIT).
   static const pickLimit = 50 * 1024 * 1024;

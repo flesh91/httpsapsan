@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use crate::api::model::{Finding, FindingVerdict};
 use crate::engine::ENGINE;
-use crate::web::{empty, json_resp, respond, Resp};
+use crate::web::{empty, json_resp, respond, summary_json, Resp};
 
 /// What a page polls: it reads the findings or the rules again when one of these moves.
 pub fn state_json() -> Value {
@@ -20,6 +20,7 @@ pub fn state_json() -> Value {
 fn finding_json(f: &Finding) -> Value {
     json!({
         "key": f.key,
+        "group": f.group,
         "method": f.method,
         "host": f.host,
         "path": f.path,
@@ -38,7 +39,14 @@ pub fn findings_get(rest: &[&str]) -> Resp {
             // Taken first: what changes meanwhile is read again.
             let state = state_json();
             let list: Vec<Value> = ENGINE.findings.list(&ENGINE.store).iter().map(finding_json).collect();
-            json_resp(StatusCode::OK, &json!({ "state": state, "findings": list }))
+            // Each with its copy of the request: the page has no list to look it up in.
+            let saved = ENGINE.findings.saved(&ENGINE.store).into_iter().filter_map(|f| {
+                let mut v = finding_json(&f);
+                v["flow"] = summary_json(&ENGINE.store.saved.summary(f.flows[0])?);
+                Some(v)
+            });
+            let saved: Vec<Value> = saved.collect();
+            json_resp(StatusCode::OK, &json!({ "state": state, "findings": list, "saved": saved }))
         }
         ["false"] => {
             let mut r = respond(StatusCode::OK, "application/json; charset=utf-8", ENGINE.findings.export_false());
@@ -49,18 +57,32 @@ pub fn findings_get(rest: &[&str]) -> Resp {
     }
 }
 
-/// `POST /api/findings/mark`: `{"key", "verdict": "Confirmed" | "FalsePositive" | null}`.
+/// `POST /api/findings/mark`: `{"keys": [...], "verdict": "Confirmed" | "FalsePositive" | null}`.
 pub fn mark(v: &Value) -> Resp {
     let verdict = match v.get("verdict") {
         Some(Value::Null) => Some(None),
         Some(x) => serde_json::from_value::<FindingVerdict>(x.clone()).ok().map(Some),
         None => None,
     };
-    let (Some(key), Some(verdict)) = (v.get("key").and_then(|k| k.as_str()), verdict) else { return bad() };
-    match ENGINE.findings.mark(&ENGINE.store, key, verdict) {
+    let (Some(keys), Some(verdict)) = (keys(v), verdict) else { return bad() };
+    match ENGINE.findings.mark(&ENGINE.store, &keys, verdict) {
         Ok(()) => findings_get(&[]),
         Err(e) => refused(&e),
     }
+}
+
+/// `POST /api/findings/save`: `{"keys": [...], "saved": true}`; false deletes them from the saved.
+pub fn save(v: &Value) -> Resp {
+    let (Some(keys), Some(on)) = (keys(v), v.get("saved").and_then(Value::as_bool)) else { return bad() };
+    match ENGINE.findings.save(&ENGINE.store, &keys, on) {
+        Ok(()) => findings_get(&[]),
+        Err(e) => refused(&e),
+    }
+}
+
+fn keys(v: &Value) -> Option<Vec<&str>> {
+    let keys = v.get("keys")?.as_array().filter(|k| !k.is_empty())?;
+    keys.iter().map(Value::as_str).collect()
 }
 
 /// 500 when the phone could not save it, else 422. A mistake in a regex is drawn over several

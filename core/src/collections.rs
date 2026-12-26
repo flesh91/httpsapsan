@@ -19,7 +19,9 @@ use parking_lot::Mutex;
 use rand::Rng;
 use serde_json::{json, Map, Value};
 
-use crate::api::model::{CollectionAdded, CollectionHeader, CollectionInfo, CollectionNode, CollectionRequest, ComposeRequest, Header};
+use crate::api::model::{
+    CollectionAdded, CollectionHeader, CollectionInfo, CollectionNode, CollectionRequest, CollectionVariable, ComposeRequest, Header, VariableProposal,
+};
 use crate::engine::ENGINE;
 use crate::mock::percent_decode;
 use crate::postman::SCHEMA;
@@ -27,6 +29,10 @@ use crate::postman_request::{
     default_name, host_of, query_off, read_request, split_url, text, variable_at, write_request, SavedHeader, SavedRequest, INTERNAL,
 };
 use crate::store::{now_ms, FlowRecord};
+
+mod proposals;
+pub use proposals::is_secret;
+use proposals::Picks;
 
 /// The largest document to import, and the largest an edit may make.
 pub const MAX_DOC: usize = 20 * 1024 * 1024;
@@ -78,7 +84,7 @@ fn invalid<T>(e: impl Into<String>) -> Result<T> {
 }
 
 /// A request of a collection, opened.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct OpenedItem {
     pub name: String,
     pub request: SavedRequest,
@@ -86,6 +92,10 @@ pub struct OpenedItem {
     pub query_off: Vec<(String, String)>,
     /// The kind of auth added when it is sent.
     pub auth: Option<String>,
+    /// The auth in force with its settings, "noauth" too; null when none is set anywhere.
+    pub auth_set: Value,
+    /// The item that sets it (this one or a folder); None: the collection does.
+    pub auth_from: Option<String>,
     /// "fileFields", "fileBody": files the collection only names.
     pub notes: Vec<&'static str>,
     /// Variables without a value.
@@ -118,13 +128,6 @@ impl From<CollectionRequest> for SavedRequest {
             query_off: Some(r.query_off.into_iter().map(|h| (h.name, h.value)).collect()),
         }
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Variable {
-    pub key: String,
-    pub value: String,
-    pub disabled: bool,
 }
 
 /// A captured request on its way into a collection.
@@ -280,11 +283,17 @@ impl Collections {
         self.add(&parse_import(json)?)
     }
 
-    /// The document as Postman reads it.
-    pub fn export(&self, id: &str) -> Result<String> {
+    /// The document as Postman reads it; without `values` its variables are there, but have none.
+    pub fn export(&self, id: &str, values: bool) -> Result<String> {
         self.view(id, |doc| {
             let mut doc = doc.clone();
             strip_internal(&mut doc);
+            if !values {
+                // Not an empty one: that is a value, and would be sent.
+                for v in doc["variable"].as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut) {
+                    v.remove("value");
+                }
+            }
             let pretty = serde_json::to_string_pretty(&doc).map_err(|e| Error::Io(e.to_string()))?;
             // Indented it may be too large to come back.
             Ok(if pretty.len() > MAX_DOC { doc.to_string() } else { pretty })
@@ -312,28 +321,44 @@ impl Collections {
         Ok(())
     }
 
-    pub fn variables(&self, id: &str) -> Result<Vec<Variable>> {
+    pub fn variables(&self, id: &str) -> Result<Vec<CollectionVariable>> {
         self.view(id, |doc| {
+            let uses = proposals::uses(doc);
             Ok(list(&doc["variable"])
                 .iter()
                 .filter(|v| v.is_object())
-                .map(|v| Variable { key: variable_key(v), value: text(&v["value"]), disabled: v["disabled"] == true })
-                .filter(|v| !v.key.is_empty())
+                .map(|v| (variable_key(v), text(&v["value"]), v["disabled"] == true))
+                .filter(|(key, ..)| !key.is_empty())
+                .map(|(key, value, disabled)| CollectionVariable {
+                    secret: is_secret(&key, &value),
+                    uses: uses.get(&key).copied().unwrap_or(0),
+                    was: Some(key.clone()),
+                    key,
+                    value,
+                    disabled,
+                })
                 .collect())
         })
     }
 
-    /// Puts these variables in the place of all; one that was there keeps its type and description.
-    pub fn set_variables(&self, id: &str, variables: Vec<Variable>) -> Result<()> {
+    /// Puts these variables in the place of all; one that was there keeps its type and description,
+    /// also under a new name, which the requests then have too.
+    pub fn set_variables(&self, id: &str, variables: Vec<CollectionVariable>) -> Result<()> {
         if variables.len() > MAX_ITEMS {
             return invalid(format!("A collection has at most {MAX_ITEMS} variables"));
         }
         for v in &variables {
-            if v.key.trim().is_empty() || v.key.contains(['{', '}']) || v.key.chars().any(char::is_control) {
-                return invalid(format!("Not a name of a variable: \"{}\"", v.key.escape_debug()));
-            }
+            valid_variable(&v.key)?;
         }
         self.change(id, |doc| {
+            let there: HashSet<String> = list(&doc["variable"]).iter().filter(|v| v.is_object()).map(variable_key).collect();
+            let kept: HashSet<&str> = variables.iter().map(|v| v.key.trim()).collect();
+            // A name that another variable still has stays with that one.
+            let names: BTreeMap<String, String> = variables
+                .iter()
+                .filter_map(|v| Some((v.was.as_deref()?.trim().to_string(), v.key.trim().to_string())))
+                .filter(|(was, key)| was != key && there.contains(was) && (!kept.contains(was.as_str()) || variables.iter().any(|v| v.key.trim() == was && v.was.as_deref().is_some_and(|w| w.trim() != was))))
+                .collect();
             let mut before: HashMap<String, Value> = HashMap::new();
             for v in list(&doc["variable"]).iter().filter(|v| v.is_object()) {
                 before.entry(variable_key(v)).or_insert_with(|| v.clone());
@@ -342,7 +367,8 @@ impl Collections {
                 .into_iter()
                 .map(|v| {
                     let key = v.key.trim();
-                    let mut out = before.remove(key).unwrap_or_else(|| json!({ "value": "" }));
+                    let was = v.was.as_deref().map(str::trim).filter(|w| names.contains_key(*w)).unwrap_or(key);
+                    let mut out = before.remove(was).unwrap_or_else(|| json!({ "value": "" }));
                     out["key"] = json!(key);
                     // One without a value reads as an empty one, and stays without.
                     if text(&out["value"]) != v.value {
@@ -357,6 +383,14 @@ impl Collections {
                 })
                 .collect();
             doc["variable"] = Value::Array(new);
+            if !names.is_empty() {
+                for key in ["variable", "item", "auth"] {
+                    proposals::rename(&mut doc[key], &names);
+                }
+                if doc["auth"].is_null() {
+                    doc.as_object_mut().map(|o| o.remove("auth"));
+                }
+            }
             Ok(((), true))
         })
     }
@@ -376,6 +410,12 @@ impl Collections {
 
     /// Adds a request, without `parent` into the folder of its host. Returns its id.
     pub fn add_request(&self, id: &str, name: Option<&str>, parent: Option<&str>, request: SavedRequest) -> Result<String> {
+        self.add_request_with(id, name, parent, request, None)
+    }
+
+    /// The same with an `auth` of its own (see [checked_auth]). An empty `parent` is the collection
+    /// itself: there the request has no other auth than that of the collection.
+    pub fn add_request_with(&self, id: &str, name: Option<&str>, parent: Option<&str>, request: SavedRequest, auth: Option<&Value>) -> Result<String> {
         let request = request.checked().map_err(Error::Invalid)?;
         let name = match name {
             Some(n) => clean_name(n)?,
@@ -383,21 +423,42 @@ impl Collections {
         };
         self.change(id, |doc| {
             let at = match parent {
+                Some("") => Vec::new(),
                 Some(p) => folder(doc, p)?,
                 None => host_folder(doc, &request_host(doc, &request.url)),
             };
             let mut inner = Value::Null;
             write_request(&mut inner, &request);
+            if let Some(a) = auth {
+                inner["auth"] = a.clone();
+            }
             Ok((push(doc, &at, json!({ "name": name, "request": inner, "response": [] })), true))
         })
     }
 
+    /// What of these requests can be variables of the collection.
+    pub fn propose(&self, id: &str, flows: impl Iterator<Item = Captured>) -> Result<Vec<VariableProposal>> {
+        self.view(id, |doc| Ok(proposals::propose(doc, flows)))
+    }
+
     /// Adds captured requests, each into the folder of its host, one for each method, URL and body.
-    pub fn add_flows(&self, id: &str, flows: impl Iterator<Item = Captured>) -> Result<CollectionAdded> {
+    /// What was picked becomes variables, also in the ones that are there already.
+    pub fn add_flows(&self, id: &str, flows: impl Iterator<Item = Captured>, picks: &[VariableProposal]) -> Result<CollectionAdded> {
+        for p in picks {
+            valid_variable(&p.key)?;
+        }
         self.change(id, |doc| {
-            let mut added = CollectionAdded { added: 0, same: 0, without_body: 0 };
-            // The folder of a host, and what is in it already.
-            let mut hosts: HashMap<String, (Vec<usize>, HashSet<[u8; 16]>)> = HashMap::new();
+            for (i, p) in picks.iter().enumerate() {
+                let taken = !p.known && list(&doc["variable"]).iter().any(|v| variable_key(v) == p.key && text(&v["value"]) != p.value);
+                if taken || picks[..i].iter().any(|q| q.key == p.key) {
+                    return invalid(format!("There is another variable with the name \"{}\"", p.key));
+                }
+            }
+            let picks = Picks(picks);
+            let mut added = CollectionAdded { added: 0, same: 0, without_body: 0, variables: 0 };
+            let mut changed = false;
+            // The folder of a host, and what is in it already: where each request is.
+            let mut hosts: HashMap<String, (Vec<usize>, HashMap<[u8; 16], Vec<usize>>)> = HashMap::new();
             let mut size = 0;
             for flow in flows {
                 let Ok(request) = flow.request.checked() else { continue };
@@ -405,16 +466,29 @@ impl Collections {
                 let name = short(&default_name(&request.method, &request.url));
                 let mut inner = Value::Null;
                 write_request(&mut inner, &request);
-                let (at, seen) = hosts.entry(host).or_insert_with_key(|host| {
+                let (at, seen) = hosts.entry(host.clone()).or_insert_with_key(|host| {
                     let at = host_folder(doc, host);
-                    let mut seen = HashSet::new();
-                    fingerprints(list(&item_at(doc, &at)["item"]), &mut seen);
+                    let mut seen = HashMap::new();
+                    fingerprints(doc, &at, &mut seen);
                     (at, seen)
                 });
                 // Compared as it reads back: without its Content-Encoding.
-                if !seen.insert(read_request(&inner).0.fingerprint()) {
+                let mut request = read_request(&inner).0;
+                let as_sent = request.fingerprint();
+                let put = picks.put(&mut request, &host);
+                let as_kept = if put { request.fingerprint() } else { as_sent };
+                if let Some(there) = seen.get(&as_sent).or_else(|| seen.get(&as_kept)).cloned() {
                     added.same += 1;
+                    let kept = &mut item_at_mut(doc, &there)["request"];
+                    let mut request = read_request(kept).0;
+                    if picks.put(&mut request, &host) {
+                        write_request(kept, &request);
+                        changed = true;
+                    }
                     continue;
+                }
+                if put {
+                    write_request(&mut inner, &request);
                 }
                 // Before everything is in memory: the captured bodies may take hundreds of megabytes.
                 size += inner.to_string().len();
@@ -422,10 +496,18 @@ impl Collections {
                     return Err(too_large());
                 }
                 push(doc, at, json!({ "name": name, "request": inner, "response": [] }));
+                let mut place = at.clone();
+                place.push(list(&item_at(doc, at)["item"]).len() - 1);
+                seen.insert(as_sent, place.clone());
+                seen.insert(as_kept, place);
                 added.added += 1;
                 added.without_body += u32::from(flow.truncated);
             }
-            let changed = added.added > 0;
+            // Nothing was there to save: no variables of nothing.
+            if added.added + added.same > 0 {
+                added.variables = picks.save(doc);
+            }
+            let changed = changed || added.added > 0 || added.variables > 0;
             Ok((added, changed))
         })
     }
@@ -447,12 +529,15 @@ impl Collections {
             }
             let mut vars = Variables::of(doc);
             // Too long with its variables: the error comes when it is sent.
-            let _ = apply(doc, &at, request.clone().compose(), &mut vars);
+            let _ = apply(doc, &at, None, request.clone().compose(), &mut vars);
+            let (auth_set, auth_from) = auth_set(doc, &at);
             Ok(OpenedItem {
                 name: display_name(it),
                 request,
                 query_off: query_off(request_url(it)),
                 auth: auth_of(doc, &at).map(|(kind, _)| kind.to_string()).filter(|k| ["bearer", "basic", "apikey"].contains(&k.as_str())),
+                auth_set,
+                auth_from,
                 notes,
                 missing: vars.missing,
             })
@@ -493,6 +578,11 @@ impl Collections {
 
     /// The request as it goes out: variables and auth of the collection (and of `item`) put in.
     pub fn resolve(&self, id: &str, item: Option<&str>, request: ComposeRequest) -> Result<ComposeRequest> {
+        self.resolve_with(id, item, request, None)
+    }
+
+    /// The same with `auth` (see [checked_auth]) in place of the one the item has.
+    pub fn resolve_with(&self, id: &str, item: Option<&str>, request: ComposeRequest, auth: Option<&Value>) -> Result<ComposeRequest> {
         self.view(id, |doc| {
             let at = match item {
                 Some(i) => locate(doc, i)?,
@@ -501,7 +591,7 @@ impl Collections {
             let mut vars = Variables::of(doc);
             let mut request = request;
             let login = take_login(&mut request.url);
-            let mut out = apply(doc, &at, request, &mut vars)?;
+            let mut out = apply(doc, &at, auth, request, &mut vars)?;
             if let Some(login) = login.filter(|_| crate::export::header(&out.headers, "authorization").is_none()) {
                 let login = vars.put(&percent_decode(&login.replace('+', "%2B")), Escape::None)?;
                 let colon = if login.contains(':') { "" } else { ":" };
@@ -530,6 +620,13 @@ pub fn captured(ids: &[i64]) -> impl Iterator<Item = Captured> + '_ {
     ids.iter().filter_map(|id| ENGINE.store.with_record(*id, from_flow).flatten())
 }
 
+/// The same, the oldest first: the latest value of a token is the one that works.
+pub fn captured_in_order(ids: &[i64]) -> impl Iterator<Item = Captured> {
+    let mut ids = ids.to_vec();
+    ids.sort_unstable();
+    ids.into_iter().filter_map(|id| ENGINE.store.with_record(id, from_flow).flatten())
+}
+
 fn from_flow(rec: &FlowRecord) -> Option<Captured> {
     let d = &rec.detail;
     let s = &d.summary;
@@ -537,13 +634,21 @@ fn from_flow(rec: &FlowRecord) -> Option<Captured> {
         return None;
     }
     let truncated = rec.request_incomplete();
-    let headers = d
-        .request_headers
-        .iter()
+    let mut headers: Vec<SavedHeader> = Vec::with_capacity(d.request_headers.len());
+    for h in &d.request_headers {
         // The encoding of a body that is not there.
-        .filter(|h| !(truncated && h.name.eq_ignore_ascii_case("content-encoding")))
-        .map(|h| SavedHeader { name: h.name.clone(), value: h.value.clone(), disabled: false })
-        .collect();
+        if truncated && h.name.eq_ignore_ascii_case("content-encoding") {
+            continue;
+        }
+        // HTTP/2 may send each cookie in a header of its own; together they are one.
+        if h.name.eq_ignore_ascii_case("cookie") {
+            if let Some(first) = headers.iter_mut().find(|h| h.name.eq_ignore_ascii_case("cookie")) {
+                first.value = format!("{}; {}", first.value, h.value);
+                continue;
+            }
+        }
+        headers.push(SavedHeader { name: h.name.clone(), value: h.value.clone(), disabled: false });
+    }
     Some(Captured {
         request: SavedRequest {
             method: s.method.clone(),
@@ -812,14 +917,30 @@ fn request_host(doc: &Value, url: &str) -> String {
     }
 }
 
-fn fingerprints(items: &[Value], out: &mut HashSet<[u8; 16]>) {
-    for it in items {
+/// The requests in the folder at `at` and in its folders: as they are kept, and as they go out
+/// with the variables of the collection.
+fn fingerprints(doc: &Value, at: &[usize], out: &mut HashMap<[u8; 16], Vec<usize>>) {
+    for (i, it) in list(&item_at(doc, at)["item"]).iter().enumerate() {
+        let mut at = at.to_vec();
+        at.push(i);
         if is_folder(it) {
-            fingerprints(list(&it["item"]), out);
-        } else {
-            out.insert(read_request(&it["request"]).0.fingerprint());
+            fingerprints(doc, &at, out);
+            continue;
         }
+        let request = read_request(&it["request"]).0;
+        if let Some(filled) = proposals::filled(doc, &request) {
+            out.entry(filled.fingerprint()).or_insert_with(|| at.clone());
+        }
+        out.entry(request.fingerprint()).or_insert(at);
     }
+}
+
+/// The name of a variable, as it can stand between the braces.
+fn valid_variable(key: &str) -> Result<()> {
+    if key.trim().is_empty() || key.contains(['{', '}']) || key.chars().any(char::is_control) {
+        return invalid(format!("Not a name of a variable: \"{}\"", key.escape_debug()));
+    }
+    Ok(())
 }
 
 /// Removes what only HttpSapsan reads, wherever it is.
@@ -950,7 +1071,7 @@ enum Escape {
 }
 
 struct Variables {
-    /// None: there, but without a value.
+    /// None: there, but without a value, as an export without the values leaves them.
     values: HashMap<String, Option<String>>,
     missing: Vec<String>,
     replaced: usize,
@@ -1046,17 +1167,56 @@ fn escape_into(s: &str, keep: impl Fn(u8) -> bool, out: &mut String) {
     }
 }
 
-/// The type of the auth in force at `at` and its settings: of the item, else of the nearest folder,
-/// else of the collection. "noauth" is one too: it ends the search.
-fn auth_of<'a>(doc: &'a Value, at: &[usize]) -> Option<(&'a str, &'a Value)> {
-    let own = |v: &'a Value| v["auth"]["type"].as_str().map(|kind| (kind, &v["auth"][kind]));
-    let mut found = own(doc);
+/// The auth in force at `at`: of the item, else of the nearest folder, else of the collection.
+/// "noauth" is one too: it ends the search. With it the id of what sets it, if not the collection.
+fn auth_at<'a>(doc: &'a Value, at: &[usize]) -> Option<(&'a Value, Option<&'a str>)> {
+    let own = |v: &'a Value| Some(&v["auth"]).filter(|a| a["type"].is_string());
+    let mut found = own(doc).map(|a| (a, None));
     let mut v = doc;
     for i in at {
         v = &v["item"][*i];
-        found = own(if is_folder(v) { v } else { &v["request"] }).or(found);
+        found = own(if is_folder(v) { v } else { &v["request"] }).map(|a| (a, v["id"].as_str())).or(found);
     }
-    found.filter(|(kind, _)| *kind != "noauth")
+    found
+}
+
+/// The type of an auth and its settings, unless it is "noauth".
+fn auth_kind(auth: &Value) -> Option<(&str, &Value)> {
+    auth["type"].as_str().filter(|kind| *kind != "noauth").map(|kind| (kind, &auth[kind]))
+}
+
+fn auth_of<'a>(doc: &'a Value, at: &[usize]) -> Option<(&'a str, &'a Value)> {
+    auth_at(doc, at).and_then(|(a, _)| auth_kind(a))
+}
+
+/// [auth_at] for a request that is to keep it elsewhere: only its type and the settings of that.
+fn auth_set(doc: &Value, at: &[usize]) -> (Value, Option<String>) {
+    match auth_at(doc, at) {
+        Some((a, from)) => (checked_auth(a).unwrap_or(Value::Null), from.map(str::to_string)),
+        None => (Value::Null, None),
+    }
+}
+
+/// An auth from outside as a collection has it: `{"type": "bearer", "bearer": [{"key", "value"}]}`,
+/// for "noauth" only the type.
+pub fn checked_auth(auth: &Value) -> Result<Value> {
+    let Some(kind) = auth["type"].as_str().filter(|k| !k.is_empty() && *k != "type" && valid_auth_kind(k)) else {
+        return invalid("The authorization is not valid");
+    };
+    let mut out = json!({ "type": kind });
+    match &auth[kind] {
+        Value::Null => {}
+        v @ (Value::Array(_) | Value::Object(_)) => {
+            out[kind] = v.clone();
+            auth_to_v21(&mut out);
+        }
+        _ => return invalid("The authorization is not valid"),
+    }
+    Ok(out)
+}
+
+fn valid_auth_kind(kind: &str) -> bool {
+    kind.len() <= 40 && kind.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
 /// A setting of an auth, in the form of v2.1 or of v2.0.
@@ -1072,8 +1232,9 @@ fn body_text(body: &[u8]) -> Option<&str> {
     std::str::from_utf8(body).ok().filter(|s| !s.bytes().any(|b| b < 0x20 && !matches!(b, b'\t' | b'\n' | b'\r')))
 }
 
-/// Puts variables and auth into a request; names without a value are left in `vars.missing`.
-fn apply(doc: &Value, at: &[usize], mut req: ComposeRequest, vars: &mut Variables) -> Result<ComposeRequest> {
+/// Puts variables and auth into a request (`auth`, else the one in force at `at`); names without a
+/// value are left in `vars.missing`.
+fn apply(doc: &Value, at: &[usize], auth: Option<&Value>, mut req: ComposeRequest, vars: &mut Variables) -> Result<ComposeRequest> {
     req.url = vars.put(req.url.trim(), Escape::None)?;
     if !at.is_empty() {
         req.url = put_path_variables(&req.url, &item_at(doc, at)["request"]["url"]["variable"], vars)?;
@@ -1088,7 +1249,7 @@ fn apply(doc: &Value, at: &[usize], mut req: ComposeRequest, vars: &mut Variable
         req.body = vars.put(s, escape)?.into_bytes();
     }
 
-    let Some((kind, auth)) = auth_of(doc, at) else { return Ok(req) };
+    let Some((kind, auth)) = auth.map_or_else(|| auth_of(doc, at), auth_kind) else { return Ok(req) };
     let has = |req: &ComposeRequest, name: &str| crate::export::header(&req.headers, name).is_some();
     let mut get = |key: &str| vars.put(&setting(auth, key), Escape::None);
     match kind {
@@ -1178,17 +1339,22 @@ fn take_login(url: &mut String) -> Option<String> {
     Some(login)
 }
 
-/// Collections have spaces and letters of any language in their URLs; those are escaped. One that
-/// can be sent as it is stays so.
+/// Collections have spaces and letters of any language in their URLs; those are escaped. Else one
+/// that can be sent as it is stays so.
 fn sendable(url: String) -> String {
-    if url.parse::<http::Uri>().is_ok() {
-        return url;
-    }
     let from = url.find("://").map_or(0, |i| i + 3);
     let start = url[from..].find(['/', '?', '#']).map_or(url.len(), |i| from + i);
-    let mut out = url[..start].to_string();
-    escape_into(&url[start..], |b| b.is_ascii_graphic() && !b"\"<>\\^`{|}".contains(&b), &mut out);
-    out
+    let escaped = |keep: fn(u8) -> bool| {
+        let mut out = url[..start].to_string();
+        escape_into(&url[start..], keep, &mut out);
+        out
+    };
+    // http::Uri takes letters outside ASCII, which servers refuse.
+    let out = escaped(|b| b.is_ascii());
+    if out.parse::<http::Uri>().is_ok() {
+        return out;
+    }
+    escaped(|b| b.is_ascii_graphic() && !b"\"<>\\^`{|}".contains(&b))
 }
 
 #[cfg(test)]
@@ -1267,7 +1433,7 @@ mod tests {
         let info = c.import(&serde_json::to_string_pretty(&original).unwrap()).unwrap();
         assert_eq!((info.name.as_str(), info.count, info.nodes.len()), ("Shop", 1, 2));
         assert_eq!((info.nodes[1].parent.as_deref(), info.nodes[1].url.as_str()), (Some("f1"), "https://a.example/1"));
-        let back: Value = serde_json::from_str(&c.export(&info.id).unwrap()).unwrap();
+        let back: Value = serde_json::from_str(&c.export(&info.id, true).unwrap()).unwrap();
         assert_eq!(back, original);
 
         // An edit touches the request only, and all of it is there after a restart.
@@ -1279,7 +1445,7 @@ mod tests {
         again.load(&dir);
         assert_eq!(again.list()[0].nodes, c.list()[0].nodes);
         assert!(again.list()[0].updated_ms > 0);
-        let mut back: Value = serde_json::from_str(&again.export(&info.id).unwrap()).unwrap();
+        let mut back: Value = serde_json::from_str(&again.export(&info.id, true).unwrap()).unwrap();
         let item = &mut back["item"][0]["item"][0];
         assert_eq!((&item["name"], &item["request"]["url"]["raw"]), (&json!("Two"), &json!("https://a.example/2")));
         item["name"] = json!("One");
@@ -1302,7 +1468,7 @@ mod tests {
         }});
         let info = c.import(&format!("\u{feff}{old}")).unwrap();
         assert_eq!((info.name.as_str(), info.count), ("Old", 3));
-        let out: Value = serde_json::from_str(&c.export(&info.id).unwrap()).unwrap();
+        let out: Value = serde_json::from_str(&c.export(&info.id, true).unwrap()).unwrap();
         assert_eq!(out["info"]["schema"], SCHEMA);
         assert_eq!(out["auth"], json!({ "type": "bearer", "bearer": [{ "key": "token", "value": "T", "type": "string" }] }));
         assert_eq!(out["item"][0]["auth"]["basic"].as_array().unwrap().len(), 3);
@@ -1343,8 +1509,8 @@ mod tests {
             socket,
             flow("", "", "", b""),
         ];
-        let add = || c.add_flows(&id, flows.iter().filter_map(from_flow)).unwrap();
-        assert_eq!(add(), CollectionAdded { added: 7, same: 2, without_body: 1 });
+        let add = || c.add_flows(&id, flows.iter().filter_map(from_flow), &[]).unwrap();
+        assert_eq!(add(), CollectionAdded { added: 7, same: 2, without_body: 1, variables: 0 });
         let nodes = c.list()[0].nodes.clone();
         let tree: Vec<(Option<&str>, &str)> =
             nodes.iter().map(|n| (n.parent.as_ref().map(|p| nodes.iter().find(|x| x.id == *p).unwrap().name.as_str()), n.name.as_str())).collect();
@@ -1358,13 +1524,13 @@ mod tests {
         );
         // All of them are there already: nothing changes.
         let revision = c.revision();
-        assert_eq!(add(), CollectionAdded { added: 0, same: 9, without_body: 0 });
+        assert_eq!(add(), CollectionAdded { added: 0, same: 9, without_body: 0, variables: 0 });
         assert_eq!(c.revision(), revision);
         // The binary body is there to send, but not in the export.
         let bin = &nodes.last().unwrap().id;
         assert_eq!(c.item(&id, bin).unwrap().request.body, b"\x08\xff");
         assert_eq!(c.resolve(&id, Some(bin), c.item(&id, bin).unwrap().request.compose()).unwrap().body, b"\x08\xff");
-        let out = c.export(&id).unwrap();
+        let out = c.export(&id, true).unwrap();
         assert!(!out.contains(INTERNAL) && !out.contains("content-encoding") && !out.contains(":authority"));
         let copy = c.import(&out).unwrap();
         assert_eq!(c.item(&copy.id, bin).unwrap().notes, ["fileBody"]);
@@ -1372,6 +1538,265 @@ mod tests {
         let first = &nodes[1].id;
         c.edit_item(&id, first, None, Some(get("https://api.example.com/v2").into())).unwrap();
         assert_eq!(add().added, 1);
+    }
+
+    #[test]
+    fn what_repeats_is_offered_as_a_variable() {
+        let (c, _dir) = fresh();
+        let id = c.create("Shop").unwrap();
+        let token = |n: u32| ["Bearer ey", "JhbGciOi", &n.to_string()].concat();
+        let device = "5c0e7d1a-3b77-4c1e";
+        let make = |path: &str, headers: &[(&str, &str)]| {
+            let mut f = flow("GET", &format!("https://api.shop.example{path}"), "", b"");
+            f.detail.request_headers.extend(headers.iter().map(|(n, v)| Header { name: (*n).into(), value: (*v).into() }));
+            f
+        };
+        let flows = |n: u32, more: &[(&str, &str)]| {
+            let (old, new) = (token(n), token(n + 1));
+            let mut first = vec![("Authorization", old.as_str()), ("X-Device-Id", device), ("X-App-Version", "4.2.1"), ("X-Request-Id", "aaaa1111"), ("Accept", "*/*"), ("Host", "api.shop.example")];
+            first.extend(more);
+            let second = [("authorization", new.as_str()), ("X-Device-Id", device), ("X-App-Version", "4.2.1"), ("X-Request-Id", "bbbb2222"), ("X-Timestamp", "1700000000")];
+            [make("/v2/cart?store_id=1024&page=1&ts=17", &first), make(&format!("/v2/orders?client={device}&store_id=1024&email=a@b.example&page=1"), &second), make("/v2/flags", &[])]
+        };
+        let propose = |flows: &[FlowRecord]| c.propose(&id, flows.iter().filter_map(from_flow)).unwrap();
+        let add = |flows: &[FlowRecord], picks: &[VariableProposal]| c.add_flows(&id, flows.iter().filter_map(from_flow), picks).unwrap();
+        let brief = |p: &[VariableProposal]| p.iter().map(|p| (p.key.clone(), p.value.clone(), p.ticked, p.requests, p.known, p.update)).collect::<Vec<_>>();
+        let row = |k: &str, v: &str, ticked, n, known, update| (k.to_string(), v.to_string(), ticked, n, known, update);
+        let bare = |n: u32| token(n)["Bearer ".len()..].to_string();
+
+        let first = flows(1, &[]);
+        let found = propose(&first);
+        assert_eq!(
+            brief(&found),
+            [
+                row("baseUrl", "https://api.shop.example", true, 3, false, false),
+                row("token", &bare(2), true, 2, false, false),
+                row("deviceId", device, true, 2, false, false),
+                row("appVersion", "4.2.1", false, 2, false, false),
+                row("storeId", "1024", false, 2, false, false),
+            ]
+        );
+        assert_eq!(found[2].places.iter().map(|p| (p.kind.as_str(), p.name.as_str())).collect::<Vec<_>>(), [("header", "x-device-id"), ("query", "client")]);
+        assert!(found[1].secret && !found[0].secret && !found[4].secret);
+        let ticked: Vec<_> = found.into_iter().filter(|p| p.ticked).collect();
+        assert_eq!(add(&first, &ticked), CollectionAdded { added: 3, same: 0, without_body: 0, variables: 3 });
+
+        let nodes = c.list()[0].nodes.clone();
+        assert_eq!(
+            nodes.iter().map(|n| n.url.as_str()).collect::<Vec<_>>(),
+            ["", "{{baseUrl}}/v2/cart?store_id=1024&page=1&ts=17", "{{baseUrl}}/v2/orders?client={{deviceId}}&store_id=1024&email=a@b.example&page=1", "{{baseUrl}}/v2/flags"]
+        );
+        assert_eq!((nodes[0].name.as_str(), nodes[1].name.as_str()), ("api.shop.example", "GET /v2/cart"));
+        let kept = c.item(&id, &nodes[1].id).unwrap().request;
+        assert_eq!((kept.header("authorization"), kept.header("x-device-id"), kept.header("x-app-version"), kept.header("host")), (Some("Bearer {{token}}"), Some("{{deviceId}}"), Some("4.2.1"), None));
+        // It goes out as it was captured, with the token that is good now.
+        let out = c.resolve(&id, Some(&nodes[2].id), c.item(&id, &nodes[2].id).unwrap().request.compose()).unwrap();
+        assert_eq!((out.url.as_str(), header(&out, "authorization")), (first[1].detail.url.as_str(), Some(token(2).as_str())));
+        assert_eq!(c.variables(&id).unwrap().iter().map(|v| (v.key.as_str(), v.uses, v.secret)).collect::<Vec<_>>(), [("baseUrl", 3, false), ("token", 2, true), ("deviceId", 2, true)]);
+
+        // Again: nothing new, neither with variables nor without.
+        let revision = c.revision();
+        assert!(propose(&first).iter().filter(|p| p.ticked).all(|p| p.known && !p.update));
+        assert_eq!(add(&first, &ticked), CollectionAdded { added: 0, same: 3, without_body: 0, variables: 0 });
+        assert_eq!(add(&first, &[]).same, 3);
+        assert_eq!(c.revision(), revision);
+        // With another token: the same requests, and the variable gets the new one.
+        let later = flows(7, &[]);
+        let found = propose(&later);
+        assert_eq!(brief(&found)[1], row("token", &bare(8), true, 2, true, true));
+        assert_eq!(add(&later, &found.into_iter().filter(|p| p.ticked).collect::<Vec<_>>()), CollectionAdded { added: 0, same: 3, without_body: 0, variables: 1 });
+        assert_eq!(c.variables(&id).unwrap()[1].value, bare(8));
+
+        // A new name goes everywhere, and an export can be without the values.
+        let mut vars = c.variables(&id).unwrap();
+        vars[1].key = "access".into();
+        c.set_variables(&id, vars).unwrap();
+        assert_eq!(c.item(&id, &nodes[1].id).unwrap().request.header("authorization"), Some("Bearer {{access}}"));
+        assert_eq!(c.variables(&id).unwrap()[1].uses, 2);
+        assert!(propose(&later).iter().any(|p| p.key == "access" && p.known && !p.update));
+        assert!(c.export(&id, true).unwrap().contains(&bare(8)));
+        let out = c.export(&id, false).unwrap();
+        assert!(!out.contains(&bare(8)) && !out.contains(device) && out.contains("{{access}}"));
+    }
+
+    #[test]
+    fn cookies_in_headers_of_their_own_are_one_variable() {
+        let (c, _dir) = fresh();
+        let id = c.create("Shop").unwrap();
+        let mut f = flow("GET", "https://a.example/v1", "", b"");
+        for (name, value) in [("cookie", "sid=12345678"), ("accept", "*/*"), ("Cookie", "lang=en"), ("cookie", "ab=1")] {
+            f.detail.request_headers.push(Header { name: name.into(), value: value.into() });
+        }
+        let all = "sid=12345678; lang=en; ab=1";
+        let one = || std::iter::once(from_flow(&f).unwrap());
+        let sent = one().next().unwrap().request.headers;
+        assert_eq!(sent.iter().filter(|h| h.value != "x").map(|h| h.value.as_str()).collect::<Vec<_>>(), [all, "*/*"]);
+        let picks: Vec<_> = c.propose(&id, one()).unwrap().into_iter().filter(|p| p.key == "cookie").collect();
+        assert_eq!((picks.len(), picks[0].value.as_str()), (1, all));
+
+        // One saved before with a header for each: they become one too.
+        let mut before = one().next().unwrap();
+        let header = |value: &str, disabled| SavedHeader { name: "Cookie".into(), value: value.into(), disabled };
+        before.request.headers = vec![header("off=1", true), header("sid=12345678", false), header("lang=en", false), header("ab=1", false)];
+        let other = c.create("Other").unwrap();
+        c.add_flows(&other, std::iter::once(before), &[]).unwrap();
+        for (id, same) in [(&id, 0), (&other, 1)] {
+            assert_eq!(c.add_flows(id, one(), &picks).unwrap().same, same);
+            let node = c.list().into_iter().find(|i| i.id == *id).unwrap().nodes[1].id.clone();
+            let kept = c.item(id, &node).unwrap().request;
+            let on: Vec<_> = kept.headers.iter().filter(|h| !h.disabled && h.name.eq_ignore_ascii_case("cookie")).map(|h| h.value.as_str()).collect();
+            assert_eq!(on, ["{{cookie}}"]);
+            assert_eq!(kept.headers.iter().filter(|h| h.disabled).count(), same as usize);
+            let out = c.resolve(id, Some(&node), kept.compose()).unwrap();
+            assert_eq!(crate::export::header(&out.headers, "cookie"), Some(all));
+        }
+    }
+
+    #[test]
+    fn a_new_name_of_a_variable_is_in_the_exact_bytes_of_a_body_too() {
+        let (c, _dir) = fresh();
+        let part = "--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nx={{t}}\r\n--b--\r\n";
+        for (ct, body) in [("application/x-www-form-urlencoded", "q=a%20b&t={{t}}&u={{other}}"), ("multipart/form-data; boundary=b", part)] {
+            let mut d = doc(json!([]));
+            d["variable"] = json!([{ "key": "t", "value": "1" }, { "key": "other", "value": "2" }]);
+            let id = c.import(&d.to_string()).unwrap().id;
+            let headers = vec![SavedHeader { name: "Content-Type".into(), value: ct.into(), disabled: false }];
+            let request = SavedRequest { method: "POST".into(), url: "https://a.example/v1".into(), headers, body: body.into(), ..Default::default() };
+            let item = c.add_request(&id, Some("r"), None, request).unwrap();
+            let mut vars = c.variables(&id).unwrap();
+            vars[0].key = "token".into();
+            c.set_variables(&id, vars).unwrap();
+            let kept = c.item(&id, &item).unwrap().request;
+            assert_eq!(String::from_utf8(kept.body.clone()).unwrap(), body.replace("{{t}}", "{{token}}"));
+            let sent = c.resolve(&id, Some(&item), kept.compose()).unwrap().body;
+            assert_eq!(String::from_utf8(sent).unwrap(), body.replace("{{t}}", "1").replace("{{other}}", "2"));
+        }
+    }
+
+    #[test]
+    fn a_collection_that_came_without_values_gets_them_from_the_traffic() {
+        let (c, _dir) = fresh();
+        let id = c.create("Shop").unwrap();
+        let mut f = flow("GET", "https://api.shop.example/v1?api_key=k-12345678&store_id=1024", "", b"");
+        for (name, value) in [("Authorization", "Bearer abcdef0123456789"), ("Cookie", "sid=1"), ("X-Store", "1024")] {
+            f.detail.request_headers.push(Header { name: name.into(), value: value.into() });
+        }
+        let one = || std::iter::once(from_flow(&f).unwrap());
+        let two = || [from_flow(&f).unwrap(), from_flow(&f).unwrap()].into_iter();
+        let mut picks = c.propose(&id, two()).unwrap();
+        picks.retain(|p| ["baseUrl", "token", "apiKey", "cookie", "storeId"].contains(&p.key.as_str()));
+        c.add_flows(&id, one(), &picks).unwrap();
+        let keys = |id: &str| c.variables(id).unwrap().into_iter().map(|v| (v.key, v.value)).collect::<Vec<_>>();
+        let full = keys(&id);
+        assert_eq!(full.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["baseUrl", "token", "cookie", "apiKey", "storeId"]);
+
+        let bare = c.import(&c.export(&id, false).unwrap()).unwrap().id;
+        let picks = c.propose(&bare, one()).unwrap();
+        assert!(picks.len() == 5 && picks.iter().all(|p| p.known && !p.update && p.ticked), "{picks:?}");
+        assert_eq!(c.add_flows(&bare, one(), &picks).unwrap(), CollectionAdded { added: 0, same: 1, without_body: 0, variables: 5 });
+        assert_eq!(keys(&bare), full);
+
+        // Nothing of another host is put into the variables of this one: its token would go there.
+        let bare = c.import(&c.export(&id, false).unwrap()).unwrap().id;
+        let mut other = flow("GET", "https://cdn.example/a", "", b"");
+        other.detail.request_headers.push(Header { name: "Authorization".into(), value: "Bearer zyxwvu9876543210".into() });
+        let picks = c.propose(&bare, std::iter::once(from_flow(&other).unwrap())).unwrap();
+        assert_eq!(picks.iter().map(|p| (p.key.as_str(), p.known)).collect::<Vec<_>>(), [("cdnUrl", false), ("token2", false)]);
+    }
+
+    #[test]
+    fn a_variable_that_waits_gets_the_value_another_host_sent_first() {
+        let (c, _dir) = fresh();
+        let with = |url: &str| {
+            let mut f = flow("GET", url, "", b"");
+            for (name, value) in [("Authorization", "Bearer abcdef0123456789"), ("X-Device-Id", "device-0123456789"), ("Cookie", "sid=1")] {
+                f.detail.request_headers.push(Header { name: name.into(), value: value.into() });
+            }
+            f
+        };
+        let (api, auth) = (with("https://api.shop.example/v1"), with("https://auth.shop.example/me"));
+        let id = c.create("Shop").unwrap();
+        let picks = c.propose(&id, std::iter::once(from_flow(&api).unwrap())).unwrap();
+        c.add_flows(&id, std::iter::once(from_flow(&api).unwrap()), &picks).unwrap();
+        let bare = c.import(&c.export(&id, false).unwrap()).unwrap().id;
+        let picks = c.propose(&bare, [&auth, &api].into_iter().filter_map(from_flow)).unwrap();
+        let of = |key: &str| picks.iter().find(|p| p.key == key).map(|p| (p.known, p.update, p.ticked, p.places.len()));
+        assert_eq!((of("token"), of("deviceId")), (Some((true, false, true, 2)), Some((true, false, true, 2))), "{picks:?}");
+        assert!(of("token2").is_none() && of("deviceId2").is_none());
+
+        // An empty value is one: a cookie taken out by hand does not come back by itself.
+        let mut vars = c.variables(&id).unwrap();
+        let cookie = vars.iter_mut().find(|v| v.key == "cookie").unwrap();
+        cookie.value.clear();
+        c.set_variables(&id, vars).unwrap();
+        let picks = c.propose(&id, std::iter::once(from_flow(&api).unwrap())).unwrap();
+        let cookie = picks.iter().find(|p| p.key == "cookie").unwrap();
+        assert_eq!((cookie.known, cookie.update, cookie.ticked), (true, true, false));
+    }
+
+    #[test]
+    fn two_addresses_of_a_host_without_values_are_not_swapped() {
+        let (c, _dir) = fresh();
+        let id = c.create("Shop").unwrap();
+        let both = [flow("GET", "http://shop.example/", "", b""), flow("GET", "https://shop.example/api", "", b"")];
+        let flows = || both.iter().filter_map(from_flow);
+        let picks = c.propose(&id, flows()).unwrap();
+        assert_eq!(picks.iter().map(|p| p.key.as_str()).collect::<Vec<_>>(), ["shopUrl", "shopUrl2"]);
+        c.add_flows(&id, flows(), &picks).unwrap();
+        let bare = c.import(&c.export(&id, false).unwrap()).unwrap().id;
+        for flows in [&both[..], &both[..1]] {
+            let picks = c.propose(&bare, flows.iter().filter_map(from_flow)).unwrap();
+            assert!(picks.iter().all(|p| !p.known && !["shopUrl", "shopUrl2"].contains(&p.key.as_str())), "{picks:?}");
+        }
+    }
+
+    #[test]
+    fn requests_saved_before_get_their_variables_too() {
+        let (c, _dir) = fresh();
+        let id = c.create("Shop").unwrap();
+        let mut f = flow("POST", "https://a.example/v1?key=k-12345678", "application/json", b"{\"a\":1}");
+        f.detail.request_headers.push(Header { name: "X-Token".into(), value: "t-1".into() });
+        let one = || std::iter::once(from_flow(&f).unwrap());
+        c.add_flows(&id, one(), &[]).unwrap();
+        let mut picks = c.propose(&id, one()).unwrap();
+        assert_eq!(picks.iter().map(|p| p.key.as_str()).collect::<Vec<_>>(), ["baseUrl", "token", "key"]);
+        // The name and the value can be other ones.
+        picks[1].key = "mine".into();
+        picks[1].value = "t-2".into();
+        assert_eq!(c.add_flows(&id, one(), &picks).unwrap(), CollectionAdded { added: 0, same: 1, without_body: 0, variables: 3 });
+        let node = c.list()[0].nodes[1].clone();
+        assert_eq!(node.url, "{{baseUrl}}/v1?key={{key}}");
+        let r = c.item(&id, &node.id).unwrap().request;
+        assert_eq!((r.header("x-token"), r.body.as_slice()), (Some("{{mine}}"), &b"{\"a\":1}"[..]));
+        // A second host has an address of its own; a name that is taken is not given twice.
+        let mut other = flow("GET", "https://img.b.example/x", "", b"");
+        other.detail.request_headers.push(Header { name: "x-mine".into(), value: "other".into() });
+        other.detail.request_headers.push(Header { name: "authorization".into(), value: "Basic dTpw".into() });
+        let both = [&other, &other].into_iter().filter_map(from_flow).collect::<Vec<_>>();
+        let found = c.propose(&id, both.into_iter()).unwrap();
+        assert_eq!(found.iter().map(|p| (p.key.as_str(), p.known)).collect::<Vec<_>>(), [("imgBUrl", false), ("basicAuth", false), ("mine2", false)]);
+        let mut bad = found[2].clone();
+        bad.key = "mine".into();
+        assert!(c.add_flows(&id, one(), &[bad]).unwrap_err().to_string().contains("another variable"));
+        // One-time signatures are no variables.
+        let mut signed = flow("GET", "https://s3.example/x", "", b"");
+        signed.detail.request_headers.push(Header { name: "Authorization".into(), value: "AWS4-HMAC-SHA256 Credential=a, Signature=b".into() });
+        assert_eq!(c.propose(&id, std::iter::once(from_flow(&signed).unwrap())).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_big_host_saved_without_variables_gets_them_when_saved_again() {
+        let (c, _dir) = fresh();
+        let id = c.create("Shop").unwrap();
+        let flows: Vec<_> = (0..78).map(|i| flow(if i % 3 == 0 { "POST" } else { "GET" }, &format!("https://api.shop.example/v1/r{i}"), "", b"")).collect();
+        let all = || flows.iter().filter_map(from_flow);
+        assert_eq!(c.add_flows(&id, all(), &[]).unwrap().added, 78);
+        let picks = c.propose(&id, all()).unwrap();
+        assert_eq!(picks.iter().map(|p| (p.key.as_str(), p.ticked, p.requests)).collect::<Vec<_>>(), [("baseUrl", true, 78)]);
+        assert_eq!(c.add_flows(&id, all(), &picks).unwrap(), CollectionAdded { added: 0, same: 78, without_body: 0, variables: 1 });
+        let nodes = c.list()[0].nodes.clone();
+        assert_eq!(nodes.len(), 79);
+        assert!(nodes[1..].iter().all(|n| n.url.starts_with("{{baseUrl}}/v1/")));
     }
 
     #[test]
@@ -1391,7 +1816,7 @@ mod tests {
         assert!(matches!(c.add_folder(&id, "x", Some("nope")), Err(Error::NotFound(_))));
         // The host in a variable: with a value it is that host, without one it stays a name.
         c.add_request(&id, None, None, get("{{base}}/c").into()).unwrap();
-        c.set_variables(&id, vec![Variable { key: "base".into(), value: "https://API.example.com/v3".into(), disabled: false }]).unwrap();
+        c.set_variables(&id, vec![CollectionVariable { key: "base".into(), value: "https://API.example.com/v3".into(), ..Default::default() }]).unwrap();
         c.add_request(&id, None, None, get("{{base}}/d").into()).unwrap();
         let nodes = c.list()[0].nodes.clone();
         let parent = |name: &str| nodes.iter().find(|n| n.name == name).and_then(|n| n.parent.clone()).and_then(|p| nodes.iter().find(|n| n.id == p)).map(|n| n.name.clone());
@@ -1457,6 +1882,68 @@ mod tests {
     }
 
     #[test]
+    fn letters_of_any_language_in_a_url_are_escaped() {
+        let (c, _dir) = fresh();
+        let mut d = doc(json!([]));
+        d["variable"] = json!([{ "key": "base", "value": "https://a.example" }, { "key": "name", "value": "привіт" }]);
+        let id = c.import(&d.to_string()).unwrap().id;
+        let url = |url: &str| c.resolve(&id, None, get(url)).unwrap().url;
+        assert_eq!(url("{{base}}/я?d=1&n={{name}}"), "https://a.example/%D1%8F?d=1&n=%D0%BF%D1%80%D0%B8%D0%B2%D1%96%D1%82");
+        // What is escaped already is not escaped again, and what could go before still does.
+        assert_eq!(url("{{base}}/%D1%8F/я?f={a:[1]}|%7B"), "https://a.example/%D1%8F/%D1%8F?f={a:[1]}|%7B");
+        assert_eq!(url("{{base}}/x?f={a:[1]}|"), "https://a.example/x?f={a:[1]}|");
+    }
+
+    #[test]
+    fn a_variable_without_a_value_is_named_and_an_empty_one_is_sent() {
+        let (c, _dir) = fresh();
+        let mut d = doc(json!([{ "id": "r", "request": { "method": "GET", "url": "{{base}}/x", "header": [{ "key": "X-Id", "value": "{{device}}" }] } }]));
+        d["auth"] = json!({ "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] });
+        d["variable"] = json!([{ "key": "base", "value": "https://a.example" }, { "key": "device", "value": "d1" }, { "key": "token", "value": "t1" }]);
+        let full = c.import(&d.to_string()).unwrap().id;
+        let id = c.import(&c.export(&full, false).unwrap()).unwrap().id;
+        let send = |id: &str| {
+            let node = c.list().into_iter().find(|i| i.id == id).unwrap().nodes[0].id.clone();
+            c.resolve(id, Some(&node), c.item(id, &node).unwrap().request.compose()).map_err(|e| e.to_string())
+        };
+        assert_eq!(send(&full).unwrap().url, "https://a.example/x");
+        assert_eq!(send(&id).unwrap_err(), "No value for: base, device, token");
+        let mut vars = c.variables(&id).unwrap();
+        vars[0].value = "https://a.example".into();
+        c.set_variables(&id, vars).unwrap();
+        assert_eq!(send(&id).unwrap_err(), "No value for: device, token");
+        // Saved from the list as it was shown: still without one. An empty value is a value.
+        d["variable"][1]["value"] = json!("");
+        let id = c.import(&d.to_string()).unwrap().id;
+        assert_eq!(send(&id).unwrap().headers[0].value, "");
+        c.set_variables(&id, c.variables(&id).unwrap()).unwrap();
+        assert_eq!(send(&id).unwrap().headers[0].value, "");
+    }
+
+    #[test]
+    fn a_variable_in_the_auth_of_a_collection_or_a_folder_is_used() {
+        let (c, _dir) = fresh();
+        let bearer = |v: &str| json!({ "type": "bearer", "bearer": [{ "key": "token", "value": v }] });
+        let request = |url: &str, auth: Value| json!({ "request": { "method": "GET", "url": url, "auth": auth } });
+        let mut d = doc(json!([
+            request("https://a.example/{{token}}", Value::Null),
+            request("https://a.example/", Value::Null),
+            request("https://a.example/", json!({ "type": "noauth" })),
+            request("https://a.example/", bearer("{{own}}")),
+            { "name": "f", "auth": bearer("{{folder}}"), "item": [request("https://a.example/", Value::Null), { "name": "g", "item": [request("https://a.example/", Value::Null)] }] },
+        ]));
+        d["auth"] = bearer("{{token}}");
+        d["variable"] = json!([
+            { "key": "token", "value": "{{inner}}" }, { "key": "inner", "value": "{{token}}{{last}}" }, { "key": "last", "value": "1" },
+            { "key": "folder", "value": "2" }, { "key": "own", "value": "3" }, { "key": "idle", "value": "{{last}}" },
+        ]);
+        let id = c.import(&d.to_string()).unwrap().id;
+        let uses: Vec<_> = c.variables(&id).unwrap().into_iter().map(|v| (v.key, v.uses)).collect();
+        let want = [("token", 2), ("inner", 2), ("last", 2), ("folder", 2), ("own", 1), ("idle", 0)];
+        assert_eq!(uses, want.map(|(k, n)| (k.to_string(), n)));
+    }
+
+    #[test]
     fn a_login_in_the_url_goes_into_a_header_with_its_variables() {
         let (c, _dir) = fresh();
         let mut d = doc(json!([]));
@@ -1486,7 +1973,7 @@ mod tests {
         let id = c.import(&doc(json!([{ "id": "r", "request": request }])).to_string()).unwrap().id;
         let open = || CollectionRequest::from(c.item(&id, "r").unwrap());
         let save = |r: CollectionRequest| c.edit_item(&id, "r", None, Some(r.into())).unwrap();
-        let kept = || serde_json::from_str::<Value>(&c.export(&id).unwrap()).unwrap()["item"][0]["request"].clone();
+        let kept = || serde_json::from_str::<Value>(&c.export(&id, true).unwrap()).unwrap()["item"][0]["request"].clone();
         let mut r = open();
         assert!(r.files && r.headers[0].disabled && !r.headers[1].disabled);
         assert_eq!(r.query_off, vec![Header { name: "off".into(), value: "2".into() }]);
@@ -1567,6 +2054,39 @@ mod tests {
     }
 
     #[test]
+    fn a_request_takes_its_auth_along() {
+        let (c, _dir) = fresh();
+        let bearer = |t: &str| json!({ "type": "bearer", "bearer": [{ "key": "token", "value": t }] });
+        let request = |id: &str, auth: Value| json!({ "id": id, "request": { "method": "GET", "url": "https://a.example/x", "auth": auth } });
+        let mut d = doc(json!([
+            { "id": "f", "name": "f", "auth": bearer("folder"), "item": [request("in", Value::Null), request("none", json!({ "type": "noauth" }))] },
+            { "id": "h", "name": "A.example", "auth": bearer("host"), "item": [] }, request("top", Value::Null), request("own", bearer("{{k}}")),
+        ]));
+        d["auth"] = bearer("all");
+        d["variable"] = json!([{ "key": "k", "value": "K" }]);
+        let id = c.import(&d.to_string()).unwrap().id;
+        let set = |item: &str| c.item(&id, item).map(|i| (i.auth_set, i.auth_from)).unwrap();
+        assert_eq!(set("in"), (bearer("folder"), Some("f".into())));
+        assert_eq!(set("none"), (json!({ "type": "noauth" }), Some("none".into())));
+        assert_eq!((set("top"), set("own")), ((bearer("all"), None), (bearer("{{k}}"), Some("own".into()))));
+        let sent = |item: Option<&str>, auth: Option<&Value>| header(&c.resolve_with(&id, item, get("https://a.example/x"), auth).unwrap(), "authorization").map(str::to_string);
+        assert_eq!(sent(None, Some(&json!({ "type": "noauth" }))), None);
+        assert_eq!(sent(Some("in"), Some(&bearer("{{k}}"))).as_deref(), Some("Bearer K"));
+        assert_eq!(sent(Some("f"), None).as_deref(), Some("Bearer folder"));
+        // Saved: with its own, beside the one it was made from, or as before in the folder of its host.
+        let add = |parent: Option<&str>, auth: Option<&Value>| c.add_request_with(&id, None, parent, get("https://a.example/x").into(), auth).unwrap();
+        assert_eq!(sent(Some(&add(None, Some(&json!({ "type": "noauth" })))), None), None);
+        assert_eq!(sent(Some(&add(Some("f"), Some(&bearer("mine")))), None).as_deref(), Some("Bearer mine"));
+        assert_eq!(sent(Some(&add(Some(""), None)), None).as_deref(), Some("Bearer all"));
+        assert_eq!(sent(Some(&add(None, None)), None).as_deref(), Some("Bearer host"));
+        // The form of v2.0, and what is none.
+        assert_eq!(checked_auth(&json!({ "type": "bearer", "bearer": { "token": "x" }, "other": 1 })).unwrap()["bearer"][0]["value"], "x");
+        for bad in [json!("x"), json!({}), json!({ "type": 5 }), json!({ "type": "type" }), json!({ "type": "a b" }), json!({ "type": "bearer", "bearer": "x" })] {
+            assert!(checked_auth(&bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn variables_keep_what_the_page_does_not_show() {
         let (c, _dir) = fresh();
         let mut d = doc(json!([]));
@@ -1574,15 +2094,15 @@ mod tests {
         let id = c.import(&d.to_string()).unwrap().id;
         let mut vars = c.variables(&id).unwrap();
         vars.retain(|v| v.key != "gone");
-        vars.push(Variable { key: " new ".into(), value: "1".into(), disabled: true });
+        vars.push(CollectionVariable { key: " new ".into(), value: "1".into(), disabled: true, ..Default::default() });
         c.set_variables(&id, vars).unwrap();
-        let out: Value = serde_json::from_str(&c.export(&id).unwrap()).unwrap();
+        let out: Value = serde_json::from_str(&c.export(&id, true).unwrap()).unwrap();
         assert_eq!(
             out["variable"],
             json!([{ "key": "a", "value": 5, "type": "number" }, { "key": "none", "description": "fill in" }, { "key": "new", "value": "1", "disabled": true }])
         );
         for bad in ["", "a}}", "a\nb"] {
-            assert!(c.set_variables(&id, vec![Variable { key: bad.into(), value: "".into(), disabled: false }]).is_err());
+            assert!(c.set_variables(&id, vec![CollectionVariable { key: bad.into(), ..Default::default() }]).is_err());
         }
     }
 
@@ -1666,7 +2186,7 @@ mod tests {
         }
         assert_eq!(n, 4);
         c.rename(&id, "Big").unwrap();
-        c.import(&c.export(&id).unwrap()).unwrap();
+        c.import(&c.export(&id, true).unwrap()).unwrap();
     }
 
     #[test]
@@ -1736,7 +2256,7 @@ mod tests {
                 continue;
             }
             let nf = Err(Error::NotFound("collection"));
-            assert_eq!(again.export(wrong).map(|_| ()), nf, "{wrong}");
+            assert_eq!(again.export(wrong, true).map(|_| ()), nf, "{wrong}");
             assert_eq!(again.delete(wrong), nf);
             assert_eq!(again.rename(wrong, "x"), nf);
             assert_eq!(again.item(wrong, "../x").map(|_| ()), nf);

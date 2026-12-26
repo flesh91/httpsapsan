@@ -430,7 +430,7 @@ void main() {
       expect(kindOf(d, '"id"'), Tok.key);
       // The tree still has the JSON.
       expect(p.isJson, isTrue);
-      expect((p.json as Map)['variables'], {'id': 'u1', 'n': 3});
+      expect(p.json!.all.singleWhere((n) => n.name == 'variables').source, '{"id":"u1","n":3}');
     });
 
     test('a query with line breaks is kept as sent', () {

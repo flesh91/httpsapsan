@@ -221,6 +221,8 @@ pub enum FindingVerdict {
 pub struct Finding {
     /// Tells it from the others, also after a restart.
     pub key: String,
+    /// The same for the same problem of a host in its other endpoints: the lists show them as one.
+    pub group: String,
     pub method: String,
     pub host: String,
     /// The path with its ids replaced by `{id}`; empty where it is about the whole host.
@@ -859,5 +861,54 @@ pub struct CollectionAdded {
     pub same: u32,
     /// Added without their body, which was not recorded whole.
     pub without_body: u32,
+    /// Variables that are new or got another value.
+    pub variables: u32,
+}
+
+/// A variable of a collection.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CollectionVariable {
+    pub key: String,
+    pub value: String,
+    pub disabled: bool,
+    /// The name it had: under a new one the requests are changed too. None for a new variable.
+    pub was: Option<String>,
+    /// To be covered on the screen. Not read when it is saved, as the number of requests.
+    pub secret: bool,
+    /// Requests that have it.
+    pub uses: u32,
+}
+
+/// Something of captured requests that can be a variable of the collection they go into. Saving
+/// takes the chosen ones, whose name and value may have been changed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VariableProposal {
+    pub key: String,
+    pub value: String,
+    /// The value as it is in the requests.
+    pub found: String,
+    /// Chosen unless the user says otherwise.
+    pub ticked: bool,
+    pub secret: bool,
+    /// The collection has this variable; `update`: with another value.
+    pub known: bool,
+    pub update: bool,
+    /// Requests that have it.
+    pub requests: u32,
+    pub places: Vec<VariablePlace>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VariablePlace {
+    pub host: String,
+    /// "base" (the address), "header" or "query".
+    pub kind: String,
+    /// Of the header or the parameter.
+    pub name: String,
+    /// What stands before the value: "bearer ".
+    pub prefix: String,
+    /// Any value there is replaced: a token that has expired too.
+    pub any: bool,
+    pub requests: u32,
 }
 

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../json_text.dart';
 import 'common.dart';
 import 'highlight.dart';
 
 /// Collapsible JSON tree: objects and arrays open on tap, children are built only when open.
+/// [value] is a [JsonNode] (shown as it is written), or maps and lists made for the tree.
 class JsonTree extends StatelessWidget {
   const JsonTree({super.key, required this.value});
   final Object? value;
@@ -31,7 +33,8 @@ class _NodeState extends State<_Node> {
   Widget build(BuildContext context) {
     final c = CodeColors(Theme.of(context).look);
     final v = widget.value;
-    final isContainer = v is Map || v is List;
+    final isObject = v is Map || (v is JsonNode && v.isObject);
+    final isContainer = isObject || v is List || (v is JsonNode && v.isArray);
     final indent = EdgeInsets.only(left: widget.depth == 0 ? 0 : 14);
     final key = widget.name == null
         ? const <InlineSpan>[]
@@ -40,7 +43,9 @@ class _NodeState extends State<_Node> {
             TextSpan(text: ': ', style: TextStyle(color: c.punct)),
           ];
     if (!isContainer) {
-      final (text, color) = switch (v) {
+      final string = v is JsonNode && v.isString ? v.string : (v is String ? v : null);
+      final (text, color) = switch (string ?? v) {
+        JsonNode n => (n.source, const {'true', 'false', 'null'}.contains(n.source) ? c.literal : c.number),
         String s => ('"$s"', c.string),
         num n => ('$n', c.number),
         bool b => ('$b', c.literal),
@@ -50,15 +55,19 @@ class _NodeState extends State<_Node> {
       return Padding(
         padding: indent.add(const EdgeInsets.symmetric(vertical: 1)),
         child: GestureDetector(
-          onLongPress: () => Clipboard.setData(ClipboardData(text: v is String ? v : text)),
+          onLongPress: () => Clipboard.setData(ClipboardData(text: string ?? text)),
           child: SelectableText.rich(TextSpan(style: mono, children: [...key, TextSpan(text: text, style: TextStyle(color: color))])),
         ),
       );
     }
-    final entries = v is Map ? v.entries.map((e) => (e.key.toString(), e.value)).toList() : [for (var i = 0; i < (v as List).length; i++) ('$i', v[i])];
-    final open = v is Map ? '{' : '[';
-    final close = v is Map ? '}' : ']';
-    final summary = v is Map ? '${entries.length} keys' : '${entries.length} items';
+    final (entries, count) = switch (v) {
+      JsonNode n => ([for (final (i, e) in n.shown.$1.indexed) (e.name ?? '$i', e as Object?)], n.shown.$2),
+      Map m => ([for (final e in m.entries.take(JsonNode.shownLimit)) (e.key.toString(), e.value as Object?)], m.length),
+      _ => ([for (final (i, e) in (v as List).take(JsonNode.shownLimit).indexed) ('$i', e as Object?)], v.length),
+    };
+    final open = isObject ? '{' : '[';
+    final close = isObject ? '}' : ']';
+    final summary = isObject ? '$count keys' : '$count items';
     return Padding(
       padding: indent,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -80,8 +89,8 @@ class _NodeState extends State<_Node> {
           ),
         ),
         if (_open) ...[
-          for (final (k, child) in entries.take(2000)) _Node(name: k, value: child, depth: widget.depth + 1),
-          if (entries.length > 2000) Padding(padding: const EdgeInsets.only(left: 14), child: Text('… ${entries.length - 2000}', style: mono)),
+          for (final (k, child) in entries) _Node(name: k, value: child, depth: widget.depth + 1),
+          if (count > entries.length) Padding(padding: const EdgeInsets.only(left: 14), child: Text('… ${count - entries.length}', style: mono)),
           Padding(padding: const EdgeInsets.only(left: 4), child: Text(close, style: mono.copyWith(color: c.punct))),
         ],
       ]),

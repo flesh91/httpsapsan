@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'format.dart';
 import 'l10n.dart';
 import 'main.dart';
 import 'screens/collections.dart';
@@ -9,19 +10,39 @@ import 'screens/flow_detail.dart';
 import 'screens/mocks.dart';
 import 'src/rust/api.dart' as core;
 import 'src/rust/api/model.dart';
+import 'widgets/undo_bar.dart';
 
-/// Sends the flow's request again and opens the result.
-Future<void> replayFlow(BuildContext context, int id) async {
+/// The requests being sent again now: a second tap does not send one twice.
+final replaying = ValueNotifier<Set<int>>(const {});
+
+/// Sends the flow's request again and opens the result, unless the user went on to another screen
+/// meanwhile: then it only says that it was sent. That it is on its way [replaying] shows.
+Future<void> replayFlow(BuildContext context, int id, {ModalRoute<Object?>? from}) async {
+  if (replaying.value.contains(id)) return;
+  replaying.value = {...replaying.value, id};
   final messenger = ScaffoldMessenger.of(context);
   final nav = Navigator.of(context);
-  messenger.showSnackBar(
-    SnackBar(content: Text(t.sending), duration: const Duration(seconds: 1)),
-  );
+  final route = from ?? ModalRoute.of(context);
+  void open(int id, {bool repeated = false}) => nav.push(MaterialPageRoute(builder: (_) => FlowDetailScreen(id: id, repeated: repeated)));
+  void say(SnackBar bar) => showAfterUndo(messenger, bar);
+
+  // After an "Undo" it would come late.
+  if (!undoShown(messenger)) say(SnackBar(content: Text(t.sending), duration: const Duration(seconds: 1)));
   try {
     final newId = await core.replayFlow(id: id);
-    nav.push(MaterialPageRoute(builder: (_) => FlowDetailScreen(id: newId)));
+    if (route == null || route.isCurrent) {
+      open(newId, repeated: true);
+    } else {
+      say(SnackBar(
+        content: Text(t.sent),
+        action: SnackBarAction(label: t.show, onPressed: () => nav.mounted ? open(newId) : null),
+        persist: false,
+      ));
+    }
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('$e')));
+    say(SnackBar(content: Text(coreErrorText(e))));
+  } finally {
+    replaying.value = {...replaying.value}..remove(id);
   }
 }
 
@@ -38,7 +59,7 @@ Future<void> copyCurl(BuildContext context, int id) async {
   await Clipboard.setData(ClipboardData(text: c));
   if (context.mounted)
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(t.copied('cURL'))));
+        .showSnackBar(SnackBar(content: Text(c.contains('--data-binary @body.bin') ? t.curlBodyFile : t.copied('cURL'))));
 }
 
 /// Long press on a row: everything that can be done with one flow. "Only this host / app" filter
@@ -46,6 +67,9 @@ Future<void> copyCurl(BuildContext context, int id) async {
 Future<void> showFlowActions(BuildContext context, FlowSummary f, {bool filters = true}) async {
   final id = f.id.toInt();
   final http = f.method.isNotEmpty;
+  final route = ModalRoute.of(context);
+  // The row may leave the list while the menu is open: what is chosen there is done all the same.
+  context = Navigator.of(context).context;
   await showModalBottomSheet(
     context: context,
     showDragHandle: true,
@@ -86,7 +110,7 @@ Future<void> showFlowActions(BuildContext context, FlowSummary f, {bool filters 
                   title: Text(t.replay),
                   onTap: () {
                     close();
-                    replayFlow(context, id);
+                    replayFlow(context, id, from: route);
                   },
                 ),
                 ListTile(

@@ -216,6 +216,23 @@ class StringsEn extends Strings {
   String get deleteShownHostsTitle => 'Delete the hosts shown?';
 
   @override
+  String get deleteShownFlows => 'Delete the requests shown';
+
+  @override
+  String get deleteShownFlowsTitle => 'Delete the requests shown?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n requests will be deleted.',
+      one: '$n request will be deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Clear everything?';
 
   @override
@@ -352,23 +369,6 @@ class StringsEn extends Strings {
       'Components of the core, Flutter and Dart packages';
 
   @override
-  String get openShort => 'Open';
-
-  @override
-  String get launchShort => 'Launch';
-
-  @override
-  String get restartShort => 'Restart';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Open $app';
-  }
-
-  @override
-  String get cannotOpenApp => 'This app has no screen to open';
-
-  @override
   String get resetFilters => 'Reset';
 
   @override
@@ -438,6 +438,11 @@ class StringsEn extends Strings {
 
   @override
   String get scopeOnly => 'Capture only selected hosts';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Selected hosts only: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -551,6 +556,10 @@ class StringsEn extends Strings {
 
   @override
   String get saveHar => 'Save as HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL copied. Save the binary body separately as body.bin';
 
   @override
   String copied(String what) {
@@ -788,7 +797,7 @@ class StringsEn extends Strings {
   String get requestsOverTime => 'Requests over time';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Peak: $peak req/min · Avg: $avg req/min';
   }
 
@@ -1210,6 +1219,18 @@ class StringsEn extends Strings {
   String get cancel => 'Cancel';
 
   @override
+  String get leaveEditTitle => 'Discard the changes?';
+
+  @override
+  String get leaveEditText => 'What you changed here is not saved.';
+
+  @override
+  String get leaveEditStay => 'Keep editing';
+
+  @override
+  String get leaveEditLeave => 'Discard';
+
+  @override
   String get makeNew => 'Make new';
 
   @override
@@ -1611,6 +1632,11 @@ class StringsEn extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Not a host: $hosts. Enter a name like api.example.com, without https:// or a path.';
+  }
+
+  @override
   String get interceptAnyHost => 'any host';
 
   @override
@@ -1778,7 +1804,51 @@ class StringsEn extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces => 'the URL has spaces or control characters';
+
+  @override
+  String get heldErrOnlyPath =>
+      'only the path and the query can change: the scheme, the host and the port stay';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'the value of the header $name has a line break or a character that is not allowed';
+  }
+
+  @override
   String get heldNotHeld => 'This request is no longer held';
+
+  @override
+  String notJson(int line) {
+    return 'This is not JSON: check line $line.';
+  }
+
+  @override
+  String get rowNoName => 'Without a name it is neither sent nor saved.';
+
+  @override
+  String get urlWrong => 'The address of the request is wrong. Check it.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'The request was not sent: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'The file could not be saved.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'The requests were not let through: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Your changes did not go with it. They are still here: you can send them as a copy.';
+
+  @override
+  String get collVarNameFixed =>
+      'Requests use this name. It can be changed in the variables of the collection.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2641,6 +2711,96 @@ class StringsEn extends Strings {
   String get collSaved => 'Saved';
 
   @override
+  String get collVars => 'Variables';
+
+  @override
+  String collVarsPick(String name) {
+    return 'What is ticked becomes variables of “$name”. The values are already taken from the requests.';
+  }
+
+  @override
+  String get collVarsOffer => 'Suggested';
+
+  @override
+  String get collVarsMore => 'Can be added';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Save, variables: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Without variables';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name in the URL';
+  }
+
+  @override
+  String get collVarUpdate => 'will be updated';
+
+  @override
+  String get collVarOld =>
+      'The collection has another value, it will be replaced with this one.';
+
+  @override
+  String get collVarBefore => 'Before and after';
+
+  @override
+  String get collVarSkip => 'Not a variable';
+
+  @override
+  String get collVarTaken => 'This name is already taken';
+
+  @override
+  String get collVarBadName => 'A name cannot have braces in it';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Write $example in a request, and the value is put in when it is sent.';
+  }
+
+  @override
+  String get collVarsEmpty => 'No variables yet';
+
+  @override
+  String get collVarAdd => 'Add a variable';
+
+  @override
+  String get collVarsFresh =>
+      'Has a token expired? Save the host to this collection again or paste the new value here: it changes in all the requests.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Requests that will not be sent without it: $n';
+  }
+
+  @override
+  String get collVarOff => 'switched off';
+
+  @override
+  String get collVarOn => 'Switched on';
+
+  @override
+  String get collExportTitle => 'Export the values too?';
+
+  @override
+  String get collExportText =>
+      'Variables may hold tokens and keys. What is written in the requests themselves goes into the file as it is.';
+
+  @override
+  String get collExportWith => 'With the values';
+
+  @override
+  String get collExportEmpty => 'Without the values';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'variables: $n';
+  }
+
+  @override
   String get collErrGone => 'The collection is no longer there.';
 
   @override
@@ -2768,6 +2928,29 @@ class StringsEn extends Strings {
   String get findingsNoFalse => 'No finding is marked as false yet';
 
   @override
+  String get findingsOpen => 'Open';
+
+  @override
+  String get findingsConfirmed => 'Confirmed';
+
+  @override
+  String get findingsNoOpen => 'No open findings';
+
+  @override
+  String get findingsNoOpenText => 'New ones will show up here.';
+
+  @override
+  String get findingsNoConfirmed => 'No confirmed findings yet';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Open a finding and tap “Confirmed” if the problem is real.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Open a finding and tap “False” if there is no problem.';
+
+  @override
   String get finding => 'Finding';
 
   @override
@@ -2787,6 +2970,33 @@ class StringsEn extends Strings {
 
   @override
   String get findingRequests => 'Requests with this finding';
+
+  @override
+  String get findingSave => 'Save';
+
+  @override
+  String get findingSaved => 'Saved';
+
+  @override
+  String get findingSavedText =>
+      'Saved with its request. It stays in “Saved findings” even if you delete the traffic.';
+
+  @override
+  String get findingsSaved => 'Saved findings';
+
+  @override
+  String get findingsSavedNone => 'No saved findings';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Open a finding and tap “Save”. It stays here even when its request, host or app is gone.';
+
+  @override
+  String get findingUnsaveTitle => 'Delete the saved finding?';
+
+  @override
+  String get findingUnsaveText =>
+      'The requests saved with it are deleted, too.';
 
   @override
   String get findingRequestHeader => 'Request header';
@@ -2908,9 +3118,6 @@ class StringsEn extends Strings {
   @override
   String get fdPersonalClearWhy =>
       'Anyone on the same Wi-Fi can read the user\'s phone, name or date of birth.';
-
-  @override
-  String get routesChip => 'From code';
 
   @override
   String get rulesTitle => 'Security rules';
@@ -3130,128 +3337,6 @@ class StringsEn extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Routes from code';
-
-  @override
-  String get routesPickApp => 'Choose an app';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Routes: $routes · Hosts: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'suspicious';
-
-  @override
-  String get routesUnseen => 'not seen';
-
-  @override
-  String get routesNone => 'No routes found';
-
-  @override
-  String get routesNoneText => 'Could not read routes from this app\'s code.';
-
-  @override
-  String get route => 'Route';
-
-  @override
-  String get routeWhereInCode => 'Where in the code';
-
-  @override
-  String get routeClass => 'Class';
-
-  @override
-  String get routeMethod => 'Method';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parameters';
-
-  @override
-  String get routeInTraffic => 'In traffic';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n requests';
-  }
-
-  @override
-  String get routeNotSeen => 'not seen';
-
-  @override
-  String get routeCheck => 'to check';
-
-  @override
-  String get routeFix => 'How to fix';
-
-  @override
-  String get routeCompose => 'Create a request';
-
-  @override
-  String get routeReasonInternal => 'Service route';
-
-  @override
-  String get routeReasonAdmin => 'Admin route';
-
-  @override
-  String get routeReasonDebug => 'Debug route';
-
-  @override
-  String get routeReasonTestServer => 'Test server';
-
-  @override
-  String get routeReasonOldVersion => 'Old version';
-
-  @override
-  String get routeReasonCleartext => 'Without encryption';
-
-  @override
-  String get routeWhyInternal =>
-      'The name looks internal and the app did not call it. If the server does not check rights, anyone can reach it.';
-
-  @override
-  String get routeWhyAdmin =>
-      'An admin route in the app\'s code. If the server does not check rights, an ordinary user may reach it.';
-
-  @override
-  String get routeWhyDebug =>
-      'A debug or docs route. On a live server it can leak data or settings.';
-
-  @override
-  String get routeWhyTestServer =>
-      'A route on a test host. Test servers are often less protected and hold real data.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'An old API version while a newer one exists. Old versions are often left unpatched.';
-
-  @override
-  String get routeWhyCleartext =>
-      'This route is called over plain HTTP. Anyone on the same network can read and change it.';
-
-  @override
-  String get routeFixAuthz =>
-      'Remove the route from the app and close it on the server with administrator rights.';
-
-  @override
-  String get routeFixDebug =>
-      'Turn the route off on anything that is not a debug build.';
-
-  @override
-  String get routeFixTestServer =>
-      'Protect the test server like production, or keep real data off it.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Drop the old version on the server once nothing uses it.';
-
-  @override
-  String get routeFixCleartext => 'Move to HTTPS and turn off plain HTTP.';
 
   @override
   String get fdCleartextFix =>

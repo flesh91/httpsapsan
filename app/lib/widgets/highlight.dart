@@ -324,16 +324,51 @@ bool _blank(String s, int from, int to) {
   return true;
 }
 
+/// A variable of a collection in a text: "{{token}}".
+final _variableRe = RegExp(r'\{\{[^{}\r\n]{1,200}\}\}');
+
+/// How a variable looks in the editor and the lists.
+TextStyle variableStyle(BuildContext context) {
+  final c = CodeStyles.of(Theme.of(context).look).colors.key;
+  return TextStyle(color: c, backgroundColor: c.withValues(alpha: 0.16));
+}
+
+/// [text] with its variables marked; [shown] is put over every piece of it.
+List<TextSpan> variableSpans(BuildContext context, String text, {String Function(String)? shown}) {
+  String show(String s) => shown == null ? s : shown(s);
+  final mark = variableStyle(context);
+  final out = <TextSpan>[];
+  var at = 0;
+  for (final m in _variableRe.allMatches(text)) {
+    if (m.start > at) out.add(TextSpan(text: show(text.substring(at, m.start))));
+    out.add(TextSpan(text: show(m[0]!), style: mark));
+    at = m.end;
+  }
+  if (at < text.length) out.add(TextSpan(text: show(text.substring(at))));
+  return out;
+}
+
+/// The controller of a field that may have variables of a collection in it: the URL.
+class VariableTextController extends TextEditingController {
+  VariableTextController({super.text});
+
+  /// The colour of the rest; null leaves the field's.
+  Color? colorOf(BuildContext context) => null;
+
+  @override
+  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) {
+    final base = (style ?? const TextStyle()).copyWith(color: colorOf(context));
+    if (!text.contains('{{')) return super.buildTextSpan(context: context, style: base, withComposing: withComposing);
+    return TextSpan(style: base, children: variableSpans(context, text));
+  }
+}
+
 /// The controller of a header or parameter value, in the colour the viewer shows it in.
-class ValueTextController extends TextEditingController {
+class ValueTextController extends VariableTextController {
   ValueTextController({super.text});
 
   @override
-  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) => super.buildTextSpan(
-        context: context,
-        style: (style ?? const TextStyle()).copyWith(color: valueColor(text, CodeStyles.of(Theme.of(context).look).colors)),
-        withComposing: withComposing,
-      );
+  Color? colorOf(BuildContext context) => valueColor(text, CodeStyles.of(Theme.of(context).look).colors);
 }
 
 final _numberRe = RegExp(r'^-?\d+(\.\d+)?([eE][+-]?\d+)?$');

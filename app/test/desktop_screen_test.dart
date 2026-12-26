@@ -43,4 +43,22 @@ void main() {
     expect(find.text('http://localhost:8899'), findsOneWidget);
     expect(find.text(t.desktopFingerprint), findsNothing);
   });
+
+  for (final wifi in [false, true]) {
+    testWidgets('no server${wifi ? ' over Wi-Fi' : ''}: why, and a way to try again, but no steps to connect', (tester) async {
+      capture.settings = AppSettings(desktopMode: true, desktopWifi: wifi);
+      capture.desktopError = 'address in use';
+      addTearDown(() {
+        capture.desktopError = null;
+        capture.settings = AppSettings();
+      });
+      await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: const DesktopScreen()));
+      await tester.pump();
+      expect(find.text(t.desktopFailed('address in use')), findsOneWidget);
+      expect(find.text(t.retry), findsOneWidget);
+      expect(find.text(t.desktopUsbTitle), findsNothing);
+      expect(find.text(t.desktopWifiNote), findsNothing);
+      expect(find.text('http://localhost:8899'), findsNothing);
+    });
+  }
 }

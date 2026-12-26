@@ -31,7 +31,7 @@ class OwnAppScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;
     return Scaffold(
-      appBar: AppBar(title: Text(t.ownApp)),
+      appBar: AppBar(title: screenTitle(t.ownApp)),
       body: ListView(padding: clearOfNavBar(context, const EdgeInsets.all(16)), children: [
         Text(t.ownAppText),
         const SizedBox(height: 16),

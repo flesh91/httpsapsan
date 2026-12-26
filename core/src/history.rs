@@ -9,8 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use anyhow::Result;
 use parking_lot::Mutex;
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, ErrorCode, OptionalExtension, Statement};
 
 use crate::api::model::FlowDetail;
 use crate::store::{now_ms, FlowStore};
@@ -25,6 +26,13 @@ const GATHER_DELETED: Duration = Duration::from_millis(200);
 const RUNNING_AGAIN: Duration = Duration::from_secs(1);
 /// After a failed write (the disk is full).
 const RETRY: Duration = Duration::from_secs(30);
+
+/// So many ids in a row that cannot be read end a pass over a damaged file: a page has far fewer,
+/// but the ids of deleted flows are not used again.
+const MAX_UNREAD: u32 = 100_000;
+/// The search between two damaged ends: fewer ids than any kept list has, so many times.
+const STEP: i64 = 64;
+const MAX_STEPS: i64 = 1_000_000;
 
 const VERSION: i32 = 1;
 
@@ -66,6 +74,9 @@ pub struct Switch {
     /// The open file. It stays open once turned off (deleted, but readable): flows restored from
     /// it still have their bodies there.
     history: Option<Arc<History>>,
+    /// The file is damaged and there was no room to copy what can be read. The next start tries
+    /// again, not every change of the settings.
+    unrescued: bool,
 }
 
 impl Switch {
@@ -83,7 +94,12 @@ enum Kept {
 }
 
 fn delete_files(file: &Path) {
-    for end in ["", "-wal", "-shm", "-journal"] {
+    let _ = std::fs::remove_file(file);
+    delete_beside(file);
+}
+
+fn delete_beside(file: &Path) {
+    for end in ["-wal", "-shm", "-journal"] {
         let mut name = file.as_os_str().to_owned();
         name.push(end);
         let _ = std::fs::remove_file(PathBuf::from(name));
@@ -117,13 +133,105 @@ impl History {
         Ok(Self { conn: Mutex::new(conn), file: file.to_owned() })
     }
 
-    /// Opens the file, or a new one in place of a file that cannot be read.
-    fn open_or_new(file: &Path) -> rusqlite::Result<Self> {
-        Self::open(file).or_else(|e| {
-            log::warn!("history: {e}; starting a new file");
-            delete_files(file);
-            Self::open(file)
-        })
+    /// Opens the file with what it holds, or a new one in place of a file that is no database. Any
+    /// other failure (no room) leaves it for the next start.
+    fn open_and_load(file: &Path, unrescued: &mut bool) -> Result<(Self, Vec<Stored>)> {
+        let history = match Self::open(file) {
+            Err(e) if damaged(&e) => {
+                log::warn!("history: {e}; starting a new file");
+                delete_files(file);
+                Self::open(file)?
+            }
+            opened => opened?,
+        };
+        let (history, kept) = match history.load() {
+            Err(e) if damaged(&e) => {
+                log::warn!("history: {e}; taking what can be read");
+                *unrescued = true;
+                let history = history.rescue()?;
+                *unrescued = false;
+                let kept = history.load()?;
+                (history, kept)
+            }
+            kept => (history, kept?),
+        };
+        Ok((history, kept))
+    }
+
+    /// The flows that can be read of a damaged file, in a new one in its place. The file stays as
+    /// it is when that fails.
+    fn rescue(self) -> Result<Self> {
+        let tmp = rescue_file(&self.file);
+        delete_files(&tmp);
+        if let Err(e) = self.copy_readable(&tmp) {
+            // Most likely no room: nothing of it may stay.
+            delete_files(&tmp);
+            return Err(e);
+        }
+        let file = self.file.clone();
+        drop(self);
+        delete_beside(&file);
+        std::fs::rename(&tmp, &file)?;
+        Ok(Self::open(&file)?)
+    }
+
+    /// Id by id, as a scan ends at the first damaged page: up from the first, down from the last
+    /// where that finds nothing for long, and both ways from the middle where both do.
+    fn copy_readable(&self, tmp: &Path) -> Result<()> {
+        let copy = Self::open(tmp)?;
+        let (from, mut to) = (self.conn.lock(), copy.conn.lock());
+        // One file, which can take the place of the old one, and no journal of its size beside it.
+        to.pragma_update_and_check(None, "journal_mode", "OFF", |_| Ok(()))?;
+        let tx = to.transaction()?;
+        {
+            let mut put =
+                tx.prepare("INSERT OR IGNORE INTO flows (id, started_ms, pinned, detail, request, response) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")?;
+            let mut row = from.prepare("SELECT id, started_ms, pinned, detail, request, response FROM flows WHERE id = ?1")?;
+            // The id alone: a damaged body is not read again for every id that is missing before it.
+            let mut up = from.prepare("SELECT id FROM flows WHERE id BETWEEN ?1 AND ?2 ORDER BY id LIMIT 1")?;
+            let mut down = from.prepare("SELECT id FROM flows WHERE id BETWEEN ?1 AND ?2 ORDER BY id DESC LIMIT 1")?;
+            // True when nothing is left between the two.
+            let mut pass = |next: &mut Statement, first: &mut i64, last: &mut i64, up: bool| -> Result<bool> {
+                let mut unread = 0;
+                while *first <= *last && unread < MAX_UNREAD {
+                    let mut id = if up { *first } else { *last };
+                    match next.query_row([*first, *last], |r| r.get::<_, i64>(0)).optional() {
+                        Ok(None) => return Ok(true),
+                        Ok(Some(found)) => {
+                            unread = 0;
+                            id = found.clamp(*first, *last);
+                            match row.query([id])?.next() {
+                                Ok(Some(r)) => {
+                                    put.execute(params![id, r.get_ref(1)?, r.get_ref(2)?, r.get_ref(3)?, r.get_ref(4)?, r.get_ref(5)?])?;
+                                }
+                                Ok(None) => {}
+                                Err(e) if damaged(&e) => {}
+                                Err(e) => return Err(e.into()),
+                            }
+                        }
+                        Err(e) if damaged(&e) => unread += 1,
+                        Err(e) => return Err(e.into()),
+                    }
+                    if up {
+                        *first = id + 1;
+                    } else {
+                        *last = id - 1;
+                    }
+                }
+                Ok(*first > *last)
+            };
+            let (mut first, mut last) = (1, i64::MAX - 1);
+            if !pass(&mut up, &mut first, &mut last, true)? && !pass(&mut down, &mut first, &mut last, false)? {
+                let found = (0..MAX_STEPS).find_map(|i| up.query_row([first + i * STEP, last], |r| r.get::<_, i64>(0)).ok());
+                if let Some(mut middle) = found {
+                    let mut after = middle + 1;
+                    pass(&mut down, &mut first, &mut middle, false)?;
+                    pass(&mut up, &mut after, &mut last, true)?;
+                }
+            }
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     /// Everything kept, oldest first, after dropping what is too old.
@@ -213,6 +321,14 @@ impl History {
     }
 }
 
+fn damaged(e: &rusqlite::Error) -> bool {
+    matches!(e.sqlite_error_code(), Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase))
+}
+
+fn rescue_file(file: &Path) -> PathBuf {
+    file.with_extension("new.db")
+}
+
 /// Gives the space of deleted flows back to the phone.
 fn shrink(conn: &Connection) -> rusqlite::Result<()> {
     let mut q = conn.prepare("PRAGMA incremental_vacuum")?;
@@ -227,31 +343,32 @@ impl FlowStore {
     pub fn set_history(self: &Arc<Self>, dir: &Path, on: bool) {
         let mut switch = self.history.lock();
         let file = dir.join("history").join("flows.db");
+        // Of a rescue that broke off.
+        delete_files(&rescue_file(&file));
         if !on {
             if switch.on {
                 self.stop_saving();
                 switch.on = false;
             }
+            switch.unrescued = false;
             match &switch.history {
                 Some(h) => h.delete(),
                 None => delete_files(&file),
             }
             return;
         }
-        if switch.on {
+        if switch.on || switch.unrescued {
             return;
         }
+        let Switch { history, unrescued, .. } = &mut *switch;
         let opened = std::fs::create_dir_all(dir.join("history")).map_err(|e| e.to_string()).and_then(|()| {
-            match &switch.history {
+            match history {
                 // Without the flows deleted while it was off.
                 Some(old) => old.copy_to(&file).and_then(|h| {
                     let ids = h.ids()?;
                     Ok((h, Kept::Copied(ids)))
                 }),
-                None => History::open_or_new(&file).and_then(|h| {
-                    let kept = h.load()?;
-                    Ok((h, Kept::Loaded(kept)))
-                }),
+                None => return History::open_and_load(&file, unrescued).map(|(h, kept)| (h, Kept::Loaded(kept))).map_err(|e| format!("{e:#}")),
             }
             .map_err(|e| e.to_string())
         });
@@ -400,6 +517,83 @@ mod tests {
         assert!(flow(&b, "/three", b"") > two);
         end(b);
         assert_eq!(open(&d).ids().len(), 3);
+    }
+
+    #[test]
+    fn a_request_that_broke_off_is_a_part_after_a_restart_too() {
+        let d = dir("cut");
+        let a = open(&d);
+        let (whole, part) = (flow(&a, "/whole", b""), a.create(FlowDetail::default()));
+        a.append_body(part, Part::Request, b"half");
+        a.cut(part);
+        a.finish(part);
+        end(a);
+        let b = open(&d);
+        let of = |id| b.with_record(id, |r| (r.request_incomplete(), r.request_body.len())).unwrap();
+        assert_eq!((of(whole), of(part)), ((false, 3), (true, 4)));
+    }
+
+    #[test]
+    fn a_damaged_page_takes_only_the_flows_on_it() {
+        let d = dir("damaged");
+        let file = d.join("history/flows.db");
+        let a = open(&d);
+        let ids: Vec<i64> = (0..200).map(|i| flow(&a, "/x", format!("body {i}").as_bytes())).collect();
+        end(a);
+        let mut bytes = std::fs::read(&file).unwrap();
+        let middle = bytes.len() / 4096 / 2 * 4096;
+        bytes[middle..middle + 4096].fill(0xab);
+        std::fs::write(&file, bytes).unwrap();
+
+        let b = open(&d);
+        let back = b.ids();
+        assert!(back.len() > 150 && back.len() < 200, "{}", back.len());
+        assert_eq!((back[0], *back.last().unwrap()), (ids[0], ids[199]));
+        assert_eq!(bodies(&b, ids[199]).1, b"body 199");
+        let new = flow(&b, "/new", b"later");
+        end(b);
+        let c = open(&d);
+        assert_eq!((c.ids().len(), bodies(&c, new).1), (back.len() + 1, b"later".to_vec()));
+        assert!(!rescue_file(&file).exists());
+    }
+
+    #[test]
+    fn damage_in_several_places_takes_only_what_is_there() {
+        let d = dir("damaged-more");
+        let file = d.join("history/flows.db");
+        let a = open(&d);
+        // As after a long use: the first ids are far from 1.
+        a.set_next_id(3_000_000);
+        let ids: Vec<i64> = (0..300).map(|i| flow(&a, "/x", format!("body {i}").as_bytes())).collect();
+        end(a);
+        let whole = std::fs::read(&file).unwrap();
+        let pages = whole.len() / 4096;
+        let break_pages = |at: &[usize]| {
+            let mut bytes = whole.clone();
+            for p in at {
+                bytes[p * 4096..(p + 1) * 4096].fill(0xab);
+            }
+            std::fs::write(&file, bytes).unwrap();
+        };
+        for at in [vec![pages / 4, pages / 2, pages * 3 / 4], vec![3, pages / 2], vec![pages / 2, pages - 1], vec![3, pages / 2, pages - 1]] {
+            break_pages(&at);
+            let b = open(&d);
+            let back = b.ids();
+            assert!(back.len() > 240 && back.len() < 300 && back.iter().all(|id| ids.contains(id)), "{at:?}: {}", back.len());
+            assert!(back.iter().all(|id| bodies(&b, *id).1 == format!("body {}", id - ids[0]).as_bytes()));
+            end(b);
+        }
+
+        // It cannot be copied: the file stays, one start tries it once, and the next one again.
+        break_pages(&[pages / 2]);
+        std::fs::create_dir(rescue_file(&file)).unwrap();
+        let b = open(&d);
+        assert_eq!((b.ids().len(), std::fs::metadata(&file).unwrap().len()), (0, whole.len() as u64));
+        std::fs::remove_dir(rescue_file(&file)).unwrap();
+        b.set_history(&d, true);
+        assert!(b.ids().is_empty() && !b.history.lock().on);
+        drop(b);
+        assert!(open(&d).ids().len() > 280);
     }
 
     #[test]

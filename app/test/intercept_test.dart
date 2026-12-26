@@ -254,7 +254,7 @@ void main() {
     });
     var generation = 500;
     Future<void> batch() async {
-      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: ++generation));
+      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: ++generation, savedRevision: 0));
       await tester.pump();
       await tester.pump();
     }
@@ -436,6 +436,37 @@ void main() {
     expect(capture.settings.interceptRules.single.methods, isEmpty);
   });
 
+  testWidgets('a package typed but not added goes into the rule; "back" asks about it first', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400 * 2);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    capture.settings = AppSettings(captureWholePhone: true, firstRunDone: true);
+    await tester.pumpWidget(_app(Builder(
+      builder: (c) => TextButton(
+        onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const InterceptRuleScreen())),
+        child: const Text('open'),
+      ),
+    )));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(InterceptRuleScreen), findsNothing);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('intercept-package')), 'org.example.pay');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(t.leaveEditTitle), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('leave-stay')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('intercept-rule-save')));
+    await tester.pumpAndSettle();
+    expect(capture.settings.interceptRules.single.apps, ['org.example.pay']);
+    expect(find.byType(InterceptRuleScreen), findsNothing);
+  });
+
   testWidgets('the time to decide and the action when it runs out are kept and given to the core', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400 * 2);
     tester.view.devicePixelRatio = 2.6;
@@ -505,6 +536,26 @@ void main() {
     final r = capture.settings.interceptRules.last;
     expect(r.hosts, ['bank.example.com']);
     expect(r.path, const PathMatch(kind: PathMatchKind.glob, pattern: '*/pay'));
+  });
+
+  test('why a change of a held request was not taken is said in the app\'s language', () {
+    addTearDown(() => setLanguage('en'));
+    setLanguage('uk');
+    for (final e in [
+      'The URL has spaces or control characters',
+      'Only the path and query can change: the scheme, host and port stay',
+      'Invalid URL',
+      'Invalid method: "G T"',
+      'Invalid header name: "a b"',
+      'The value of header X-Id has a line break or NUL',
+      'Invalid value of header X-Id',
+    ]) {
+      final said = t.heldInvalid(e);
+      expect(said, isNot(contains(RegExp('Invalid|The |Only'))), reason: e);
+      expect(said.contains('X-Id'), e.contains('X-Id'));
+      expect(said.contains('a b'), e.contains('a b'));
+    }
+    expect(t.heldInvalid('something new'), contains('something new'));
   });
 
   test('a rule in one line', () {

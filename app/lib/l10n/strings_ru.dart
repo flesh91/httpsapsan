@@ -221,6 +221,25 @@ class StringsRu extends Strings {
   String get deleteShownHostsTitle => 'Удалить показанные хосты?';
 
   @override
+  String get deleteShownFlows => 'Удалить показанные запросы';
+
+  @override
+  String get deleteShownFlowsTitle => 'Удалить показанные запросы?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Будет удалено $n запроса.',
+      many: 'Будет удалено $n запросов.',
+      few: 'Будет удалено $n запроса.',
+      one: 'Будет удалён $n запрос.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Очистить всё?';
 
   @override
@@ -358,24 +377,6 @@ class StringsRu extends Strings {
   String get licencesText => 'Компоненты ядра, пакеты Flutter и Dart';
 
   @override
-  String get openShort => 'Открыть';
-
-  @override
-  String get launchShort => 'Запустить';
-
-  @override
-  String get restartShort => 'Перезапуск';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Открыть $app';
-  }
-
-  @override
-  String get cannotOpenApp =>
-      'У этого приложения нет экрана, который можно открыть';
-
-  @override
   String get resetFilters => 'Сбросить';
 
   @override
@@ -445,6 +446,11 @@ class StringsRu extends Strings {
 
   @override
   String get scopeOnly => 'Перехватывать только выбранные хосты';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Только выбранные хосты: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -558,6 +564,10 @@ class StringsRu extends Strings {
 
   @override
   String get saveHar => 'Сохранить как HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL скопирован. Двоичное тело сохраните отдельно в файл body.bin';
 
   @override
   String copied(String what) {
@@ -800,7 +810,7 @@ class StringsRu extends Strings {
   String get requestsOverTime => 'Запросы во времени';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Пик: $peak запр./мин · Сред.: $avg запр./мин';
   }
 
@@ -1225,6 +1235,18 @@ class StringsRu extends Strings {
   String get cancel => 'Отмена';
 
   @override
+  String get leaveEditTitle => 'Отменить изменения?';
+
+  @override
+  String get leaveEditText => 'То, что вы здесь изменили, не сохранено.';
+
+  @override
+  String get leaveEditStay => 'Продолжить';
+
+  @override
+  String get leaveEditLeave => 'Отменить';
+
+  @override
   String get makeNew => 'Создать';
 
   @override
@@ -1633,6 +1655,11 @@ class StringsRu extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Это не хост: $hosts. Введите имя вроде api.example.com, без https:// и пути.';
+  }
+
+  @override
   String get interceptAnyHost => 'любой хост';
 
   @override
@@ -1800,7 +1827,52 @@ class StringsRu extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces =>
+      'в адресе есть пробелы или управляющие символы';
+
+  @override
+  String get heldErrOnlyPath =>
+      'изменить можно только путь и параметры: схема, хост и порт остаются';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'значение заголовка $name содержит перенос строки или недопустимый символ';
+  }
+
+  @override
   String get heldNotHeld => 'Этот запрос уже не задержан';
+
+  @override
+  String notJson(int line) {
+    return 'Это не JSON: проверьте строку $line.';
+  }
+
+  @override
+  String get rowNoName => 'Без имени не отправляется и не сохраняется.';
+
+  @override
+  String get urlWrong => 'Адрес запроса неправильный. Проверьте его.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'Запрос не отправлен: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Не удалось сохранить файл.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Не удалось пропустить запросы: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Ваши изменения с ним не ушли. Они остались здесь: их можно отправить копией.';
+
+  @override
+  String get collVarNameFixed =>
+      'Это имя используют запросы. Изменить его можно в переменных коллекции.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2688,6 +2760,96 @@ class StringsRu extends Strings {
   String get collSaved => 'Сохранено';
 
   @override
+  String get collVars => 'Переменные';
+
+  @override
+  String collVarsPick(String name) {
+    return 'Отмеченное станет переменными коллекции «$name». Значения уже взяты из запросов.';
+  }
+
+  @override
+  String get collVarsOffer => 'Предлагаем';
+
+  @override
+  String get collVarsMore => 'Можно добавить';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Сохранить, переменных: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Без переменных';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name в URL';
+  }
+
+  @override
+  String get collVarUpdate => 'обновится';
+
+  @override
+  String get collVarOld =>
+      'В коллекции другое значение, оно будет заменено на это.';
+
+  @override
+  String get collVarBefore => 'Было и станет';
+
+  @override
+  String get collVarSkip => 'Не делать переменной';
+
+  @override
+  String get collVarTaken => 'Такое имя уже есть';
+
+  @override
+  String get collVarBadName => 'В имени не может быть фигурных скобок';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Напишите в запросе $example, и при отправке там будет значение.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Переменных пока нет';
+
+  @override
+  String get collVarAdd => 'Добавить переменную';
+
+  @override
+  String get collVarsFresh =>
+      'Токен устарел? Сохраните хост в эту коллекцию ещё раз или вставьте новое значение здесь: оно изменится во всех запросах.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Запросы, которые без неё не отправятся: $n';
+  }
+
+  @override
+  String get collVarOff => 'выключена';
+
+  @override
+  String get collVarOn => 'Включена';
+
+  @override
+  String get collExportTitle => 'Экспортировать и значения?';
+
+  @override
+  String get collExportText =>
+      'В переменных могут быть токены и ключи. То, что записано в самих запросах, попадёт в файл как есть.';
+
+  @override
+  String get collExportWith => 'Со значениями';
+
+  @override
+  String get collExportEmpty => 'Без значений';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'переменных: $n';
+  }
+
+  @override
   String get collErrGone => 'Этой коллекции больше нет.';
 
   @override
@@ -2815,6 +2977,29 @@ class StringsRu extends Strings {
   String get findingsNoFalse => 'Ложных находок пока нет';
 
   @override
+  String get findingsOpen => 'Открытые';
+
+  @override
+  String get findingsConfirmed => 'Подтверждённые';
+
+  @override
+  String get findingsNoOpen => 'Открытых находок нет';
+
+  @override
+  String get findingsNoOpenText => 'Новые появятся здесь.';
+
+  @override
+  String get findingsNoConfirmed => 'Подтверждённых находок пока нет';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Откройте находку и нажмите «Подтверждено», если уязвимость настоящая.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Откройте находку и нажмите «Ложная», если уязвимости нет.';
+
+  @override
   String get finding => 'Находка';
 
   @override
@@ -2834,6 +3019,32 @@ class StringsRu extends Strings {
 
   @override
   String get findingRequests => 'Запросы с этой находкой';
+
+  @override
+  String get findingSave => 'Сохранить';
+
+  @override
+  String get findingSaved => 'Сохранено';
+
+  @override
+  String get findingSavedText =>
+      'Сохранено вместе с запросом. Находка останется в «Сохранённых находках», даже если удалить трафик.';
+
+  @override
+  String get findingsSaved => 'Сохранённые находки';
+
+  @override
+  String get findingsSavedNone => 'Сохранённых находок нет';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Откройте находку и нажмите «Сохранить». Она останется здесь, даже если исчезнет её запрос, хост или приложение.';
+
+  @override
+  String get findingUnsaveTitle => 'Удалить сохранённую находку?';
+
+  @override
+  String get findingUnsaveText => 'Вместе с ней удалятся сохранённые запросы.';
 
   @override
   String get findingRequestHeader => 'Заголовок запроса';
@@ -2960,9 +3171,6 @@ class StringsRu extends Strings {
   @override
   String get fdPersonalClearWhy =>
       'Любой в той же сети Wi-Fi может прочитать телефон, имя или дату рождения пользователя.';
-
-  @override
-  String get routesChip => 'Из кода';
 
   @override
   String get rulesTitle => 'Правила безопасности';
@@ -3185,129 +3393,6 @@ class StringsRu extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Роуты из кода';
-
-  @override
-  String get routesPickApp => 'Выбрать приложение';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Роутов: $routes · Хостов: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'подозрительные';
-
-  @override
-  String get routesUnseen => 'не видели';
-
-  @override
-  String get routesNone => 'Роуты не найдены';
-
-  @override
-  String get routesNoneText =>
-      'Не удалось прочитать роуты из кода этого приложения.';
-
-  @override
-  String get route => 'Роут';
-
-  @override
-  String get routeWhereInCode => 'Где в коде';
-
-  @override
-  String get routeClass => 'Класс';
-
-  @override
-  String get routeMethod => 'Метод';
-
-  @override
-  String get routeHost => 'Хост';
-
-  @override
-  String get routeParams => 'Параметры';
-
-  @override
-  String get routeInTraffic => 'В трафике';
-
-  @override
-  String routeSeenN(int n) {
-    return 'запросов: $n';
-  }
-
-  @override
-  String get routeNotSeen => 'не видели';
-
-  @override
-  String get routeCheck => 'проверить';
-
-  @override
-  String get routeFix => 'Как исправить';
-
-  @override
-  String get routeCompose => 'Создать запрос';
-
-  @override
-  String get routeReasonInternal => 'Служебный роут';
-
-  @override
-  String get routeReasonAdmin => 'Админский роут';
-
-  @override
-  String get routeReasonDebug => 'Debug-роут';
-
-  @override
-  String get routeReasonTestServer => 'Тестовый сервер';
-
-  @override
-  String get routeReasonOldVersion => 'Старая версия';
-
-  @override
-  String get routeReasonCleartext => 'Без шифрования';
-
-  @override
-  String get routeWhyInternal =>
-      'Название похоже на служебное, а приложение его не вызывало. Если сервер не проверяет права, его откроет кто угодно.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Админский роут в коде приложения. Если сервер не проверяет права, до него может добраться обычный пользователь.';
-
-  @override
-  String get routeWhyDebug =>
-      'Debug- или docs-роут. На живом сервере он может отдать данные или настройки.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Роут на тестовом хосте. Тестовые серверы часто слабее защищены и содержат реальные данные.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Старая версия API, хотя есть новее. Старые версии часто остаются без исправлений.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Этот роут вызывается по обычному HTTP. Любой в той же сети может его прочитать и изменить.';
-
-  @override
-  String get routeFixAuthz =>
-      'Уберите роут из приложения, а на сервере закройте его правами администратора.';
-
-  @override
-  String get routeFixDebug => 'Отключите роут везде, кроме debug-сборки.';
-
-  @override
-  String get routeFixTestServer =>
-      'Защитите тестовый сервер как продакшн или не держите на нём реальных данных.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Уберите старую версию на сервере, когда ею никто не пользуется.';
-
-  @override
-  String get routeFixCleartext =>
-      'Перейдите на HTTPS и отключите обычный HTTP.';
 
   @override
   String get fdCleartextFix =>

@@ -117,9 +117,20 @@ Future<String?> flowCurl({required PlatformInt64 id}) =>
 Future<List<Finding>> findingsList() =>
     RustLib.instance.api.crateApiFindingsList();
 
-/// Marks a finding, or takes its mark off (None).
-Future<void> findingMark({required String key, FindingVerdict? verdict}) =>
-    RustLib.instance.api.crateApiFindingMark(key: key, verdict: verdict);
+/// Marks findings, or takes their marks off (None).
+Future<void> findingsMark({
+  required List<String> keys,
+  FindingVerdict? verdict,
+}) => RustLib.instance.api.crateApiFindingsMark(keys: keys, verdict: verdict);
+
+/// The findings the user saved. In `flows` is the id of a copy of the request, below zero: the
+/// copy opens like any other request, but no list of the traffic has it.
+Future<List<Finding>> findingsSaved() =>
+    RustLib.instance.api.crateApiFindingsSaved();
+
+/// Saves findings with a copy of their latest request, or deletes them from the saved ones.
+Future<void> findingsSave({required List<String> keys, required bool on_}) =>
+    RustLib.instance.api.crateApiFindingsSave(keys: keys, on_: on_);
 
 /// The findings marked false as JSON, for tuning the rules: secrets are replaced by their shape.
 Future<String> findingsFalseExport() =>
@@ -296,16 +307,41 @@ Future<void> collectionDelete({required String id}) =>
 Future<CollectionInfo> collectionImport({required String json}) =>
     RustLib.instance.api.crateApiCollectionImport(json: json);
 
-/// The collection as a Postman v2.1 file.
-Future<String> collectionExport({required String id}) =>
-    RustLib.instance.api.crateApiCollectionExport(id: id);
+/// The collection as a Postman v2.1 file; without `values` its variables are empty in there.
+Future<String> collectionExport({required String id, required bool values}) =>
+    RustLib.instance.api.crateApiCollectionExport(id: id, values: values);
 
 /// Adds captured requests, each into the folder of its host. One that is there already (the same
-/// method, URL and body) is not added again; flows that are not HTTP are left out.
+/// method, URL and body) is not added again; flows that are not HTTP are left out. `variables` are
+/// those of [`collection_propose`] that were chosen.
 Future<CollectionAdded> collectionAddFlows({
   required String id,
   required Int64List flowIds,
-}) => RustLib.instance.api.crateApiCollectionAddFlows(id: id, flowIds: flowIds);
+  required List<VariableProposal> variables,
+}) => RustLib.instance.api.crateApiCollectionAddFlows(
+  id: id,
+  flowIds: flowIds,
+  variables: variables,
+);
+
+/// What of these requests can be variables of the collection: the address, tokens, keys, ids.
+Future<List<VariableProposal>> collectionPropose({
+  required String id,
+  required Int64List flowIds,
+}) => RustLib.instance.api.crateApiCollectionPropose(id: id, flowIds: flowIds);
+
+/// The variables of a collection, each with the number of requests that have it.
+Future<List<CollectionVariable>> collectionVariables({required String id}) =>
+    RustLib.instance.api.crateApiCollectionVariables(id: id);
+
+/// Puts these in the place of all the variables; a renamed one gets its new name in the requests.
+Future<void> collectionSetVariables({
+  required String id,
+  required List<CollectionVariable> variables,
+}) => RustLib.instance.api.crateApiCollectionSetVariables(
+  id: id,
+  variables: variables,
+);
 
 /// A request of a collection, ready to edit, with its variables as they are.
 Future<CollectionRequest> collectionItemCompose({
@@ -368,12 +404,16 @@ class FlowBatch {
   /// Grows with every change of the held list: read `intercept_list` again when it does.
   final PlatformInt64 heldGeneration;
 
+  /// Changes when a finding is saved, a saved one is deleted or marked, here or on the desktop page.
+  final PlatformInt64 savedRevision;
+
   const FlowBatch({
     required this.cleared,
     required this.flows,
     required this.removed,
     required this.heldCount,
     required this.heldGeneration,
+    required this.savedRevision,
   });
 
   @override
@@ -382,7 +422,8 @@ class FlowBatch {
       flows.hashCode ^
       removed.hashCode ^
       heldCount.hashCode ^
-      heldGeneration.hashCode;
+      heldGeneration.hashCode ^
+      savedRevision.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -393,5 +434,6 @@ class FlowBatch {
           flows == other.flows &&
           removed == other.removed &&
           heldCount == other.heldCount &&
-          heldGeneration == other.heldGeneration;
+          heldGeneration == other.heldGeneration &&
+          savedRevision == other.savedRevision;
 }

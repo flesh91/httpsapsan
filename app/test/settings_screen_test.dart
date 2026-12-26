@@ -160,6 +160,18 @@ void main() {
     expect(find.text(t.openSettings), findsNothing);
   });
 
+  testWidgets('of an address pasted among the hosts the host is taken, and what is no host is named', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.dark), home: const UndecryptedHostsScreen()));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'https://bank.example.com/login\n*.a.com, b.com:443\nне-хост');
+    await tester.pumpAndSettle();
+    expect(capture.settings.bypassHosts, ['bank.example.com', '*.a.com', 'b.com']);
+    expect(find.text(t.hostInvalid('не-хост')), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'bank.example.com');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('не-хост'), findsNothing);
+  });
+
   test('the look told to the web page: the phone decides only when the theme is its own', () {
     expect(ThemeChoice.system.now(Brightness.light), Look.light);
     expect(ThemeChoice.system.now(Brightness.dark), Look.dark);

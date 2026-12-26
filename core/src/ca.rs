@@ -45,22 +45,27 @@ impl CertAuthority {
         let cert_path = dir.join(CA_CERT_FILE);
         let key_path = dir.join(CA_KEY_FILE);
 
-        let (cert_pem, issuer_key) = if cert_path.exists() && key_path.exists() {
-            let cert_pem = std::fs::read_to_string(&cert_path)?;
-            let key = KeyPair::from_pem(&std::fs::read_to_string(&key_path)?)?;
-            (cert_pem, key)
-        } else {
-            let key = KeyPair::generate()?;
-            let cert = ca_params()?.self_signed(&key)?;
-            let pem = cert.pem();
-            std::fs::write(&key_path, key.serialize_pem())?;
-            std::fs::write(&cert_path, &pem)?;
-            restrict_permissions(&key_path);
-            (pem, key)
+        let read = |cert_pem: Vec<u8>, key_pem: Vec<u8>| -> Result<_> {
+            let (cert_pem, key_pem) = (String::from_utf8(cert_pem)?, String::from_utf8(key_pem)?);
+            let cert_der = CertificateDer::from(pem_to_der(&cert_pem)?);
+            Ok((Issuer::from_ca_cert_pem(&cert_pem, KeyPair::from_pem(&key_pem)?)?, cert_der, cert_pem))
         };
-
-        let issuer = Issuer::from_ca_cert_pem(&cert_pem, issuer_key)?;
-        let cert_der = CertificateDer::from(pem_to_der(&cert_pem)?);
+        let mut kept = None;
+        if cert_path.exists() && key_path.exists() {
+            // Files that cannot be read now may be fine the next time; the ones that make no
+            // certificate never will, and without one the app does not start.
+            match read(std::fs::read(&cert_path)?, std::fs::read(&key_path)?) {
+                Ok(v) => kept = Some(v),
+                Err(e) => log::error!("CA: {e:#}; making a new one"),
+            }
+        }
+        let (issuer, cert_der, cert_pem) = match kept {
+            Some(v) => v,
+            None => {
+                let (cert_pem, key_pem) = create(dir)?;
+                read(cert_pem.into(), key_pem.into())?
+            }
+        };
 
         let leaf_key = KeyPair::generate()?;
         let leaf_signing_key = rustls::crypto::ring::sign::any_supported_type(&PrivateKeyDer::Pkcs8(
@@ -150,11 +155,32 @@ impl CertAuthority {
 
     /// Throw the CA away and make a new one (the user has to install it again).
     pub fn regenerate(dir: &Path) -> Result<Self> {
-        let _ = std::fs::remove_file(dir.join(CA_CERT_FILE));
-        let _ = std::fs::remove_file(dir.join(CA_KEY_FILE));
+        create(dir)?;
         crate::ct::LocalLogs::remove(dir);
         Self::load_or_create(dir)
     }
+}
+
+/// Makes a certificate and its key and puts them in the place of the ones in `dir`, which stay when
+/// there is no room for the new. A pair broken off halfway has no certificate, so it is made again.
+fn create(dir: &Path) -> Result<(String, String)> {
+    let key = KeyPair::generate()?;
+    let (cert_pem, key_pem) = (ca_params()?.self_signed(&key)?.pem(), key.serialize_pem());
+    let (cert_path, key_path) = (dir.join(CA_CERT_FILE), dir.join(CA_KEY_FILE));
+    let (new_cert, new_key) = (dir.join("ca.crt.new"), dir.join("ca.key.new"));
+    let written = crate::disk::write_whole(&new_key, key_pem.as_bytes()).and_then(|()| {
+        restrict_permissions(&new_key);
+        crate::disk::write_whole(&new_cert, cert_pem.as_bytes())?;
+        let _ = std::fs::remove_file(&cert_path);
+        std::fs::rename(&new_key, &key_path)?;
+        std::fs::rename(&new_cert, &cert_path)
+    });
+    if written.is_err() {
+        let _ = std::fs::remove_file(&new_key);
+        let _ = std::fs::remove_file(&new_cert);
+    }
+    written.context("save the certificate")?;
+    Ok((cert_pem, key_pem))
 }
 
 fn ca_params() -> Result<CertificateParams> {
@@ -214,6 +240,28 @@ mod tests {
         let leaf = again.leaf_for("example.com").unwrap();
         assert_eq!(leaf.cert.len(), 2);
         again.leaf_for("10.0.0.1").unwrap();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_broken_pair_is_made_again_and_a_new_one_leaves_nothing_behind() {
+        let dir = std::env::temp_dir().join(format!("httpsapsan-ca-broken-{}", rand::random::<u32>()));
+        let mut last = CertAuthority::load_or_create(&dir).unwrap().cert_pem;
+        for file in [CA_KEY_FILE, CA_CERT_FILE] {
+            for text in [&b""[..], b"half", &[0xab; 300]] {
+                std::fs::write(dir.join(file), text).unwrap();
+                let made = CertAuthority::load_or_create(&dir).unwrap();
+                assert_ne!(made.cert_pem, last);
+                made.leaf_for("example.com").unwrap();
+                last = made.cert_pem;
+                assert_eq!(CertAuthority::load_or_create(&dir).unwrap().cert_pem, last);
+            }
+        }
+        let new = CertAuthority::regenerate(&dir).unwrap();
+        assert_ne!(new.cert_pem, last);
+        let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        names.sort();
+        assert_eq!(names, ["ca.crt.pem", "ca.key.pem", "ct-logs.txt", "ct.key.pem"]);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

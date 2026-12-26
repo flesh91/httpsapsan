@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show AnyhowException;
 
@@ -35,7 +36,11 @@ final _wordEnd = RegExp(r'(?<=[._\-])(?=[^._\-])|(?<=[a-z0-9])(?<!%[0-9A-Fa-f])(
 
 /// The message of an error the core answered with, in its English words.
 String coreErrorText(Object e) {
-  final s = e is AnyhowException ? e.message : '$e';
+  final s = switch (e) {
+    AnyhowException() => e.message,
+    PlatformException() => e.message ?? e.code,
+    _ => '$e',
+  };
   // A backtrace may follow the message.
   final cut = s.indexOf('\n\n');
   return (cut > 0 ? s.substring(0, cut) : s).trim();

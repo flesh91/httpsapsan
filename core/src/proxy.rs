@@ -37,7 +37,7 @@ impl<T: AsyncRead + AsyncWrite + Unpin + Send> Io for T {}
 pub type BoxIo = Box<dyn Io>;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
-/// How long to wait for the app to speak first before treating the protocol as server-first.
+/// How long to wait for the app to speak before the server is asked too: see [`first_words`].
 const FIRST_BYTES_TIMEOUT: Duration = Duration::from_millis(800);
 
 pub struct ConnCtx {
@@ -93,10 +93,20 @@ where
     let app = lookup_app(src, dst).await;
 
     let mut first = vec![0u8; 16 * 1024];
+    let mut opened = None;
     let n = match tokio::time::timeout(FIRST_BYTES_TIMEOUT, client.read(&mut first)).await {
         Ok(Ok(0)) | Ok(Err(_)) => return,
         Ok(Ok(n)) => n,
-        Err(_) => 0,
+        Err(_) => match first_words(&mut client, &mut first, dst).await {
+            FirstWords::App(n) => n,
+            FirstWords::Server(up) => {
+                opened = Some(up);
+                0
+            }
+            // The relay below tries once more and records why.
+            FirstWords::Unreachable => 0,
+            FirstWords::Closed => return,
+        },
     };
     first.truncate(n);
 
@@ -124,7 +134,7 @@ where
         }
         if !ENGINE.should_record(&ctx.host) {
             // Out of scope: pass through untouched and unrecorded.
-            relay_raw(client, bytes, ctx, "TLS tunnel", None, false, None).await;
+            relay_raw(client, bytes, ctx, "TLS tunnel", None, false, None, None).await;
             return;
         }
         let may_decrypt = ENGINE.settings.read().decrypt_tls
@@ -142,7 +152,7 @@ where
         if !may_decrypt || bypassed || untrusted {
             let reason = if bypassed { Some("bypass list") } else { None };
             let (guard, stop) = tunnel.filter(|_| auto || untrusted).unzip();
-            relay_raw(client, bytes, ctx, "TLS tunnel", reason, true, stop).await;
+            relay_raw(client, bytes, ctx, "TLS tunnel", reason, true, stop, None).await;
             drop(guard);
             return;
         }
@@ -159,7 +169,7 @@ where
             ctx.host = host;
         }
         if !ENGINE.should_record(&ctx.host) {
-            relay_raw(client, first, ctx, "TCP", None, false, None).await;
+            relay_raw(client, first, ctx, "TCP", None, false, None, None).await;
             return;
         }
         // HTTP/2 with prior knowledge over plain TCP (h2c, as gRPC without TLS does): served as
@@ -168,7 +178,46 @@ where
         serve_http(Box::new(Prefixed::new(first, client)), Arc::new(ctx), None, h2c).await;
     } else {
         let record = ENGINE.should_record(&ctx.host);
-        relay_raw(client, first, ctx, "TCP", None, record, None).await;
+        relay_raw(client, first, ctx, "TCP", None, record, None, opened).await;
+    }
+}
+
+/// Who spoke on a connection the app opened and kept silent on.
+enum FirstWords {
+    /// The app: so many bytes were read from it.
+    App(usize),
+    /// The server, over this connection: a protocol where it goes first (SMTP, SSH, MySQL).
+    Server(TcpStream),
+    Unreachable,
+    /// One of them closed it with nothing said.
+    Closed,
+}
+
+/// Waits until the app or the server says something. Silence alone tells nothing: browsers open
+/// connections ahead of need and send the first request seconds later, and every request over a
+/// connection taken for a raw one would go by unseen.
+async fn first_words<S>(client: &mut S, first: &mut [u8], dst: SocketAddr) -> FirstWords
+where
+    S: AsyncRead + Unpin,
+{
+    let server = async {
+        let Ok(Ok(up)) = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(dst)).await else {
+            return FirstWords::Unreachable;
+        };
+        let mut start = [0u8; 5];
+        match up.peek(&mut start).await {
+            // An HTTP server that gives up waiting (408) does not make the protocol another one.
+            Ok(n) if n > 0 && !start.starts_with(b"HTTP/") => FirstWords::Server(up),
+            _ => FirstWords::Closed,
+        }
+    };
+    tokio::select! {
+        biased;
+        read = client.read(first) => match read {
+            Ok(n) if n > 0 => FirstWords::App(n),
+            _ => FirstWords::Closed,
+        },
+        words = server => words,
     }
 }
 
@@ -350,29 +399,70 @@ where
     let h2 = negotiated.as_deref() == Some(b"h2");
     let mut tls = tls;
     let mut first = vec![0u8; 16 * 1024];
-    let n = match tokio::time::timeout(Duration::from_secs(30), tls.read(&mut first)).await {
-        Ok(Ok(0)) | Ok(Err(_)) => {
-            if accepted.elapsed() <= unused_close_max() {
-                closed_unused(&ctx).await;
+    let mut upstream = upstream;
+    let mut greeting = vec![0u8; 16 * 1024];
+    // Whether the server still waits, and whether the app has kept the connection long enough.
+    let (mut waits, mut kept) = (true, false);
+    let keep = tokio::time::sleep(kept_unused());
+    tokio::pin!(keep);
+    let (n, greeted) = loop {
+        tokio::select! {
+            biased;
+            read = tls.read(&mut first) => match read {
+                Ok(n) if n > 0 => break (n, 0),
+                _ => {
+                    if accepted.elapsed() <= unused_close_max() {
+                        closed_unused(&ctx).await;
+                    }
+                    return;
+                }
+            },
+            // As in `first_words`: not HTTP only when the server is the one to speak first. On
+            // HTTP/2 both sides do.
+            read = upstream.io.read(&mut greeting), if waits && !h2 => match read {
+                Ok(n) if n > 0 && !greeting.starts_with(b"HTTP/") => break (0, n),
+                // The server gave up waiting. A request may still come: it gets a new connection.
+                _ if kept => return,
+                _ => waits = false,
+            },
+            _ = &mut keep, if !kept => {
+                if h2 {
+                    break (0, 0);
+                }
+                kept = true;
+                ENGINE.auto_bypass.lock().note_ok(ctx.package(), &ctx.host);
+                if !waits {
+                    return;
+                }
             }
-            return;
         }
-        Ok(Ok(n)) => n,
-        Err(_) => 0,
     };
     first.truncate(n);
+    if greeted > 0 {
+        greeting.truncate(greeted);
+        upstream.io = Box::new(Prefixed::new(greeting, upstream.io));
+    }
     let ctx = Arc::new(ctx);
     if h2 || looks_like_http(&first) {
         // First bytes are not a request yet: on HTTP/2 the app has sent its preface and settings
         // by the time a pin check in an interceptor fails. `serve_http` counts the handshake as
         // accepted at the first request; a connection closed right away without one is refused.
-        let used = serve_http(Box::new(Prefixed::new(first, tls)), ctx.clone(), Some(upstream), h2).await;
+        let used = serve_http(Box::new(Prefixed::new(first, tls)), ctx.clone(), waits.then_some(upstream), h2).await;
         if !used && accepted.elapsed() <= unused_close_max() {
             closed_unused(&ctx).await;
         }
     } else {
         ENGINE.auto_bypass.lock().note_ok(ctx.package(), &ctx.host);
         relay_decrypted(Prefixed::new(first, tls), upstream, ctx).await;
+    }
+}
+
+/// How long an app keeps a decrypted connection with nothing sent before it counts as accepted.
+fn kept_unused() -> Duration {
+    if cfg!(test) {
+        Duration::from_secs(1)
+    } else {
+        Duration::from_secs(30)
     }
 }
 
@@ -838,11 +928,18 @@ async fn relay_raw<S>(
     note: Option<&str>,
     record: bool,
     stop: Option<watch::Receiver<bool>>,
+    opened: Option<TcpStream>,
 ) where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
+    let connect = async {
+        match opened {
+            Some(up) => Ok(up),
+            None => TcpStream::connect(ctx.dst).await,
+        }
+    };
     if !record {
-        if let Ok(Ok(mut up)) = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(ctx.dst)).await {
+        if let Ok(Ok(mut up)) = tokio::time::timeout(CONNECT_TIMEOUT, connect).await {
             let _ = up.set_nodelay(true);
             if prefix.is_empty() || up.write_all(&prefix).await.is_ok() {
                 let mut client = client;
@@ -861,7 +958,7 @@ async fn relay_raw<S>(
     let id = st.create(detail);
     let mut info = ConnInfo { dns_ms: crate::dns::take_lookup(&ctx.host), ..Default::default() };
     let at = Instant::now();
-    let up = match tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(ctx.dst)).await {
+    let up = match tokio::time::timeout(CONNECT_TIMEOUT, connect).await {
         Ok(Ok(s)) => s,
         Ok(Err(e)) => return st.fail(id, format!("Cannot reach the server: {e}")),
         Err(_) => return st.fail(id, "Connect timeout"),
@@ -1161,6 +1258,28 @@ mod app_tls_tests {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
         panic!("no such flow of {package}");
+    }
+
+    /// The same for HTTPS: a decrypted connection first used after a long silence.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_decrypted_connection_opened_ahead_is_read_as_http() {
+        let _s = crate::intercept::TEST_SERIAL.lock().await;
+        let saved = ENGINE.settings.read().clone();
+        ENGINE.apply_settings(crate::api::model::CoreSettings { upstream_insecure: true, ..saved.clone() });
+        let (dst, _real, ours) = setup().await;
+        ENGINE.auto_bypass.lock().forget(None, None);
+        let app = "test.tls.ahead";
+        set_app(dst, app);
+        let (mut tls, served) = open_with(dst, &ours, false).await;
+        tokio::time::sleep(kept_unused() + Duration::from_millis(300)).await;
+        tls.write_all(b"GET /ahead HTTP/1.1\r\nhost: app.test\r\n\r\n").await.unwrap();
+        tls.flush().await.unwrap();
+        let d = last_flow(app, |d| d.summary.path == "/ahead").await;
+        assert_eq!(d.summary.method, "GET");
+        drop(tls);
+        let _ = tokio::time::timeout(Duration::from_secs(3), served).await;
+        ENGINE.auto_bypass.lock().forget(None, None);
+        ENGINE.apply_settings(saved);
     }
 
     /// The server's choice of TLS is told for a decrypted connection, a refused one and a tunnel.
@@ -1602,6 +1721,64 @@ mod intercept_tests {
             .find(|f| f.path == "/h2c/ping?x=1")
             .expect("the h2c request is recorded");
         assert_eq!(flow.protocol, "HTTP/2");
+    }
+
+    /// A browser opens connections ahead of need. What it sends over one after a silence is HTTP
+    /// like any other, and was once let by unseen, as raw TCP.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn requests_over_a_connection_opened_ahead_are_recorded() {
+        let _s = SERIAL.lock().await;
+        ENGINE.intercept.reset_for_tests();
+        let (dst, _log) = upstream(false).await;
+        let (app, proxy) = tokio::io::duplex(1 << 20);
+        tokio::spawn(handle_tcp(proxy, "127.0.0.1:2".parse().unwrap(), dst));
+        tokio::time::sleep(FIRST_BYTES_TIMEOUT + Duration::from_millis(400)).await;
+        let (mut s, conn) = client_h1::handshake(TokioIo::new(app)).await.unwrap();
+        tokio::spawn(async move {
+            let _ = conn.await;
+        });
+        for path in ["/ahead/1", "/ahead/2"] {
+            let req = Request::builder().uri(path).header("host", dst.to_string()).body(full("")).unwrap();
+            let resp = tokio::time::timeout(Duration::from_secs(10), s.send_request(req)).await.unwrap().unwrap();
+            assert_eq!(resp.status(), 200);
+            resp.into_body().collect().await.unwrap();
+            let all = ENGINE.store.all_summaries();
+            let flow = all.iter().find(|f| f.path == path).expect("the request is recorded");
+            assert_eq!((flow.protocol.as_str(), flow.method.as_str()), ("HTTP/1.1", "GET"));
+        }
+        let raw = ENGINE.store.all_summaries().into_iter().any(|f| f.protocol == "TCP" && f.port == dst.port() as i32);
+        assert!(!raw, "no raw connection beside them");
+    }
+
+    /// A protocol where the server goes first still works, and is told as raw TCP.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_server_that_speaks_first_is_relayed() {
+        let _s = SERIAL.lock().await;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let dst = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            while let Ok((mut tcp, _)) = listener.accept().await {
+                tokio::spawn(async move {
+                    tcp.write_all(b"220 mail ready\r\n").await.unwrap();
+                    let mut buf = [0u8; 64];
+                    let n = tcp.read(&mut buf).await.unwrap();
+                    tcp.write_all(&buf[..n]).await.unwrap();
+                });
+            }
+        });
+        let (mut app, proxy) = tokio::io::duplex(1 << 16);
+        let served = tokio::spawn(handle_tcp(proxy, "127.0.0.1:2".parse().unwrap(), dst));
+        let mut buf = [0u8; 64];
+        let n = tokio::time::timeout(Duration::from_secs(5), app.read(&mut buf)).await.unwrap().unwrap();
+        assert_eq!(&buf[..n], b"220 mail ready\r\n");
+        app.write_all(b"EHLO me\r\n").await.unwrap();
+        let n = tokio::time::timeout(Duration::from_secs(5), app.read(&mut buf)).await.unwrap().unwrap();
+        assert_eq!(&buf[..n], b"EHLO me\r\n");
+        drop(app);
+        tokio::time::timeout(Duration::from_secs(5), served).await.unwrap().unwrap();
+        let all = ENGINE.store.all_summaries();
+        let flow = all.iter().find(|f| f.port == dst.port() as i32).expect("recorded");
+        assert_eq!((flow.protocol.as_str(), flow.response_size > 0), ("TCP", true));
     }
 
     /// An HTTP/1.1 offer to switch to h2c does not reach the server: it would answer 101 and then

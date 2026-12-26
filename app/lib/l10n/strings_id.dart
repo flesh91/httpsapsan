@@ -215,6 +215,22 @@ class StringsId extends Strings {
   String get deleteShownHostsTitle => 'Hapus host yang ditampilkan?';
 
   @override
+  String get deleteShownFlows => 'Hapus permintaan yang ditampilkan';
+
+  @override
+  String get deleteShownFlowsTitle => 'Hapus permintaan yang ditampilkan?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n permintaan akan dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Hapus semuanya?';
 
   @override
@@ -349,24 +365,6 @@ class StringsId extends Strings {
   String get licencesText => 'Komponen inti, paket Flutter dan Dart';
 
   @override
-  String get openShort => 'Buka';
-
-  @override
-  String get launchShort => 'Jalankan';
-
-  @override
-  String get restartShort => 'Mulai ulang';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Buka $app';
-  }
-
-  @override
-  String get cannotOpenApp =>
-      'Aplikasi ini tidak memiliki layar yang dapat dibuka';
-
-  @override
   String get resetFilters => 'Reset';
 
   @override
@@ -436,6 +434,11 @@ class StringsId extends Strings {
 
   @override
   String get scopeOnly => 'Tangkap hanya host terpilih';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Hanya host terpilih: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -549,6 +552,10 @@ class StringsId extends Strings {
 
   @override
   String get saveHar => 'Simpan sebagai HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL disalin. Simpan body biner secara terpisah sebagai body.bin';
 
   @override
   String copied(String what) {
@@ -785,7 +792,7 @@ class StringsId extends Strings {
   String get requestsOverTime => 'Permintaan dari waktu ke waktu';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Puncak: $peak perm./mnt · Rata-rata: $avg perm./mnt';
   }
 
@@ -1206,6 +1213,18 @@ class StringsId extends Strings {
   String get cancel => 'Batal';
 
   @override
+  String get leaveEditTitle => 'Buang perubahan?';
+
+  @override
+  String get leaveEditText => 'Yang Anda ubah di sini belum disimpan.';
+
+  @override
+  String get leaveEditStay => 'Lanjut mengedit';
+
+  @override
+  String get leaveEditLeave => 'Buang';
+
+  @override
   String get makeNew => 'Buat baru';
 
   @override
@@ -1605,6 +1624,11 @@ class StringsId extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Bukan host: $hosts. Masukkan nama seperti api.example.com, tanpa https:// dan jalur.';
+  }
+
+  @override
   String get interceptAnyHost => 'host apa pun';
 
   @override
@@ -1773,7 +1797,51 @@ class StringsId extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces => 'alamat berisi spasi atau karakter kontrol';
+
+  @override
+  String get heldErrOnlyPath =>
+      'hanya path dan parameter yang dapat diubah: skema, host, dan port tetap';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'nilai header $name berisi baris baru atau karakter yang tidak diizinkan';
+  }
+
+  @override
   String get heldNotHeld => 'Permintaan ini sudah tidak ditahan';
+
+  @override
+  String notJson(int line) {
+    return 'Ini bukan JSON: periksa baris $line.';
+  }
+
+  @override
+  String get rowNoName => 'Tanpa nama, ini tidak dikirim dan tidak disimpan.';
+
+  @override
+  String get urlWrong => 'Alamat permintaan salah. Periksa kembali.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'Permintaan tidak terkirim: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'File tidak bisa disimpan.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Permintaan tidak bisa diloloskan: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Perubahan Anda tidak ikut terkirim. Perubahan itu masih ada di sini: Anda bisa mengirimnya sebagai salinan.';
+
+  @override
+  String get collVarNameFixed =>
+      'Permintaan memakai nama ini. Nama bisa diubah di variabel koleksi.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2624,6 +2692,96 @@ class StringsId extends Strings {
   String get collSaved => 'Tersimpan';
 
   @override
+  String get collVars => 'Variabel';
+
+  @override
+  String collVarsPick(String name) {
+    return 'Yang dicentang menjadi variabel “$name”. Nilainya sudah diambil dari permintaan.';
+  }
+
+  @override
+  String get collVarsOffer => 'Disarankan';
+
+  @override
+  String get collVarsMore => 'Bisa ditambahkan';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Simpan, variabel: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Tanpa variabel';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name di URL';
+  }
+
+  @override
+  String get collVarUpdate => 'akan diperbarui';
+
+  @override
+  String get collVarOld =>
+      'Koleksi punya nilai lain, nilai itu akan diganti dengan ini.';
+
+  @override
+  String get collVarBefore => 'Sebelum dan sesudah';
+
+  @override
+  String get collVarSkip => 'Jangan jadikan variabel';
+
+  @override
+  String get collVarTaken => 'Nama ini sudah ada';
+
+  @override
+  String get collVarBadName => 'Nama tidak boleh berisi kurung kurawal';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Tulis $example dalam permintaan, nilainya dimasukkan saat dikirim.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Belum ada variabel';
+
+  @override
+  String get collVarAdd => 'Tambah variabel';
+
+  @override
+  String get collVarsFresh =>
+      'Token kedaluwarsa? Simpan lagi host ke koleksi ini atau tempel nilai baru di sini: nilainya berubah di semua permintaan.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Permintaan yang tidak terkirim tanpanya: $n';
+  }
+
+  @override
+  String get collVarOff => 'nonaktif';
+
+  @override
+  String get collVarOn => 'Aktif';
+
+  @override
+  String get collExportTitle => 'Ekspor nilainya juga?';
+
+  @override
+  String get collExportText =>
+      'Variabel bisa berisi token dan kunci. Yang tertulis di permintaan itu sendiri masuk ke berkas apa adanya.';
+
+  @override
+  String get collExportWith => 'Dengan nilai';
+
+  @override
+  String get collExportEmpty => 'Tanpa nilai';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'variabel: $n';
+  }
+
+  @override
   String get collErrGone => 'Koleksi sudah tidak ada.';
 
   @override
@@ -2751,6 +2909,29 @@ class StringsId extends Strings {
   String get findingsNoFalse => 'Belum ada temuan yang ditandai salah';
 
   @override
+  String get findingsOpen => 'Terbuka';
+
+  @override
+  String get findingsConfirmed => 'Terbukti';
+
+  @override
+  String get findingsNoOpen => 'Tidak ada temuan terbuka';
+
+  @override
+  String get findingsNoOpenText => 'Temuan baru akan muncul di sini.';
+
+  @override
+  String get findingsNoConfirmed => 'Belum ada temuan yang terbukti';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Buka temuan dan ketuk “Terbukti” jika masalahnya nyata.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Buka temuan dan ketuk “Salah” jika tidak ada masalah.';
+
+  @override
   String get finding => 'Temuan';
 
   @override
@@ -2770,6 +2951,33 @@ class StringsId extends Strings {
 
   @override
   String get findingRequests => 'Permintaan dengan temuan ini';
+
+  @override
+  String get findingSave => 'Simpan';
+
+  @override
+  String get findingSaved => 'Disimpan';
+
+  @override
+  String get findingSavedText =>
+      'Disimpan bersama permintaannya. Temuan tetap ada di “Temuan tersimpan” meskipun Anda menghapus lalu lintas.';
+
+  @override
+  String get findingsSaved => 'Temuan tersimpan';
+
+  @override
+  String get findingsSavedNone => 'Tidak ada temuan tersimpan';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Buka temuan dan ketuk “Simpan”. Temuan tetap di sini meskipun permintaan, host, atau aplikasinya sudah tidak ada.';
+
+  @override
+  String get findingUnsaveTitle => 'Hapus temuan tersimpan?';
+
+  @override
+  String get findingUnsaveText =>
+      'Permintaan yang disimpan bersamanya juga dihapus.';
 
   @override
   String get findingRequestHeader => 'Header permintaan';
@@ -2887,9 +3095,6 @@ class StringsId extends Strings {
   @override
   String get fdPersonalClearWhy =>
       'Siapa pun di Wi-Fi yang sama bisa membaca nomor telepon, nama, atau tanggal lahir pengguna.';
-
-  @override
-  String get routesChip => 'Dari kode';
 
   @override
   String get rulesTitle => 'Aturan keamanan';
@@ -3109,128 +3314,6 @@ class StringsId extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Rute dari kode';
-
-  @override
-  String get routesPickApp => 'Pilih aplikasi';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Rute: $routes · Host: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'mencurigakan';
-
-  @override
-  String get routesUnseen => 'tak terlihat';
-
-  @override
-  String get routesNone => 'Rute tidak ditemukan';
-
-  @override
-  String get routesNoneText =>
-      'Tidak bisa membaca rute dari kode aplikasi ini.';
-
-  @override
-  String get route => 'Rute';
-
-  @override
-  String get routeWhereInCode => 'Di mana dalam kode';
-
-  @override
-  String get routeClass => 'Kelas';
-
-  @override
-  String get routeMethod => 'Metode';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parameter';
-
-  @override
-  String get routeInTraffic => 'Di lalu lintas';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n permintaan';
-  }
-
-  @override
-  String get routeNotSeen => 'tak terlihat';
-
-  @override
-  String get routeCheck => 'periksa';
-
-  @override
-  String get routeFix => 'Cara memperbaiki';
-
-  @override
-  String get routeCompose => 'Buat permintaan';
-
-  @override
-  String get routeReasonInternal => 'Rute layanan';
-
-  @override
-  String get routeReasonAdmin => 'Rute admin';
-
-  @override
-  String get routeReasonDebug => 'Rute debug';
-
-  @override
-  String get routeReasonTestServer => 'Server uji';
-
-  @override
-  String get routeReasonOldVersion => 'Versi lama';
-
-  @override
-  String get routeReasonCleartext => 'Tanpa enkripsi';
-
-  @override
-  String get routeWhyInternal =>
-      'Namanya tampak internal dan aplikasi tidak memanggilnya. Jika server tidak memeriksa hak, siapa pun bisa mengaksesnya.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Rute admin di kode aplikasi. Jika server tidak memeriksa hak, pengguna biasa bisa mengaksesnya.';
-
-  @override
-  String get routeWhyDebug =>
-      'Rute debug atau dokumentasi. Di server langsung bisa membocorkan data atau pengaturan.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Rute di host uji. Server uji sering kurang terlindungi dan menyimpan data asli.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Versi API lama padahal ada yang lebih baru. Versi lama sering dibiarkan tanpa perbaikan.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Rute ini dipanggil lewat HTTP biasa. Siapa pun di jaringan yang sama bisa membaca dan mengubahnya.';
-
-  @override
-  String get routeFixAuthz =>
-      'Hapus rute dari aplikasi dan tutup di server dengan hak administrator.';
-
-  @override
-  String get routeFixDebug => 'Matikan rute di mana pun selain build debug.';
-
-  @override
-  String get routeFixTestServer =>
-      'Lindungi server uji seperti produksi, atau jangan taruh data asli di sana.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Hapus versi lama di server begitu tidak ada yang memakainya.';
-
-  @override
-  String get routeFixCleartext => 'Pindah ke HTTPS dan matikan HTTP biasa.';
 
   @override
   String get fdCleartextFix =>

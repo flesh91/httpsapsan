@@ -599,7 +599,7 @@ fn form_escape(s: &str, out: &mut String) {
 pub fn variable_at(s: &str) -> Option<(&str, usize)> {
     let rest = s.strip_prefix("{{")?;
     // A bounded look ahead: "{{{{{{.." must not be read to its end from every place.
-    let end = rest.bytes().take(200).position(|b| matches!(b, b'{' | b'}' | b'\n' | b'\r'))?;
+    let end = rest.bytes().take(400).position(|b| matches!(b, b'{' | b'}' | b'\n' | b'\r'))?;
     let name = rest[..end].trim();
     (rest[end..].starts_with("}}") && !name.is_empty()).then_some((name, end + 4))
 }
@@ -1131,7 +1131,7 @@ mod tests {
         for none in ["{{}}", "{{a}", "{{a", "{{{a}}}", "{a}", "{{a\nb}}", ""] {
             assert_eq!(variable_at(none), None, "{none}");
         }
-        assert_eq!(variable_at(&format!("{{{{{}}}}}", "x".repeat(300))), None);
+        assert_eq!(variable_at(&format!("{{{{{}}}}}", "x".repeat(500))), None);
     }
 
     #[test]

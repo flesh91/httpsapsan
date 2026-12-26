@@ -226,6 +226,9 @@ class CodeViewState extends State<CodeView> {
     });
   }
 
+  /// Whether some of the text is selected.
+  bool get hasSelection => _selection._start != _selection._end;
+
   /// Scrolls the page (and the text sideways, when lines do not wrap) so that [offset] of the
   /// document is in the upper third of the screen.
   void reveal(int offset) {

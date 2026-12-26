@@ -58,7 +58,11 @@ pub async fn send_from(req: ComposeRequest, source: Option<i64>) -> Result<i64> 
     let host = uri.host().context("URL has no host")?.trim_matches(['[', ']']).to_owned();
     let port = uri.port_u16().unwrap_or(if tls { 443 } else { 80 });
     let method = Method::from_bytes(req.method.trim().to_ascii_uppercase().as_bytes()).context("method")?;
-    let path = uri.path_and_query().map(|p| p.as_str().to_owned()).unwrap_or_else(|| "/".into());
+    let path = match uri.path_and_query().map(|p| p.as_str()) {
+        // "http://host?a=1": the path is there for the server all the same.
+        Some(p) if p.starts_with('/') => p.to_owned(),
+        p => format!("/{}", p.unwrap_or_default()),
+    };
 
     let st = ENGINE.store.clone();
     let mut detail = FlowDetail {
@@ -100,6 +104,10 @@ fn h2_uri(uri: &Uri, headers: &[crate::api::model::Header]) -> Result<Uri> {
     };
     let mut parts = uri.clone().into_parts();
     parts.authority = Some(authority.parse().context("Host")?);
+    // "https://host?a=1", as in `send_from`.
+    if let Some(p) = parts.path_and_query.as_ref().filter(|p| p.as_str().starts_with('?')) {
+        parts.path_and_query = Some(format!("/{}", p.as_str()).parse()?);
+    }
     Ok(Uri::from_parts(parts)?)
 }
 
@@ -151,6 +159,11 @@ async fn exchange(
         (Box::new(tcp), false)
     };
 
+    // The length of an empty body is not written by itself, and servers may answer 411 without it.
+    let says_empty = !h2
+        && req.body.is_empty()
+        && matches!(method, Method::POST | Method::PUT | Method::PATCH)
+        && !req.headers.iter().any(|h| h.name.trim().eq_ignore_ascii_case("transfer-encoding"));
     let mut builder = Request::builder()
         .method(method)
         .uri(if h2 { h2_uri(&uri, &req.headers)? } else { path.parse::<Uri>()? })
@@ -179,6 +192,9 @@ async fn exchange(
     if !h2 && !has_host {
         let value = if (tls && port == 443) || (!tls && port == 80) { host.clone() } else { format!("{host}:{port}") };
         builder = builder.header("host", value);
+    }
+    if says_empty {
+        builder = builder.header(http::header::CONTENT_LENGTH, 0);
     }
     let body = Bytes::from(req.body.clone());
     let request = builder.body(TeeBody::new(Full::new(body), st.clone(), id, Part::Request).map_err(|never| -> BoxError { match never {} }))?;
@@ -224,6 +240,53 @@ mod tests {
     use super::*;
     use crate::api::model::Header;
 
+    #[tokio::test]
+    async fn an_address_without_a_slash_before_its_query_is_sent() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let site = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}?a=1", site.local_addr().unwrap());
+        let head = tokio::spawn(async move {
+            let (mut c, _) = site.accept().await.unwrap();
+            let mut buf = vec![0; 4096];
+            let n = c.read(&mut buf).await.unwrap();
+            c.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n").await.unwrap();
+            String::from_utf8_lossy(&buf[..n]).into_owned()
+        });
+        send(ComposeRequest { method: "GET".into(), url, headers: vec![], body: vec![], http1_only: true }).await.unwrap();
+        assert!(head.await.unwrap().starts_with("GET /?a=1 HTTP/1.1"));
+    }
+
+    #[tokio::test]
+    async fn an_empty_post_says_its_length() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let site = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/x", site.local_addr().unwrap());
+        for (method, own, body, length) in [
+            ("POST", None, "", Some("0")),
+            ("PUT", Some("0"), "", Some("0")),
+            ("PATCH", Some("7"), "", Some("0")),
+            ("POST", None, "hi", Some("2")),
+            ("GET", Some("0"), "", None),
+            ("DELETE", None, "", None),
+        ] {
+            let headers = own.map(|v| Header { name: "Content-Length".into(), value: v.into() }).into_iter().collect();
+            let req = ComposeRequest { method: method.into(), url: url.clone(), headers, body: body.into(), ..Default::default() };
+            let answer = async {
+                let (mut s, _) = site.accept().await.unwrap();
+                let mut got = Vec::new();
+                while !got.ends_with(format!("\r\n\r\n{body}").as_bytes()) {
+                    assert!(s.read_buf(&mut got).await.unwrap() > 0);
+                }
+                s.write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n").await.unwrap();
+                String::from_utf8(got).unwrap().to_ascii_lowercase()
+            };
+            let (sent, got) = tokio::join!(send(req), answer);
+            sent.unwrap();
+            let lengths: Vec<_> = got.lines().filter_map(|l| l.strip_prefix("content-length: ")).collect();
+            assert_eq!(lengths, length.into_iter().collect::<Vec<_>>(), "{method}: {got}");
+        }
+    }
+
     #[test]
     fn an_h2_request_names_the_site_of_its_host_header() {
         let host = |v: &str| vec![Header { name: "Host".into(), value: v.into() }];
@@ -234,5 +297,8 @@ mod tests {
         assert!(h2_uri(&uri, &host("a b")).is_err());
         let bare: Uri = "https://a.example".parse().unwrap();
         assert_eq!(h2_uri(&bare, &[]).unwrap().path(), "/");
+        // The library would send "?x=1" for a path.
+        let query: Uri = "https://a.example?x=1".parse().unwrap();
+        assert_eq!(h2_uri(&query, &[]).unwrap().path_and_query().unwrap().as_str(), "/?x=1");
     }
 }

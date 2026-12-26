@@ -49,7 +49,12 @@ const mono = TextStyle(
   fontFamily: 'JetBrains Mono',
   fontSize: 12,
   height: 1.35,
+  fontFeatures: exactCharacters,
 );
+
+/// The title of a screen: one that does not fit beside the buttons, or with large text in the
+/// phone's settings, gets smaller rather than cut.
+Widget screenTitle(String text) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(text));
 
 /// Small coloured label: method, status, protocol. With [tone] it is a filled badge in the
 /// design system's colours; with [color] alone, an outlined one in that colour.
@@ -123,9 +128,24 @@ class Section extends StatefulWidget {
 class _SectionState extends State<Section> {
   late bool _open = widget.initiallyOpen;
 
+  /// The most the trailing part may take of a [row] of the title's: what the title leaves, and past
+  /// that about two thirds, so with large text a long title wraps and neither pushes the other out.
+  double _trailingRoom(BuildContext context, double row, TextStyle? style) {
+    final title = TextPainter(
+      text: TextSpan(text: widget.title, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final free = row - title.width.ceilToDouble() - 1;
+    title.dispose();
+    return math.max(widget.count == null ? free : 0, row * 0.65);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final titleStyle = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700);
     return Card(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 4),
       clipBehavior: Clip.antiAlias,
@@ -144,40 +164,39 @@ class _SectionState extends State<Section> {
                     color: theme.colorScheme.outline,
                   ),
                   const SizedBox(width: 4),
-                  // At a large text size a long title wraps instead of pushing the row off screen.
-                  // It fills its half, so the trailing part ends at the right edge.
                   Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Transform.translate(
-                            // The font sets its capitals a little under the middle of the line
-                            // (5% of the size): lifted to the arrow and the trailing part.
-                            offset: Offset(0, -0.05 * MediaQuery.textScalerOf(context).scale(theme.textTheme.titleSmall?.fontSize ?? 14)),
-                            child: Text(
-                              widget.title,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                    child: LayoutBuilder(
+                      builder: (context, box) => Row(
+                        children: [
+                          // The title fills what the trailing part leaves, so that one ends at the
+                          // right edge.
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Transform.translate(
+                                    // The font sets its capitals a little under the middle of the line
+                                    // (5% of the size): lifted to the arrow and the trailing part.
+                                    offset: Offset(0, -0.05 * MediaQuery.textScalerOf(context).scale(titleStyle?.fontSize ?? 14)),
+                                    child: Text(widget.title, style: titleStyle),
+                                  ),
+                                ),
+                                if (widget.count != null) ...[
+                                  const SizedBox(width: 6),
+                                  Pill('${widget.count}', tone: statusClassTone(context, '')),
+                                ],
+                              ],
                             ),
                           ),
-                        ),
-                        if (widget.count != null) ...[
-                          const SizedBox(width: 6),
-                          Pill('${widget.count}', tone: statusClassTone(context, '')),
+                          if (widget.trailing != null)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: _trailingRoom(context, box.maxWidth, titleStyle)),
+                              child: widget.trailing!,
+                            ),
                         ],
-                      ],
-                    ),
-                  ),
-                  // The other half goes to the trailing part, so a long one (a size and
-                  // buttons) can give way instead of overflowing.
-                  if (widget.trailing != null)
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: widget.trailing!,
                       ),
                     ),
+                  ),
                 ],
               ),
             ),

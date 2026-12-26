@@ -161,6 +161,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CollectionRequest dco_decode_collection_request(dynamic raw);
 
   @protected
+  CollectionVariable dco_decode_collection_variable(dynamic raw);
+
+  @protected
   ComposeRequest dco_decode_compose_request(dynamic raw);
 
   @protected
@@ -266,6 +269,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CollectionNode> dco_decode_list_collection_node(dynamic raw);
 
   @protected
+  List<CollectionVariable> dco_decode_list_collection_variable(dynamic raw);
+
+  @protected
   List<Finding> dco_decode_list_finding(dynamic raw);
 
   @protected
@@ -303,6 +309,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<VariablePlace> dco_decode_list_variable_place(dynamic raw);
+
+  @protected
+  List<VariableProposal> dco_decode_list_variable_proposal(dynamic raw);
 
   @protected
   List<WsMessage> dco_decode_list_ws_message(dynamic raw);
@@ -468,6 +480,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  VariablePlace dco_decode_variable_place(dynamic raw);
+
+  @protected
+  VariableProposal dco_decode_variable_proposal(dynamic raw);
 
   @protected
   WsMessage dco_decode_ws_message(dynamic raw);
@@ -637,6 +655,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CollectionRequest sse_decode_collection_request(SseDeserializer deserializer);
 
   @protected
+  CollectionVariable sse_decode_collection_variable(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ComposeRequest sse_decode_compose_request(SseDeserializer deserializer);
 
   @protected
@@ -748,6 +771,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<CollectionVariable> sse_decode_list_collection_variable(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Finding> sse_decode_list_finding(SseDeserializer deserializer);
 
   @protected
@@ -787,6 +815,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<VariablePlace> sse_decode_list_variable_place(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<VariableProposal> sse_decode_list_variable_proposal(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<WsMessage> sse_decode_list_ws_message(SseDeserializer deserializer);
@@ -990,6 +1028,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  VariablePlace sse_decode_variable_place(SseDeserializer deserializer);
+
+  @protected
+  VariableProposal sse_decode_variable_proposal(SseDeserializer deserializer);
 
   @protected
   WsMessage sse_decode_ws_message(SseDeserializer deserializer);
@@ -1241,6 +1285,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_collection_variable(
+    CollectionVariable self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_compose_request(
     ComposeRequest self,
     SseSerializer serializer,
@@ -1373,6 +1423,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_collection_variable(
+    List<CollectionVariable> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_finding(List<Finding> self, SseSerializer serializer);
 
   @protected
@@ -1429,6 +1485,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_variable_place(
+    List<VariablePlace> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_variable_proposal(
+    List<VariableProposal> self,
     SseSerializer serializer,
   );
 
@@ -1680,6 +1748,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_variable_place(VariablePlace self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_variable_proposal(
+    VariableProposal self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_ws_message(WsMessage self, SseSerializer serializer);

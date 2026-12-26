@@ -150,7 +150,9 @@ class T {
   String get lastAppText => _s.lastAppText;
   String get stopCapture => _s.stopCapture;
   String get undo => _s.undo;
-  String hostRemoved(String host) => _s.hostRemoved(host);
+  /// A host swiped away with its requests; the [pinned] ones stay.
+  String hostRemoved(String host, [int pinned = 0]) =>
+      pinned == 0 ? _s.hostRemoved(host) : '${_s.hostRemoved(host)}. ${_s.deleteHostsPinned(pinned)}';
   /// An app taken out of the list together with its [n] captured requests.
   String appRemovedWithFlows(String app, int n) => _s.appRemovedWithFlows(app, n);
   String get hostsFilters => _s.hostsFilters;
@@ -165,6 +167,12 @@ class T {
     if (pinned == 0) return what;
     return '$what ${_s.deleteHostsPinned(pinned)}';
   }
+  String pinnedStay(int n) => _s.deleteHostsPinned(n);
+  String get deleteShownFlows => _s.deleteShownFlows;
+  String get deleteShownFlowsTitle => _s.deleteShownFlowsTitle;
+  /// What the traffic's Clear removes while the list is narrowed down: [requests]; [pinned] stay.
+  String deleteFlowsText(int requests, int pinned) =>
+      [_s.deleteFlowsText(requests), if (pinned > 0) _s.deleteHostsPinned(pinned)].join(' ');
   String get swipeToRemove => _s.swipeToRemove;
   String get vpnDenied => _s.vpnDenied;
   String get vpnFailed => _s.vpnFailed;
@@ -212,11 +220,6 @@ class T {
   String get noLinkApp => _s.noLinkApp;
   String get licences => _s.licences;
   String get licencesText => _s.licencesText;
-  String get openShort => _s.openShort;
-  String get launchShort => _s.launchShort;
-  String get restartShort => _s.restartShort;
-  String openAppNamed(String app) => _s.openAppNamed(app);
-  String get cannotOpenApp => _s.cannotOpenApp;
   String get resetFilters => _s.resetFilters;
   String get fStatus => _s.fStatus;
   String get fMethod => _s.fMethod;
@@ -248,6 +251,7 @@ class T {
   String get keepHistory => _s.keepHistory;
   String get keepHistoryText => _s.keepHistoryText;
   String get scopeOnly => _s.scopeOnly;
+  String scopeOnlyChip(int n) => _s.scopeOnlyChip(n);
   String get scopeOnlyText => _s.scopeOnlyText;
   String get onlyScopeView => _s.onlyScopeView;
   String get addToScope => _s.addToScope;
@@ -296,6 +300,7 @@ class T {
   String get copyUrl => _s.copyUrl;
   String get copyCurl => _s.copyCurl;
   String get saveHar => _s.saveHar;
+  String get curlBodyFile => _s.curlBodyFile;
   String copied(String what) => _s.copied(what);
   String get protocol => _s.protocol;
   String get status => _s.status;
@@ -400,7 +405,7 @@ class T {
   String get allTime => _s.allTime;
   String get noDataInWindow => _s.noDataInWindow;
   String get requestsOverTime => _s.requestsOverTime;
-  String peakAvg(int peak, int avg) => _s.peakAvg(peak, avg);
+  String peakAvg(int peak, double avg) => _s.peakAvg(peak, avg > 0 && avg < 1 ? '<1' : '${avg.round()}');
   String get statusDistribution => _s.statusDistribution;
   String get status2xx => _s.status2xx;
   String get status3xx => _s.status3xx;
@@ -628,6 +633,10 @@ class T {
   String get newCertText => _s.newCertText;
   String get newCertRootText => _s.newCertRootText;
   String get cancel => _s.cancel;
+  String get leaveEditTitle => _s.leaveEditTitle;
+  String get leaveEditText => _s.leaveEditText;
+  String get leaveEditStay => _s.leaveEditStay;
+  String get leaveEditLeave => _s.leaveEditLeave;
   String get makeNew => _s.makeNew;
   String get newCertDone => _s.newCertDone;
   // Apps
@@ -715,6 +724,7 @@ class T {
   String get interceptHostHint => _s.interceptHostHint;
   String get interceptHostHelp => _s.interceptHostHelp;
   String interceptHostInvalid(String hosts) => _s.interceptHostInvalid(hosts);
+  String hostInvalid(String hosts) => _s.hostInvalid(hosts);
   String get interceptAnyHost => _s.interceptAnyHost;
   String get interceptPath => _s.interceptPath;
   String get interceptPathPrefix => _s.interceptPathPrefix;
@@ -762,8 +772,32 @@ class T {
   String get heldOutcomeReleased => _s.heldOutcomeReleased;
   String get heldDecidedWeb => _s.heldDecidedWeb;
   String get heldDecidedPhone => _s.heldDecidedPhone;
-  String heldInvalid(String error) => _s.heldInvalid(error);
+
+  /// Why the core did not take a change of a held request: its known English errors (intercept.rs)
+  /// have a translation, the rest are shown as they are.
+  String heldInvalid(String e) {
+    final header = RegExp(r'^(?:The value of header|Invalid value of header) (\S+)').firstMatch(e)?[1];
+    final headerName = RegExp(r'^Invalid header name: "(.*)"$').firstMatch(e)?[1];
+    return _s.heldInvalid(switch (e) {
+      'The URL has spaces or control characters' => _s.heldErrUrlSpaces,
+      'Only the path and query can change: the scheme, host and port stay' => _s.heldErrOnlyPath,
+      'Invalid URL' => _s.urlWrong,
+      _ when e.startsWith('Invalid method: ') => _s.mockMethodInvalid,
+      _ when headerName != null => _s.mockHeaderInvalid(headerName),
+      _ when header != null => _s.heldErrHeaderValue(header),
+      _ => e,
+    });
+  }
+
   String get heldNotHeld => _s.heldNotHeld;
+  String notJson(int line) => _s.notJson(line);
+  String get rowNoName => _s.rowNoName;
+  String get urlWrong => _s.urlWrong;
+  String requestNotSent(String error) => _s.requestNotSent(error);
+  String get bodyNotSaved => _s.bodyNotSaved;
+  String interceptReleaseFailed(String error) => _s.interceptReleaseFailed(error);
+  String get heldEditsKept => _s.heldEditsKept;
+  String get collVarNameFixed => _s.collVarNameFixed;
   String heldRuleAdded(String what) => _s.heldRuleAdded(what);
   // Mocks and rewrites
   String get mocksMenu => _s.mocksMenu;
@@ -970,6 +1004,31 @@ class T {
   String get collFlowGone => _s.collFlowGone;
   String get collFiles => _s.collFiles;
   String get collSaved => _s.collSaved;
+  String get collVars => _s.collVars;
+  String collVarsPick(String name) => _s.collVarsPick(name);
+  String get collVarsOffer => _s.collVarsOffer;
+  String get collVarsMore => _s.collVarsMore;
+  String collVarsSave(int n) => _s.collVarsSave(n);
+  String get collVarsNone => _s.collVarsNone;
+  String collVarInUrl(String name) => _s.collVarInUrl(name);
+  String get collVarUpdate => _s.collVarUpdate;
+  String get collVarOld => _s.collVarOld;
+  String get collVarBefore => _s.collVarBefore;
+  String get collVarSkip => _s.collVarSkip;
+  String get collVarTaken => _s.collVarTaken;
+  String get collVarBadName => _s.collVarBadName;
+  String collVarsHint(String example) => _s.collVarsHint(example);
+  String get collVarsEmpty => _s.collVarsEmpty;
+  String get collVarAdd => _s.collVarAdd;
+  String get collVarsFresh => _s.collVarsFresh;
+  String collVarDeleteText(int n) => _s.collVarDeleteText(n);
+  String get collVarOff => _s.collVarOff;
+  String get collVarOn => _s.collVarOn;
+  String get collExportTitle => _s.collExportTitle;
+  String get collExportText => _s.collExportText;
+  String get collExportWith => _s.collExportWith;
+  String get collExportEmpty => _s.collExportEmpty;
+  String collSavedVarsN(int n) => _s.collSavedVarsN(n);
   String get collErrNotJson => _s.collErrNotJson;
   String collErrTooLarge(int mb) => _s.collErrTooLarge(mb);
 
@@ -986,6 +1045,8 @@ class T {
     return switch (e) {
       'The collection is not there' => _s.collErrGone,
       'The item is not there' => _s.collErrItemGone,
+      _ when e.startsWith('There is another variable with the name') => _s.collVarTaken,
+      _ when e.startsWith('Not a name of a variable') => _s.collVarBadName,
       'The URL must start with http:// or https://' => _s.collErrUrl,
       'The request has no URL' => _s.urlNeeded,
       'The method is not valid' => _s.mockMethodInvalid,
@@ -1000,6 +1061,14 @@ class T {
     };
   }
 
+  /// The core's English errors for a request it did not take to send (replay.rs).
+  String sendError(String e) => switch (e) {
+    'URL' || 'URL has no host' => _s.urlWrong,
+    'URL must start with http:// or https://' => _s.collErrUrl,
+    'method' => _s.mockMethodInvalid,
+    _ => _s.requestNotSent(e),
+  };
+
   // Security findings (findings.dart).
   String get findings => _s.findings;
   String get findingsText => _s.findingsText;
@@ -1011,6 +1080,13 @@ class T {
   String get findingsFalse => _s.findingsFalse;
   String get findingsSaveFalse => _s.findingsSaveFalse;
   String get findingsNoFalse => _s.findingsNoFalse;
+  String get findingsOpen => _s.findingsOpen;
+  String get findingsConfirmed => _s.findingsConfirmed;
+  String get findingsNoOpen => _s.findingsNoOpen;
+  String get findingsNoOpenText => _s.findingsNoOpenText;
+  String get findingsNoConfirmed => _s.findingsNoConfirmed;
+  String get findingsNoConfirmedText => _s.findingsNoConfirmedText;
+  String get findingsNoFalseText => _s.findingsNoFalseText;
   String get finding => _s.finding;
   String get findingCheck => _s.findingCheck;
   String get findingConfirmed => _s.findingConfirmed;
@@ -1018,6 +1094,14 @@ class T {
   String get findingWhy => _s.findingWhy;
   String get findingFix => _s.findingFix;
   String get findingRequests => _s.findingRequests;
+  String get findingSave => _s.findingSave;
+  String get findingSaved => _s.findingSaved;
+  String get findingSavedText => _s.findingSavedText;
+  String get findingsSaved => _s.findingsSaved;
+  String get findingsSavedNone => _s.findingsSavedNone;
+  String get findingsSavedNoneText => _s.findingsSavedNoneText;
+  String get findingUnsaveTitle => _s.findingUnsaveTitle;
+  String get findingUnsaveText => _s.findingUnsaveText;
   String get findingRequestHeader => _s.findingRequestHeader;
   String get findingResponseHeader => _s.findingResponseHeader;
   String get riskHigh => _s.riskHigh;
@@ -1045,7 +1129,6 @@ class T {
   String get fdCleartextWhy => _s.fdCleartextWhy;
   String get fdPersonalClear => _s.fdPersonalClear;
   String get fdPersonalClearWhy => _s.fdPersonalClearWhy;
-  String get routesChip => _s.routesChip;
   String get rulesTitle => _s.rulesTitle;
   String get rulesBuiltin => _s.rulesBuiltin;
   String get rulesBuiltinNote => _s.rulesBuiltinNote;
@@ -1108,42 +1191,6 @@ class T {
   String get ruleNeedsTitle => _s.ruleNeedsTitle;
   String ruleBuiltinOn(String id) => _s.ruleBuiltinOn(id);
   String get ruleTurnOff => _s.ruleTurnOff;
-  String get routesTitle => _s.routesTitle;
-  String get routesPickApp => _s.routesPickApp;
-  String get routesSuspicious => _s.routesSuspicious;
-  String get routesUnseen => _s.routesUnseen;
-  String get routesNone => _s.routesNone;
-  String get routesNoneText => _s.routesNoneText;
-  String get route => _s.route;
-  String get routeWhereInCode => _s.routeWhereInCode;
-  String get routeClass => _s.routeClass;
-  String get routeMethod => _s.routeMethod;
-  String get routeHost => _s.routeHost;
-  String get routeParams => _s.routeParams;
-  String get routeInTraffic => _s.routeInTraffic;
-  String get routeNotSeen => _s.routeNotSeen;
-  String get routeCheck => _s.routeCheck;
-  String get routeFix => _s.routeFix;
-  String get routeCompose => _s.routeCompose;
-  String get routeReasonInternal => _s.routeReasonInternal;
-  String get routeReasonAdmin => _s.routeReasonAdmin;
-  String get routeReasonDebug => _s.routeReasonDebug;
-  String get routeReasonTestServer => _s.routeReasonTestServer;
-  String get routeReasonOldVersion => _s.routeReasonOldVersion;
-  String get routeReasonCleartext => _s.routeReasonCleartext;
-  String get routeWhyInternal => _s.routeWhyInternal;
-  String get routeWhyAdmin => _s.routeWhyAdmin;
-  String get routeWhyDebug => _s.routeWhyDebug;
-  String get routeWhyTestServer => _s.routeWhyTestServer;
-  String get routeWhyOldVersion => _s.routeWhyOldVersion;
-  String get routeWhyCleartext => _s.routeWhyCleartext;
-  String get routeFixAuthz => _s.routeFixAuthz;
-  String get routeFixDebug => _s.routeFixDebug;
-  String get routeFixTestServer => _s.routeFixTestServer;
-  String get routeFixOldVersion => _s.routeFixOldVersion;
-  String get routeFixCleartext => _s.routeFixCleartext;
-  String routesSummary(int routes, int hosts) => _s.routesSummary(routes, hosts);
-  String routeSeenN(int n) => _s.routeSeenN(n);
   String get fdCleartextFix => _s.fdCleartextFix;
   String get fdJwtUnsigned => _s.fdJwtUnsigned;
   String fdJwtGuessable(String key) => _s.fdJwtGuessable(key);

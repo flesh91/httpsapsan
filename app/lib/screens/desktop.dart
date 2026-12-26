@@ -75,7 +75,7 @@ class _DesktopScreenState extends State<DesktopScreen> {
                 Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
               ]);
           return Scaffold(
-            appBar: AppBar(title: Text(t.desktopTitle)),
+            appBar: AppBar(title: screenTitle(t.desktopTitle)),
             body: ListView(
               padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
               children: [
@@ -120,8 +120,17 @@ class _DesktopScreenState extends State<DesktopScreen> {
                         if (d == null)
                           Text(capture.desktopError != null ? t.desktopFailed(capture.desktopError!) : t.desktopWaiting,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: capture.desktopError != null ? scheme.error : scheme.onSurfaceVariant))
-                        else ...[
+                                  color: capture.desktopError != null ? scheme.error : scheme.onSurfaceVariant)),
+                        if (d == null && capture.desktopError != null)
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton(
+                              key: const ValueKey('desktop-retry'),
+                              onPressed: () => capture.setDesktopMode(true),
+                              child: Text(t.retry),
+                            ),
+                          ),
+                        if (d != null) ...[
                           Text(t.desktopCode, style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
                           const SizedBox(height: 4),
                           SelectableText(
@@ -161,7 +170,10 @@ class _DesktopScreenState extends State<DesktopScreen> {
                         ]),
                       ),
                     ),
-                  if (!wifi)
+                  // No server to connect to: no steps either.
+                  if (d == null && capture.desktopError != null)
+                    const SizedBox.shrink()
+                  else if (!wifi)
                     // USB: adb forward, then localhost.
                     Card(
                       child: Padding(

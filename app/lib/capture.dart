@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding, Wi
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' as frb;
 
 import 'app_trust.dart';
+import 'findings.dart';
 import 'host.dart';
 import 'intercept.dart';
 import 'l10n.dart';
@@ -448,6 +449,39 @@ String endpointPath(String path) {
   return p.isEmpty ? '/' : p;
 }
 
+/// What a search over addresses looks for: a pasted one goes without its scheme and fragment, which
+/// no row has.
+String searchedFor(String query) {
+  final q = query.trim().toLowerCase();
+  final scheme = RegExp(r'^[a-z][a-z0-9+.\-]*://').firstMatch(q);
+  return scheme == null ? q : q.substring(scheme.end).split('#').first;
+}
+
+/// [searchedFor] for the hosts: they are listed without ports, their endpoints without queries.
+String hostSearchedFor(String query) {
+  var q = searchedFor(query);
+  final cut = q.indexOf('?');
+  if (cut > 0) q = q.substring(0, cut);
+  q = q.replaceFirstMapped(RegExp(r'^([^/:\s]+):\d+(?=/|$)'), (m) => m[1]!);
+  return q.length > 1 && q.indexOf('/') == q.length - 1 ? q.substring(0, q.length - 1) : q;
+}
+
+/// [s] with its percent encoding read, as the details show it; bytes that are not text stay.
+String _readable(String s) => s.replaceAll('+', ' ').replaceAllMapped(RegExp('(?:%[0-9a-fA-F]{2})+'), (m) {
+      try {
+        return Uri.decodeComponent(m[0]!);
+      } catch (_) {
+        return m[0]!;
+      }
+    });
+
+/// Whether [text] has [q] (from [searchedFor]), either of them encoded or as people read it.
+bool searchFinds(String text, String q) {
+  if (text.toLowerCase().contains(q)) return true;
+  final readable = _readable(text).toLowerCase();
+  return readable.contains(q) || readable.contains(_readable(q).toLowerCase());
+}
+
 /// [flows] grouped by host, the most recently active host first.
 List<HostGroup> groupByHost(Iterable<FlowSummary> flows) {
   final m = <String, HostGroup>{};
@@ -579,7 +613,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   void filterChanged() => notifyListeners();
 
   /// The Hosts section's search and filter, and the filter of Analytics, apart from the traffic
-  /// list's: kept here, as the sections are rebuilt (picture-in-picture) while the session goes on.
+  /// list's: kept here, as the home screen may be built anew while the session goes on.
   String hostQuery = '';
   final HostFilter hostFilter = HostFilter();
   final HostFilter analyticsFilter = HostFilter();
@@ -604,6 +638,14 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   void showAllTraffic() {
     filter.reset();
     query = '';
+    notifyListeners();
+  }
+
+  /// "Reset" of the traffic's filters: with them go the selected hosts and the capture kept to
+  /// them, which are chosen in the same window.
+  void resetTrafficFilters() {
+    filter.reset();
+    if (settings.scopeHosts.isNotEmpty || settings.scopeOnly) unawaited(_dropSelectedHosts());
     notifyListeners();
   }
 
@@ -702,12 +744,14 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   /// capture runs only the UI was gone, and the choice stays.
   Future<void> forgetSelectedHosts() async {
     if (running || (settings.scopeHosts.isEmpty && !settings.scopeOnly)) return;
-    await updateSettings((s) {
-      s.scopeHosts = [];
-      s.scopeOnly = filter.onlyScope = false;
-      filter.scope = s.scopeHosts;
-    });
+    await _dropSelectedHosts();
   }
+
+  Future<void> _dropSelectedHosts() => updateSettings((s) {
+        s.scopeHosts = [];
+        s.scopeOnly = filter.onlyScope = false;
+        filter.scope = s.scopeHosts;
+      });
 
   Future<void> addToScope(String host) => updateSettings((s) {
         if (!s.scopeHosts.contains(host)) s.scopeHosts = [...s.scopeHosts, host];
@@ -756,19 +800,21 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   /// the Hosts section and the overview count these.
   List<HostGroup> get sessionHostGroups => _sessionGroups ??= groupByHost(sessionFlows);
 
-  /// Every flow except those of hosts and apps swiped away whose Undo is still offered.
-  List<FlowSummary> get sessionFlows =>
-      _hiddenHosts.isEmpty && _hiddenApps.isEmpty ? _flows : [for (final f in _flows) if (!_hidden(f)) f];
+  /// Every flow except those swiped away, alone or with their host or app, whose Undo is still
+  /// offered.
+  List<FlowSummary> get sessionFlows => hasHiddenFlows ? [for (final f in _flows) if (!_hidden(f)) f] : _flows;
 
-  /// Hidden while a snack bar offers Undo: every request of a swiped host, and the unpinned
-  /// requests of an app taken out of the list (pinned ones stay after the deletion too).
+  /// Hidden while a snack bar offers Undo: a swiped request, and the unpinned requests of a swiped
+  /// host or of an app taken out of the list (pinned ones stay after the deletion too).
   bool _hidden(FlowSummary f) =>
-      _hiddenHosts.contains(f.host) || (!f.pinned && f.app != null && _hiddenApps.containsKey(f.app!.package));
+      _hiddenFlows.contains(f.id.toInt()) ||
+      (!f.pinned && (_hiddenHosts.contains(f.host) || (f.app != null && _hiddenApps.containsKey(f.app!.package))));
 
   /// Shows [flows] as if the core had sent them, for widget tests that run without the core.
   @visibleForTesting
   void debugSetFlows(List<FlowSummary> flows) {
     // A fresh list: nothing of an earlier test's swipes stays hidden.
+    _hiddenFlows.clear();
     _hiddenHosts.clear();
     _hiddenApps.clear();
     _droppedFilters.clear();
@@ -795,14 +841,14 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   List<FlowSummary> get visible => _visible ??= _computeVisible();
 
   List<FlowSummary> _computeVisible() {
-    final q = query.trim().toLowerCase();
+    final q = searchedFor(query);
     return _flows.where((f) {
       if (_hidden(f)) return false;
       if (!filter.matches(f)) return false;
       if (q.isEmpty) return true;
-      return '${f.method} ${f.host}${f.path} ${f.status ?? ''} ${f.app?.label ?? ''} ${f.protocol}'
-          .toLowerCase()
-          .contains(q);
+      return searchFinds('${f.method} ${f.host}${f.path} ${f.status ?? ''} ${f.app?.label ?? ''} ${f.protocol}', q) ||
+          // An address copied with its port.
+          (q.contains(':') && searchFinds('${f.host}:${f.port}${f.path}', q));
     }).toList();
   }
 
@@ -835,10 +881,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
         unawaited(_interceptOff());
         notifyListeners();
       },
-      pipOpened: () => openedFromPip = true,
       pipChanged: (v) {
         pip = v;
-        if (v) openedFromPip = false;
         // A window that opens again starts on the screen.
         pipStashed = false;
         _syncHeartbeat();
@@ -906,6 +950,10 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     if ((settings.findProblems && batch.flows.isNotEmpty) || (findings.isNotEmpty && (batch.cleared || batch.removed.isNotEmpty))) {
       _findingsSoon();
     }
+    if (batch.savedRevision.toInt() != _savedRevision) {
+      _savedRevision = batch.savedRevision.toInt();
+      _findingsSoon();
+    }
     notifyListeners();
   }
 
@@ -917,6 +965,24 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   /// Those to look at.
   Iterable<Finding> get openFindings => findings.where((f) => f.verdict != FindingVerdict.falsePositive);
 
+  /// The same as the lists count them: a problem of a host is one, however many endpoints have it.
+  List<FindingGroup> get openGroups => groupFindings(openFindings);
+
+  /// Those the user saved, each with a copy of its request: they stay whatever leaves the traffic.
+  List<Finding> savedFindings = const [];
+  int _savedRevision = 0;
+
+  bool isSaved(Iterable<Finding> all) {
+    final keys = {for (final f in savedFindings) f.key};
+    return all.every((f) => keys.contains(f.key));
+  }
+
+  /// Saves findings, or deletes them from the saved ones.
+  Future<void> saveFindings(List<Finding> all, bool on) async {
+    await core.findingsSave(keys: [for (final f in all) f.key], on_: on);
+    await refreshFindings();
+  }
+
   Timer? _findingsTimer;
 
   /// Read again at most twice a second, however busy the traffic is.
@@ -927,6 +993,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> refreshFindings() async {
     try {
+      savedFindings = await core.findingsSaved();
       findings = await core.findingsList();
     } catch (e) {
       debugPrint('findings: $e');
@@ -937,9 +1004,9 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  /// Marks a finding, or takes its mark off (null). A false one leaves the list and the requests.
-  Future<void> markFinding(Finding f, FindingVerdict? verdict) async {
-    await core.findingMark(key: f.key, verdict: verdict);
+  /// Marks findings, or takes their marks off (null). A false one leaves the list and the requests.
+  Future<void> markFindings(List<Finding> all, FindingVerdict? verdict) async {
+    await core.findingsMark(keys: [for (final f in all) f.key], verdict: verdict);
     await refreshFindings();
   }
 
@@ -1773,6 +1840,24 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Requests swiped away one by one that are not deleted yet: hidden while the snack bar offers
+  /// Undo. By id, so new requests and filters around them change nothing.
+  final Set<int> _hiddenFlows = {};
+
+  void hideFlow(int id) {
+    _hiddenFlows.add(id);
+    notifyListeners();
+  }
+
+  void restoreFlow(int id) {
+    if (_hiddenFlows.remove(id)) notifyListeners();
+  }
+
+  /// Deletes request [id] once its Undo is gone; nothing if it was restored.
+  Future<void> deleteHiddenFlow(int id) async {
+    if (_hiddenFlows.remove(id)) await delete(id);
+  }
+
   /// Hosts swiped away in the grouped list whose requests are not deleted yet: they are hidden
   /// while the snack bar offers Undo.
   final Set<String> _hiddenHosts = {};
@@ -1786,17 +1871,18 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     if (_hiddenHosts.remove(host)) notifyListeners();
   }
 
-  /// Deletes every request of [host], also ones the filters hide, here and in the core.
+  /// Deletes every request of [host] but the pinned ones, also what the filters hide, here and in
+  /// the core.
   Future<void> deleteHost(String host) async {
     if (!_hiddenHosts.remove(host)) return;
-    await _deleteWhere((f) => f.host == host);
+    await _deleteWhere((f) => !f.pinned && f.host == host);
   }
 
-  /// Whether some requests are hidden while a snack bar offers Undo (a swiped host or app).
-  bool get hasHiddenFlows => _hiddenHosts.isNotEmpty || _hiddenApps.isNotEmpty;
+  /// Whether some requests are hidden while a snack bar offers Undo (swiped, or their host or app).
+  bool get hasHiddenFlows => _hiddenFlows.isNotEmpty || _hiddenHosts.isNotEmpty || _hiddenApps.isNotEmpty;
 
-  /// Deletes exactly the requests [ids], here and in the core: the Hosts section's delete
-  /// button, with the ids counted when it asked, so what goes matches the question.
+  /// Deletes exactly the requests [ids], here and in the core: the delete buttons of the traffic
+  /// and the hosts, with the ids counted when they asked, so what goes matches the question.
   Future<void> deleteFlowIds(Iterable<int> ids) {
     final set = ids.toSet();
     return _deleteWhere((f) => set.contains(f.id.toInt()));
@@ -1858,7 +1944,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   @visibleForTesting
   Future<void> Function()? debugClearFlows;
 
-  /// Swipe to delete: drop from the list at once and from the core.
+  /// Drops a request from the list at once and from the core.
   Future<void> delete(int id) async {
     final at = _index.remove(id);
     if (at == null) return;
@@ -1873,17 +1959,6 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The app is shrunk into Android's picture-in-picture window.
   bool pip = false;
-
-  /// The floating window was opened to the whole screen, rather than closed.
-  @visibleForTesting
-  bool openedFromPip = false;
-
-  /// [openedFromPip], once.
-  bool takeOpenedFromPip() {
-    final was = openedFromPip;
-    openedFromPip = false;
-    return was;
-  }
 
   void setQuery(String q) {
     query = q;

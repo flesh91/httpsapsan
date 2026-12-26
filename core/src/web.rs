@@ -40,7 +40,8 @@ use crate::api::model::{
     CollectionNode, ComposeRequest, DecideResult, DecideStatus, DecidedBy, DesktopInfo, EditedRequest, FlowDetail, FlowSummary, Header,
     HeldDetail, HeldItem, HoldInfo, InterceptRule, InterceptTrace, PathMatchKind, RuleAction, SyntheticResponse,
 };
-use crate::collections::{Error as CollectionError, Variable};
+use crate::api::model::{CollectionVariable, VariableProposal};
+use crate::collections::Error as CollectionError;
 use crate::desktop_tls::DesktopTls;
 use crate::engine::ENGINE;
 use crate::intercept::{auto_action_name, decided_by_name, outcome_name, Decision};
@@ -700,7 +701,7 @@ async fn handle(req: Request<Incoming>, scheme: &'static str) -> Result<Resp, st
 enum Attempt {
     /// Logins are locked for this many more seconds; the code was not looked at.
     Locked(u64),
-    /// The right code: a new session and the token its page sends.
+    /// The right code: the session of the browser and the token its page sends.
     Ok { session: String, token: String },
     Wrong { attempts_left: u32, rotated: bool },
 }
@@ -713,14 +714,16 @@ fn locked_for(auth: &Auth, now: Instant) -> Option<u64> {
 
 /// Checks a code under the same lock that counts the wrong ones. While logins are locked no code
 /// is compared at all: a request sent before the lockout and finished during it (its body held
-/// back on purpose) must not get a guess the lockout was meant to stop.
-fn attempt(auth: &mut Auth, code: &str, now: Instant) -> Attempt {
+/// back on purpose) must not get a guess the lockout was meant to stop. `current` is the session
+/// the browser came with: while it lives, the right code gives it back. All tabs share one cookie,
+/// so a new session for a second tab would sign out the first.
+fn attempt(auth: &mut Auth, current: Option<&str>, code: &str, now: Instant) -> Attempt {
     if let Some(secs) = locked_for(auth, now) {
         return Attempt::Locked(secs);
     }
     if !code.is_empty() && constant_time_eq(code.as_bytes(), auth.code.as_bytes()) {
-        let session = new_session();
-        let token = new_session();
+        let known = current.and_then(|s| auth.sessions.iter().find(|(known, _)| constant_time_eq(known.as_bytes(), s.as_bytes())));
+        let (session, token) = known.map_or_else(|| (new_session(), new_session()), |(s, t)| (s.clone(), t.clone()));
         auth.sessions.insert(session.clone(), token.clone());
         auth.attempts_left = ATTEMPTS_PER_CODE;
         auth.lockouts = 0;
@@ -747,6 +750,7 @@ async fn login(req: Request<Incoming>, scheme: &str) -> Resp {
     if let Some(secs) = locked_for(&AUTH.lock(), Instant::now()) {
         return json_resp(StatusCode::TOO_MANY_REQUESTS, &json!({ "retryAfter": secs }));
     }
+    let current = session_of(&req);
     let body = match tokio::time::timeout(LOGIN_BODY_TIMEOUT, Limited::new(req.into_body(), 1024).collect()).await {
         Ok(Ok(b)) => b.to_bytes(),
         Ok(Err(_)) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
@@ -756,7 +760,7 @@ async fn login(req: Request<Incoming>, scheme: &str) -> Resp {
         .ok()
         .and_then(|v| v.get("code").and_then(|c| c.as_str()).map(|s| s.trim().to_string()))
         .unwrap_or_default();
-    let result = attempt(&mut AUTH.lock(), &code, Instant::now());
+    let result = attempt(&mut AUTH.lock(), current.as_deref(), &code, Instant::now());
     match result {
         Attempt::Locked(secs) => json_resp(StatusCode::TOO_MANY_REQUESTS, &json!({ "retryAfter": secs })),
         Attempt::Ok { session, token } => {
@@ -981,7 +985,7 @@ async fn api_post(path: String, req: Request<Incoming>) -> Resp {
             return intercept_post(&hid, &action, req).await;
         }
         ["collections", rest @ ..] => return collections_post(rest, req).await,
-        ["findings", "mark"] | ["rules", "switch"] | ["rules", "check"] => {
+        ["findings", "mark"] | ["findings", "save"] | ["rules", "switch"] | ["rules", "check"] => {
             let body = match Limited::new(req.into_body(), 1 << 20).collect().await {
                 Ok(b) => b.to_bytes(),
                 Err(_) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
@@ -989,6 +993,7 @@ async fn api_post(path: String, req: Request<Incoming>) -> Resp {
             let v = serde_json::from_slice::<Value>(&body).unwrap_or_default();
             return tokio::task::block_in_place(|| match parts[1] {
                 "mark" => crate::web_checks::mark(&v),
+                "save" => crate::web_checks::save(&v),
                 "switch" => crate::web_checks::switch(&v),
                 _ => crate::web_checks::check(&v),
             });
@@ -1208,11 +1213,13 @@ async fn collections_get(path: &str) -> Resp {
             });
             collection_answer(r.await)
         }
-        [id, "export"] => {
+        [id, kind @ ("export" | "export-empty")] => {
+            // "export-empty": without the values of the variables.
+            let values = *kind == "export";
             let id = id.to_string();
             let r = collections_work(move || {
                 let name = all.list().into_iter().find(|c| c.id == id).map(|c| c.name).unwrap_or_default();
-                Ok((all.export(&id)?, name))
+                Ok((all.export(&id, values)?, name))
             });
             match r.await {
                 Ok((text, name)) => {
@@ -1227,7 +1234,8 @@ async fn collections_get(path: &str) -> Resp {
             let id = id.to_string();
             let r = collections_work(move || {
                 let vars = all.variables(&id)?;
-                let vars: Vec<Value> = vars.iter().map(|v| json!({ "key": v.key, "value": v.value, "disabled": v.disabled })).collect();
+                let vars: Vec<Value> =
+                    vars.iter().map(|v| json!({ "key": v.key, "value": v.value, "disabled": v.disabled, "secret": v.secret, "uses": v.uses })).collect();
                 Ok(json!({ "variables": vars }))
             });
             collection_answer(r.await)
@@ -1240,6 +1248,8 @@ async fn collections_get(path: &str) -> Resp {
                     "name": i.name,
                     "request": saved_json(&i.request),
                     "auth": i.auth,
+                    "authSet": i.auth_set,
+                    "authFrom": i.auth_from,
                     "notes": i.notes,
                     "missing": i.missing,
                 }))
@@ -1300,12 +1310,13 @@ fn saved_from_json(v: &Value) -> Result<SavedRequest, CollectionError> {
     })
 }
 
-/// The request of `POST /api/send` with `collection: {id, item?}`, its variables and auth put in.
+/// The request of `POST /api/send` with `collection: {id, item?, auth?}`, its variables and auth
+/// put in: `auth` counts more than that of the item.
 async fn resolve_from_json(of: Value, request: &Value) -> Result<ComposeRequest, CollectionError> {
     let request = saved_from_json(request)?.checked().map_err(CollectionError::Invalid)?.compose();
     collections_work(move || {
         let id = of["id"].as_str().ok_or_else(|| CollectionError::Invalid("The collection has no id".into()))?;
-        ENGINE.collections.resolve(id, optional_text(&of, "item")?, request)
+        ENGINE.collections.resolve_with(id, optional_text(&of, "item")?, request, optional_auth(&of)?.as_ref())
     })
     .await
 }
@@ -1316,6 +1327,10 @@ fn optional_text<'a>(v: &'a Value, key: &str) -> Result<Option<&'a str>, Collect
         Value::String(s) => Ok(Some(s)),
         _ => Err(CollectionError::Invalid(format!("\"{key}\" must be a text"))),
     }
+}
+
+fn optional_auth(v: &Value) -> Result<Option<Value>, CollectionError> {
+    v.get("auth").filter(|a| !a.is_null()).map(crate::collections::checked_auth).transpose()
 }
 
 fn needed_text<'a>(v: &'a Value, key: &str) -> Result<&'a str, CollectionError> {
@@ -1375,10 +1390,12 @@ fn collections_change(parts: &[&str], body: &[u8]) -> Result<Option<Value>, Coll
             let vars = vars
                 .iter()
                 .map(|v| {
-                    Ok(Variable {
+                    Ok(CollectionVariable {
                         key: needed_text(v, "key")?.to_string(),
                         value: optional_text(v, "value")?.unwrap_or("").to_string(),
                         disabled: v["disabled"].as_bool().unwrap_or(false),
+                        was: optional_text(v, "was")?.map(str::to_string),
+                        ..Default::default()
                     })
                 })
                 .collect::<Result<Vec<_>, CollectionError>>()?;
@@ -1388,12 +1405,20 @@ fn collections_change(parts: &[&str], body: &[u8]) -> Result<Option<Value>, Coll
         [id, "folder"] => Ok(Some(json!({ "item": all.add_folder(id, needed_text(&v, "name")?, optional_text(&v, "parent")?)? }))),
         [id, "request"] => {
             let request = saved_from_json(&v["request"])?;
-            Ok(Some(json!({ "item": all.add_request(id, optional_text(&v, "name")?, optional_text(&v, "parent")?, request)? })))
+            Ok(Some(json!({ "item": all.add_request_with(id, optional_text(&v, "name")?, optional_text(&v, "parent")?, request, optional_auth(&v)?.as_ref())? })))
         }
         [id, "flows"] => {
             let ids: Vec<i64> = v["ids"].as_array().and_then(|a| a.iter().map(Value::as_i64).collect()).ok_or_else(bad)?;
-            let a = all.add_flows(id, crate::collections::captured(&ids))?;
-            Ok(Some(json!({ "added": a.added, "same": a.same, "withoutBody": a.without_body })))
+            let picks: Vec<VariableProposal> = match &v["variables"] {
+                Value::Null => Vec::new(),
+                p => serde_json::from_value(p.clone()).map_err(|_| bad())?,
+            };
+            let a = all.add_flows(id, crate::collections::captured(&ids), &picks)?;
+            Ok(Some(json!({ "added": a.added, "same": a.same, "withoutBody": a.without_body, "variables": a.variables })))
+        }
+        [id, "propose"] => {
+            let ids: Vec<i64> = v["ids"].as_array().and_then(|a| a.iter().map(Value::as_i64).collect()).ok_or_else(bad)?;
+            Ok(Some(json!({ "variables": all.propose(id, crate::collections::captured_in_order(&ids))? })))
         }
         [id, "items", item] => {
             let request = v.get("request").filter(|r| !r.is_null()).map(saved_from_json).transpose()?;
@@ -1742,7 +1767,7 @@ pub(crate) fn unbase64(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-fn summary_json(s: &FlowSummary) -> Value {
+pub(crate) fn summary_json(s: &FlowSummary) -> Value {
     json!({
         "id": s.id,
         "startedMs": s.started_ms,
@@ -1975,18 +2000,18 @@ mod tests {
         let first = auth.code.clone();
         let wrong = if first == "000000" { "111111" } else { "000000" };
         for left in (1..ATTEMPTS_PER_CODE).rev() {
-            assert_eq!(attempt(&mut auth, wrong, t0), Attempt::Wrong { attempts_left: left, rotated: false });
+            assert_eq!(attempt(&mut auth, None, wrong, t0), Attempt::Wrong { attempts_left: left, rotated: false });
         }
-        assert_eq!(attempt(&mut auth, wrong, t0), Attempt::Wrong { attempts_left: ATTEMPTS_PER_CODE, rotated: true });
+        assert_eq!(attempt(&mut auth, None, wrong, t0), Attempt::Wrong { attempts_left: ATTEMPTS_PER_CODE, rotated: true });
         assert_eq!(auth.failed_total, ATTEMPTS_PER_CODE);
         // Locked: not even the new code is looked at, and nothing is counted.
         let code = auth.code.clone();
-        assert_eq!(attempt(&mut auth, &code, t0 + Duration::from_secs(29)), Attempt::Locked(2));
-        assert_eq!(attempt(&mut auth, wrong, t0 + Duration::from_secs(29)), Attempt::Locked(2));
+        assert_eq!(attempt(&mut auth, None, &code, t0 + Duration::from_secs(29)), Attempt::Locked(2));
+        assert_eq!(attempt(&mut auth, None, wrong, t0 + Duration::from_secs(29)), Attempt::Locked(2));
         assert_eq!((auth.failed_total, auth.attempts_left), (ATTEMPTS_PER_CODE, ATTEMPTS_PER_CODE));
         assert!(auth.sessions.is_empty());
         // Once it is over the new code works.
-        assert!(matches!(attempt(&mut auth, &code, t0 + Duration::from_secs(30)), Attempt::Ok { .. }));
+        assert!(matches!(attempt(&mut auth, None, &code, t0 + Duration::from_secs(30)), Attempt::Ok { .. }));
         assert_eq!(auth.sessions.len(), 1);
     }
 
@@ -2323,6 +2348,35 @@ mod tests {
         (cookie, body["token"].as_str().unwrap().to_string())
     }
 
+    /// Tabs share the cookie, and each has a token of its own: the second one gets the session of
+    /// the first, not one in its place.
+    #[test]
+    fn a_second_tab_does_not_sign_the_first_out() {
+        let _serial = SERVER_TESTS.lock();
+        let port = free_port();
+        start(port, false, true).unwrap();
+        let (cookie, token) = login(port);
+        let again = |cookie: &str, code: &str| {
+            let (status, head, body) = call(port, "POST", "/api/login", Some((cookie, "")), &format!(r#"{{"code":"{code}"}}"#));
+            let set = head.split(&format!("{SESSION_COOKIE}=")).nth(1).map(|s| s.split(';').next().unwrap().to_string());
+            (status, set, body["token"].as_str().map(str::to_string))
+        };
+        let code = AUTH.lock().code.clone();
+        assert_eq!(again(&cookie, &code), (200, Some(cookie.clone()), Some(token.clone())));
+        assert_eq!(call(port, "GET", "/api/status", Some((&cookie, &token)), "").0, 200);
+        assert_eq!(info().unwrap().sessions, 1);
+        // The session alone opens nothing: without the code there is no token, and it is counted.
+        assert_eq!(again(&cookie, &wrong_code()), (401, None, None));
+        assert_eq!(AUTH.lock().attempts_left, ATTEMPTS_PER_CODE - 1);
+        // One that is not here, or no longer, is never taken over.
+        let (status, set, new) = again("0123", &code);
+        assert!(status == 200 && set.as_deref() != Some("0123") && set.as_ref() != Some(&cookie) && new.as_ref() != Some(&token));
+        assert_eq!(call(port, "POST", "/api/logout", Some((&cookie, &token)), "{}").0, 204);
+        let (_, set, new) = again(&cookie, &code);
+        assert!(set.as_ref() != Some(&cookie) && new.as_ref() != Some(&token));
+        stop();
+    }
+
     #[test]
     fn intercept_routes_need_a_session_and_answer_by_the_spec() {
         let _intercept = crate::intercept::TEST_SERIAL.blocking_lock();
@@ -2557,7 +2611,7 @@ mod tests {
         assert_eq!(status, 200);
         let mut shown = req.clone();
         shown["method"] = json!("POST");
-        assert_eq!(v, json!({ "name": "POST /v1/a", "request": shown, "auth": null, "notes": [], "missing": ["base", "k"] }));
+        assert_eq!(v, json!({ "name": "POST /v1/a", "request": shown, "auth": null, "authSet": null, "authFrom": null, "notes": [], "missing": ["base", "k"] }));
         assert_eq!(post(&format!("/{id}/items/{item}"), json!({ "name": "A" })), (200, json!({})));
 
         // Sent through the collection: without a value an error, with one the value.
@@ -2571,11 +2625,17 @@ mod tests {
         assert_eq!(send(json!({ "id": "../x" })).0, 404);
         assert_eq!(send(json!({ "id": id, "item": "../x" })).0, 404);
         assert_eq!(send(json!({})).0, 422);
+        assert_eq!(send(json!({ "id": id, "auth": 5 })), (422, json!({ "error": "The authorization is not valid" })));
         let site = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", site.local_addr().unwrap());
         let vars = json!({ "variables": [{ "key": "base", "value": base, "disabled": false }, { "key": "k", "value": "v1", "disabled": false }] });
         assert_eq!(post(&format!("/{id}/variables"), vars.clone()), (200, json!({})));
-        assert_eq!(get(&format!("/{id}/variables")).2, vars);
+        let mut there = get(&format!("/{id}/variables")).2;
+        for v in there["variables"].as_array_mut().unwrap() {
+            let v = v.as_object_mut().unwrap();
+            assert_eq!((v.remove("uses"), v.remove("secret")), (Some(json!(1)), Some(json!(false))));
+        }
+        assert_eq!(there, vars);
         let seen = std::thread::spawn(move || {
             let (mut s, _) = site.accept().unwrap();
             s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
@@ -2589,16 +2649,29 @@ mod tests {
             s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
             String::from_utf8(got).unwrap()
         });
-        let (status, v) = send(json!({ "id": id, "item": item }));
+        let (status, v) = send(json!({ "id": id, "item": item, "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{k}}" }] } }));
         assert_eq!(status, 200);
         let seen = seen.join().unwrap();
-        assert!(seen.starts_with("POST /v1/a?x=1 HTTP/1.1\r\n") && seen.contains("x-key: v1\r\n") && !seen.contains("x-off"), "{seen}");
+        assert!(seen.starts_with("POST /v1/a?x=1 HTTP/1.1\r\n") && seen.contains("x-key: v1\r\n") && seen.contains("authorization: Bearer v1\r\n") && !seen.contains("x-off"), "{seen}");
 
         // The flow it made goes back in as a captured one.
         let flow = v["id"].as_i64().unwrap();
         let add = || post(&format!("/{id}/flows"), json!({ "ids": [flow, 987_654_321] }));
-        assert_eq!(add(), (200, json!({ "added": 1, "same": 0, "withoutBody": 0 })));
-        assert_eq!(add(), (200, json!({ "added": 0, "same": 1, "withoutBody": 0 })));
+        assert_eq!(add(), (200, json!({ "added": 1, "same": 0, "withoutBody": 0, "variables": 0 })));
+        assert_eq!(add(), (200, json!({ "added": 0, "same": 1, "withoutBody": 0, "variables": 0 })));
+        // The same with the address in a variable: the request that is there gets it too.
+        let (status, v) = post(&format!("/{id}/propose"), json!({ "ids": [flow] }));
+        assert_eq!(status, 200);
+        let base = v["variables"].as_array().unwrap().iter().find(|p| p["places"][0]["kind"] == "base").unwrap().clone();
+        assert!(base["ticked"] == true && base["value"].as_str().unwrap().starts_with("http://127.0.0.1:"), "{base}");
+        let mut own = base.clone();
+        own["key"] = json!("site");
+        assert_eq!(post(&format!("/{id}/flows"), json!({ "ids": [flow], "variables": [own] })), (200, json!({ "added": 0, "same": 1, "withoutBody": 0, "variables": 1 })));
+        let all = get(&format!("/{id}/variables")).2["variables"].as_array().unwrap().clone();
+        let site = all.iter().find(|v| v["key"] == "site").unwrap();
+        assert!(site["value"] == base["value"] && site["uses"] == 1 && site["secret"] == false, "{site}");
+        let (status, _, v) = get(&format!("/{id}/export-empty"));
+        assert!(status == 200 && v["variable"].as_array().unwrap().iter().all(|v| v["key"].is_string() && v.get("value").is_none()) && v.to_string().contains("{{site}}"));
 
         // Out as a file, and in again.
         let (status, head, v) = get(&format!("/{id}/export"));
@@ -2626,6 +2699,7 @@ mod tests {
             ("/import".into(), json!({ "json": "{}" })), ("/import".into(), json!({ "json": {} })),
             (format!("/{id}/request"), json!({})), (format!("/{id}/request"), json!({ "request": { "method": "GET", "url": "https://a", "bodyBase64": "!" } })),
             (format!("/{id}/request"), json!({ "request": { "method": "G T", "url": "https://a" } })), (format!("/{id}/flows"), json!({ "ids": ["1"] })),
+            (format!("/{id}/flows"), json!({ "ids": [flow], "variables": [{ "key": "a" }] })), (format!("/{id}/propose"), json!({})),
             (format!("/{id}/variables"), json!({ "variables": [{ "key": "" }] })), (format!("/{id}/items/{folder}"), json!({ "request": req })),
         ] {
             let (status, v) = post(&path, body.clone());
@@ -2730,6 +2804,7 @@ mod tests {
             ("GET", "/api/findings/false"),
             ("GET", "/api/rules"),
             ("POST", "/api/findings/mark"),
+            ("POST", "/api/findings/save"),
             ("POST", "/api/rules/switch"),
             ("POST", "/api/rules/check"),
             ("PUT", "/api/rules"),
@@ -2757,24 +2832,50 @@ mod tests {
 
         // Marked false: said by the list, gone from the request, kept in the file; and back.
         let seen = revision();
-        let (status, v) = send("POST", "/api/findings/mark", json!({ "key": f["key"], "verdict": "FalsePositive" }));
+        let (status, v) = send("POST", "/api/findings/mark", json!({ "keys": [f["key"]], "verdict": "FalsePositive" }));
         assert_eq!((status, &mine(&v)["verdict"]), (200, &json!("FalsePositive")));
         assert!(revision() > seen);
         assert_eq!(get(&format!("/api/flows/{id}")).2["summary"]["risk"], Value::Null);
         let (status, head, v) = get("/api/findings/false");
         assert!(status == 200 && head.contains("attachment") && v["examples"].as_array().unwrap().iter().any(|e| e["host"] == "api.web-findings.test"));
-        assert_eq!(mine(&send("POST", "/api/findings/mark", json!({ "key": f["key"], "verdict": null })).1)["verdict"], Value::Null);
-        for bad in [json!({}), json!({ "key": f["key"] }), json!({ "key": f["key"], "verdict": "Maybe" }), json!({ "verdict": null })] {
+        assert_eq!(mine(&send("POST", "/api/findings/mark", json!({ "keys": [f["key"]], "verdict": null })).1)["verdict"], Value::Null);
+        for bad in [json!({}), json!({ "keys": [f["key"]] }), json!({ "keys": [f["key"]], "verdict": "Maybe" }), json!({ "verdict": null }), json!({ "keys": [], "verdict": null }), json!({ "keys": [1], "verdict": null })] {
             assert_eq!(send("POST", "/api/findings/mark", bad.clone()).0, 400, "{bad}");
         }
-        assert_eq!(send("POST", "/api/findings/mark", json!({ "key": "no such", "verdict": "Confirmed" })).0, 422);
+        assert_eq!(send("POST", "/api/findings/mark", json!({ "keys": ["no such"], "verdict": "Confirmed" })).0, 422);
         assert_eq!(get("/api/findings/x").0, 404);
+
+        // Saved, with a copy of its request.
+        let dir = std::env::temp_dir().join(format!("httpsapsan-web-saved-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        ENGINE.store.saved.load(&dir);
+        let seen = revision();
+        let (status, v) = send("POST", "/api/findings/save", json!({ "keys": [f["key"]], "saved": true }));
+        assert_eq!((status, &v["saved"][0]["key"], v["findings"].as_array().unwrap().is_empty()), (200, &f["key"], false));
+        assert!(revision() > seen);
+        for bad in [json!({ "keys": [f["key"]] }), json!({ "saved": true }), json!({ "keys": [], "saved": false })] {
+            assert_eq!(send("POST", "/api/findings/save", bad.clone()).0, 400, "{bad}");
+        }
+        assert_eq!(send("POST", "/api/findings/save", json!({ "keys": ["no such"], "saved": true })).0, 422);
 
         // Its request gone from the list, the page is told to read the findings again.
         let seen = revision();
         ENGINE.store.remove(&[id]);
         assert!(revision() > seen);
-        assert!(!get("/api/findings").2["findings"].as_array().unwrap().iter().any(|f| f["host"] == "api.web-findings.test"));
+        let v = get("/api/findings").2;
+        assert!(!v["findings"].as_array().unwrap().iter().any(|f| f["host"] == "api.web-findings.test"));
+
+        // The saved one is still there, and its request opens; no list of the traffic has it.
+        let flow = &v["saved"][0]["flow"];
+        assert_eq!((&flow["host"], flow["id"].as_i64().unwrap()), (&json!("api.web-findings.test"), v["saved"][0]["flows"][0].as_i64().unwrap()));
+        let copy = flow["id"].as_i64().unwrap();
+        assert!(copy < 0 && get(&format!("/api/flows/{copy}")).2["summary"]["path"] == "/v2/me");
+        assert_eq!(get(&format!("/api/flows/{copy}/body/response")).0, 200);
+        assert!(!ENGINE.store.all_summaries().iter().any(|s| s.id == copy));
+        assert_eq!(send("POST", "/api/findings/mark", json!({ "keys": [f["key"]], "verdict": "Confirmed" })).1["saved"][0]["verdict"], "Confirmed");
+        assert_eq!(send("POST", "/api/findings/save", json!({ "keys": [f["key"]], "saved": false })).1["saved"], json!([]));
+        assert_eq!(get(&format!("/api/flows/{copy}")).0, 404);
+        let _ = std::fs::remove_dir_all(&dir);
 
         // The built-in rules: read, and switched by a known id.
         let rules = get("/api/rules").2;

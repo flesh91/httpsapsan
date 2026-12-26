@@ -110,6 +110,17 @@
   "hostsFilterStatusHint": "Hosts with at least one such request",
   "deleteShownHosts": "Delete the hosts shown",
   "deleteShownHostsTitle": "Delete the hosts shown?",
+  "deleteShownFlows": "Delete the requests shown",
+  "deleteShownFlowsTitle": "Delete the requests shown?",
+  "deleteFlowsText": "{n, plural, one{{n} request will be deleted.} other{{n} requests will be deleted.}}",
+  "@deleteFlowsText": {
+    "description": "What Clear removes on the traffic while a filter or a search narrows the list. May be followed by deleteHostsPinned.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "clearAllTitle": "Clear everything?",
   "deleteHostsText": "{hosts} and {requests} will be deleted.",
   "@deleteHostsText": {
@@ -231,18 +242,6 @@
   "noLinkApp": "No app can open this link",
   "licences": "Third-party licences",
   "licencesText": "Components of the core, Flutter and Dart packages",
-  "openShort": "Open",
-  "launchShort": "Launch",
-  "restartShort": "Restart",
-  "openAppNamed": "Open {app}",
-  "@openAppNamed": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "cannotOpenApp": "This app has no screen to open",
   "resetFilters": "Reset",
   "fStatus": "Status",
   "fMethod": "Method",
@@ -276,6 +275,15 @@
   },
   "scope": "Selected hosts",
   "scopeOnly": "Capture only selected hosts",
+  "scopeOnlyChip": "Selected hosts only: {n}",
+  "@scopeOnlyChip": {
+    "description": "A chip over the requests while scopeOnly is on: only the {n} selected hosts are captured. Short: it stands in a row.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "scopeOnlyText": "Other hosts pass straight through: not decrypted and not listed.",
   "onlyScopeView": "Show only selected hosts",
   "addToScope": "Add to selected hosts",
@@ -325,6 +333,7 @@
   "copyUrl": "Copy URL",
   "copyCurl": "Copy as cURL",
   "saveHar": "Save as HAR",
+  "curlBodyFile": "cURL copied. Save the binary body separately as body.bin",
   "copied": "{what} copied",
   "@copied": {
     "placeholders": {
@@ -489,7 +498,7 @@
         "type": "int"
       },
       "avg": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -809,6 +818,10 @@
   "newCertText": "The current one stops working. Remove it in the Android settings yourself, then install the new one.",
   "newCertRootText": "The current one stops working and is taken out of the certificate stores. Then install the new one.",
   "cancel": "Cancel",
+  "leaveEditTitle": "Discard the changes?",
+  "leaveEditText": "What you changed here is not saved.",
+  "leaveEditStay": "Keep editing",
+  "leaveEditLeave": "Discard",
   "makeNew": "Make new",
   "newCertDone": "New certificate created",
   "searchApps": "Search apps",
@@ -1060,6 +1073,14 @@
       }
     }
   },
+  "hostInvalid": "Not a host: {hosts}. Enter a name like api.example.com, without https:// or a path.",
+  "@hostInvalid": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
   "interceptAnyHost": "any host",
   "interceptPath": "Path",
   "interceptPathPrefix": "Starts with",
@@ -1176,7 +1197,49 @@
       }
     }
   },
+  "heldErrUrlSpaces": "the URL has spaces or control characters",
+  "heldErrOnlyPath": "only the path and the query can change: the scheme, the host and the port stay",
+  "heldErrHeaderValue": "the value of the header {name} has a line break or a character that is not allowed",
+  "@heldErrHeaderValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "heldNotHeld": "This request is no longer held",
+  "notJson": "This is not JSON: check line {line}.",
+  "@notJson": {
+    "description": "The text of a body cannot be formatted.",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "rowNoName": "Without a name it is neither sent nor saved.",
+  "urlWrong": "The address of the request is wrong. Check it.",
+  "requestNotSent": "The request was not sent: {error}",
+  "@requestNotSent": {
+    "description": "{error}: the core's words, in English.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bodyNotSaved": "The file could not be saved.",
+  "interceptReleaseFailed": "The requests were not let through: {error}",
+  "@interceptReleaseFailed": {
+    "description": "{error}: the core's words, in English.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "heldEditsKept": "Your changes did not go with it. They are still here: you can send them as a copy.",
+  "collVarNameFixed": "Requests use this name. It can be changed in the variables of the collection.",
   "heldRuleAdded": "Rule added: {what} is no longer held",
   "@heldRuleAdded": {
     "description": "A host or a path.",
@@ -1748,6 +1811,73 @@
   "collFlowGone": "The request is no longer among the captured ones.",
   "collFiles": "Files are not kept in a Postman collection: choose them again before sending.",
   "collSaved": "Saved",
+  "collVars": "Variables",
+  "collVarsPick": "What is ticked becomes variables of “{name}”. The values are already taken from the requests.",
+  "@collVarsPick": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collVarsOffer": "Suggested",
+  "collVarsMore": "Can be added",
+  "collVarsSave": "Save, variables: {n}",
+  "@collVarsSave": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "collVarsNone": "Without variables",
+  "collVarInUrl": "{name} in the URL",
+  "@collVarInUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collVarUpdate": "will be updated",
+  "collVarOld": "The collection has another value, it will be replaced with this one.",
+  "collVarBefore": "Before and after",
+  "collVarSkip": "Not a variable",
+  "collVarTaken": "This name is already taken",
+  "collVarBadName": "A name cannot have braces in it",
+  "collVarsHint": "Write {example} in a request, and the value is put in when it is sent.",
+  "@collVarsHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "collVarsEmpty": "No variables yet",
+  "collVarAdd": "Add a variable",
+  "collVarsFresh": "Has a token expired? Save the host to this collection again or paste the new value here: it changes in all the requests.",
+  "collVarDeleteText": "Requests that will not be sent without it: {n}",
+  "@collVarDeleteText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "collVarOff": "switched off",
+  "collVarOn": "Switched on",
+  "collExportTitle": "Export the values too?",
+  "collExportText": "Variables may hold tokens and keys. What is written in the requests themselves goes into the file as it is.",
+  "collExportWith": "With the values",
+  "collExportEmpty": "Without the values",
+  "collSavedVarsN": "variables: {n}",
+  "@collSavedVarsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "collErrGone": "The collection is no longer there.",
   "collErrItemGone": "This item is no longer in the collection.",
   "collErrTooMany": "There can be at most {n} collections. Delete one first.",
@@ -1819,6 +1949,13 @@
   "findingsFalse": "False",
   "findingsSaveFalse": "Save false ones to a file",
   "findingsNoFalse": "No finding is marked as false yet",
+  "findingsOpen": "Open",
+  "findingsConfirmed": "Confirmed",
+  "findingsNoOpen": "No open findings",
+  "findingsNoOpenText": "New ones will show up here.",
+  "findingsNoConfirmed": "No confirmed findings yet",
+  "findingsNoConfirmedText": "Open a finding and tap “Confirmed” if the problem is real.",
+  "findingsNoFalseText": "Open a finding and tap “False” if there is no problem.",
   "finding": "Finding",
   "findingCheck": "to check",
   "findingConfirmed": "Confirmed",
@@ -1826,6 +1963,14 @@
   "findingWhy": "Why it matters",
   "findingFix": "How to fix it",
   "findingRequests": "Requests with this finding",
+  "findingSave": "Save",
+  "findingSaved": "Saved",
+  "findingSavedText": "Saved with its request. It stays in “Saved findings” even if you delete the traffic.",
+  "findingsSaved": "Saved findings",
+  "findingsSavedNone": "No saved findings",
+  "findingsSavedNoneText": "Open a finding and tap “Save”. It stays here even when its request, host or app is gone.",
+  "findingUnsaveTitle": "Delete the saved finding?",
+  "findingUnsaveText": "The requests saved with it are deleted, too.",
   "findingRequestHeader": "Request header",
   "findingResponseHeader": "Response header",
   "riskHigh": "High",
@@ -1853,7 +1998,6 @@
   "fdCleartextWhy": "Anyone on the same Wi-Fi can read and change them.",
   "fdPersonalClear": "Personal data without encryption",
   "fdPersonalClearWhy": "Anyone on the same Wi-Fi can read the user's phone, name or date of birth.",
-  "routesChip": "From code",
   "rulesTitle": "Security rules",
   "rulesBuiltin": "Built-in rules",
   "rulesBuiltinNote": "What the analyzer runs by. Tap a rule to see it in full. They cannot be edited, but any can be turned off or taken as the start of your own.",
@@ -1916,42 +2060,6 @@
   "settingsRules": "Security rules",
   "settingsRulesText": "Your own and community rules for the traffic check",
   "rulesImported": "{n, plural, =0{No new rules} one{{n} rule added} other{{n} rules added}}",
-  "routesTitle": "Routes from code",
-  "routesPickApp": "Choose an app",
-  "routesSummary": "Routes: {routes} · Hosts: {hosts}",
-  "routesSuspicious": "suspicious",
-  "routesUnseen": "not seen",
-  "routesNone": "No routes found",
-  "routesNoneText": "Could not read routes from this app's code.",
-  "route": "Route",
-  "routeWhereInCode": "Where in the code",
-  "routeClass": "Class",
-  "routeMethod": "Method",
-  "routeHost": "Host",
-  "routeParams": "Parameters",
-  "routeInTraffic": "In traffic",
-  "routeSeenN": "{n} requests",
-  "routeNotSeen": "not seen",
-  "routeCheck": "to check",
-  "routeFix": "How to fix",
-  "routeCompose": "Create a request",
-  "routeReasonInternal": "Service route",
-  "routeReasonAdmin": "Admin route",
-  "routeReasonDebug": "Debug route",
-  "routeReasonTestServer": "Test server",
-  "routeReasonOldVersion": "Old version",
-  "routeReasonCleartext": "Without encryption",
-  "routeWhyInternal": "The name looks internal and the app did not call it. If the server does not check rights, anyone can reach it.",
-  "routeWhyAdmin": "An admin route in the app's code. If the server does not check rights, an ordinary user may reach it.",
-  "routeWhyDebug": "A debug or docs route. On a live server it can leak data or settings.",
-  "routeWhyTestServer": "A route on a test host. Test servers are often less protected and hold real data.",
-  "routeWhyOldVersion": "An old API version while a newer one exists. Old versions are often left unpatched.",
-  "routeWhyCleartext": "This route is called over plain HTTP. Anyone on the same network can read and change it.",
-  "routeFixAuthz": "Remove the route from the app and close it on the server with administrator rights.",
-  "routeFixDebug": "Turn the route off on anything that is not a debug build.",
-  "routeFixTestServer": "Protect the test server like production, or keep real data off it.",
-  "routeFixOldVersion": "Drop the old version on the server once nothing uses it.",
-  "routeFixCleartext": "Move to HTTPS and turn off plain HTTP.",
   "fdCleartextFix": "Move to HTTPS and turn off plain HTTP in the app.",
   "fdJwtUnsigned": "Token without a signature",
   "fdJwtGuessable": "Token with a guessable key: {key}",
@@ -2154,23 +2262,6 @@
     "placeholders": {
       "id": {
         "type": "String"
-      }
-    }
-  },
-  "@routeSeenN": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "@routesSummary": {
-    "placeholders": {
-      "routes": {
-        "type": "int"
-      },
-      "hosts": {
-        "type": "int"
       }
     }
   },

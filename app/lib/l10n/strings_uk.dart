@@ -220,6 +220,25 @@ class StringsUk extends Strings {
   String get deleteShownHostsTitle => 'Видалити показані хости?';
 
   @override
+  String get deleteShownFlows => 'Видалити показані запити';
+
+  @override
+  String get deleteShownFlowsTitle => 'Видалити показані запити?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Буде видалено $n запиту.',
+      many: 'Буде видалено $n запитів.',
+      few: 'Буде видалено $n запити.',
+      one: 'Буде видалено $n запит.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Очистити все?';
 
   @override
@@ -357,24 +376,6 @@ class StringsUk extends Strings {
   String get licencesText => 'Компоненти ядра, пакети Flutter і Dart';
 
   @override
-  String get openShort => 'Відкрити';
-
-  @override
-  String get launchShort => 'Запустити';
-
-  @override
-  String get restartShort => 'Перезапустити';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Відкрити $app';
-  }
-
-  @override
-  String get cannotOpenApp =>
-      'У цього застосунку немає екрана, який можна відкрити';
-
-  @override
   String get resetFilters => 'Скинути';
 
   @override
@@ -444,6 +445,11 @@ class StringsUk extends Strings {
 
   @override
   String get scopeOnly => 'Перехоплювати лише вибрані хости';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Лише вибрані хости: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -557,6 +563,10 @@ class StringsUk extends Strings {
 
   @override
   String get saveHar => 'Зберегти як HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL скопійовано. Двійкове тіло збережіть окремо у файл body.bin';
 
   @override
   String copied(String what) {
@@ -799,7 +809,7 @@ class StringsUk extends Strings {
   String get requestsOverTime => 'Запити в часі';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Пік: $peak зап./хв · Середнє: $avg зап./хв';
   }
 
@@ -1223,6 +1233,18 @@ class StringsUk extends Strings {
   String get cancel => 'Скасувати';
 
   @override
+  String get leaveEditTitle => 'Відкинути зміни?';
+
+  @override
+  String get leaveEditText => 'Те, що ви тут змінили, не збережено.';
+
+  @override
+  String get leaveEditStay => 'Редагувати далі';
+
+  @override
+  String get leaveEditLeave => 'Відкинути';
+
+  @override
   String get makeNew => 'Створити';
 
   @override
@@ -1629,6 +1651,11 @@ class StringsUk extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Це не хост: $hosts. Введіть ім\'я на зразок api.example.com, без https:// і шляху.';
+  }
+
+  @override
   String get interceptAnyHost => 'будь-який хост';
 
   @override
@@ -1796,7 +1823,51 @@ class StringsUk extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces => 'в адресі є пробіли або керівні символи';
+
+  @override
+  String get heldErrOnlyPath =>
+      'змінити можна лише шлях і параметри: схема, хост і порт лишаються';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'значення заголовка $name має перенос рядка або недозволений символ';
+  }
+
+  @override
   String get heldNotHeld => 'Цей запит уже не утримується';
+
+  @override
+  String notJson(int line) {
+    return 'Це не JSON: перевірте рядок $line.';
+  }
+
+  @override
+  String get rowNoName => 'Без назви не надсилається й не зберігається.';
+
+  @override
+  String get urlWrong => 'Адреса запиту неправильна. Перевірте її.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'Запит не надіслано: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Не вдалося зберегти файл.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Не вдалося пропустити запити: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Ваші зміни з ним не пішли. Вони лишилися тут: їх можна надіслати копією.';
+
+  @override
+  String get collVarNameFixed =>
+      'Цю назву використовують запити. Змінити її можна у змінних колекції.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2685,6 +2756,96 @@ class StringsUk extends Strings {
   String get collSaved => 'Збережено';
 
   @override
+  String get collVars => 'Змінні';
+
+  @override
+  String collVarsPick(String name) {
+    return 'Позначене стане змінними колекції «$name». Значення вже взято із запитів.';
+  }
+
+  @override
+  String get collVarsOffer => 'Пропонуємо';
+
+  @override
+  String get collVarsMore => 'Можна додати';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Зберегти, змінних: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Без змінних';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name у URL';
+  }
+
+  @override
+  String get collVarUpdate => 'оновиться';
+
+  @override
+  String get collVarOld =>
+      'У колекції інше значення, його буде замінено на це.';
+
+  @override
+  String get collVarBefore => 'Було і стане';
+
+  @override
+  String get collVarSkip => 'Не робити змінною';
+
+  @override
+  String get collVarTaken => 'Така назва вже є';
+
+  @override
+  String get collVarBadName => 'У назві не може бути фігурних дужок';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Напишіть у запиті $example, і під час надсилання там буде значення.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Змінних ще немає';
+
+  @override
+  String get collVarAdd => 'Додати змінну';
+
+  @override
+  String get collVarsFresh =>
+      'Токен застарів? Збережіть хост у цю колекцію ще раз або вставте нове значення тут: воно зміниться в усіх запитах.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Запити, які без неї не надішлються: $n';
+  }
+
+  @override
+  String get collVarOff => 'вимкнена';
+
+  @override
+  String get collVarOn => 'Увімкнена';
+
+  @override
+  String get collExportTitle => 'Експортувати й значення?';
+
+  @override
+  String get collExportText =>
+      'У змінних можуть бути токени й ключі. Те, що записано в самих запитах, піде у файл як є.';
+
+  @override
+  String get collExportWith => 'Зі значеннями';
+
+  @override
+  String get collExportEmpty => 'Без значень';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'змінних: $n';
+  }
+
+  @override
   String get collErrGone => 'Цієї колекції вже немає.';
 
   @override
@@ -2813,6 +2974,29 @@ class StringsUk extends Strings {
   String get findingsNoFalse => 'Хибних знахідок ще немає';
 
   @override
+  String get findingsOpen => 'Відкриті';
+
+  @override
+  String get findingsConfirmed => 'Підтверджені';
+
+  @override
+  String get findingsNoOpen => 'Відкритих знахідок немає';
+
+  @override
+  String get findingsNoOpenText => 'Нові з\'являться тут.';
+
+  @override
+  String get findingsNoConfirmed => 'Підтверджених знахідок ще немає';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Відкрийте знахідку й натисніть «Підтверджено», якщо вада справжня.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Відкрийте знахідку й натисніть «Хибна», якщо вади немає.';
+
+  @override
   String get finding => 'Знахідка';
 
   @override
@@ -2832,6 +3016,32 @@ class StringsUk extends Strings {
 
   @override
   String get findingRequests => 'Запити з цією знахідкою';
+
+  @override
+  String get findingSave => 'Зберегти';
+
+  @override
+  String get findingSaved => 'Збережено';
+
+  @override
+  String get findingSavedText =>
+      'Збережено разом із запитом. Знахідка залишиться у «Збережених знахідках», навіть якщо видалити трафік.';
+
+  @override
+  String get findingsSaved => 'Збережені знахідки';
+
+  @override
+  String get findingsSavedNone => 'Збережених знахідок немає';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Відкрийте знахідку й натисніть «Зберегти». Вона залишиться тут, навіть якщо зникне її запит, хост чи застосунок.';
+
+  @override
+  String get findingUnsaveTitle => 'Видалити збережену знахідку?';
+
+  @override
+  String get findingUnsaveText => 'Разом із нею видаляться збережені запити.';
 
   @override
   String get findingRequestHeader => 'Заголовок запиту';
@@ -2958,9 +3168,6 @@ class StringsUk extends Strings {
   @override
   String get fdPersonalClearWhy =>
       'Будь-хто в тій самій мережі Wi-Fi може прочитати телефон, ім\'я чи дату народження користувача.';
-
-  @override
-  String get routesChip => 'З коду';
 
   @override
   String get rulesTitle => 'Правила безпеки';
@@ -3182,129 +3389,6 @@ class StringsUk extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Роути з коду';
-
-  @override
-  String get routesPickApp => 'Обрати застосунок';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Роутів: $routes · Хостів: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'підозрілі';
-
-  @override
-  String get routesUnseen => 'не бачили';
-
-  @override
-  String get routesNone => 'Роутів не знайдено';
-
-  @override
-  String get routesNoneText =>
-      'Не вдалося прочитати роути з коду цього застосунку.';
-
-  @override
-  String get route => 'Роут';
-
-  @override
-  String get routeWhereInCode => 'Де в коді';
-
-  @override
-  String get routeClass => 'Клас';
-
-  @override
-  String get routeMethod => 'Метод';
-
-  @override
-  String get routeHost => 'Хост';
-
-  @override
-  String get routeParams => 'Параметри';
-
-  @override
-  String get routeInTraffic => 'У трафіку';
-
-  @override
-  String routeSeenN(int n) {
-    return 'запитів: $n';
-  }
-
-  @override
-  String get routeNotSeen => 'не бачили';
-
-  @override
-  String get routeCheck => 'перевірити';
-
-  @override
-  String get routeFix => 'Як виправити';
-
-  @override
-  String get routeCompose => 'Створити запит';
-
-  @override
-  String get routeReasonInternal => 'Службовий роут';
-
-  @override
-  String get routeReasonAdmin => 'Адмінський роут';
-
-  @override
-  String get routeReasonDebug => 'Debug-роут';
-
-  @override
-  String get routeReasonTestServer => 'Тестовий сервер';
-
-  @override
-  String get routeReasonOldVersion => 'Стара версія';
-
-  @override
-  String get routeReasonCleartext => 'Без шифрування';
-
-  @override
-  String get routeWhyInternal =>
-      'Назва схожа на службову, а застосунок його не викликав. Якщо сервер не перевіряє права, його відкриє будь-хто.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Адмінський роут у коді застосунку. Якщо сервер не перевіряє права, до нього може дістатися звичайний користувач.';
-
-  @override
-  String get routeWhyDebug =>
-      'Debug- або docs-роут. На живому сервері він може віддати дані чи налаштування.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Роут на тестовому хості. Тестові сервери часто слабше захищені й містять справжні дані.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Стара версія API, хоча є новіша. Старі версії часто лишають без виправлень.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Цей роут викликається по звичайному HTTP. Будь-хто в тій самій мережі може його прочитати й змінити.';
-
-  @override
-  String get routeFixAuthz =>
-      'Приберіть роут із застосунку, а на сервері закрийте його правами адміністратора.';
-
-  @override
-  String get routeFixDebug => 'Вимкніть роут усюди, крім debug-збірки.';
-
-  @override
-  String get routeFixTestServer =>
-      'Захистіть тестовий сервер як продакшн або не тримайте на ньому справжніх даних.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Приберіть стару версію на сервері, щойно нею ніхто не користується.';
-
-  @override
-  String get routeFixCleartext =>
-      'Перейдіть на HTTPS і вимкніть звичайний HTTP.';
 
   @override
   String get fdCleartextFix =>

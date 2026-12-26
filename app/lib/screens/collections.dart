@@ -14,7 +14,9 @@ import '../main.dart' show capture;
 import '../src/rust/api.dart' as core;
 import '../src/rust/api/model.dart';
 import '../widgets/common.dart';
+import '../widgets/highlight.dart' show variableSpans;
 import 'compose.dart';
+import 'variables.dart';
 
 /// Collections of requests on the phone: the list of them with import and export, a collection as
 /// a tree of folders (a host each) with their requests, and "Save to collection" for a captured
@@ -48,7 +50,10 @@ Future<bool> _try(BuildContext context, Future<void> Function() f) async {
 
 /// Asks for a name; null when the dialog was closed without one.
 Future<String?> _askName(BuildContext context, {required String title, required String label, required String done, String name = ''}) =>
-    showDialog<String>(context: context, builder: (_) => _NameDialog(title: title, label: label, done: done, name: name));
+    showDialog<String>(
+      context: context,
+      builder: (_) => _NameDialog(title: title, label: label, done: done, name: name),
+    );
 
 class _NameDialog extends StatefulWidget {
   const _NameDialog({required this.title, required this.label, required this.done, required this.name});
@@ -129,8 +134,11 @@ Future<bool> _askDelete(BuildContext context, String name, String text) async =>
     ) ??
     false;
 
+/// The collection to save into; [fresh]: made just now, so it goes when nothing is saved after all.
+typedef _Chosen = ({String id, String name, bool fresh});
+
 /// Makes a collection of the name asked for; null when there is none.
-Future<({String id, String name})?> _create(BuildContext context, {String? done, String name = ''}) async {
+Future<_Chosen?> _create(BuildContext context, {String? done, String name = ''}) async {
   final picked = await _askName(context, title: t.collNew, label: t.collName, done: done ?? t.collCreate, name: name);
   if (picked == null || !context.mounted) return null;
   String? id;
@@ -138,7 +146,7 @@ Future<({String id, String name})?> _create(BuildContext context, {String? done,
     id = await core.collectionCreate(name: picked);
     await collections.refresh();
   });
-  return id == null ? null : (id: id!, name: picked);
+  return id == null ? null : (id: id!, name: picked, fresh: true);
 }
 
 // ---------------------------------------------------------------- saving into a collection
@@ -146,13 +154,13 @@ Future<({String id, String name})?> _create(BuildContext context, {String? done,
 /// Which collection to save into: one of the list or a new one, which is all there is to choose
 /// while there are none. [what] is the request, for the head of the sheet; [name] is offered for a
 /// new collection.
-Future<({String id, String name})?> _choose(BuildContext context, String what, {String name = ''}) async {
+Future<_Chosen?> _choose(BuildContext context, String what, {String name = ''}) async {
   await collections.refresh();
   if (!context.mounted) return null;
   final list = collections.list ?? const <CollectionInfo>[];
   if (list.isEmpty) return _create(context, done: t.interceptSave, name: name);
   // An empty id: a new one.
-  final picked = await showModalBottomSheet<({String id, String name})>(
+  final picked = await showModalBottomSheet<_Chosen>(
     context: context,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
@@ -170,7 +178,7 @@ Future<({String id, String name})?> _choose(BuildContext context, String what, {
               key: const ValueKey('collection-choose-new'),
               leading: const Icon(Icons.add),
               title: Text(t.collNew),
-              onTap: () => Navigator.pop(sheet, (id: '', name: '')),
+              onTap: () => Navigator.pop(sheet, (id: '', name: '', fresh: true)),
             ),
             for (final c in list)
               ListTile(
@@ -178,7 +186,7 @@ Future<({String id, String name})?> _choose(BuildContext context, String what, {
                 leading: const Icon(collectionsIcon),
                 title: Text(c.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                 subtitle: Text(t.requestsN(c.count)),
-                onTap: () => Navigator.pop(sheet, (id: c.id, name: c.name)),
+                onTap: () => Navigator.pop(sheet, (id: c.id, name: c.name, fresh: false)),
               ),
           ],
         ),
@@ -189,20 +197,51 @@ Future<({String id, String name})?> _choose(BuildContext context, String what, {
   return picked.id.isEmpty ? _create(context, done: t.interceptSave, name: name) : picked;
 }
 
+/// Which variables to make of these requests on their way into [to]: null when it was left without
+/// saving, and then a collection made for them goes too. Nothing is asked when there is only the
+/// address of a single request to offer.
+Future<List<VariableProposal>?> _askVariables(BuildContext context, _Chosen to, List<int> ids) =>
+    _pickVariables(context, to, () => core.collectionPropose(id: to.id, flowIds: Int64List.fromList(ids)), several: ids.length > 1);
+
+Future<List<VariableProposal>?> _pickVariables(
+  BuildContext context,
+  _Chosen to,
+  Future<List<VariableProposal>> Function() find, {
+  bool several = false,
+}) async {
+  List<VariableProposal>? found;
+  await _try(context, () async => found = await find());
+  final all = found;
+  if (all == null || !context.mounted) return null;
+  final worth = several || all.length > 1 || all.any((p) => p.known);
+  if (all.isEmpty || !worth) return const [];
+  final picked = await chooseVariables(context, to.id, to.name, all);
+  if (picked == null && to.fresh && context.mounted) {
+    await _try(context, () async {
+      await core.collectionDelete(id: to.id);
+      await collections.refresh();
+    });
+  }
+  return picked;
+}
+
 /// "Save to collection" for a captured request; the core puts it into the folder of its host.
 Future<void> saveFlowToCollection(BuildContext context, FlowSummary f) async {
   final messenger = ScaffoldMessenger.of(context);
   final to = await _choose(context, '${f.method} ${f.host}${f.path}');
   if (to == null || !context.mounted) return;
+  final variables = await _askVariables(context, to, [f.id.toInt()]);
+  if (variables == null || !context.mounted) return;
   await _try(context, () async {
-    final r = await core.collectionAddFlows(id: to.id, flowIds: Int64List.fromList([f.id.toInt()]));
-    _say(messenger, switch (r) {
+    final r = await core.collectionAddFlows(id: to.id, flowIds: Int64List.fromList([f.id.toInt()]), variables: variables);
+    final said = switch (r) {
       CollectionAdded(withoutBody: > 0) => t.collSavedNoBody(to.name),
       CollectionAdded(added: > 0) => t.collSavedTo(to.name),
       CollectionAdded(same: > 0) => t.collAlreadyIn(to.name),
       // The menu offers this for HTTP requests only, so this one is no longer among the captured.
       _ => t.collFlowGone,
-    });
+    };
+    _say(messenger, [said, if (r.variables > 0) t.collSavedVarsN(r.variables)].join(' · '));
     await collections.refresh();
   });
 }
@@ -211,6 +250,8 @@ Future<void> saveFlowToCollection(BuildContext context, FlowSummary f) async {
 Future<void> showHostActions(BuildContext context, String host) async {
   final endpoints = latestPerEndpoint(capture.sessionFlows, host).length;
   if (endpoints == 0) return;
+  // The host's card may leave the list meanwhile.
+  context = Navigator.of(context).context;
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -220,7 +261,12 @@ Future<void> showHostActions(BuildContext context, String host) async {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(host, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(
+                host,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               subtitle: Text(t.endpointsN(endpoints)),
             ),
             const Divider(height: 1),
@@ -246,44 +292,70 @@ Future<void> saveHostToCollection(BuildContext context, String host) async {
   final messenger = ScaffoldMessenger.of(context);
   final to = await _choose(context, '$host · ${t.endpointsN(latestPerEndpoint(capture.sessionFlows, host).length)}', name: host);
   if (to == null || !context.mounted) return;
+  // Read now: more may have come while the collection was chosen.
+  final ids = [for (final f in latestPerEndpoint(capture.sessionFlows, host)) f.id.toInt()];
+  final variables = await _askVariables(context, to, ids);
+  if (variables == null || !context.mounted) return;
   await _try(context, () async {
-    // Read now: more may have come while the collection was chosen.
-    final ids = [for (final f in latestPerEndpoint(capture.sessionFlows, host)) f.id.toInt()];
-    final r = await core.collectionAddFlows(id: to.id, flowIds: Int64List.fromList(ids));
+    final r = await core.collectionAddFlows(id: to.id, flowIds: Int64List.fromList(ids), variables: variables);
     _say(messenger, switch (r) {
       CollectionAdded(added: > 0) => [
         t.collSavedTo(to.name),
         t.requestsN(r.added),
+        if (r.variables > 0) t.collSavedVarsN(r.variables),
         if (r.withoutBody > 0) t.collNoBodyN(r.withoutBody),
       ].join(' · '),
-      CollectionAdded(same: > 0) => t.collAllIn(to.name),
+      CollectionAdded(same: > 0) => [t.collAllIn(to.name), if (r.variables > 0) t.collSavedVarsN(r.variables)].join(' · '),
       _ => t.collFlowGone,
     });
     await collections.refresh();
   });
 }
 
-/// "Save to collection" for the request in the editor: where it is now, or null when it was not
-/// saved. [cut]: its body was left out, for it was not recorded whole.
-Future<CollectionPlace?> saveRequestToCollection(BuildContext context, CollectionRequest request, {bool cut = false}) async {
+/// "Save to collection" for the request in the editor: where it is now and how it was saved (with
+/// variables of the collection in it), or null when it was not saved. [cut]: its body was left
+/// out, for it was not recorded whole.
+Future<({CollectionPlace place, CollectionRequest request})?> saveRequestToCollection(BuildContext context, CollectionRequest request, {bool cut = false}) async {
   final messenger = ScaffoldMessenger.of(context);
   final to = await _choose(context, '${request.method} ${request.url}');
   if (to == null || !context.mounted) return null;
-  CollectionPlace? place;
+  final picked = await _pickVariables(
+    context,
+    to,
+    () async => to.fresh ? const [] : knownVariables(request, await core.collectionVariables(id: to.id)),
+  );
+  if (picked == null || !context.mounted) return null;
+  final kept = withVariables(request, picked);
+  ({CollectionPlace place, CollectionRequest request})? saved;
   await _try(context, () async {
-    final item = await core.collectionItemSave(id: to.id, request: request);
-    place = (collection: to.id, item: item, name: defaultRequestName(request.method, request.url), autoName: true);
-    _say(messenger, cut ? t.collSavedNoBody(to.name) : t.collSavedTo(to.name));
+    final item = await core.collectionItemSave(id: to.id, request: kept);
+    final place = (collection: to.id, item: item, name: defaultRequestName(kept.method, kept.url), autoName: true);
+    saved = (place: place, request: kept);
+    // A value changed on the way is the variable's from now on.
+    final changed = {for (final p in picked) if (p.value != p.found) p.key: p.value};
+    if (changed.isNotEmpty) {
+      final now = await core.collectionVariables(id: to.id);
+      await core.collectionSetVariables(id: to.id, variables: [
+        for (final v in now)
+          v.disabled || !changed.containsKey(v.key)
+              ? v
+              : CollectionVariable(key: v.key, value: changed[v.key]!, disabled: false, was: v.was, secret: v.secret, uses: v.uses),
+      ]);
+    }
+    _say(messenger, [cut ? t.collSavedNoBody(to.name) : t.collSavedTo(to.name), if (changed.isNotEmpty) t.collSavedVarsN(changed.length)].join(' · '));
     await collections.refresh();
   });
-  return place;
+  return saved;
 }
 
 /// Without the body and what is said about it.
 CollectionRequest withoutBody(CollectionRequest r) => CollectionRequest(
   method: r.method,
   url: r.url,
-  headers: [for (final h in r.headers) if (h.name.toLowerCase() != 'content-encoding') h],
+  headers: [
+    for (final h in r.headers)
+      if (h.name.toLowerCase() != 'content-encoding') h,
+  ],
   queryOff: r.queryOff,
   body: Uint8List(0),
   http1Only: r.http1Only,
@@ -312,7 +384,13 @@ Future<void> openCollectionRequest(BuildContext context, String collection, Coll
     final place = (collection: collection, item: node.id, name: node.name, autoName: isDefaultName(node.name, node.method, node.url));
     // Left meanwhile.
     if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) return;
-    unawaited(Navigator.of(context).push(MaterialPageRoute(builder: (_) => ComposeScreen.saved(saved: request, place: place))));
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ComposeScreen.saved(saved: request, place: place),
+        ),
+      ),
+    );
   });
   _opening = false;
 }
@@ -328,11 +406,39 @@ Future<void> _rename(BuildContext context, CollectionInfo c) async {
   });
 }
 
+/// Whether an export has the values of the variables; null when it was called off.
+Future<bool?> _askValues(BuildContext context) => showDialog<bool>(
+  context: context,
+  builder: (c) => AlertDialog(
+    key: const ValueKey('collection-export-values'),
+    title: Text(t.collExportTitle),
+    scrollable: true,
+    content: Text(t.collExportText),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(c), child: Text(t.cancel)),
+      TextButton(key: const ValueKey('collection-export-with'), onPressed: () => Navigator.pop(c, true), child: Text(t.collExportWith)),
+      FilledButton(
+        key: const ValueKey('collection-export-empty'),
+        onPressed: () => Navigator.pop(c, false),
+        child: Text(t.collExportEmpty),
+      ),
+    ],
+  ),
+);
+
 Future<void> _export(BuildContext context, CollectionInfo c) => _try(context, () async {
   final messenger = ScaffoldMessenger.of(context);
-  final json = await core.collectionExport(id: c.id);
+  var values = true;
+  // Tokens are among them: whoever gets the file could use them.
+  if ((await core.collectionVariables(id: c.id)).any((v) => v.value.isNotEmpty)) {
+    if (!context.mounted) return;
+    final picked = await _askValues(context);
+    if (picked == null) return;
+    values = picked;
+  }
+  final json = await core.collectionExport(id: c.id, values: values);
   final name = c.name.replaceAll(RegExp(r'[\x00-\x1f\x7f/\\:*?"<>|]'), '_').characters.take(60).toString();
-  final path = await Host.saveFile('$name.postman_collection.json', 'application/json', Uint8List.fromList(utf8.encode(json)));
+  final path = await Host.saveFile('$name.postman_collection.json', Uint8List.fromList(utf8.encode(json)));
   _say(messenger, t.savedTo(path));
 });
 
@@ -361,6 +467,8 @@ class _CollectionMenu extends StatelessWidget {
       switch (v) {
         case 'rename':
           await _rename(context, collection);
+        case 'variables':
+          await openVariables(context, collection.id);
         case 'export':
           await _export(context, collection);
         case 'delete':
@@ -369,6 +477,7 @@ class _CollectionMenu extends StatelessWidget {
     },
     itemBuilder: (_) => [
       PopupMenuItem(value: 'rename', child: Text(t.collRename)),
+      PopupMenuItem(value: 'variables', child: Text(t.collVars)),
       PopupMenuItem(value: 'export', child: Text(t.collExport)),
       PopupMenuItem(value: 'delete', child: Text(t.delete)),
     ],
@@ -443,7 +552,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> with _Fresh {
     builder: (context, _) {
       final list = collections.list;
       return Scaffold(
-        appBar: AppBar(title: Text(t.collections)),
+        appBar: AppBar(title: screenTitle(t.collections)),
         body: switch (list) {
           null => const Center(child: CircularProgressIndicator()),
           [] => EmptyState(
@@ -545,7 +654,12 @@ class _CollectionScreenState extends State<CollectionScreen> with _Fresh {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  title: Text(n.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text(
+                    n.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   subtitle: Text(
                     n.folder ? t.requestsN(requests) : '${url.host}${url.path}${url.query}',
                     maxLines: 2,
@@ -600,7 +714,10 @@ class _CollectionScreenState extends State<CollectionScreen> with _Fresh {
           body: Center(
             child: collections.list == null
                 ? const CircularProgressIndicator()
-                : Padding(padding: const EdgeInsets.all(24), child: Text(t.collError('The collection is not there'), textAlign: TextAlign.center)),
+                : Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(t.collError('The collection is not there'), textAlign: TextAlign.center),
+                  ),
           ),
         );
       }
@@ -623,9 +740,7 @@ class _CollectionScreenState extends State<CollectionScreen> with _Fresh {
         body: rows.isEmpty
             ? ListView(
                 padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(16, 16, 16, 32)),
-                children: [
-                  Text(t.collNoRequests, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                ],
+                children: [Text(t.collNoRequests, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))],
               )
             : ListView.builder(
                 padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 4, 10, 32)),
@@ -749,9 +864,11 @@ class _RequestRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final n = row.node;
     final url = splitRequestUrl(n.url);
+    // The address is in a variable, and the folder has the name of the host.
+    final baseOfFolder = RegExp(r'^\{\{[^{}]+\}\}$').hasMatch(url.host) && (row.folder?.contains('.') ?? false);
     final under = [
       if (!isDefaultName(n.name, n.method, n.url)) n.name,
-      if (url.host.isNotEmpty && url.host.toLowerCase() != row.folder?.trim().toLowerCase()) url.host,
+      if (url.host.isNotEmpty && url.host.toLowerCase() != row.folder?.trim().toLowerCase() && !baseOfFolder) url.host,
     ].join(' · ');
     return Card(
       margin: EdgeInsetsDirectional.fromSTEB(_indent(row.depth), 3, 0, 3),
@@ -778,10 +895,10 @@ class _RequestRow extends StatelessWidget {
                       child: Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: breakable(url.path)),
+                            TextSpan(children: variableSpans(context, url.path, shown: breakable)),
                             if (url.query.isNotEmpty)
                               TextSpan(
-                                text: breakable(url.query),
+                                children: variableSpans(context, url.query, shown: breakable),
                                 style: TextStyle(fontWeight: FontWeight.w400, color: scheme.onSurfaceVariant),
                               ),
                           ],

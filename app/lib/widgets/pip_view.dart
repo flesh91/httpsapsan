@@ -32,6 +32,70 @@ class PipView extends StatefulWidget {
   State<PipView> createState() => _PipViewState();
 }
 
+/// Keeps the app's screens under the small [window] while there is one, so they are as they were
+/// left once it is opened again: what was typed, the scroll, the dialogs. They are neither painted
+/// nor ticking, and keep the size they had: laid out in the window, they would overflow and lose
+/// their places.
+class UnderPip extends StatefulWidget {
+  const UnderPip({super.key, required this.window, required this.child});
+
+  /// Null while the app has the whole screen.
+  final Widget? window;
+  final Widget child;
+
+  @override
+  State<UnderPip> createState() => _UnderPipState();
+}
+
+class _UnderPipState extends State<UnderPip> {
+  /// Narrower than any screen or half of a split one (Android gives those 220 dp at least): the
+  /// small window already, or still, as its size comes apart from the word that it opened or closed.
+  static const _narrowest = 200.0;
+
+  /// The whole screen's measures.
+  MediaQueryData? _screen;
+
+  @override
+  Widget build(BuildContext context) {
+    final window = widget.window;
+    var media = MediaQuery.of(context);
+    if (window == null && media.size.shortestSide >= _narrowest) _screen = media;
+    final screen = _screen;
+    final kept = screen != null && !identical(screen, media);
+    if (kept) {
+      media = media.copyWith(
+        size: screen.size,
+        // Without the keyboard: it goes when the app is left.
+        viewInsets: EdgeInsets.zero,
+        padding: screen.viewPadding,
+        viewPadding: screen.viewPadding,
+        systemGestureInsets: screen.systemGestureInsets,
+        displayFeatures: screen.displayFeatures,
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: window != null,
+          child: TickerMode(
+            enabled: window == null,
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minWidth: kept ? screen.size.width : null,
+              maxWidth: kept ? screen.size.width : null,
+              minHeight: kept ? screen.size.height : null,
+              maxHeight: kept ? screen.size.height : null,
+              child: MediaQuery(data: media, child: widget.child),
+            ),
+          ),
+        ),
+        ?window,
+      ],
+    );
+  }
+}
+
 /// The window's colours for the current theme.
 class _PipColors {
   const _PipColors({

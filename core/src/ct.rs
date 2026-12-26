@@ -44,7 +44,7 @@ impl LocalLogs {
             // only ask for installing the certificate again.
             None => {
                 let keys = OPERATORS.iter().map(|_| Ok(KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256)?)).collect::<Result<Vec<_>>>()?;
-                std::fs::write(&path, keys.iter().map(KeyPair::serialize_pem).collect::<String>()).context("save the log keys")?;
+                crate::disk::replace(&path, keys.iter().map(KeyPair::serialize_pem).collect::<String>().as_bytes()).context("save the log keys")?;
                 crate::ca::restrict_permissions(&path);
                 keys
             }
@@ -55,7 +55,11 @@ impl LocalLogs {
             let key: String = log.key.subject_public_key_info().iter().map(|b| format!("{b:02x}")).collect();
             let _ = writeln!(list, "{} {key} {operator}", STANDARD.encode(log.id));
         }
-        std::fs::write(dir.join(LIST_FILE), list).context("save the logs")?;
+        // Made of the keys, so it is the same at every start: a full disk does not stop the app.
+        let file = dir.join(LIST_FILE);
+        if std::fs::read_to_string(&file).ok().as_deref() != Some(list.as_str()) {
+            crate::disk::replace(&file, list.as_bytes()).context("save the logs")?;
+        }
         Ok(Self { logs, issuer_key_hash: sha256(&issuer_spki) })
     }
 

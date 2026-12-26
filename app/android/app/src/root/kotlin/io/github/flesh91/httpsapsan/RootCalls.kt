@@ -41,7 +41,7 @@ class RootCalls(
             }
             "buildModule" -> background(result) {
                 val zip = SystemCa.buildModule(context, call.argument<String>("pem")!!, call.argument<String>("hash")!!)
-                CertInstaller.saveToDownloads(context, "httpsapsan-ca-module.zip", "application/zip", zip)
+                CertInstaller.saveToDownloads(context, "httpsapsan-ca-module.zip", zip)
             }
             else -> return false
         }

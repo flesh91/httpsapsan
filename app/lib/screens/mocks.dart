@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,7 +14,10 @@ import '../mock.dart';
 import '../src/rust/api.dart' as core;
 import '../src/rust/api/model.dart';
 import '../widgets/common.dart';
+import '../widgets/format_json.dart';
 import '../widgets/highlight.dart';
+import '../widgets/leave_guard.dart';
+import '../widgets/undo_bar.dart';
 import 'intercept.dart';
 
 /// Mocks and rewrites on the phone: the switch for all of them, the rules in their order (the
@@ -134,7 +138,7 @@ class _MocksScreenState extends State<MocksScreen> {
 
   Future<void> _export() => _run(() async {
     final json = await core.mockExport();
-    final path = await Host.saveFile('httpsapsan-mocks.json', 'application/json', Uint8List.fromList(utf8.encode(json)));
+    final path = await Host.saveFile('httpsapsan-mocks.json', Uint8List.fromList(utf8.encode(json)));
     if (mounted) _say(t.savedTo(path));
   });
 
@@ -198,7 +202,7 @@ class _MocksScreenState extends State<MocksScreen> {
       final on = m.rules.where((r) => r.enabled).length;
       return Scaffold(
         appBar: AppBar(
-          title: Text(t.mocksTitle),
+          title: screenTitle(t.mocksTitle),
           actions: [
             PopupMenuButton<String>(
               key: const ValueKey('mocks-menu'),
@@ -360,7 +364,11 @@ class _MockRuleTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [mockActionName(r.action), if (r.name.trim().isNotEmpty) mockRuleSummary(r)].join(' · '),
+                      [
+                        mockActionName(r.action),
+                        if (r.apps.isNotEmpty) r.apps.join(', '),
+                        if (r.name.trim().isNotEmpty) mockRuleSummary(r),
+                      ].join(' · '),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -504,7 +512,33 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
       ..loadLabels();
     if (_bodyKind == MockBodyKind.keep && _action == MockAction.mock && _base.body.inline.isNotEmpty) _bodyKind = MockBodyKind.inline;
     _checkBypass();
+    _opened = _state;
   }
+
+  /// What is set here, to compare with how it opened; rows with nothing in them are no change.
+  List<Object?> get _state => [
+    _action,
+    _name.text,
+    ..._target.state,
+    _queryName.text,
+    _queryValue.text,
+    _status.text,
+    for (final rows in [_headers, _ops, _queryOps]) ...[
+      for (final r in rows)
+        if (r.name.text.isNotEmpty || r.value.text.isNotEmpty) (r.kind, r.name.text, r.value.text),
+      null,
+    ],
+    _method,
+    _newPath.text,
+    _bodyKind,
+    _binary,
+    _inline.text,
+    _file,
+    for (final p in _pairs)
+      if (p.find.text.isNotEmpty || p.replace.text.isNotEmpty) (p.find.text, p.replace.text, p.regex, p.ignoreCase),
+    _delayMs,
+  ];
+  late final List<Object?> _opened;
 
   void _targetChanged() {
     if (!mounted) return;
@@ -668,6 +702,8 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
 
   Future<void> _save() async {
     if (!_valid || _saving) return;
+    // Typed but not added with "+": without it the rule would be for every app.
+    _target.addPackage();
     setState(() => _saving = true);
     final rule = _build();
     try {
@@ -708,23 +744,30 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
           ],
         ),
       );
-      if (go != true) return;
+      if (go != true || !mounted) return;
     }
+    setState(() => _saving = true);
     try {
       final at = await capture.deleteMockRule(rule.id);
       if (!mounted) return;
       nav.pop();
       if (at < 0) return;
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
+      unawaited(showUndo(
+          messenger,
           SnackBar(
             content: Text(t.mockRuleDeleted),
+            // With an action it would stay until it is dismissed.
+            persist: false,
             action: file ? null : SnackBarAction(label: t.undo, onPressed: () => capture.restoreMockRule(rule, at)),
           ),
-        );
+        ));
     } catch (e) {
-      if (mounted) setState(() => _error = mockErrorText(e));
+      if (mounted) {
+        setState(() {
+          _error = mockErrorText(e);
+          _saving = false;
+        });
+      }
     }
   }
 
@@ -806,10 +849,16 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
     final warnings = mockRuleWarnings(apps: _target.appList, capturedApps: capture.settings.onlyApps, bypassed: _bypassed);
     final warn = statusClassColor(context, '3xx');
     final matchesAnything =
-        _target.hostList.isEmpty && _target.appList.isEmpty && _target.pathMatch == null && _queryName.text.trim().isEmpty;
-    return Scaffold(
+        _target.hostList.isEmpty &&
+        _target.appList.isEmpty &&
+        // Saved with the rule, without "+" too.
+        _target.package.text.trim().isEmpty &&
+        _target.pathMatch == null &&
+        _queryName.text.trim().isEmpty;
+    // Being saved or deleted it is on its way out: "back" asks nothing then.
+    return LeaveGuard(changed: () => !_saving && !listEquals(_state, _opened), child: Scaffold(
       appBar: AppBar(
-        title: Text(_new ? t.mockNewRule : t.mockEditRule),
+        title: screenTitle(_new ? t.mockNewRule : t.mockEditRule),
         actions: [
           if (!_new)
             IconButton(
@@ -823,15 +872,6 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 24),
         children: [
-          if (_error != null)
-            Card(
-              key: const ValueKey('mock-rule-error'),
-              color: scheme.errorContainer,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: _Note(icon: Icons.error_outline, text: _error!, color: scheme.onErrorContainer),
-              ),
-            ),
           if (warnings.isNotEmpty || !capture.mocks.enabled)
             Card(
               key: const ValueKey('mock-rule-warnings'),
@@ -1037,14 +1077,35 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton(
-            key: const ValueKey('mock-rule-save'),
-            onPressed: _valid && !_saving ? _save : null,
-            child: Text(t.interceptSave),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Beside the button: on top of the long list nobody would see it.
+              if (_error != null)
+                Card(
+                  key: const ValueKey('mock-rule-error'),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  color: scheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    // An error in a pattern takes many lines: the button stays on the screen.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.25),
+                      child: SingleChildScrollView(child: _Note(icon: Icons.error_outline, text: _error!, color: scheme.onErrorContainer)),
+                    ),
+                  ),
+                ),
+              FilledButton(
+                key: const ValueKey('mock-rule-save'),
+                onPressed: _valid && !_saving ? _save : null,
+                child: Text(t.interceptSave),
+              ),
+            ],
           ),
         ),
       ),
-    );
+    ));
   }
 
   /// A list of header (or query) rows: with [ops] each has Set / Add / Remove.
@@ -1132,7 +1193,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
               decoration: InputDecoration(isDense: true, hintText: t.value),
             ),
           ],
-          if (_rowError(r, query: query) case final e?)
+          if (_rowError(r, query: query) ?? (r.name.text.trim().isEmpty && r.value.text.isNotEmpty ? t.rowNoName : null) case final e?)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(e, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.error)),
@@ -1194,15 +1255,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
           else ...[
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: () {
-                  try {
-                    _inline.text = const JsonEncoder.withIndent('  ').convert(jsonDecode(_inline.text));
-                    _changed();
-                  } catch (_) {}
-                },
-                child: Text(t.formatJson),
-              ),
+              child: FormatJsonButton(body: _inline, onChanged: _changed),
             ),
             TextField(
               key: const ValueKey('mock-body-inline'),

@@ -44,7 +44,7 @@ class StringsEs extends Strings {
   String get analyticsFilters => 'Filtros de analítica';
 
   @override
-  String get exitAgain => 'Vuelve atrás otra vez para salir';
+  String get exitAgain => 'Vuelva atrás otra vez para salir';
 
   @override
   String get addAppsShort => 'Añadir apps';
@@ -216,6 +216,23 @@ class StringsEs extends Strings {
   String get deleteShownHostsTitle => '¿Eliminar los hosts mostrados?';
 
   @override
+  String get deleteShownFlows => 'Eliminar solicitudes mostradas';
+
+  @override
+  String get deleteShownFlowsTitle => '¿Eliminar las solicitudes mostradas?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se eliminarán $n solicitudes.',
+      one: 'Se eliminará $n solicitud.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => '¿Borrar todo?';
 
   @override
@@ -239,7 +256,7 @@ class StringsEs extends Strings {
 
   @override
   String get vpnNoApps =>
-      'Ninguna de las apps elegidas sigue en este teléfono. Vuelve a elegir apps.';
+      'Ninguna de las apps elegidas sigue en este teléfono. Vuelva a elegir apps.';
 
   @override
   String get navOverview => 'Resumen';
@@ -353,23 +370,6 @@ class StringsEs extends Strings {
       'Componentes del núcleo y paquetes de Flutter y Dart';
 
   @override
-  String get openShort => 'Abrir';
-
-  @override
-  String get launchShort => 'Iniciar';
-
-  @override
-  String get restartShort => 'Reiniciar';
-
-  @override
-  String openAppNamed(String app) {
-    return 'Abrir $app';
-  }
-
-  @override
-  String get cannotOpenApp => 'Esta app no tiene pantalla que abrir';
-
-  @override
   String get resetFilters => 'Restablecer';
 
   @override
@@ -439,6 +439,11 @@ class StringsEs extends Strings {
 
   @override
   String get scopeOnly => 'Capturar solo hosts seleccionados';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Solo hosts seleccionados: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -552,6 +557,10 @@ class StringsEs extends Strings {
 
   @override
   String get saveHar => 'Guardar como HAR';
+
+  @override
+  String get curlBodyFile =>
+      'cURL copiado. Guarde el cuerpo binario por separado como body.bin';
 
   @override
   String copied(String what) {
@@ -791,7 +800,7 @@ class StringsEs extends Strings {
   String get requestsOverTime => 'Solicitudes en el tiempo';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Pico: $peak sol./min · Media: $avg sol./min';
   }
 
@@ -916,19 +925,19 @@ class StringsEs extends Strings {
 
   @override
   String get trustYesText =>
-      'Esta app acepta un certificado que instales tú. Con el certificado de HttpSapsan instalado, sus solicitudes se descifran. Los hosts con certificado fijado muestran solo metadatos.';
+      'Esta app acepta un certificado que usted instale. Con el certificado de HttpSapsan instalado, sus solicitudes se descifran. Los hosts con certificado fijado muestran solo metadatos.';
 
   @override
   String get trustPart => 'Contenido visible en algunos hosts';
 
   @override
   String trustPartText(String hosts) {
-    return 'Esta app acepta un certificado instalado por ti solo para estos hosts:\n$hosts\n\nLos demás muestran solo metadatos.';
+    return 'Esta app acepta un certificado instalado por usted solo para estos hosts:\n$hosts\n\nLos demás muestran solo metadatos.';
   }
 
   @override
   String get trustNoText =>
-      'Esta app solo acepta los certificados del sistema, como la mayoría desde Android 7. Ves sus hosts, tamaños y tiempos, pero no el contenido. Si es tu propia app, permite los certificados de usuario en su compilación de depuración.';
+      'Esta app solo acepta los certificados del sistema, como la mayoría desde Android 7. Ve sus hosts, tamaños y tiempos, pero no el contenido. Si es su propia app, permita los certificados de usuario en su compilación de depuración.';
 
   @override
   String get trustMaybe => 'Solo se sabrá al probar';
@@ -943,7 +952,7 @@ class StringsEs extends Strings {
 
   @override
   String get hostRejectedLogs =>
-      'La app rechazó el certificado: Android 17 lo comprueba con más rigor. Instala el certificado otra vez.';
+      'La app rechazó el certificado: Android 17 lo comprueba con más rigor. Instale el certificado otra vez.';
 
   @override
   String get hostRejectedMissing =>
@@ -1029,7 +1038,7 @@ class StringsEs extends Strings {
 
   @override
   String flowErrorCertLogs(String r) {
-    return 'La app rechazó el certificado de HttpSapsan$r: desde Android 17 no basta con el almacén del sistema. Instala el certificado otra vez y HttpSapsan añadirá lo que falta. De momento el host pasa sin descifrar, solo con metadatos.';
+    return 'La app rechazó el certificado de HttpSapsan$r: desde Android 17 no basta con el almacén del sistema. Instale el certificado otra vez y HttpSapsan añadirá lo que falta. De momento el host pasa sin descifrar, solo con metadatos.';
   }
 
   @override
@@ -1213,6 +1222,18 @@ class StringsEs extends Strings {
   String get cancel => 'Cancelar';
 
   @override
+  String get leaveEditTitle => '¿Descartar los cambios?';
+
+  @override
+  String get leaveEditText => 'Lo que ha cambiado aquí no se ha guardado.';
+
+  @override
+  String get leaveEditStay => 'Seguir editando';
+
+  @override
+  String get leaveEditLeave => 'Descartar';
+
+  @override
   String get makeNew => 'Crear nuevo';
 
   @override
@@ -1391,7 +1412,7 @@ class StringsEs extends Strings {
 
   @override
   String get binaryBodySent =>
-      'Se envía tal cual, byte a byte. Bórralo para escribir un cuerpo de texto.';
+      'Se envía tal cual, byte a byte. Bórrelo para escribir un cuerpo de texto.';
 
   @override
   String savedTruncated(String p, String size) {
@@ -1438,7 +1459,7 @@ class StringsEs extends Strings {
 
   @override
   String get formEmpty =>
-      'Aún no hay campos. Añade un campo de texto o de archivo.';
+      'Aún no hay campos. Añada un campo de texto o de archivo.';
 
   @override
   String get formRemoveField => 'Quitar campo';
@@ -1611,7 +1632,12 @@ class StringsEs extends Strings {
 
   @override
   String interceptHostInvalid(String hosts) {
-    return 'No es un host: $hosts. Escribe un nombre como api.example.com, sin https:// ni ruta; el puerto, tras dos puntos.';
+    return 'No es un host: $hosts. Escriba un nombre como api.example.com, sin https:// ni ruta; el puerto, tras dos puntos.';
+  }
+
+  @override
+  String hostInvalid(String hosts) {
+    return 'No es un host: $hosts. Escriba un nombre como api.example.com, sin https:// ni ruta.';
   }
 
   @override
@@ -1632,7 +1658,7 @@ class StringsEs extends Strings {
 
   @override
   String get interceptPathPrefixStar =>
-      '«Empieza por» compara el texto tal cual, * incluido. Para una máscara elige «Máscara con *».';
+      '«Empieza por» compara el texto tal cual, * incluido. Para una máscara elija «Máscara con *».';
 
   @override
   String get interceptMethods => 'Métodos';
@@ -1782,7 +1808,53 @@ class StringsEs extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces =>
+      'la dirección tiene espacios o caracteres de control';
+
+  @override
+  String get heldErrOnlyPath =>
+      'solo se pueden cambiar la ruta y los parámetros: el esquema, el host y el puerto no cambian';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'el valor del encabezado $name tiene un salto de línea o un carácter no permitido';
+  }
+
+  @override
   String get heldNotHeld => 'Esta solicitud ya no está retenida';
+
+  @override
+  String notJson(int line) {
+    return 'Esto no es JSON: revise la línea $line.';
+  }
+
+  @override
+  String get rowNoName => 'Sin nombre no se envía ni se guarda.';
+
+  @override
+  String get urlWrong =>
+      'La dirección de la solicitud es incorrecta. Revísela.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'La solicitud no se envió: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'No se pudo guardar el archivo.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'No se pudieron dejar pasar las solicitudes: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Sus cambios no fueron con ella. Siguen aquí: puede enviarlos como copia.';
+
+  @override
+  String get collVarNameFixed =>
+      'Las solicitudes usan este nombre. Se puede cambiar en las variables de la colección.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2405,104 +2477,104 @@ class StringsEs extends Strings {
   }
 
   @override
-  String get welcomeTitle => '¡Te damos la bienvenida a HttpSapsan!';
+  String get welcomeTitle => '¡Le damos la bienvenida a HttpSapsan!';
 
   @override
   String get welcomeAll => 'Adónde se conectan';
 
   @override
   String get welcomeAllText =>
-      'Elige una app y verás con qué servidores habla, cuándo y cuántos datos mueve.';
+      'Elija una app y verá con qué servidores habla, cuándo y cuántos datos mueve.';
 
   @override
   String get welcomeContentText =>
-      'Normalmente va cifrado. Para leer el contenido hace falta un certificado, y te enseñamos a instalarlo.';
+      'Normalmente va cifrado. Para leer el contenido hace falta un certificado, y le enseñamos a instalarlo.';
 
   @override
   String get welcomeMetaText =>
-      'Algunas apps no confían en un certificado así. Su contenido no se abrirá, pero verás sus conexiones igualmente.';
+      'Algunas apps no confían en un certificado así. Su contenido no se abrirá, pero verá sus conexiones igualmente.';
 
   @override
   String get welcomeRootText => 'Con root serán muchas menos.';
 
   @override
-  String get welcomeVpn => 'Tus datos se quedan contigo';
+  String get welcomeVpn => 'Sus datos se quedan con usted';
 
   @override
   String get welcomeVpnText =>
-      'Para ver el tráfico, HttpSapsan activa una VPN en este mismo teléfono. Solo pasan por ella las apps que elijas, y solo después de pulsar Iniciar. HttpSapsan lee y registra su tráfico y lo reenvía a sus servidores. No se envía nada al desarrollador de HttpSapsan. El registro se queda en el teléfono y solo llega a un ordenador si tú activas el modo escritorio.';
+      'Para ver el tráfico, HttpSapsan activa una VPN en este mismo teléfono. Solo pasan por ella las apps que elija, y solo después de pulsar Iniciar. HttpSapsan lee y registra su tráfico y lo reenvía a sus servidores. No se envía nada al desarrollador de HttpSapsan. El registro se queda en el teléfono y solo llega a un ordenador si usted activa el modo escritorio.';
 
   @override
   String get agree => 'Acepto';
 
   @override
-  String get caSave => 'Guarda el certificado';
+  String get caSave => 'Guarde el certificado';
 
   @override
-  String get caInstall => 'Instálalo en Ajustes';
+  String get caInstall => 'Instálelo en Ajustes';
 
   @override
   String get caPick =>
-      'Al final elige el archivo guardado en Download/HttpSapsan. Cuando vuelvas, esta pantalla se actualizará sola.';
+      'Al final elija el archivo guardado en Download/HttpSapsan. Cuando vuelva, esta pantalla se actualizará sola.';
 
   @override
   String caOtherPath(String label) {
-    return '¿No aparece? Busca «$label» en Ajustes.';
+    return '¿No aparece? Busque «$label» en Ajustes.';
   }
 
   @override
   String get caNeedsLock =>
-      'Este teléfono no tiene bloqueo de pantalla. Android puede pedirte que lo configures antes.';
+      'Este teléfono no tiene bloqueo de pantalla. Android puede pedirle que lo configure antes.';
 
   @override
   String get caUserDone =>
-      'Se descifran los navegadores, tus compilaciones debug y otras apps que aceptan este certificado. El resto aparece como «solo metadatos».';
+      'Se descifran los navegadores, sus compilaciones debug y otras apps que aceptan este certificado. El resto aparece como «solo metadatos».';
 
   @override
   String get caInstallTitle => 'Instalar el certificado';
 
   @override
-  String get oldCaTitle => 'Elimina el certificado antiguo';
+  String get oldCaTitle => 'Elimine el certificado antiguo';
 
   @override
   String oldCaText(String name) {
-    return '«$name» ya no sirve, pero sigue entre los certificados de usuario. Ábrelos y elimínalo.';
+    return '«$name» ya no sirve, pero sigue entre los certificados de usuario. Ábralos y elimínelo.';
   }
 
   @override
   String get openCerts => 'Abrir certificados';
 
   @override
-  String get ownApp => 'Tu propia app';
+  String get ownApp => 'Su propia app';
 
   @override
   String get ownAppText =>
-      'Permite certificados de usuario en su compilación debug y sus peticiones se descifrarán sin root. La compilación release no cambia.';
+      'Permita certificados de usuario en su compilación debug y sus peticiones se descifrarán sin root. La compilación release no cambia.';
 
   @override
   String get ownAppHave =>
-      'Si la app ya tiene este archivo, añade solo el bloque debug-overrides.';
+      'Si la app ya tiene este archivo, añada solo el bloque debug-overrides.';
 
   @override
   String get ownAppPins =>
-      'Si la app fija certificados en el código (CertificatePinner de OkHttp), desactívalo en la compilación debug.';
+      'Si la app fija certificados en el código (CertificatePinner de OkHttp), desactívelo en la compilación debug.';
 
   @override
   String get ownAppFlutter =>
-      'Flutter: Dart no lee este archivo. Incluye el certificado guardado en la compilación debug y pásalo a SecurityContext.defaultContext.setTrustedCertificatesBytes.';
+      'Flutter: Dart no lee este archivo. Incluya el certificado guardado en la compilación debug y páselo a SecurityContext.defaultContext.setTrustedCertificatesBytes.';
 
   @override
   String get trustHow => 'Cómo permitirlo';
 
   @override
   String get firefoxSteps =>
-      'En Firefox, abre Ajustes, Acerca de Firefox, toca el logotipo cinco veces y activa «Use third party CA certificates» en los ajustes secretos.';
+      'En Firefox, abra Ajustes, Acerca de Firefox, toque el logotipo cinco veces y active «Use third party CA certificates» en los ajustes secretos.';
 
   @override
   String get newRequest => 'Nueva solicitud';
 
   @override
-  String get urlNeeded => 'Escribe la dirección de la solicitud.';
+  String get urlNeeded => 'Escriba la dirección de la solicitud.';
 
   @override
   String get importCurl => 'Importar cURL';
@@ -2517,7 +2589,7 @@ class StringsEs extends Strings {
 
   @override
   String curlFiles(String files) {
-    return 'Vuelve a elegir en el teléfono: $files.';
+    return 'Vuelva a elegir en el teléfono: $files.';
   }
 
   @override
@@ -2544,7 +2616,7 @@ class StringsEs extends Strings {
 
   @override
   String get collEmptyText =>
-      'Guarda aquí solicitudes para volver a enviarlas o importa una colección de Postman.';
+      'Guarde aquí solicitudes para volver a enviarlas o importe una colección de Postman.';
 
   @override
   String get collNew => 'Nueva colección';
@@ -2609,7 +2681,7 @@ class StringsEs extends Strings {
 
   @override
   String get collNoRequests =>
-      'Aún no hay solicitudes. Mantén pulsada una solicitud en el tráfico y elige «Guardar en una colección».';
+      'Aún no hay solicitudes. Mantenga pulsada una solicitud en el tráfico y elija «Guardar en una colección».';
 
   @override
   String get collSaveTo => 'Guardar en una colección';
@@ -2644,10 +2716,100 @@ class StringsEs extends Strings {
 
   @override
   String get collFiles =>
-      'Los archivos no se guardan en una colección de Postman: elígelos de nuevo antes de enviar.';
+      'Los archivos no se guardan en una colección de Postman: elíjalos de nuevo antes de enviar.';
 
   @override
   String get collSaved => 'Guardado';
+
+  @override
+  String get collVars => 'Variables';
+
+  @override
+  String collVarsPick(String name) {
+    return 'Lo marcado se convierte en variables de «$name». Los valores ya se han tomado de las solicitudes.';
+  }
+
+  @override
+  String get collVarsOffer => 'Sugeridas';
+
+  @override
+  String get collVarsMore => 'Se pueden añadir';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Guardar, variables: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Sin variables';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name en la URL';
+  }
+
+  @override
+  String get collVarUpdate => 'se actualizará';
+
+  @override
+  String get collVarOld =>
+      'La colección tiene otro valor, se sustituirá por este.';
+
+  @override
+  String get collVarBefore => 'Antes y después';
+
+  @override
+  String get collVarSkip => 'No convertir';
+
+  @override
+  String get collVarTaken => 'Ese nombre ya existe';
+
+  @override
+  String get collVarBadName => 'El nombre no puede llevar llaves';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Escriba $example en una solicitud y el valor se pondrá al enviarla.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Aún no hay variables';
+
+  @override
+  String get collVarAdd => 'Añadir variable';
+
+  @override
+  String get collVarsFresh =>
+      '¿Ha caducado un token? Guarde el host en esta colección otra vez o pegue aquí el nuevo valor: cambiará en todas las solicitudes.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Solicitudes que no se enviarán sin ella: $n';
+  }
+
+  @override
+  String get collVarOff => 'desactivada';
+
+  @override
+  String get collVarOn => 'Activada';
+
+  @override
+  String get collExportTitle => '¿Exportar también los valores?';
+
+  @override
+  String get collExportText =>
+      'Las variables pueden contener tokens y claves. Lo escrito en las propias solicitudes va al archivo tal cual.';
+
+  @override
+  String get collExportWith => 'Con los valores';
+
+  @override
+  String get collExportEmpty => 'Sin los valores';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'variables: $n';
+  }
 
   @override
   String get collErrGone => 'La colección ya no existe.';
@@ -2657,7 +2819,7 @@ class StringsEs extends Strings {
 
   @override
   String collErrTooMany(int n) {
-    return 'Puede haber como máximo $n colecciones. Elimina una primero.';
+    return 'Puede haber como máximo $n colecciones. Elimine una primero.';
   }
 
   @override
@@ -2682,7 +2844,7 @@ class StringsEs extends Strings {
 
   @override
   String get collErrStorage =>
-      'No se pudo escribir en el almacenamiento del teléfono. Comprueba si hay espacio libre.';
+      'No se pudo escribir en el almacenamiento del teléfono. Compruebe si hay espacio libre.';
 
   @override
   String collErrTooLarge(int mb) {
@@ -2695,7 +2857,7 @@ class StringsEs extends Strings {
   }
 
   @override
-  String get welcomeIntro => 'Aquí ves qué hablan tus apps con internet.';
+  String get welcomeIntro => 'Aquí ve qué hablan sus apps con internet.';
 
   @override
   String get welcomeContent => 'Qué envían';
@@ -2711,7 +2873,7 @@ class StringsEs extends Strings {
 
   @override
   String get certWhyText =>
-      'Las apps cifran casi todo lo que envían. Con este certificado HttpSapsan puede mostrarte el contenido, no solo las direcciones. Se ha creado en tu teléfono y su clave nunca sale de él.';
+      'Las apps cifran casi todo lo que envían. Con este certificado HttpSapsan puede mostrarle el contenido, no solo las direcciones. Se ha creado en su teléfono y su clave nunca sale de él.';
 
   @override
   String get certByRoot => 'Instalar con root';
@@ -2724,27 +2886,27 @@ class StringsEs extends Strings {
 
   @override
   String get certSaveText =>
-      'El archivo aparecerá en la carpeta Download/HttpSapsan. En el siguiente paso lo elegirás en los ajustes del teléfono.';
+      'El archivo aparecerá en la carpeta Download/HttpSapsan. En el siguiente paso lo elegirá en los ajustes del teléfono.';
 
   @override
   String certPickFile(String name) {
-    return 'Elige el archivo $name';
+    return 'Elija el archivo $name';
   }
 
   @override
   String get certNotYet =>
-      'El certificado aún no está. Abre los ajustes otra vez y sigue todos los pasos hasta el final.';
+      'El certificado aún no está. Abra los ajustes otra vez y siga todos los pasos hasta el final.';
 
   @override
   String get certDone => 'Listo, el certificado está instalado';
 
   @override
   String get certDoneUser =>
-      'Ya puedes leer el contenido de los navegadores y de otras apps que confían en este certificado. De las demás verás la dirección, la hora y el tamaño.';
+      'Ya puede leer el contenido de los navegadores y de otras apps que confían en este certificado. De las demás verá la dirección, la hora y el tamaño.';
 
   @override
   String get certDoneSystem =>
-      'Ya puedes leer el contenido de la mayoría de las apps. Al reiniciar el teléfono habrá que instalar el certificado otra vez. Para evitarlo, guarda el módulo de Magisk en la pantalla Certificado.';
+      'Ya puede leer el contenido de la mayoría de las apps. Al reiniciar el teléfono habrá que instalar el certificado otra vez. Para evitarlo, guarde el módulo de Magisk en la pantalla Certificado.';
 
   @override
   String get findings => 'Hallazgos de seguridad';
@@ -2779,6 +2941,29 @@ class StringsEs extends Strings {
   String get findingsNoFalse => 'Aún no hay hallazgos marcados como falsos';
 
   @override
+  String get findingsOpen => 'Abiertos';
+
+  @override
+  String get findingsConfirmed => 'Confirmados';
+
+  @override
+  String get findingsNoOpen => 'No hay hallazgos abiertos';
+
+  @override
+  String get findingsNoOpenText => 'Los nuevos aparecerán aquí.';
+
+  @override
+  String get findingsNoConfirmed => 'Aún no hay hallazgos confirmados';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Abra un hallazgo y toque «Confirmado» si el problema es real.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Abra un hallazgo y toque «Falso» si no hay ningún problema.';
+
+  @override
   String get finding => 'Hallazgo';
 
   @override
@@ -2798,6 +2983,33 @@ class StringsEs extends Strings {
 
   @override
   String get findingRequests => 'Solicitudes con este hallazgo';
+
+  @override
+  String get findingSave => 'Guardar';
+
+  @override
+  String get findingSaved => 'Guardado';
+
+  @override
+  String get findingSavedText =>
+      'Guardado con su solicitud. Seguirá en «Hallazgos guardados» aunque elimine el tráfico.';
+
+  @override
+  String get findingsSaved => 'Hallazgos guardados';
+
+  @override
+  String get findingsSavedNone => 'No hay hallazgos guardados';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Abra un hallazgo y toque «Guardar». Seguirá aquí aunque ya no estén su solicitud, su host o su aplicación.';
+
+  @override
+  String get findingUnsaveTitle => '¿Eliminar el hallazgo guardado?';
+
+  @override
+  String get findingUnsaveText =>
+      'También se eliminarán las solicitudes guardadas con él.';
 
   @override
   String get findingRequestHeader => 'Encabezado de la solicitud';
@@ -2863,7 +3075,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdSecretFix =>
-      'Revoca la clave, emite una nueva y guárdala solo en el servidor.';
+      'Revoque la clave, emita una nueva y guárdela solo en el servidor.';
 
   @override
   String fdTokenElsewhere(String host) {
@@ -2876,7 +3088,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdTokenElsewhereFix =>
-      'Envía el token solo al servidor que lo emitió.';
+      'Envíe el token solo al servidor que lo emitió.';
 
   @override
   String get fdPasswordUrl => 'Contraseña en la URL';
@@ -2887,7 +3099,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdPasswordUrlFix =>
-      'Envía la contraseña en el cuerpo de una solicitud POST.';
+      'Envíe la contraseña en el cuerpo de una solicitud POST.';
 
   @override
   String get fdTokenUrl => 'Token de acceso en la URL';
@@ -2897,7 +3109,7 @@ class StringsEs extends Strings {
       'Las URL quedan en registros e historiales. Quien las lea allí entra en la cuenta.';
 
   @override
-  String get fdTokenUrlFix => 'Envía el token en el encabezado Authorization.';
+  String get fdTokenUrlFix => 'Envíe el token en el encabezado Authorization.';
 
   @override
   String get fdCleartextLogin => 'Inicio de sesión sin cifrar';
@@ -2921,9 +3133,6 @@ class StringsEs extends Strings {
       'Cualquiera en la misma red Wi-Fi puede leer el teléfono, el nombre o la fecha de nacimiento del usuario.';
 
   @override
-  String get routesChip => 'Del código';
-
-  @override
   String get rulesTitle => 'Reglas de seguridad';
 
   @override
@@ -2931,7 +3140,7 @@ class StringsEs extends Strings {
 
   @override
   String get rulesBuiltinNote =>
-      'Con estas reglas trabaja el analizador. Toca una para verla completa. No se pueden editar, pero puedes desactivarlas o crear la tuya a partir de cualquiera.';
+      'Con estas reglas trabaja el analizador. Toque una para verla completa. No se pueden editar, pero puede desactivarlas o crear la suya a partir de cualquiera.';
 
   @override
   String get ruleNotReported => 'Nivel bajo: desactivada hasta que la actives.';
@@ -2950,7 +3159,7 @@ class StringsEs extends Strings {
 
   @override
   String get rulesNoneText =>
-      'Añade una regla o importa un conjunto compartido para revisar el tráfico con tus patrones.';
+      'Añada una regla o importe un conjunto compartido para revisar el tráfico con sus patrones.';
 
   @override
   String get ruleAdd => 'Añadir regla';
@@ -2980,7 +3189,7 @@ class StringsEs extends Strings {
   String get ruleWhere => 'Dónde buscar';
 
   @override
-  String get ruleWhereHint => 'Déjalo vacío para buscar en todo.';
+  String get ruleWhereHint => 'Déjelo vacío para buscar en todo.';
 
   @override
   String get ruleWhereUrl => 'URL';
@@ -3097,7 +3306,7 @@ class StringsEs extends Strings {
 
   @override
   String get ruleBasedOnText =>
-      'La comprobación es la misma que en la regla integrada, con sus condiciones. El título, el nivel, el host, el método y las listas de abajo son tuyos.';
+      'La comprobación es la misma que en la regla integrada, con sus condiciones. El título, el nivel, el host, el método y las listas de abajo son suyos.';
 
   @override
   String get ruleWordsHint =>
@@ -3128,7 +3337,7 @@ class StringsEs extends Strings {
 
   @override
   String get settingsRulesText =>
-      'Tus reglas y las de la comunidad para revisar el tráfico';
+      'Sus reglas y las de la comunidad para revisar el tráfico';
 
   @override
   String rulesImported(int n) {
@@ -3143,132 +3352,8 @@ class StringsEs extends Strings {
   }
 
   @override
-  String get routesTitle => 'Rutas del código';
-
-  @override
-  String get routesPickApp => 'Elegir una app';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Rutas: $routes · Hosts: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'sospechosas';
-
-  @override
-  String get routesUnseen => 'no vistas';
-
-  @override
-  String get routesNone => 'No se encontraron rutas';
-
-  @override
-  String get routesNoneText =>
-      'No se pudieron leer las rutas del código de esta app.';
-
-  @override
-  String get route => 'Ruta';
-
-  @override
-  String get routeWhereInCode => 'Dónde en el código';
-
-  @override
-  String get routeClass => 'Clase';
-
-  @override
-  String get routeMethod => 'Método';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parámetros';
-
-  @override
-  String get routeInTraffic => 'En el tráfico';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n solicitudes';
-  }
-
-  @override
-  String get routeNotSeen => 'no vista';
-
-  @override
-  String get routeCheck => 'revisar';
-
-  @override
-  String get routeFix => 'Cómo solucionarlo';
-
-  @override
-  String get routeCompose => 'Crear una solicitud';
-
-  @override
-  String get routeReasonInternal => 'Ruta de servicio';
-
-  @override
-  String get routeReasonAdmin => 'Ruta de administración';
-
-  @override
-  String get routeReasonDebug => 'Ruta de depuración';
-
-  @override
-  String get routeReasonTestServer => 'Servidor de prueba';
-
-  @override
-  String get routeReasonOldVersion => 'Versión antigua';
-
-  @override
-  String get routeReasonCleartext => 'Sin cifrado';
-
-  @override
-  String get routeWhyInternal =>
-      'El nombre parece interno y la app no la llamó. Si el servidor no comprueba permisos, cualquiera puede acceder.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Una ruta de administración en el código de la app. Si el servidor no comprueba permisos, un usuario normal podría acceder.';
-
-  @override
-  String get routeWhyDebug =>
-      'Una ruta de depuración o de documentación. En un servidor real puede filtrar datos o ajustes.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Una ruta en un host de prueba. Los servidores de prueba suelen estar menos protegidos y tener datos reales.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Una versión antigua de la API cuando existe otra más nueva. Las versiones antiguas suelen quedar sin parchear.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Esta ruta se llama por HTTP sin cifrar. Cualquiera en la misma red puede leerla y cambiarla.';
-
-  @override
-  String get routeFixAuthz =>
-      'Quita la ruta de la app y ciérrala en el servidor con permisos de administrador.';
-
-  @override
-  String get routeFixDebug =>
-      'Desactiva la ruta en todo lo que no sea una compilación de depuración.';
-
-  @override
-  String get routeFixTestServer =>
-      'Protege el servidor de prueba como producción, o no pongas datos reales en él.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Retira la versión antigua del servidor cuando nadie la use.';
-
-  @override
-  String get routeFixCleartext =>
-      'Pasa a HTTPS y desactiva el HTTP sin cifrar.';
-
-  @override
   String get fdCleartextFix =>
-      'Pasa a HTTPS y desactiva HTTP sin cifrar en la app.';
+      'Pase a HTTPS y desactive HTTP sin cifrar en la app.';
 
   @override
   String get fdJwtUnsigned => 'Token sin firma';
@@ -3284,7 +3369,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdJwtForgeFix =>
-      'Firma los tokens con una clave larga y aleatoria y rechaza los que no tengan firma.';
+      'Firme los tokens con una clave larga y aleatoria y rechace los que no tengan firma.';
 
   @override
   String fdJwtLong(int n) {
@@ -3306,7 +3391,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdJwtLongFix =>
-      'Emite tokens de minutos u horas y renuévalos con un refresh token.';
+      'Emita tokens de minutos u horas y renuévelos con un refresh token.';
 
   @override
   String get fdPasswordAnswer => 'Contraseña en una respuesta';
@@ -3316,7 +3401,7 @@ class StringsEs extends Strings {
       'El servidor nunca debería devolver una contraseña, ni siquiera como hash: un hash se puede descifrar.';
 
   @override
-  String get fdPasswordAnswerFix => 'Quita este campo de la respuesta.';
+  String get fdPasswordAnswerFix => 'Quite este campo de la respuesta.';
 
   @override
   String fdClientTrusted(String field) {
@@ -3325,11 +3410,11 @@ class StringsEs extends Strings {
 
   @override
   String get fdClientTrustedWhy =>
-      'Si el servidor se lo cree, cualquiera puede poner su propio valor. Cámbialo en la solicitud y mira qué hace el servidor.';
+      'Si el servidor se lo cree, cualquiera puede poner su propio valor. Cámbielo en la solicitud y mire qué hace el servidor.';
 
   @override
   String get fdClientTrustedFix =>
-      'Calcula el valor en el servidor e ignora el que llega.';
+      'Calcule el valor en el servidor e ignore el que llega.';
 
   @override
   String fdObjectId(String name) {
@@ -3338,11 +3423,11 @@ class StringsEs extends Strings {
 
   @override
   String get fdObjectIdWhy =>
-      'Si el servidor no comprueba el dueño, otro número abre datos ajenos. Pruébalo con dos cuentas tuyas.';
+      'Si el servidor no comprueba el dueño, otro número abre datos ajenos. Pruébelo con dos cuentas suyas.';
 
   @override
   String get fdObjectIdFix =>
-      'Comprueba en el servidor que el registro es del usuario.';
+      'Compruebe en el servidor que el registro es del usuario.';
 
   @override
   String fdSharedLogin(String login) {
@@ -3355,7 +3440,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdSharedLoginFix =>
-      'Quita la contraseña de la app, cámbiala en el servidor y da acceso a cada usuario por separado.';
+      'Quite la contraseña de la app, cámbiela en el servidor y dé acceso a cada usuario por separado.';
 
   @override
   String get fdUrlPhone => 'Número de teléfono en la URL';
@@ -3365,11 +3450,11 @@ class StringsEs extends Strings {
 
   @override
   String get fdUrlPersonWhy =>
-      'Las URL quedan en los registros de servidores y proxies, y es fácil poner otro número o correo. Comprueba con dos cuentas tuyas qué responde el servidor.';
+      'Las URL quedan en los registros de servidores y proxies, y es fácil poner otro número o correo. Compruebe con dos cuentas suyas qué responde el servidor.';
 
   @override
   String get fdUrlPersonFix =>
-      'Envíalo en el cuerpo de la petición y comprueba en el servidor quién pregunta.';
+      'Envíelo en el cuerpo de la petición y compruebe en el servidor quién pregunta.';
 
   @override
   String get fdLookupPhone => 'Se busca a una persona por teléfono';
@@ -3379,11 +3464,11 @@ class StringsEs extends Strings {
 
   @override
   String get fdLookupWhy =>
-      'Si el servidor responde a cualquier número o correo, se pueden reunir datos ajenos probando. Pruébalo con dos cuentas tuyas.';
+      'Si el servidor responde a cualquier número o correo, se pueden reunir datos ajenos probando. Pruébelo con dos cuentas suyas.';
 
   @override
   String get fdLookupFix =>
-      'Devuelve solo los datos del usuario que inició sesión.';
+      'Devuelva solo los datos del usuario que inició sesión.';
 
   @override
   String fdServerError(String what) {
@@ -3396,7 +3481,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdServerErrorFix =>
-      'Responde con un mensaje general y deja los detalles en el registro del servidor.';
+      'Responda con un mensaje general y deje los detalles en el registro del servidor.';
 
   @override
   String get fdDatabase => 'Dirección de la base de datos con su contraseña';
@@ -3407,7 +3492,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdDatabaseFix =>
-      'Cambia la contraseña, guarda la dirección solo en el servidor y cierra la base de datos a conexiones externas.';
+      'Cambie la contraseña, guarde la dirección solo en el servidor y cierre la base de datos a conexiones externas.';
 
   @override
   String fdServerFile(String what) {
@@ -3420,7 +3505,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdServerFileFix =>
-      'No formes rutas de archivos con lo que envía la app y comprueba que el código se ejecute y no se envíe como texto.';
+      'No forme rutas de archivos con lo que envía la app y compruebe que el código se ejecute y no se envíe como texto.';
 
   @override
   String get fdJavaObject => 'La app envía un objeto Java';
@@ -3431,7 +3516,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdJavaObjectFix =>
-      'Envía datos simples, como JSON. Si necesitas objetos Java, permite solo clases conocidas.';
+      'Envíe datos simples, como JSON. Si necesita objetos Java, permita solo clases conocidas.';
 
   @override
   String get fdInternal => 'Dirección interna en una respuesta';
@@ -3441,7 +3526,7 @@ class StringsEs extends Strings {
       'Muestra cómo está hecha la red detrás del servidor.';
 
   @override
-  String get fdInternalFix => 'Entrega solo direcciones públicas.';
+  String get fdInternalFix => 'Entregue solo direcciones públicas.';
 
   @override
   String fdVersion(String version) {
@@ -3454,7 +3539,7 @@ class StringsEs extends Strings {
 
   @override
   String get fdVersionFix =>
-      'Oculta la versión en la configuración del servidor.';
+      'Oculte la versión en la configuración del servidor.';
 
   @override
   String get fdCard => 'Número de tarjeta completo en una respuesta';
@@ -3464,7 +3549,7 @@ class StringsEs extends Strings {
       'Quien reciba la respuesta recibe el número de la tarjeta.';
 
   @override
-  String get fdCardFix => 'Envía solo los últimos cuatro dígitos.';
+  String get fdCardFix => 'Envíe solo los últimos cuatro dígitos.';
 
   @override
   String get fdTrackerEmail => 'El correo electrónico va a analítica';
@@ -3484,5 +3569,5 @@ class StringsEs extends Strings {
 
   @override
   String get fdTrackerFix =>
-      'No los envíes o usa un identificador aleatorio en su lugar.';
+      'No los envíe o use un identificador aleatorio en su lugar.';
 }

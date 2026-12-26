@@ -27,6 +27,8 @@ pub struct FlowBatch {
     pub held_count: u32,
     /// Grows with every change of the held list: read `intercept_list` again when it does.
     pub held_generation: i64,
+    /// Changes when a finding is saved, a saved one is deleted or marked, here or on the desktop page.
+    pub saved_revision: i64,
 }
 
 #[flutter_rust_bridge::frb(init)]
@@ -42,6 +44,7 @@ pub fn core_init(data_dir: String) -> Result<CaInfo> {
     ENGINE.mocks.load(&PathBuf::from(&data_dir));
     ENGINE.collections.load(&PathBuf::from(&data_dir));
     ENGINE.auto_bypass.lock().load(&PathBuf::from(&data_dir));
+    ENGINE.store.saved.load(&PathBuf::from(&data_dir));
     ENGINE.findings.start(&ENGINE.store, &PathBuf::from(&data_dir));
     crate::security_rules::load(&PathBuf::from(&data_dir));
     let ca = CertAuthority::load_or_create(&dir).context("CA")?;
@@ -171,7 +174,8 @@ pub fn flow_updates(sink: StreamSink<FlowBatch>) -> Result<()> {
     let held = |gen: u64| (ENGINE.intercept.held_count() as u32, gen as i64);
     let mut held_gen = ENGINE.intercept.generation();
     let (held_count, held_generation) = held(held_gen);
-    if sink.add(FlowBatch { cleared: true, flows: initial, removed: Vec::new(), held_count, held_generation }).is_err() {
+    let mut saved_revision = ENGINE.store.saved.revision();
+    if sink.add(FlowBatch { cleared: true, flows: initial, removed: Vec::new(), held_count, held_generation, saved_revision }).is_err() {
         return Ok(());
     }
     ENGINE.runtime.spawn(async move {
@@ -186,8 +190,10 @@ pub fn flow_updates(sink: StreamSink<FlowBatch>) -> Result<()> {
             let held_changed = gen != held_gen;
             held_gen = gen;
             let (held_count, held_generation) = held(gen);
-            if (cleared || !flows.is_empty() || !removed.is_empty() || held_changed)
-                && sink.add(FlowBatch { cleared, flows, removed, held_count, held_generation }).is_err()
+            let saved = ENGINE.store.saved.revision();
+            let saved_changed = std::mem::replace(&mut saved_revision, saved) != saved;
+            if (cleared || !flows.is_empty() || !removed.is_empty() || held_changed || saved_changed)
+                && sink.add(FlowBatch { cleared, flows, removed, held_count, held_generation, saved_revision }).is_err()
             {
                 break;
             }
@@ -269,9 +275,20 @@ pub fn findings_list() -> Vec<Finding> {
     ENGINE.findings.list(&ENGINE.store)
 }
 
-/// Marks a finding, or takes its mark off (None).
-pub fn finding_mark(key: String, verdict: Option<FindingVerdict>) -> Result<()> {
-    ENGINE.findings.mark(&ENGINE.store, &key, verdict)
+/// Marks findings, or takes their marks off (None).
+pub fn findings_mark(keys: Vec<String>, verdict: Option<FindingVerdict>) -> Result<()> {
+    ENGINE.findings.mark(&ENGINE.store, &keys, verdict)
+}
+
+/// The findings the user saved. In `flows` is the id of a copy of the request, below zero: the
+/// copy opens like any other request, but no list of the traffic has it.
+pub fn findings_saved() -> Vec<Finding> {
+    ENGINE.findings.saved(&ENGINE.store)
+}
+
+/// Saves findings with a copy of their latest request, or deletes them from the saved ones.
+pub fn findings_save(keys: Vec<String>, on: bool) -> Result<()> {
+    ENGINE.findings.save(&ENGINE.store, &keys, on)
 }
 
 /// The findings marked false as JSON, for tuning the rules: secrets are replaced by their shape.
@@ -490,15 +507,31 @@ pub fn collection_import(json: String) -> Result<CollectionInfo> {
     Ok(ENGINE.collections.import(&json)?)
 }
 
-/// The collection as a Postman v2.1 file.
-pub fn collection_export(id: String) -> Result<String> {
-    Ok(ENGINE.collections.export(&id)?)
+/// The collection as a Postman v2.1 file; without `values` its variables are empty in there.
+pub fn collection_export(id: String, values: bool) -> Result<String> {
+    Ok(ENGINE.collections.export(&id, values)?)
 }
 
 /// Adds captured requests, each into the folder of its host. One that is there already (the same
-/// method, URL and body) is not added again; flows that are not HTTP are left out.
-pub fn collection_add_flows(id: String, flow_ids: Vec<i64>) -> Result<CollectionAdded> {
-    Ok(ENGINE.collections.add_flows(&id, crate::collections::captured(&flow_ids))?)
+/// method, URL and body) is not added again; flows that are not HTTP are left out. `variables` are
+/// those of [`collection_propose`] that were chosen.
+pub fn collection_add_flows(id: String, flow_ids: Vec<i64>, variables: Vec<VariableProposal>) -> Result<CollectionAdded> {
+    Ok(ENGINE.collections.add_flows(&id, crate::collections::captured(&flow_ids), &variables)?)
+}
+
+/// What of these requests can be variables of the collection: the address, tokens, keys, ids.
+pub fn collection_propose(id: String, flow_ids: Vec<i64>) -> Result<Vec<VariableProposal>> {
+    Ok(ENGINE.collections.propose(&id, crate::collections::captured_in_order(&flow_ids))?)
+}
+
+/// The variables of a collection, each with the number of requests that have it.
+pub fn collection_variables(id: String) -> Result<Vec<CollectionVariable>> {
+    Ok(ENGINE.collections.variables(&id)?)
+}
+
+/// Puts these in the place of all the variables; a renamed one gets its new name in the requests.
+pub fn collection_set_variables(id: String, variables: Vec<CollectionVariable>) -> Result<()> {
+    Ok(ENGINE.collections.set_variables(&id, variables)?)
 }
 
 /// A request of a collection, ready to edit, with its variables as they are.

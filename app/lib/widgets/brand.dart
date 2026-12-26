@@ -23,9 +23,21 @@ const _draculaHead = ColorFilter.matrix([
   0, 0, 0, 1, 0, //
 ]);
 
-/// The room the brand gets in a header on a screen [width] wide: what the fullest one, on Traffic,
-/// leaves it. The same in every section, so the brand does not change its size between them.
-double brandRoom(double width) => math.max(width - 2 * NavigationToolbar.kMiddleSpacing - 5 * 48, 128);
+/// The room the brand gets in a header on a screen [width] wide: all it needs, or what the fullest
+/// header, on Traffic, leaves it with its six buttons close together. The same in every section, so
+/// the brand does not change its size between them.
+double brandRoom(double width) {
+  final room = width - 2 * NavigationToolbar.kMiddleSpacing;
+  return (room - 6 * _closest).clamp(128, 174);
+}
+
+/// The size of the name.
+double get _nameSize {
+  return 24;
+}
+
+/// The least width of a header button: still over the 24 of WCAG 2.2, with every button 48 high.
+const _closest = 32.0;
 
 /// The buttons of a section's header, [count] of them on the screen: as wide as usual, or closer
 /// together where they would take the brand's room.
@@ -43,9 +55,8 @@ class HeaderActions extends StatelessWidget {
     return IconButtonTheme(
       data: IconButtonThemeData(
         style: IconButton.styleFrom(
-          // 32 is the least: still over the 24 of WCAG 2.2, with every button 48 high.
-          minimumSize: Size(math.max(each, 32), 48),
-          maximumSize: Size(math.max(each, 32), 48),
+          minimumSize: Size(math.max(each, _closest), 48),
+          maximumSize: Size(math.max(each, _closest), 48),
           padding: EdgeInsets.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ).merge(IconButtonTheme.of(context).style),
@@ -115,7 +126,7 @@ class BrandTitle extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   // The wordmark keeps the system face it was drawn in, whatever the interface font.
-                  style: TextStyle(fontFamily: 'Roboto', fontSize: 22, fontStyle: FontStyle.italic, letterSpacing: -0.2),
+                  style: TextStyle(fontFamily: 'Roboto', fontSize: _nameSize, fontStyle: FontStyle.italic, letterSpacing: -0.2),
                 ),
               ),
               ]),

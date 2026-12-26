@@ -335,6 +335,19 @@ void main() {
       await _unmount(tester);
     });
 
+    testWidgets('a rule for some apps names them', (tester) async {
+      final r = newMockRule();
+      _rules([
+        MockRule(
+          id: 1, enabled: true, name: 'Mine', apps: const ['org.example.pay'], hosts: r.hosts, methods: r.methods, httpsOnly: false,
+          action: r.action, status: 200, headers: r.headers, headerOps: r.headerOps, queryOps: r.queryOps, body: r.body, delayMs: 0, hits: 0),
+      ]);
+      await tester.pumpWidget(_wrap(const MocksScreen()));
+      await tester.pump();
+      expect(find.text('${t.mockActionMock} · org.example.pay · ${t.interceptAnyHost}'), findsOneWidget);
+      await _unmount(tester);
+    });
+
     testWidgets('a rule that never applies names the one that takes its requests', (tester) async {
       final note = find.byIcon(Icons.warning_amber_rounded);
       Future<void> show(List<MockRule> rules, {bool on = true}) async {
@@ -519,6 +532,65 @@ void main() {
       expect(sent.body.kind, MockBodyKind.findReplace);
       expect(sent.body.replacements.single.regex, isTrue);
       expect(sent.body.replacements.single.find, '"price":(\\d+');
+    });
+
+    testWidgets('an error of saving is on the screen however far the list is scrolled', (tester) async {
+      _rules([_rule(4, name: 'Balance')]);
+      await tester.pumpWidget(_wrap(MockRuleScreen(rule: _core.settings.rules.single)));
+      await tester.pump();
+      await tester.drag(find.byType(ListView), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      _core.validation = 'odd';
+      await tester.tap(find.byKey(const ValueKey('mock-rule-save')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('mock-rule-error')).hitTestable(), findsOneWidget);
+      expect(find.byKey(const ValueKey('mock-rule-save')).hitTestable(), findsOneWidget);
+      await _unmount(tester);
+    });
+
+    testWidgets('back asks about a change; a package that was not added is saved, a nameless header is marked', (tester) async {
+      _tall(tester);
+      capture.settings = AppSettings(captureWholePhone: true, firstRunDone: true);
+      _rules([_rule(4, name: 'Balance')]);
+      await tester.pumpWidget(_wrap(Builder(
+        builder: (c) => TextButton(
+          onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => MockRuleScreen(rule: _core.settings.rules.single))),
+          child: const Text('open'),
+        ),
+      )));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(MockRuleScreen), findsNothing);
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('mock-package')), 'org.example.pay');
+      await tester.enterText(find.byKey(const ValueKey('mock-header-name-0')), '');
+      await tester.pump();
+      expect(find.text(t.rowNoName), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('leave-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('leave-stay')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mock-rule-save')));
+      await tester.pumpAndSettle();
+      expect(_core.sets.last.rules.single.apps, ['org.example.pay']);
+      expect(find.byType(MockRuleScreen), findsNothing);
+      await _unmount(tester);
+    });
+
+    testWidgets('a rule for the package just typed does not say that it takes every request', (tester) async {
+      capture.settings = AppSettings(captureWholePhone: true, firstRunDone: true);
+      await openNew(tester);
+      expect(find.text(t.mockMatchesAll), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('mock-package')), 'org.example.pay');
+      await tester.pump();
+      expect(find.text(t.mockMatchesAll), findsNothing);
+      await _unmount(tester);
     });
 
     testWidgets('a rewrite of the request: method, path, query and header changes, a delay', (tester) async {
@@ -803,7 +875,7 @@ void main() {
       _rules(const []);
       expect(capture.mocksActive, isFalse);
       _core.settings = MockSettings(enabled: true, rules: [_rule(1)]);
-      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: 0));
+      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: 0, savedRevision: 0));
       expect(capture.mocksActive, isTrue);
       await tester.pump();
       expect(capture.mocks.rules, hasLength(1));

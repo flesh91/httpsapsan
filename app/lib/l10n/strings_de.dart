@@ -217,6 +217,23 @@ class StringsDe extends Strings {
   String get deleteShownHostsTitle => 'Angezeigte Hosts löschen?';
 
   @override
+  String get deleteShownFlows => 'Angezeigte Anfragen löschen';
+
+  @override
+  String get deleteShownFlowsTitle => 'Angezeigte Anfragen löschen?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Anfragen werden gelöscht.',
+      one: '$n Anfrage wird gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Alles leeren?';
 
   @override
@@ -354,23 +371,6 @@ class StringsDe extends Strings {
   String get licencesText => 'Komponenten des Kerns, Flutter- und Dart-Pakete';
 
   @override
-  String get openShort => 'Öffnen';
-
-  @override
-  String get launchShort => 'Starten';
-
-  @override
-  String get restartShort => 'Neustart';
-
-  @override
-  String openAppNamed(String app) {
-    return '$app öffnen';
-  }
-
-  @override
-  String get cannotOpenApp => 'Diese App hat keinen Bildschirm zum Öffnen';
-
-  @override
   String get resetFilters => 'Zurücksetzen';
 
   @override
@@ -440,6 +440,11 @@ class StringsDe extends Strings {
 
   @override
   String get scopeOnly => 'Nur ausgewählte Hosts mitschneiden';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Nur ausgewählte Hosts: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -553,6 +558,10 @@ class StringsDe extends Strings {
 
   @override
   String get saveHar => 'Als HAR speichern';
+
+  @override
+  String get curlBodyFile =>
+      'cURL kopiert. Speichern Sie den binären Body separat als body.bin';
 
   @override
   String copied(String what) {
@@ -791,7 +800,7 @@ class StringsDe extends Strings {
   String get requestsOverTime => 'Anfragen im Zeitverlauf';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'Spitze: $peak Anfr./Min. · Ø: $avg Anfr./Min.';
   }
 
@@ -916,19 +925,19 @@ class StringsDe extends Strings {
 
   @override
   String get trustYesText =>
-      'Diese App akzeptiert ein von dir installiertes Zertifikat. Ist das HttpSapsan-Zertifikat installiert, werden ihre Anfragen entschlüsselt. Hosts mit Pinning zeigen nur Metadaten.';
+      'Diese App akzeptiert ein von Ihnen installiertes Zertifikat. Ist das HttpSapsan-Zertifikat installiert, werden ihre Anfragen entschlüsselt. Hosts mit Pinning zeigen nur Metadaten.';
 
   @override
   String get trustPart => 'Inhalt bei einigen Hosts sichtbar';
 
   @override
   String trustPartText(String hosts) {
-    return 'Diese App akzeptiert ein von dir installiertes Zertifikat nur für diese Hosts:\n$hosts\n\nDie übrigen zeigen nur Metadaten.';
+    return 'Diese App akzeptiert ein von Ihnen installiertes Zertifikat nur für diese Hosts:\n$hosts\n\nDie übrigen zeigen nur Metadaten.';
   }
 
   @override
   String get trustNoText =>
-      'Diese App akzeptiert nur Zertifikate des Systems, wie die meisten Apps seit Android 7. Du siehst Hosts, Größen und Zeiten, aber nicht den Inhalt. Ist es deine eigene App, erlaube Nutzerzertifikate in ihrem Debug-Build.';
+      'Diese App akzeptiert nur Zertifikate des Systems, wie die meisten Apps seit Android 7. Sie sehen Hosts, Größen und Zeiten, aber nicht den Inhalt. Ist es Ihre eigene App, erlauben Sie Nutzerzertifikate in ihrem Debug-Build.';
 
   @override
   String get trustMaybe => 'Das zeigt nur ein Versuch';
@@ -1214,6 +1223,19 @@ class StringsDe extends Strings {
   String get cancel => 'Abbrechen';
 
   @override
+  String get leaveEditTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get leaveEditText =>
+      'Was Sie hier geändert haben, ist nicht gespeichert.';
+
+  @override
+  String get leaveEditStay => 'Weiter bearbeiten';
+
+  @override
+  String get leaveEditLeave => 'Verwerfen';
+
+  @override
   String get makeNew => 'Neu erstellen';
 
   @override
@@ -1439,7 +1461,7 @@ class StringsDe extends Strings {
 
   @override
   String get formEmpty =>
-      'Noch keine Felder. Füge ein Text- oder Dateifeld hinzu.';
+      'Noch keine Felder. Fügen Sie ein Text- oder Dateifeld hinzu.';
 
   @override
   String get formRemoveField => 'Feld entfernen';
@@ -1616,6 +1638,11 @@ class StringsDe extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Kein Host: $hosts. Geben Sie einen Namen wie api.example.com ein, ohne https:// und Pfad.';
+  }
+
+  @override
   String get interceptAnyHost => 'jeder Host';
 
   @override
@@ -1784,7 +1811,52 @@ class StringsDe extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces =>
+      'Die Adresse enthält Leerzeichen oder Steuerzeichen';
+
+  @override
+  String get heldErrOnlyPath =>
+      'Nur Pfad und Parameter lassen sich ändern: Schema, Host und Port bleiben';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return 'Der Wert des Headers $name enthält einen Zeilenumbruch oder ein unzulässiges Zeichen';
+  }
+
+  @override
   String get heldNotHeld => 'Diese Anfrage wird nicht mehr angehalten';
+
+  @override
+  String notJson(int line) {
+    return 'Das ist kein JSON: Prüfen Sie Zeile $line.';
+  }
+
+  @override
+  String get rowNoName => 'Ohne Namen wird es weder gesendet noch gespeichert.';
+
+  @override
+  String get urlWrong => 'Die Adresse der Anfrage ist falsch. Prüfen Sie sie.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'Die Anfrage wurde nicht gesendet: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Die Datei konnte nicht gespeichert werden.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'Die Anfragen wurden nicht durchgelassen: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Ihre Änderungen gingen nicht mit. Sie sind noch hier: Sie können sie als Kopie senden.';
+
+  @override
+  String get collVarNameFixed =>
+      'Anfragen verwenden diesen Namen. Ändern können Sie ihn in den Variablen der Sammlung.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2414,25 +2486,25 @@ class StringsDe extends Strings {
 
   @override
   String get welcomeAllText =>
-      'Wähle eine App und sieh, mit welchen Servern sie spricht, wann und wie viele Daten sie überträgt.';
+      'Wählen Sie eine App und sehen Sie, mit welchen Servern sie spricht, wann und wie viele Daten sie überträgt.';
 
   @override
   String get welcomeContentText =>
-      'Meist ist das verschlüsselt. Um den Inhalt zu lesen, brauchst du ein Zertifikat. Wir zeigen dir, wie du es installierst.';
+      'Meist ist das verschlüsselt. Um den Inhalt zu lesen, brauchen Sie ein Zertifikat. Wir zeigen Ihnen, wie Sie es installieren.';
 
   @override
   String get welcomeMetaText =>
-      'Manche Apps vertrauen so einem Zertifikat nicht. Ihr Inhalt öffnet sich nicht, ihre Verbindungen siehst du trotzdem.';
+      'Manche Apps vertrauen so einem Zertifikat nicht. Ihr Inhalt öffnet sich nicht, ihre Verbindungen sehen Sie trotzdem.';
 
   @override
   String get welcomeRootText => 'Mit Root sind es deutlich weniger.';
 
   @override
-  String get welcomeVpn => 'Deine Daten bleiben bei dir';
+  String get welcomeVpn => 'Ihre Daten bleiben bei Ihnen';
 
   @override
   String get welcomeVpnText =>
-      'Um den Verkehr zu sehen, schaltet HttpSapsan direkt auf diesem Telefon ein VPN ein. Nur die Apps, die du auswählst, laufen darüber, und erst nachdem du auf „Starten“ getippt hast. HttpSapsan liest und zeichnet ihren Verkehr auf und leitet ihn an ihre Server weiter. An den Entwickler von HttpSapsan wird nichts gesendet. Die Aufzeichnung bleibt auf dem Telefon und gelangt nur auf einen Computer, wenn du selbst den Desktop-Modus einschaltest.';
+      'Um den Verkehr zu sehen, schaltet HttpSapsan direkt auf diesem Telefon ein VPN ein. Nur die Apps, die Sie auswählen, laufen darüber, und erst nachdem Sie auf „Starten“ getippt haben. HttpSapsan liest und zeichnet ihren Verkehr auf und leitet ihn an ihre Server weiter. An den Entwickler von HttpSapsan wird nichts gesendet. Die Aufzeichnung bleibt auf dem Telefon und gelangt nur auf einen Computer, wenn Sie selbst den Desktop-Modus einschalten.';
 
   @override
   String get agree => 'Zustimmen';
@@ -2445,11 +2517,11 @@ class StringsDe extends Strings {
 
   @override
   String get caPick =>
-      'Wähle am Ende die gespeicherte Datei in Download/HttpSapsan. Wenn du zurückkommst, aktualisiert sich dieser Bildschirm von selbst.';
+      'Wählen Sie am Ende die gespeicherte Datei in Download/HttpSapsan. Wenn Sie zurückkommen, aktualisiert sich dieser Bildschirm von selbst.';
 
   @override
   String caOtherPath(String label) {
-    return 'Nicht zu finden? Suche in den Einstellungen nach „$label“.';
+    return 'Nicht zu finden? Suchen Sie in den Einstellungen nach „$label“.';
   }
 
   @override
@@ -2458,7 +2530,7 @@ class StringsDe extends Strings {
 
   @override
   String get caUserDone =>
-      'Browser, deine Debug-Builds und andere Apps, die dieses Zertifikat akzeptieren, werden entschlüsselt. Der Rest erscheint als „Nur Metadaten“.';
+      'Browser, Ihre Debug-Builds und andere Apps, die dieses Zertifikat akzeptieren, werden entschlüsselt. Der Rest erscheint als „Nur Metadaten“.';
 
   @override
   String get caInstallTitle => 'Zertifikat installieren';
@@ -2468,37 +2540,37 @@ class StringsDe extends Strings {
 
   @override
   String oldCaText(String name) {
-    return '„$name“ funktioniert nicht mehr, bleibt aber unter den Nutzerzertifikaten. Öffne sie und entferne es.';
+    return '„$name“ funktioniert nicht mehr, bleibt aber unter den Nutzerzertifikaten. Öffnen Sie sie und entfernen Sie es.';
   }
 
   @override
   String get openCerts => 'Zertifikate öffnen';
 
   @override
-  String get ownApp => 'Deine eigene App';
+  String get ownApp => 'Ihre eigene App';
 
   @override
   String get ownAppText =>
-      'Erlaube Nutzerzertifikate im Debug-Build, dann werden die Anfragen ohne Root entschlüsselt. Der Release-Build bleibt unverändert.';
+      'Erlauben Sie Nutzerzertifikate im Debug-Build, dann werden die Anfragen ohne Root entschlüsselt. Der Release-Build bleibt unverändert.';
 
   @override
   String get ownAppHave =>
-      'Hat die App diese Datei schon, ergänze nur den Block debug-overrides.';
+      'Hat die App diese Datei schon, ergänzen Sie nur den Block debug-overrides.';
 
   @override
   String get ownAppPins =>
-      'Pinnt die App Zertifikate im Code (CertificatePinner in OkHttp), schalte das im Debug-Build ab.';
+      'Pinnt die App Zertifikate im Code (CertificatePinner in OkHttp), schalten Sie das im Debug-Build ab.';
 
   @override
   String get ownAppFlutter =>
-      'Flutter: Dart liest diese Datei nicht. Lege das gespeicherte Zertifikat dem Debug-Build bei und übergib es an SecurityContext.defaultContext.setTrustedCertificatesBytes.';
+      'Flutter: Dart liest diese Datei nicht. Legen Sie das gespeicherte Zertifikat dem Debug-Build bei und übergeben Sie es an SecurityContext.defaultContext.setTrustedCertificatesBytes.';
 
   @override
-  String get trustHow => 'So erlaubst du es';
+  String get trustHow => 'So erlauben Sie es';
 
   @override
   String get firefoxSteps =>
-      'Öffne in Firefox Einstellungen, Über Firefox, tippe fünfmal auf das Logo und schalte in den geheimen Einstellungen „Use third party CA certificates“ ein.';
+      'Öffnen Sie in Firefox Einstellungen, Über Firefox, tippen Sie fünfmal auf das Logo und schalten Sie in den geheimen Einstellungen „Use third party CA certificates“ ein.';
 
   @override
   String get newRequest => 'Neue Anfrage';
@@ -2652,6 +2724,97 @@ class StringsDe extends Strings {
   String get collSaved => 'Gespeichert';
 
   @override
+  String get collVars => 'Variablen';
+
+  @override
+  String collVarsPick(String name) {
+    return 'Das Markierte wird zu Variablen von „$name“. Die Werte stammen bereits aus den Anfragen.';
+  }
+
+  @override
+  String get collVarsOffer => 'Vorgeschlagen';
+
+  @override
+  String get collVarsMore => 'Kann hinzugefügt werden';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Speichern, Variablen: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Ohne Variablen';
+
+  @override
+  String collVarInUrl(String name) {
+    return '$name in der URL';
+  }
+
+  @override
+  String get collVarUpdate => 'wird aktualisiert';
+
+  @override
+  String get collVarOld =>
+      'Die Sammlung hat einen anderen Wert, er wird durch diesen ersetzt.';
+
+  @override
+  String get collVarBefore => 'Vorher und nachher';
+
+  @override
+  String get collVarSkip => 'Keine Variable';
+
+  @override
+  String get collVarTaken => 'Diesen Namen gibt es schon';
+
+  @override
+  String get collVarBadName =>
+      'Der Name darf keine geschweiften Klammern haben';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Schreiben Sie $example in eine Anfrage, beim Senden steht dort der Wert.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Noch keine Variablen';
+
+  @override
+  String get collVarAdd => 'Variable hinzufügen';
+
+  @override
+  String get collVarsFresh =>
+      'Ist ein Token abgelaufen? Speichern Sie den Host erneut in dieser Sammlung oder fügen Sie hier den neuen Wert ein: Er ändert sich in allen Anfragen.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Anfragen, die ohne sie nicht gesendet werden: $n';
+  }
+
+  @override
+  String get collVarOff => 'ausgeschaltet';
+
+  @override
+  String get collVarOn => 'Eingeschaltet';
+
+  @override
+  String get collExportTitle => 'Auch die Werte exportieren?';
+
+  @override
+  String get collExportText =>
+      'Variablen können Token und Schlüssel enthalten. Was in den Anfragen selbst steht, kommt unverändert in die Datei.';
+
+  @override
+  String get collExportWith => 'Mit Werten';
+
+  @override
+  String get collExportEmpty => 'Ohne Werte';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'Variablen: $n';
+  }
+
+  @override
   String get collErrGone => 'Die Sammlung ist nicht mehr da.';
 
   @override
@@ -2698,7 +2861,7 @@ class StringsDe extends Strings {
 
   @override
   String get welcomeIntro =>
-      'Hier siehst du, was deine Apps mit dem Internet austauschen.';
+      'Hier sehen Sie, was Ihre Apps mit dem Internet austauschen.';
 
   @override
   String get welcomeContent => 'Was sie senden';
@@ -2714,7 +2877,7 @@ class StringsDe extends Strings {
 
   @override
   String get certWhyText =>
-      'Apps verschlüsseln fast alles, was sie senden. Mit diesem Zertifikat kann HttpSapsan dir den Inhalt zeigen, nicht nur die Adressen. Es wurde auf deinem Telefon erstellt, und sein Schlüssel verlässt es nie.';
+      'Apps verschlüsseln fast alles, was sie senden. Mit diesem Zertifikat kann HttpSapsan Ihnen den Inhalt zeigen, nicht nur die Adressen. Es wurde auf Ihrem Telefon erstellt, und sein Schlüssel verlässt es nie.';
 
   @override
   String get certByRoot => 'Mit Root installieren';
@@ -2727,27 +2890,27 @@ class StringsDe extends Strings {
 
   @override
   String get certSaveText =>
-      'Die Datei erscheint im Ordner Download/HttpSapsan. Im nächsten Schritt wählst du sie in den Einstellungen des Telefons aus.';
+      'Die Datei erscheint im Ordner Download/HttpSapsan. Im nächsten Schritt wählen Sie sie in den Einstellungen des Telefons aus.';
 
   @override
   String certPickFile(String name) {
-    return 'Wähle die Datei $name';
+    return 'Wählen Sie die Datei $name';
   }
 
   @override
   String get certNotYet =>
-      'Das Zertifikat ist noch nicht da. Öffne die Einstellungen noch einmal und geh alle Schritte bis zum Ende durch.';
+      'Das Zertifikat ist noch nicht da. Öffnen Sie die Einstellungen noch einmal und gehen Sie alle Schritte bis zum Ende durch.';
 
   @override
   String get certDone => 'Fertig, das Zertifikat ist installiert';
 
   @override
   String get certDoneUser =>
-      'Jetzt kannst du den Inhalt von Browsern und anderen Apps lesen, die diesem Zertifikat vertrauen. Bei den übrigen siehst du Adresse, Zeit und Größe.';
+      'Jetzt können Sie den Inhalt von Browsern und anderen Apps lesen, die diesem Zertifikat vertrauen. Bei den übrigen sehen Sie Adresse, Zeit und Größe.';
 
   @override
   String get certDoneSystem =>
-      'Jetzt kannst du den Inhalt der meisten Apps lesen. Nach einem Neustart des Telefons muss das Zertifikat erneut installiert werden. Damit das nicht nötig ist, speichere das Magisk-Modul auf dem Bildschirm „Zertifikat“.';
+      'Jetzt können Sie den Inhalt der meisten Apps lesen. Nach einem Neustart des Telefons muss das Zertifikat erneut installiert werden. Damit das nicht nötig ist, speichern Sie das Magisk-Modul auf dem Bildschirm „Zertifikat“.';
 
   @override
   String get findings => 'Sicherheitsbefunde';
@@ -2782,6 +2945,29 @@ class StringsDe extends Strings {
   String get findingsNoFalse => 'Noch kein Befund ist als falsch markiert';
 
   @override
+  String get findingsOpen => 'Offen';
+
+  @override
+  String get findingsConfirmed => 'Bestätigt';
+
+  @override
+  String get findingsNoOpen => 'Keine offenen Befunde';
+
+  @override
+  String get findingsNoOpenText => 'Neue erscheinen hier.';
+
+  @override
+  String get findingsNoConfirmed => 'Noch keine bestätigten Befunde';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Öffnen Sie einen Befund und tippen Sie auf „Bestätigt“, wenn das Problem echt ist.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Öffnen Sie einen Befund und tippen Sie auf „Falsch“, wenn es kein Problem gibt.';
+
+  @override
   String get finding => 'Befund';
 
   @override
@@ -2801,6 +2987,33 @@ class StringsDe extends Strings {
 
   @override
   String get findingRequests => 'Anfragen mit diesem Befund';
+
+  @override
+  String get findingSave => 'Speichern';
+
+  @override
+  String get findingSaved => 'Gespeichert';
+
+  @override
+  String get findingSavedText =>
+      'Mit der Anfrage gespeichert. Der Befund bleibt unter „Gespeicherte Befunde“, auch wenn Sie den Datenverkehr löschen.';
+
+  @override
+  String get findingsSaved => 'Gespeicherte Befunde';
+
+  @override
+  String get findingsSavedNone => 'Keine gespeicherten Befunde';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Öffnen Sie einen Befund und tippen Sie auf „Speichern“. Er bleibt hier, auch wenn Anfrage, Host oder App nicht mehr da sind.';
+
+  @override
+  String get findingUnsaveTitle => 'Gespeicherten Befund löschen?';
+
+  @override
+  String get findingUnsaveText =>
+      'Die damit gespeicherten Anfragen werden auch gelöscht.';
 
   @override
   String get findingRequestHeader => 'Anfrage-Header';
@@ -2924,9 +3137,6 @@ class StringsDe extends Strings {
       'Jeder im selben WLAN kann Telefonnummer, Namen oder Geburtsdatum des Nutzers lesen.';
 
   @override
-  String get routesChip => 'Aus dem Code';
-
-  @override
   String get rulesTitle => 'Sicherheitsregeln';
 
   @override
@@ -2953,7 +3163,7 @@ class StringsDe extends Strings {
 
   @override
   String get rulesNoneText =>
-      'Füge eine Regel hinzu oder importiere einen geteilten Satz, um den Verkehr nach eigenen Mustern zu prüfen.';
+      'Fügen Sie eine Regel hinzu oder importieren Sie einen geteilten Satz, um den Verkehr nach eigenen Mustern zu prüfen.';
 
   @override
   String get ruleAdd => 'Regel hinzufügen';
@@ -3145,129 +3355,6 @@ class StringsDe extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Routen aus dem Code';
-
-  @override
-  String get routesPickApp => 'App wählen';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Routen: $routes · Hosts: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'verdächtig';
-
-  @override
-  String get routesUnseen => 'nicht gesehen';
-
-  @override
-  String get routesNone => 'Keine Routen gefunden';
-
-  @override
-  String get routesNoneText => 'Routen aus dem Code dieser App nicht lesbar.';
-
-  @override
-  String get route => 'Route';
-
-  @override
-  String get routeWhereInCode => 'Wo im Code';
-
-  @override
-  String get routeClass => 'Klasse';
-
-  @override
-  String get routeMethod => 'Methode';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parameter';
-
-  @override
-  String get routeInTraffic => 'Im Verkehr';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n Anfragen';
-  }
-
-  @override
-  String get routeNotSeen => 'nicht gesehen';
-
-  @override
-  String get routeCheck => 'prüfen';
-
-  @override
-  String get routeFix => 'So beheben';
-
-  @override
-  String get routeCompose => 'Anfrage erstellen';
-
-  @override
-  String get routeReasonInternal => 'Service-Route';
-
-  @override
-  String get routeReasonAdmin => 'Admin-Route';
-
-  @override
-  String get routeReasonDebug => 'Debug-Route';
-
-  @override
-  String get routeReasonTestServer => 'Testserver';
-
-  @override
-  String get routeReasonOldVersion => 'Alte Version';
-
-  @override
-  String get routeReasonCleartext => 'Ohne Verschlüsselung';
-
-  @override
-  String get routeWhyInternal =>
-      'Der Name wirkt intern und die App rief sie nicht auf. Prüft der Server keine Rechte, kann jeder sie erreichen.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Eine Admin-Route im Code der App. Prüft der Server keine Rechte, erreicht sie auch ein normaler Nutzer.';
-
-  @override
-  String get routeWhyDebug =>
-      'Eine Debug- oder Docs-Route. Auf einem Live-Server kann sie Daten oder Einstellungen preisgeben.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Eine Route auf einem Testhost. Testserver sind oft schwächer geschützt und enthalten echte Daten.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Eine alte API-Version, obwohl es eine neuere gibt. Alte Versionen bleiben oft ungepatcht.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Diese Route läuft über einfaches HTTP. Jeder im selben Netz kann sie lesen und ändern.';
-
-  @override
-  String get routeFixAuthz =>
-      'Entfernen Sie die Route aus der App und sperren Sie sie auf dem Server mit Administratorrechten.';
-
-  @override
-  String get routeFixDebug =>
-      'Schalten Sie die Route überall außer im Debug-Build ab.';
-
-  @override
-  String get routeFixTestServer =>
-      'Schützen Sie den Testserver wie die Produktion oder halten Sie echte Daten fern.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Entfernen Sie die alte Version auf dem Server, sobald sie niemand nutzt.';
-
-  @override
-  String get routeFixCleartext =>
-      'Auf HTTPS umstellen und einfaches HTTP abschalten.';
 
   @override
   String get fdCleartextFix =>

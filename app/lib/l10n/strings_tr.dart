@@ -216,6 +216,23 @@ class StringsTr extends Strings {
   String get deleteShownHostsTitle => 'Gösterilen hostlar silinsin mi?';
 
   @override
+  String get deleteShownFlows => 'Gösterilen istekleri sil';
+
+  @override
+  String get deleteShownFlowsTitle => 'Gösterilen istekler silinsin mi?';
+
+  @override
+  String deleteFlowsText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n istek silinecek.',
+      one: '$n istek silinecek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearAllTitle => 'Her şey temizlensin mi?';
 
   @override
@@ -351,23 +368,6 @@ class StringsTr extends Strings {
       'Çekirdeğin bileşenleri, Flutter ve Dart paketleri';
 
   @override
-  String get openShort => 'Aç';
-
-  @override
-  String get launchShort => 'Başlat';
-
-  @override
-  String get restartShort => 'Yeniden başlat';
-
-  @override
-  String openAppNamed(String app) {
-    return '$app uygulamasını aç';
-  }
-
-  @override
-  String get cannotOpenApp => 'Bu uygulamanın açılacak bir ekranı yok';
-
-  @override
   String get resetFilters => 'Sıfırla';
 
   @override
@@ -437,6 +437,11 @@ class StringsTr extends Strings {
 
   @override
   String get scopeOnly => 'Yalnızca seçili hostları yakala';
+
+  @override
+  String scopeOnlyChip(int n) {
+    return 'Yalnızca seçili hostlar: $n';
+  }
 
   @override
   String get scopeOnlyText =>
@@ -550,6 +555,10 @@ class StringsTr extends Strings {
 
   @override
   String get saveHar => 'HAR olarak kaydet';
+
+  @override
+  String get curlBodyFile =>
+      'cURL kopyalandı. İkili gövdeyi ayrıca body.bin olarak kaydedin';
 
   @override
   String copied(String what) {
@@ -788,7 +797,7 @@ class StringsTr extends Strings {
   String get requestsOverTime => 'Zamana göre istekler';
 
   @override
-  String peakAvg(int peak, int avg) {
+  String peakAvg(int peak, String avg) {
     return 'En yüksek: $peak istek/dk · Ort.: $avg istek/dk';
   }
 
@@ -1211,6 +1220,18 @@ class StringsTr extends Strings {
   String get cancel => 'İptal';
 
   @override
+  String get leaveEditTitle => 'Değişiklikler atılsın mı?';
+
+  @override
+  String get leaveEditText => 'Burada değiştirdikleriniz kaydedilmedi.';
+
+  @override
+  String get leaveEditStay => 'Düzenlemeye devam et';
+
+  @override
+  String get leaveEditLeave => 'At';
+
+  @override
   String get makeNew => 'Yeni oluştur';
 
   @override
@@ -1612,6 +1633,11 @@ class StringsTr extends Strings {
   }
 
   @override
+  String hostInvalid(String hosts) {
+    return 'Sunucu değil: $hosts. api.example.com gibi bir ad girin, https:// ve yol olmadan.';
+  }
+
+  @override
   String get interceptAnyHost => 'herhangi bir sunucu';
 
   @override
@@ -1779,7 +1805,51 @@ class StringsTr extends Strings {
   }
 
   @override
+  String get heldErrUrlSpaces => 'adreste boşluk veya denetim karakteri var';
+
+  @override
+  String get heldErrOnlyPath =>
+      'yalnızca yol ve parametreler değiştirilebilir: şema, sunucu ve port aynı kalır';
+
+  @override
+  String heldErrHeaderValue(String name) {
+    return '$name başlığının değerinde satır sonu veya izin verilmeyen bir karakter var';
+  }
+
+  @override
   String get heldNotHeld => 'Bu istek artık bekletilmiyor';
+
+  @override
+  String notJson(int line) {
+    return 'Bu JSON değil: $line. satıra bakın.';
+  }
+
+  @override
+  String get rowNoName => 'Adı olmadan gönderilmez ve kaydedilmez.';
+
+  @override
+  String get urlWrong => 'İsteğin adresi yanlış. Kontrol edin.';
+
+  @override
+  String requestNotSent(String error) {
+    return 'İstek gönderilmedi: $error';
+  }
+
+  @override
+  String get bodyNotSaved => 'Dosya kaydedilemedi.';
+
+  @override
+  String interceptReleaseFailed(String error) {
+    return 'İstekler geçirilemedi: $error';
+  }
+
+  @override
+  String get heldEditsKept =>
+      'Değişiklikleriniz onunla gitmedi. Hâlâ burada: kopya olarak gönderebilirsiniz.';
+
+  @override
+  String get collVarNameFixed =>
+      'İstekler bu adı kullanıyor. Koleksiyonun değişkenlerinde değiştirilebilir.';
 
   @override
   String heldRuleAdded(String what) {
@@ -2642,6 +2712,96 @@ class StringsTr extends Strings {
   String get collSaved => 'Kaydedildi';
 
   @override
+  String get collVars => 'Değişkenler';
+
+  @override
+  String collVarsPick(String name) {
+    return 'İşaretlenenler “$name” koleksiyonunun değişkenleri olur. Değerler isteklerden alındı bile.';
+  }
+
+  @override
+  String get collVarsOffer => 'Önerilenler';
+
+  @override
+  String get collVarsMore => 'Eklenebilir';
+
+  @override
+  String collVarsSave(int n) {
+    return 'Kaydet, değişken: $n';
+  }
+
+  @override
+  String get collVarsNone => 'Değişkensiz';
+
+  @override
+  String collVarInUrl(String name) {
+    return 'URL’de $name';
+  }
+
+  @override
+  String get collVarUpdate => 'güncellenecek';
+
+  @override
+  String get collVarOld =>
+      'Koleksiyonda başka bir değer var, bununla değiştirilecek.';
+
+  @override
+  String get collVarBefore => 'Önce ve sonra';
+
+  @override
+  String get collVarSkip => 'Değişken yapma';
+
+  @override
+  String get collVarTaken => 'Bu ad zaten var';
+
+  @override
+  String get collVarBadName => 'Adda süslü ayraç olamaz';
+
+  @override
+  String collVarsHint(String example) {
+    return 'Bir isteğe $example yazın, gönderilirken yerine değer konur.';
+  }
+
+  @override
+  String get collVarsEmpty => 'Henüz değişken yok';
+
+  @override
+  String get collVarAdd => 'Değişken ekle';
+
+  @override
+  String get collVarsFresh =>
+      'Token’ın süresi mi doldu? Sunucuyu bu koleksiyona yeniden kaydedin ya da yeni değeri buraya yapıştırın: tüm isteklerde değişir.';
+
+  @override
+  String collVarDeleteText(int n) {
+    return 'Onsuz gönderilmeyecek istekler: $n';
+  }
+
+  @override
+  String get collVarOff => 'kapalı';
+
+  @override
+  String get collVarOn => 'Açık';
+
+  @override
+  String get collExportTitle => 'Değerler de dışa aktarılsın mı?';
+
+  @override
+  String get collExportText =>
+      'Değişkenlerde token ve anahtar olabilir. İsteklerin içinde yazılı olanlar dosyaya olduğu gibi girer.';
+
+  @override
+  String get collExportWith => 'Değerlerle';
+
+  @override
+  String get collExportEmpty => 'Değersiz';
+
+  @override
+  String collSavedVarsN(int n) {
+    return 'değişken: $n';
+  }
+
+  @override
   String get collErrGone => 'Koleksiyon artık yok.';
 
   @override
@@ -2770,6 +2930,29 @@ class StringsTr extends Strings {
   String get findingsNoFalse => 'Henüz yanlış olarak işaretlenen bulgu yok';
 
   @override
+  String get findingsOpen => 'Açık';
+
+  @override
+  String get findingsConfirmed => 'Doğrulanan';
+
+  @override
+  String get findingsNoOpen => 'Açık bulgu yok';
+
+  @override
+  String get findingsNoOpenText => 'Yeniler burada görünür.';
+
+  @override
+  String get findingsNoConfirmed => 'Henüz doğrulanmış bulgu yok';
+
+  @override
+  String get findingsNoConfirmedText =>
+      'Sorun gerçekse bulguyu açın ve “Doğrulandı”ya dokunun.';
+
+  @override
+  String get findingsNoFalseText =>
+      'Sorun yoksa bulguyu açın ve “Yanlış”a dokunun.';
+
+  @override
   String get finding => 'Bulgu';
 
   @override
@@ -2789,6 +2972,32 @@ class StringsTr extends Strings {
 
   @override
   String get findingRequests => 'Bu bulgunun olduğu istekler';
+
+  @override
+  String get findingSave => 'Kaydet';
+
+  @override
+  String get findingSaved => 'Kaydedildi';
+
+  @override
+  String get findingSavedText =>
+      'İsteğiyle birlikte kaydedildi. Trafiği silseniz bile “Kaydedilen bulgular” içinde kalır.';
+
+  @override
+  String get findingsSaved => 'Kaydedilen bulgular';
+
+  @override
+  String get findingsSavedNone => 'Kaydedilen bulgu yok';
+
+  @override
+  String get findingsSavedNoneText =>
+      'Bir bulguyu açın ve “Kaydet”e dokunun. İsteği, ana makinesi veya uygulaması silinse bile burada kalır.';
+
+  @override
+  String get findingUnsaveTitle => 'Kaydedilen bulgu silinsin mi?';
+
+  @override
+  String get findingUnsaveText => 'Onunla kaydedilen istekler de silinir.';
 
   @override
   String get findingRequestHeader => 'İstek başlığı';
@@ -2911,9 +3120,6 @@ class StringsTr extends Strings {
       'Aynı Wi-Fi ağındaki herkes kullanıcının telefonunu, adını veya doğum tarihini okuyabilir.';
 
   @override
-  String get routesChip => 'Koddan';
-
-  @override
   String get rulesTitle => 'Güvenlik kuralları';
 
   @override
@@ -2970,7 +3176,7 @@ class StringsTr extends Strings {
   String get ruleWhere => 'Nerede aranacak';
 
   @override
-  String get ruleWhereHint => 'Her yerde aramak için boş bırak.';
+  String get ruleWhereHint => 'Her yerde aramak için boş bırakın.';
 
   @override
   String get ruleWhereUrl => 'URL';
@@ -3130,128 +3336,6 @@ class StringsTr extends Strings {
     );
     return '$_temp0';
   }
-
-  @override
-  String get routesTitle => 'Koddaki rotalar';
-
-  @override
-  String get routesPickApp => 'Uygulama seç';
-
-  @override
-  String routesSummary(int routes, int hosts) {
-    return 'Rota: $routes · Host: $hosts';
-  }
-
-  @override
-  String get routesSuspicious => 'şüpheli';
-
-  @override
-  String get routesUnseen => 'görülmedi';
-
-  @override
-  String get routesNone => 'Rota bulunamadı';
-
-  @override
-  String get routesNoneText => 'Bu uygulamanın kodundan rotalar okunamadı.';
-
-  @override
-  String get route => 'Rota';
-
-  @override
-  String get routeWhereInCode => 'Kodda nerede';
-
-  @override
-  String get routeClass => 'Sınıf';
-
-  @override
-  String get routeMethod => 'Metot';
-
-  @override
-  String get routeHost => 'Host';
-
-  @override
-  String get routeParams => 'Parametreler';
-
-  @override
-  String get routeInTraffic => 'Trafikte';
-
-  @override
-  String routeSeenN(int n) {
-    return '$n istek';
-  }
-
-  @override
-  String get routeNotSeen => 'görülmedi';
-
-  @override
-  String get routeCheck => 'kontrol et';
-
-  @override
-  String get routeFix => 'Nasıl düzeltilir';
-
-  @override
-  String get routeCompose => 'İstek oluştur';
-
-  @override
-  String get routeReasonInternal => 'Servis rotası';
-
-  @override
-  String get routeReasonAdmin => 'Yönetici rotası';
-
-  @override
-  String get routeReasonDebug => 'Hata ayıklama rotası';
-
-  @override
-  String get routeReasonTestServer => 'Test sunucusu';
-
-  @override
-  String get routeReasonOldVersion => 'Eski sürüm';
-
-  @override
-  String get routeReasonCleartext => 'Şifrelemesiz';
-
-  @override
-  String get routeWhyInternal =>
-      'Ad dahili görünüyor ve uygulama onu çağırmadı. Sunucu yetki kontrol etmiyorsa herkes erişebilir.';
-
-  @override
-  String get routeWhyAdmin =>
-      'Uygulamanın kodunda bir yönetici rotası. Sunucu yetki kontrol etmiyorsa sıradan bir kullanıcı erişebilir.';
-
-  @override
-  String get routeWhyDebug =>
-      'Bir hata ayıklama veya belge rotası. Canlı sunucuda veri veya ayar sızdırabilir.';
-
-  @override
-  String get routeWhyTestServer =>
-      'Test host\'undaki bir rota. Test sunucuları genelde daha az korunur ve gerçek veri tutar.';
-
-  @override
-  String get routeWhyOldVersion =>
-      'Daha yenisi varken eski bir API sürümü. Eski sürümler çoğu zaman yamasız kalır.';
-
-  @override
-  String get routeWhyCleartext =>
-      'Bu rota düz HTTP ile çağrılıyor. Aynı ağdaki herkes okuyabilir ve değiştirebilir.';
-
-  @override
-  String get routeFixAuthz =>
-      'Rotayı uygulamadan kaldırın ve sunucuda yönetici yetkileriyle kapatın.';
-
-  @override
-  String get routeFixDebug =>
-      'Rotayı hata ayıklama derlemesi dışında her yerde kapatın.';
-
-  @override
-  String get routeFixTestServer =>
-      'Test sunucusunu üretim gibi koruyun veya gerçek veri koymayın.';
-
-  @override
-  String get routeFixOldVersion =>
-      'Kimse kullanmayınca eski sürümü sunucudan kaldırın.';
-
-  @override
-  String get routeFixCleartext => 'HTTPS\'ye geçin ve düz HTTP\'yi kapatın.';
 
   @override
   String get fdCleartextFix =>

@@ -2,17 +2,26 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show Int64List;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsieve/findings.dart';
 import 'package:netsieve/l10n.dart';
+import 'package:netsieve/main.dart';
+import 'package:netsieve/screens/findings.dart';
 import 'package:netsieve/screens/security_rules.dart';
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
+import 'package:netsieve/widgets/common.dart';
 
 class _Core implements RustLibApi {
   String rules = '[]';
   final switches = <String, bool>{};
+  List<Finding> findings = [];
+  @override
+  Future<List<Finding>> crateApiFindingsList() async => findings;
 
   /// As the core answers, for the mistakes of the tests.
   @override
@@ -322,6 +331,217 @@ void main() {
     await tester.tap(find.text(t.undo));
     await tester.pumpAndSettle();
     expect(saved().single['id'], 'mine');
+  });
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> addNew(WidgetTester tester, {String title = 'Mine', String? host}) async {
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, t.ruleTitleLabel), title);
+    await tester.enterText(find.widgetWithText(TextField, t.ruleContains), 'abc');
+    if (host != null) {
+      await tester.scrollUntilVisible(find.widgetWithText(TextField, t.ruleHost), 200, scrollable: find.byType(Scrollable).first);
+      await tester.enterText(find.widgetWithText(TextField, t.ruleHost), host);
+    }
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Back from the editor asks when something was changed, and only then', (tester) async {
+    core.rules = '[{"id":"mine","title":"My rule","level":"high","contains":"abc"}]';
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    final editor = find.byType(RuleEditScreen);
+    final ask = find.text(t.leaveEditTitle);
+    await tester.tap(find.text('My rule'));
+    await tester.pumpAndSettle();
+    await back(tester);
+    expect(editor, findsNothing);
+    await tester.tap(find.text('My rule'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'My rule'), 'Renamed');
+    await tester.pump();
+    await back(tester);
+    expect(ask, findsOneWidget);
+    await tester.tap(find.text(t.leaveEditStay));
+    await tester.pumpAndSettle();
+    expect(find.text('Renamed'), findsOneWidget);
+    // As it was: nothing to ask about.
+    await tester.enterText(find.widgetWithText(TextField, 'Renamed'), 'My rule');
+    await tester.tap(find.text(t.riskLow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(ask, findsOneWidget);
+    await tester.tap(find.text(t.leaveEditLeave));
+    await tester.pumpAndSettle();
+    expect(editor, findsNothing);
+    expect(saved().single['level'], 'high');
+  });
+
+  testWidgets('a copy of a rule changed and not saved asks as well', (tester) async {
+    core.rules = '[{"id":"mine","title":"My rule","level":"high","contains":"abc"}]';
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My rule'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'My rule'), 'Another');
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('rule-copy')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const ValueKey('rule-copy')));
+    await tester.pumpAndSettle();
+    await back(tester);
+    expect(find.text(t.leaveEditTitle), findsOneWidget);
+  });
+
+  testWidgets('Back closes the search of the rules first', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) => TextButton(
+      onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const SecurityRulesScreen())),
+      child: const Text('open'),
+    ))));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await search(tester, 'username');
+    await back(tester);
+    expect(find.byKey(const ValueKey('rules-search')), findsNothing);
+    expect(sw('HS-1001'), findsOneWidget);
+    await back(tester);
+    expect(find.byType(SecurityRulesScreen), findsNothing);
+  });
+
+  testWidgets('a new rule is seen though a chip or the search would hide it', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rules-off')));
+    await tester.pumpAndSettle();
+    await addNew(tester);
+    expect(find.text('Mine'), findsOneWidget);
+    // One that the filter leaves keeps the filter.
+    await tester.tap(find.byKey(const ValueKey('rules-on')));
+    await tester.pumpAndSettle();
+    await addNew(tester, title: 'Second');
+    expect(find.text('Second'), findsOneWidget);
+    expect(tester.widget<QuickChip>(find.byKey(const ValueKey('rules-on'))).on, isTrue);
+    await search(tester, 'username');
+    await addNew(tester, title: 'Third');
+    expect(find.text('Third'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rules-search')), findsNothing);
+  });
+
+  testWidgets('the note of a deleted rule goes by itself', (tester) async {
+    core.rules = '[{"id":"mine","title":"My rule","level":"high","contains":"abc"}]';
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My rule'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rule-delete-yes')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.ruleDeleted), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text(t.ruleDeleted), findsNothing);
+  });
+
+  test('of a pasted address the name of the host is left', () {
+    final (:hosts, :bad) = nameHosts('https://Bank.example.com/login, *.a.com:443 b.com\nb.com:80 [2001:db8::1]:443 api.*\nне-хост');
+    expect(hosts, ['bank.example.com', '*.a.com', 'b.com', '2001:db8::1', 'api.*']);
+    expect(bad, ['не-хост']);
+  });
+
+  testWidgets('a rule takes several hosts, each with its port, whatever was pasted', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await addNew(tester, host: 'https://api.example.com/v1?x=1');
+    expect(saved().single['host'], 'api.example.com');
+    await addNew(tester, host: 'https://A.com:8801/x b.com');
+    expect(saved().last['host'], 'a.com:8801, b.com');
+    await addNew(tester, host: 'a.com, не-хост');
+    expect(find.text(t.hostInvalid('не-хост')), findsOneWidget);
+    expect(find.byType(RuleEditScreen), findsOneWidget);
+    expect(saved(), hasLength(2));
+  });
+
+  testWidgets('a change of the name keeps the hosts and the port of a rule', (tester) async {
+    core.rules = '[{"id":"mine","title":"My rule","level":"high","contains":"abc","host":"a.com:8801, b.com"}]';
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My rule'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, t.ruleTitleLabel), 'Other');
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect((saved().single['title'], saved().single['host']), ('Other', 'a.com:8801, b.com'));
+  });
+
+  testWidgets('a new rule after a long list of others is on the screen', (tester) async {
+    core.rules = jsonEncode([
+      for (var i = 1; i <= 45; i++) {'id': 'r$i', 'title': 'Rule $i', 'level': 'low', 'contains': 'x'},
+    ]);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await addNew(tester);
+    expect(find.text('Mine').hitTestable(), findsOneWidget);
+    // From below it as well.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    await addNew(tester, title: 'Second');
+    expect(find.text('Second').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('an export or a file that failed is said', (tester) async {
+    core.rules = '[{"id":"mine","title":"My rule","level":"high","contains":"abc"}]';
+    final host = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('netsieve/host');
+    host.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'save', message: 'No space left on device'));
+    addTearDown(() => host.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(t.rulesExport));
+    await tester.pumpAndSettle();
+    expect(find.text('No space left on device'), findsOneWidget);
+    await tester.tap(find.byTooltip(t.rulesImport));
+    await tester.pumpAndSettle();
+    expect(find.text(t.fileReadFailed), findsOneWidget);
+  });
+
+  testWidgets('the names of the levels stay on one line on a narrow screen', (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final code in ['uk', 'fr', 'de', 'tr']) {
+      setLanguage(code);
+      await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.light), home: RuleEditScreen(key: ValueKey(code))));
+      await tester.pumpAndSettle();
+      for (final label in [t.riskLow, t.riskMedium, t.riskHigh, t.ruleRegex]) {
+        final text = find.descendant(of: find.bySubtype<SegmentedButton>(), matching: find.text(label));
+        final box = tester.renderObject<RenderParagraph>(text);
+        expect(box.size.height, lessThan(box.getMinIntrinsicHeight(double.infinity) + 1), reason: '$code $label');
+      }
+    }
+  });
+
+  testWidgets('the findings marked false are open from here', (tester) async {
+    addTearDown(() => capture.findings = const []);
+    Finding finding(FindingVerdict? v) => Finding(
+      key: 'k', group: 'k', method: 'GET', host: 'api.example.com', path: '/', verdict: v, flows: Int64List.fromList([1]), lastMs: 1,
+      found: const FlowFinding(rule: FindingRule.cleartext, level: RiskLevel.low, unproven: false, subject: '', place: FindingPlace.url, text: 'x'),
+    );
+    capture.findings = [finding(null)];
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('rules-false')), findsNothing);
+    core.findings = capture.findings = [finding(FindingVerdict.falsePositive)];
+    capture.filterChanged();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rules-false')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FindingsScreen), findsOneWidget);
+    expect(find.text(t.fdCleartext), findsOneWidget);
   });
 
   testWidgets('a rule added on the web page meanwhile is not lost by a change here', (tester) async {
