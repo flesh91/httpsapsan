@@ -69,7 +69,7 @@
 <a href="../../manual/settings/">Налаштування</a><a href="../../manual/limits/">Обмеження</a><a href="../../manual/faq/">Запитання й відповіді</a><a href="../../manual/privacy/">Приватність</a><a href="../../manual/premium/">Premium</a></nav>
 <main id="main">
   <ol class="crumbs"><li><a href="../../manual/">Посібник</a></li><li>Перехоплення</li><li aria-current="page">Деталі запиту</li></ol>
-  <span class="version">Версія: 1.2.0</span>
+  <span class="version">Версія: 1.4.1</span>
   <article>
 <h1>Деталі запиту</h1>
 <p>Торкніться запиту в списку, щоб відкрити його. На екрані дві вкладки, <code>Запит</code> і <code>Відповідь</code>. У з'єднання WebSocket є ще одна, <code>Повідомлення</code>.</p>
@@ -85,6 +85,9 @@
 <ul><li><code>Формат</code>: відформатований кольоровий текст.</li><li><code>Дерево</code>: JSON або XML, який можна згортати. Натисніть і утримуйте значення, щоб скопіювати.</li><li><code>Текст</code>: тіло як є.</li><li><code>Hex</code>: байти.</li></ul>
 <p>HttpSapsan сам розпаковує gzip, deflate, br і zstd. Він показує JSON, XML, HTML, JavaScript, CSS, форми, GraphQL, зображення й server-sent events. Protobuf і gRPC показано без схеми, тож видно номери полів і значення, а не назви.</p>
 <div class="shots"><figure><img src="../../../img/uk/response.webp" width="588" height="1199" alt="Відповідь у JSON" loading="lazy"><figcaption>Відповідь у JSON</figcaption></figure></div>
+<h2 id="base64">Base64<a class="anchor" href="#base64" aria-label="Посилання на цей розділ">#</a></h2>
+<p>Біля значення, у якому текст закодовано в base64, є кнопка: у заголовках, параметрах і у вигляді <code>Дерево</code> для тіла JSON. Торкніться її, щоб прочитати текст. Якщо таке значення є в тілі, а відкрито інший вигляд, рядок <code>Base64 у тілі</code> веде до дерева.</p>
+<p>У вікні два поля: угорі base64, унизу текст. Змініть одне, і друге зміниться слідом, тож так можна закодувати й власний текст. Щоб відкрити порожнє вікно, виберіть <code>⋮</code> <span class="to">→</span> <code>Base64</code>.</p>
 <h2 id="пошук-у-тілі">Пошук у тілі<a class="anchor" href="#пошук-у-тілі" aria-label="Посилання на цей розділ">#</a></h2>
 <p>Введіть текст у полі <code>Пошук у тілі</code>. Стрілки переходять до попереднього й наступного збігу.</p>
 <h2 id="копіювання-й-збереження">Копіювання й збереження<a class="anchor" href="#копіювання-й-збереження" aria-label="Посилання на цей розділ">#</a></h2>
@@ -95,7 +98,7 @@
   </article>
   <nav class="near" aria-label="Попередня й наступна сторінки"><a class="prev" href="../../manual/traffic/"><small>Назад</small>Трафік</a><a class="next" href="../../manual/hosts/"><small>Далі</small>Хости</a></nav>
 </main>
-<aside class="toc"><nav aria-label="На цій сторінці"><b>На цій сторінці</b><a class="h2" href="#з-єднання">З'єднання</a><a class="h2" href="#заголовки">Заголовки</a><a class="h2" href="#тіло">Тіло</a><a class="h2" href="#пошук-у-тілі">Пошук у тілі</a><a class="h2" href="#копіювання-й-збереження">Копіювання й збереження</a></nav></aside>
+<aside class="toc"><nav aria-label="На цій сторінці"><b>На цій сторінці</b><a class="h2" href="#з-єднання">З'єднання</a><a class="h2" href="#заголовки">Заголовки</a><a class="h2" href="#тіло">Тіло</a><a class="h2" href="#base64">Base64</a><a class="h2" href="#пошук-у-тілі">Пошук у тілі</a><a class="h2" href="#копіювання-й-збереження">Копіювання й збереження</a></nav></aside>
 </div>
 <footer><div class="in">
   <div class="about"><a class="brand" href="../../"><img src="../../../head.png" alt="" width="155" height="126"><span>Http<b>Sapsan</b></span></a><p>Використовуйте HttpSapsan лише з пристроями, застосунками й сервісами, які належать вам або які вам дозволено перевіряти.</p></div>
