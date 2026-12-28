@@ -36,6 +36,8 @@ FlowSummary _flow(
   int ageMs = 5000,
   AppInfo app = _app,
   bool pinned = false,
+  String? error,
+  bool open = false,
 }) {
   final now = DateTime.now().millisecondsSinceEpoch;
   return FlowSummary(
@@ -52,7 +54,8 @@ FlowSummary _flow(
     requestSize: 1000,
     responseSize: 4096,
     durationMs: 120,
-    state: 'done',
+    state: error != null ? 'error' : (open ? 'active' : 'done'),
+    error: error,
     app: app,
     pinned: pinned,
   );
@@ -1007,6 +1010,53 @@ void main() {
     expect(find.text(t.hostsSplit(1, 0)), findsOneWidget);
     expect(find.byKey(const ValueKey('metadata-note')), findsNothing);
     await _unmount(tester);
+  });
+
+  testWidgets('a host whose server failed is not put down to the certificate', (tester) async {
+    FlowSummary tls(int id, String host, [String? error]) =>
+        _flow(id, method: '', host: host, path: '', status: null, protocol: error == null ? 'TLS tunnel' : 'TLS', error: error);
+    const reset = 'Cannot reach the server: Connection reset by peer (os error 104)';
+    capture.running = true;
+    capture.debugSetFlows([_flow(1), tls(2, 'ads.example.net', reset), tls(3, 'slow.example.net', 'Connect timeout')]);
+    await _pumpHome(tester);
+    expect(find.text(t.hostsSplit(1, 0)), findsOneWidget);
+    expect(find.byKey(const ValueKey('metadata-note')), findsNothing);
+    // One that failed once and went through undecrypted another time is counted, and so is a refusal.
+    capture.debugSetFlows([
+      _flow(1),
+      tls(2, 'ads.example.net', reset),
+      tls(3, 'bank.example.net', reset),
+      tls(4, 'bank.example.net'),
+      tls(5, 'shop.example.net', '$certRejectionPrefix (received fatal alert: UnknownCA).'),
+    ]);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(t.hostsSplit(1, 2)), findsOneWidget);
+    // Hosts shows the same two under the same words, and the third with its errors.
+    await tester.tap(find.byKey(const ValueKey('metadata-note')));
+    await _slide(tester);
+    expect(find.text(t.tunnelledHostsN(2)), findsOneWidget);
+    expect(find.text('bank.example.net'), findsOneWidget);
+    expect(find.text('ads.example.net'), findsNothing);
+    await tester.tap(find.text(t.allHostsN(4)));
+    await tester.pump(const Duration(seconds: 1));
+    final failed = find.ancestor(of: find.text('ads.example.net'), matching: find.byType(Card));
+    expect(find.descendant(of: failed, matching: find.text('${t.fErrors}: 100%')), findsOneWidget);
+    expect(find.descendant(of: failed, matching: find.text(t.tunnelledBadge)), findsNothing);
+    expect(find.descendant(of: failed, matching: find.byIcon(Icons.lock_open_rounded)), findsNothing);
+    capture.running = false;
+    await _unmount(tester);
+  });
+
+  test('a server that does not answer is no metadata, whatever the next attempt comes to', () {
+    FlowSummary tls(int id, {String? error, bool open = false, int ageMs = 3000}) =>
+        _flow(id, method: '', path: '', status: null, protocol: 'TLS tunnel', error: error, open: open, ageMs: ageMs);
+    bool counted(List<FlowSummary> flows) => groupByHost(flows).single.encryptedOnly;
+    final dead = tls(1, error: 'Connect timeout', ageMs: 60000);
+    expect(counted([dead]), isFalse);
+    expect(counted([dead, tls(2, open: true)]), isFalse, reason: 'the next attempt says nothing yet');
+    expect(counted([dead, tls(2, open: true, ageMs: 20000)]), isTrue, reason: 'open for longer than an attempt lasts');
+    expect(counted([dead, tls(2)]), isTrue, reason: 'it went through');
+    expect(counted([tls(1, open: true)]), isTrue);
   });
 
   testWidgets('the counter of requests shows the whole session on the traffic, without its filters', (tester) async {

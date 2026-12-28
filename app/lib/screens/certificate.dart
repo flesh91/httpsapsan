@@ -141,7 +141,7 @@ class _CertificateScreenState extends State<CertificateScreen>
         });
     return [
       if (guide != null && !guide.secure) ...[
-        Text(t.caNeedsLock, style: small?.copyWith(color: statusClassColor(context, '3xx'))),
+        Text(t.caNeedsLock, style: small?.copyWith(color: warnColor(context))),
         const SizedBox(height: 12),
       ],
       // Before Android 11 the system takes the certificate from the app at once.
@@ -153,7 +153,7 @@ class _CertificateScreenState extends State<CertificateScreen>
           done: _saved != null,
           title: t.caSave,
           children: [
-            if (_saved != null) ...[Text(t.savedTo(_saved!), style: small), const SizedBox(height: 6)],
+            if (_saved != null) ...[Text(t.savedTo(_saved!), style: small), const SizedBox(height: 8)],
             FilledButton.tonal(
               onPressed: _working
                   ? null
@@ -167,16 +167,16 @@ class _CertificateScreenState extends State<CertificateScreen>
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         _Step(
           number: 2,
           title: t.caInstall,
           children: [
             Text(steps.isEmpty ? t.userInstallSteps : steps.join(' › '),
                 style: steps.isEmpty ? small : small?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(t.caPick, style: small),
-            if (steps.length > 1) ...[const SizedBox(height: 6), Text(t.caOtherPath(steps[steps.length - 2]), style: small)],
+            if (steps.length > 1) ...[const SizedBox(height: 8), Text(t.caOtherPath(steps[steps.length - 2]), style: small)],
             const SizedBox(height: 8),
             FilledButton.tonal(onPressed: _working ? null : open, child: Text(t.openSettings)),
           ],
@@ -233,7 +233,7 @@ class _CertificateScreenState extends State<CertificateScreen>
               const SizedBox(height: 12),
               _TrustChip(label: t.userStore, ok: capture.trust.user),
               if (!manual || capture.trust.system) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 _TrustChip(label: t.systemStore, ok: capture.trust.system),
               ],
               const SizedBox(height: 4),
@@ -295,7 +295,7 @@ class _CertificateScreenState extends State<CertificateScreen>
                   icon: Icons.download_outlined,
                   title: t.withoutRoot,
                   initiallyExpanded: !granted,
-                  children: [Text(t.withoutRootText, style: theme.textTheme.bodySmall), const SizedBox(height: 14), ..._byHand(ca)],
+                  children: [Text(t.withoutRootText, style: theme.textTheme.bodySmall), const SizedBox(height: 16), ..._byHand(ca)],
                 ),
               ],
               const SizedBox(height: 8),
@@ -326,7 +326,7 @@ class _CertificateScreenState extends State<CertificateScreen>
                 _Folded(
                   icon: Icons.admin_panel_settings_outlined,
                   title: t.withRoot,
-                  children: [Text(_rootText(root), style: theme.textTheme.bodySmall), const SizedBox(height: 10), _rootButton(root)],
+                  children: [Text(_rootText(root), style: theme.textTheme.bodySmall), const SizedBox(height: 12), _rootButton(root)],
                 ),
               ],
               const Divider(height: 32),
@@ -396,7 +396,7 @@ class _TrustChip extends StatelessWidget {
           size: 20,
           color: ok ? statusClassColor(context, '2xx') : scheme.outline,
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(child: Text('$label: ${t.trusted(ok)}', style: Theme.of(context).textTheme.labelLarge)),
       ]),
     );
@@ -425,9 +425,9 @@ class _Section extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
           ]),
-          const SizedBox(height: 6),
-          if (text != null) ...[Text(text!, style: theme.textTheme.bodySmall), const SizedBox(height: 6)],
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
+          if (text != null) ...[Text(text!, style: theme.textTheme.bodySmall), const SizedBox(height: 8)],
+          const SizedBox(height: 8),
           ...children,
         ]),
       ),
@@ -462,7 +462,7 @@ class _Step extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           ...children,
         ]),
       ),

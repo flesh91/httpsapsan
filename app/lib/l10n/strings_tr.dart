@@ -352,10 +352,118 @@ class StringsTr extends Strings {
   String get apply => 'Uygula';
 
   @override
+  String get lawfulUse =>
+      'HttpSapsan’ı yalnızca size ait olan veya test etmenize izin verilen uygulama ve hizmetlerle kullanın.';
+
+  @override
   String get supportDev => 'Geliştirmeyi destekle';
 
   @override
   String get supportDevText => 'Yeni özellikler ve düzeltmeler için bağış';
+
+  @override
+  String get updateAsk => 'Yeni sürümler denetlensin mi?';
+
+  @override
+  String get updateAskText =>
+      'HttpSapsan saatte bir GitHub\'a son sürümü sorar. Geliştirici yalnızca bunu kaç telefonun yaptığını görür: günlük, aylık ve toplam. Yakaladıklarınız telefonda kalır.';
+
+  @override
+  String get updateAskYes => 'Denetle';
+
+  @override
+  String get updateAskNo => 'Hayır, teşekkürler';
+
+  @override
+  String updateOut(String version) {
+    return '$version sürümü çıktı';
+  }
+
+  @override
+  String get updatesSetting => 'Otomatik denetle';
+
+  @override
+  String get updatesSettingText =>
+      'Saatte bir, GitHub\'da. Geliştirici yalnızca telefon sayısını görür.';
+
+  @override
+  String versionTitle(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get versionCheck => 'Güncellemeleri denetle';
+
+  @override
+  String get versionChecking => 'Güncellemeler denetleniyor…';
+
+  @override
+  String get versionLatest => 'En son sürüm sizde';
+
+  @override
+  String get versionCheckedNow => 'Az önce denetlendi';
+
+  @override
+  String get versionNoAnswer =>
+      'GitHub yanıt vermedi. Daha sonra yeniden deneyin';
+
+  @override
+  String get updates => 'Güncellemeler';
+
+  @override
+  String versionIsLatest(String version) {
+    return 'Sürüm $version, en son sürüm';
+  }
+
+  @override
+  String versionChecked(String when) {
+    return 'Denetlendi: $when';
+  }
+
+  @override
+  String versionMine(String version) {
+    return 'Sizdeki sürüm: $version';
+  }
+
+  @override
+  String get updateNow => 'Güncelle';
+
+  @override
+  String get updateInstall => 'İndir ve kur';
+
+  @override
+  String get updateInstallReady => 'Kur';
+
+  @override
+  String get whatsNew => 'Yenilikler';
+
+  @override
+  String updateLoading(String version) {
+    return '$version indiriliyor';
+  }
+
+  @override
+  String loadedOf(String done, String all) {
+    return '$done / $all';
+  }
+
+  @override
+  String updateReady(String version) {
+    return '$version sürümü indirildi';
+  }
+
+  @override
+  String get updateNotLoaded => 'İndirilemedi. Yeniden deneyin';
+
+  @override
+  String get updateNotForThis => 'Bu sürüm bu telefona kurulamıyor';
+
+  @override
+  String get updateOtherKey =>
+      'Bu uygulama başka bir anahtarla imzalanmış, bu yüzden GitHub’daki sürüm bu uygulamanın üzerine kurulamaz. Önce bu uygulamayı verileriyle birlikte kaldırın';
+
+  @override
+  String get updateStops => 'Güncelleme yakalamayı durdurur';
 
   @override
   String get noLinkApp => 'Bu bağlantıyı açabilecek uygulama yok';
@@ -411,6 +519,28 @@ class StringsTr extends Strings {
 
   @override
   String get editAndSend => 'Düzenle ve gönder';
+
+  @override
+  String get replayTimes => 'Birkaç kez tekrarla';
+
+  @override
+  String get replayCountTitle => 'Kaç kez tekrarlanacak';
+
+  @override
+  String get replayCustom => 'Özel';
+
+  @override
+  String get replayCustomTitle => 'Tekrar sayısı';
+
+  @override
+  String replayProgress(int done, int total) {
+    return 'Tekrarlanıyor… $done/$total';
+  }
+
+  @override
+  String replayDoneN(int ok, int total) {
+    return 'Tekrarlandı $ok/$total';
+  }
 
   @override
   String get onlyThisApp => 'Yalnızca bu uygulama';
@@ -637,6 +767,27 @@ class StringsTr extends Strings {
 
   @override
   String get copyValue => 'Değeri kopyala';
+
+  @override
+  String get base64Text => 'Metin';
+
+  @override
+  String get base64Invalid => 'Geçerli base64 değil';
+
+  @override
+  String get base64Binary => 'İkili veri, hex olarak gösteriliyor';
+
+  @override
+  String get base64Open => 'Base64 çöz';
+
+  @override
+  String get base64Pad => 'Dolgu “=”';
+
+  @override
+  String get base64InBody => 'Gövdede base64';
+
+  @override
+  String get base64ShowInTree => 'Ağaçta göster';
 
   @override
   String valueCopied(String name) {
@@ -2493,7 +2644,7 @@ class StringsTr extends Strings {
 
   @override
   String get welcomeVpnText =>
-      'Trafiği görmek için HttpSapsan doğrudan bu telefonda bir VPN açar. Buradan yalnızca seçtiğiniz uygulamalar geçer ve yalnızca Başlat’a bastıktan sonra. HttpSapsan bu trafiği okur, kaydeder ve uygulamaların sunucularına iletir. HttpSapsan geliştiricisine hiçbir şey gönderilmez. Kayıt telefonda kalır ve yalnızca masaüstü modunu kendiniz açarsanız bir bilgisayara ulaşır.';
+      'Trafiği görmek için HttpSapsan doğrudan bu telefonda bir VPN açar. Buradan yalnızca seçtiğiniz uygulamalar geçer ve yalnızca Başlat’a bastıktan sonra. HttpSapsan bu trafiği okur, kaydeder ve uygulamaların sunucularına iletir. Yakalananlar HttpSapsan geliştiricisine gönderilmez. Kayıt telefonda kalır ve yalnızca masaüstü modunu kendiniz açarsanız bir bilgisayara ulaşır.';
 
   @override
   String get agree => 'Kabul ediyorum';

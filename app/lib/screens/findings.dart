@@ -71,7 +71,7 @@ class FindingsRow extends StatelessWidget {
                             RiskLevel.low => t.riskLowN(worst),
                           }, tone: riskTone(context, top)),
                           if (open.length > worst) ...[
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 8),
                             Pill('+${open.length - worst}', tone: tonesOf(context).neutral),
                           ],
                         ],
@@ -579,7 +579,7 @@ class _FindingScreenState extends State<FindingScreen> {
           padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             Text(findingTitle(f.found), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 6,

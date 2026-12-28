@@ -73,11 +73,15 @@ void main() {
   }
 
   testWidgets('settings', (tester) async {
+    capture.updates.version = '1.2.0';
+    addTearDown(() => capture.updates.version = null);
     await show(tester, const SettingsScreen());
     expect(find.text(t.decryptHttps), findsOneWidget);
     expect(find.text(t.desktopMode), findsOneWidget);
     final support = find.byKey(const ValueKey('settings-support'));
     await tester.scrollUntilVisible(support, 200, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const ValueKey('settings-version')), findsOneWidget);
+    expect((apkUpdates, capture.updates.apk), (true, true));
     await tester.tap(support);
     await tester.pump();
     expect(calls, contains('openUrl'));

@@ -17,6 +17,7 @@ import '../widgets/common.dart';
 import '../widgets/format_json.dart';
 import '../widgets/highlight.dart';
 import '../widgets/leave_guard.dart';
+import '../widgets/menu_field.dart';
 import '../widgets/undo_bar.dart';
 import 'intercept.dart';
 
@@ -249,9 +250,9 @@ class _MocksScreenState extends State<MocksScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _Note(icon: Icons.all_inclusive, text: t.mocksStayOnNote),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       _Note(icon: Icons.low_priority, text: t.mocksOrderNote),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       _Note(icon: Icons.lock_outline, text: t.mocksBypassNote),
                     ],
                   ),
@@ -389,7 +390,7 @@ class _MockRuleTile extends StatelessWidget {
                     if (shadow != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: _Note(icon: Icons.warning_amber_rounded, text: shadow!, color: statusClassColor(context, '3xx')),
+                        child: _Note(icon: Icons.warning_amber_rounded, text: shadow!, color: warnColor(context)),
                       ),
                   ],
                 ),
@@ -847,7 +848,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
       child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
     );
     final warnings = mockRuleWarnings(apps: _target.appList, capturedApps: capture.settings.onlyApps, bypassed: _bypassed);
-    final warn = statusClassColor(context, '3xx');
+    final warn = warnColor(context);
     final matchesAnything =
         _target.hostList.isEmpty &&
         _target.appList.isEmpty &&
@@ -1001,23 +1002,19 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
           if (_action == MockAction.rewriteRequest) ...[
             card([
               label(t.mockMethod),
-              DropdownButton<String?>(
+              MenuField<String>(
                 key: const ValueKey('mock-method'),
-                isExpanded: true,
-                value: _method,
-                items: [
-                  DropdownMenuItem<String?>(value: null, child: Text(t.mockKeep)),
+                value: _method ?? '',
+                labels: {
+                  '': Text(t.mockKeep),
                   for (final m in {...interceptMethods, ?_method})
-                    DropdownMenuItem<String?>(
-                      value: m,
-                      child: Text(
-                        m,
-                        style: plain.copyWith(color: methodColor(context, m), fontWeight: FontWeight.w700),
-                      ),
+                    m: Text(
+                      m,
+                      style: plain.copyWith(color: methodColor(context, m), fontWeight: FontWeight.w700),
                     ),
-                ],
+                },
                 onChanged: (v) => setState(() {
-                  _method = v;
+                  _method = v.isEmpty ? null : v;
                   _error = null;
                 }),
               ),
@@ -1147,21 +1144,15 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
               // The kind on a line of its own: its words run long at large text sizes.
               Expanded(
                 child: ops
-                    ? DropdownButton<MockOpKind>(
+                    ? MenuField<MockOpKind>(
                         key: ValueKey('$keyPrefix-kind-$i'),
                         value: r.kind,
-                        isDense: true,
-                        isExpanded: true,
-                        underline: const SizedBox(),
-                        items: [
+                        labels: {
                           for (final k in MockOpKind.values)
-                            DropdownMenuItem(
-                              value: k,
-                              child: Text(mockOpName(k), overflow: TextOverflow.ellipsis),
-                            ),
-                        ],
+                            k: Text(mockOpName(k), overflow: TextOverflow.ellipsis),
+                        },
                         onChanged: (v) => setState(() {
-                          r.kind = v ?? r.kind;
+                          r.kind = v;
                           _error = null;
                         }),
                       )
@@ -1235,7 +1226,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       ...switch (_bodyKind) {
         MockBodyKind.keep => [hint(_mock ? t.mockBodyNoneHelp : t.mockBodyKeepHelp)],
         MockBodyKind.inline => [
@@ -1307,7 +1298,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
                   label: Text(t.mockUseFileType(type)),
                 ),
               ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.tonalIcon(

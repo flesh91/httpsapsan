@@ -163,6 +163,7 @@ class MainActivity : FlutterActivity() {
         if (root.onCall(call, result)) return
         when (call.method) {
             "filesDir" -> result.success(filesDir.absolutePath)
+            "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
             "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
             "prepareVpn" -> {
                 val intent = VpnService.prepare(this)

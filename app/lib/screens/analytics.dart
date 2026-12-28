@@ -141,7 +141,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 96), // room for Start/Stop below
             children: [
               _header(),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               ...[
                 _OverTime(stats: s),
                 _TopEndpoints(stats: s),
@@ -309,12 +309,12 @@ class _OverTime extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(t.peakAvg(s.peakPerMin, s.avgPerMin), style: muted),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           SizedBox(
             height: 110,
             child: RepaintBoundary(child: CustomPaint(painter: _AreaChart(s.buckets, scheme.secondary, scheme.outlineVariant))),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

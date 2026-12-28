@@ -233,7 +233,7 @@ class _ChooseVariablesScreenState extends State<ChooseVariablesScreen> {
                 onPressed: chosen.isEmpty ? null : () => Navigator.pop(context, chosen),
                 child: Text(t.collVarsSave(chosen.length)),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               OutlinedButton(
                 key: const ValueKey('variables-none'),
                 onPressed: () => Navigator.pop(context, const <VariableProposal>[]),
@@ -305,7 +305,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(_placeText(place), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextField(
                 key: const ValueKey('variable-name'),
                 controller: _name,
@@ -325,12 +325,12 @@ class _ProposalSheetState extends State<_ProposalSheet> {
                   helperMaxLines: 4,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _ValueField(controller: _value, secret: p.secret),
               if (p.update) ...[const SizedBox(height: 8), Text(t.collVarOld, style: theme.textTheme.bodySmall?.copyWith(color: muted))],
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Text(t.collVarBefore, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 '$lead$before',
                 maxLines: 2,
@@ -349,7 +349,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
                       child: FittedBox(fit: BoxFit.scaleDown, child: Text(t.collVarSkip)),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       key: const ValueKey('variable-done'),
@@ -698,7 +698,7 @@ class _VariableDialogState extends State<_VariableDialog> {
               decoration: InputDecoration(border: const OutlineInputBorder(), labelText: t.name, errorText: wrong),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           _ValueField(controller: _value, secret: v?.secret ?? false),
           if (v != null)
             SwitchListTile(

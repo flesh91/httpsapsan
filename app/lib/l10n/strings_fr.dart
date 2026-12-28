@@ -354,11 +354,119 @@ class StringsFr extends Strings {
   String get apply => 'Appliquer';
 
   @override
+  String get lawfulUse =>
+      'N’utilisez HttpSapsan qu’avec des applications et des services qui vous appartiennent ou que vous êtes autorisé à tester.';
+
+  @override
   String get supportDev => 'Soutenir le développement';
 
   @override
   String get supportDevText =>
       'Un don pour de nouvelles fonctions et corrections';
+
+  @override
+  String get updateAsk => 'Rechercher les nouvelles versions ?';
+
+  @override
+  String get updateAskText =>
+      'Une fois par heure, HttpSapsan demandera à GitHub quelle est la dernière version. L’auteur voit seulement combien de téléphones le font : par jour, par mois et au total. Ce que vous capturez reste sur le téléphone.';
+
+  @override
+  String get updateAskYes => 'Rechercher';
+
+  @override
+  String get updateAskNo => 'Non, merci';
+
+  @override
+  String updateOut(String version) {
+    return 'La version $version est sortie';
+  }
+
+  @override
+  String get updatesSetting => 'Vérifier automatiquement';
+
+  @override
+  String get updatesSettingText =>
+      'Une fois par heure, sur GitHub. L’auteur voit seulement le nombre de téléphones.';
+
+  @override
+  String versionTitle(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get versionCheck => 'Rechercher des mises à jour';
+
+  @override
+  String get versionChecking => 'Recherche de mises à jour…';
+
+  @override
+  String get versionLatest => 'Vous avez la dernière version';
+
+  @override
+  String get versionCheckedNow => 'Vérifié à l’instant';
+
+  @override
+  String get versionNoAnswer => 'GitHub n’a pas répondu. Réessayez plus tard';
+
+  @override
+  String get updates => 'Mises à jour';
+
+  @override
+  String versionIsLatest(String version) {
+    return 'Version $version, la dernière';
+  }
+
+  @override
+  String versionChecked(String when) {
+    return 'Vérifié : $when';
+  }
+
+  @override
+  String versionMine(String version) {
+    return 'Vous avez la $version';
+  }
+
+  @override
+  String get updateNow => 'Mettre à jour';
+
+  @override
+  String get updateInstall => 'Télécharger et installer';
+
+  @override
+  String get updateInstallReady => 'Installer';
+
+  @override
+  String get whatsNew => 'Nouveautés';
+
+  @override
+  String updateLoading(String version) {
+    return 'Téléchargement de $version';
+  }
+
+  @override
+  String loadedOf(String done, String all) {
+    return '$done sur $all';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'La version $version est téléchargée';
+  }
+
+  @override
+  String get updateNotLoaded => 'Le téléchargement a échoué. Réessayez';
+
+  @override
+  String get updateNotForThis =>
+      'Cette version ne peut pas s’installer sur ce téléphone';
+
+  @override
+  String get updateOtherKey =>
+      'Cette application est signée avec une autre clé : la version de GitHub ne peut pas s’installer par-dessus. Supprimez d’abord cette application, avec ses données';
+
+  @override
+  String get updateStops => 'La mise à jour arrête la capture';
 
   @override
   String get noLinkApp => 'Aucune application ne peut ouvrir ce lien';
@@ -413,6 +521,28 @@ class StringsFr extends Strings {
 
   @override
   String get editAndSend => 'Modifier et envoyer';
+
+  @override
+  String get replayTimes => 'Répéter plusieurs fois';
+
+  @override
+  String get replayCountTitle => 'Combien de fois répéter';
+
+  @override
+  String get replayCustom => 'Personnalisé';
+
+  @override
+  String get replayCustomTitle => 'Nombre de répétitions';
+
+  @override
+  String replayProgress(int done, int total) {
+    return 'Répétition… $done/$total';
+  }
+
+  @override
+  String replayDoneN(int ok, int total) {
+    return 'Répété $ok/$total';
+  }
 
   @override
   String get onlyThisApp => 'Cette appli seulement';
@@ -639,6 +769,27 @@ class StringsFr extends Strings {
 
   @override
   String get copyValue => 'Copier la valeur';
+
+  @override
+  String get base64Text => 'Texte';
+
+  @override
+  String get base64Invalid => 'Base64 non valide';
+
+  @override
+  String get base64Binary => 'Données binaires, affichées en hex';
+
+  @override
+  String get base64Open => 'Décoder le base64';
+
+  @override
+  String get base64Pad => 'Remplissage « = »';
+
+  @override
+  String get base64InBody => 'Base64 dans le corps';
+
+  @override
+  String get base64ShowInTree => 'Afficher dans l’arbre';
 
   @override
   String valueCopied(String name) {
@@ -2508,7 +2659,7 @@ class StringsFr extends Strings {
 
   @override
   String get welcomeVpnText =>
-      'Pour voir le trafic, HttpSapsan active un VPN directement sur ce téléphone. Seules les applis que vous choisissez y passent, et seulement après avoir appuyé sur Démarrer. HttpSapsan lit et enregistre leur trafic, puis le transmet à leurs serveurs. Rien n’est envoyé au développeur de HttpSapsan. L’enregistrement reste sur le téléphone et n’atteint un ordinateur que si vous activez vous-même le mode bureau.';
+      'Pour voir le trafic, HttpSapsan active un VPN directement sur ce téléphone. Seules les applis que vous choisissez y passent, et seulement après avoir appuyé sur Démarrer. HttpSapsan lit et enregistre leur trafic, puis le transmet à leurs serveurs. Rien de ce trafic n’est envoyé au développeur de HttpSapsan. L’enregistrement reste sur le téléphone et n’atteint un ordinateur que si vous activez vous-même le mode bureau.';
 
   @override
   String get agree => 'J’accepte';

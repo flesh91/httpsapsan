@@ -82,6 +82,13 @@ class Host {
   static Future<bool> enterPip() async => (await _ch.invokeMethod<bool>('enterPip')) ?? false;
 
   static Future<String> filesDir() async => (await _ch.invokeMethod<String>('filesDir'))!;
+
+  /// The version of this app ("1.2.0").
+  static Future<String?> version() => _ch.invokeMethod<String>('version');
+
+  /// Opens Android's installer with the APK of a new version. Null when it opened; else what is
+  /// wrong with the file: "not_for_this" or "other_key" (UpdateInstaller.kt).
+  static Future<String?> installUpdate(String path) => _ch.invokeMethod<String>('installUpdate', {'path': path});
   static Future<int> sdkInt() async => (await _ch.invokeMethod<int>('sdkInt'))!;
   static Future<bool> prepareVpn() async => (await _ch.invokeMethod<bool>('prepareVpn')) ?? false;
   static Future<String> dnsServer() async => (await _ch.invokeMethod<String>('dnsServer')) ?? '1.1.1.1';

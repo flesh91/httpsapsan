@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../base64_tool.dart';
 import '../l10n.dart';
+import '../screens/base64.dart';
 import 'common.dart';
 import 'highlight.dart';
 
@@ -141,6 +143,9 @@ class _KvValueState extends State<KvValue> {
   bool _copied = false;
   Timer? _copiedTimer;
 
+  /// The value is base64 that decodes to text: a button opens it in the base64 window.
+  late bool _isBase64 = !widget.secret && looksLikeBase64(widget.value);
+
   @override
   void didUpdateWidget(covariant KvValue old) {
     super.didUpdateWidget(old);
@@ -148,6 +153,7 @@ class _KvValueState extends State<KvValue> {
     if (old.name != widget.name || old.value != widget.value) {
       _shown = false;
       _unfolded = false;
+      _isBase64 = !widget.secret && looksLikeBase64(widget.value);
     }
   }
 
@@ -190,7 +196,17 @@ class _KvValueState extends State<KvValue> {
   @override
   Widget build(BuildContext context) {
     final secret = widget.secret && _secretPart.isNotEmpty;
-    if (!secret) return _foldable(widget.value);
+    if (!secret) {
+      if (!_isBase64) return _foldable(widget.value);
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: _foldable(widget.value)),
+        _button(
+          tooltip: t.base64Open,
+          icon: Icons.data_object,
+          onPressed: () => openBase64(context, value: widget.value.trim()),
+        ),
+      ]);
+    }
     final buttons = [
       _button(
         tooltip: _shown ? t.hideValue : t.showValue,

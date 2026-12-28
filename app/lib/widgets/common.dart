@@ -18,6 +18,10 @@ export '../theme.dart'
         statusClassColor,
         statusColorOf,
         statusClassOf,
+        warnTone,
+        warnColor,
+        dangerTone,
+        dangerColor,
         Radii,
         Brand,
         HeaderColors,
@@ -182,7 +186,7 @@ class _SectionState extends State<Section> {
                                   ),
                                 ),
                                 if (widget.count != null) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 8),
                                   Pill('${widget.count}', tone: statusClassTone(context, '')),
                                 ],
                               ],
@@ -292,7 +296,7 @@ class KeyValueTable extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     flex: 3,
                     child: KvValue(

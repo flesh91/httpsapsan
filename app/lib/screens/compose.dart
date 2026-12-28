@@ -1299,7 +1299,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
               icon: const Icon(Icons.play_arrow_rounded),
               label: Text(t.heldEditForward),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(children: [
               Expanded(
                 child: OutlinedButton(
@@ -1596,7 +1596,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
               }
             : Row(children: [
                 Flexible(child: Text(t.heldBadge, overflow: TextOverflow.ellipsis)),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 if (_heldEnd == null) _heldRing(held),
               ]),
         actions: [
@@ -1706,7 +1706,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
                 key: const ValueKey('compose-files-note'),
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.info_outline, size: 18, color: statusClassColor(context, '3xx')),
+                  Icon(Icons.info_outline, size: 18, color: warnColor(context)),
                   const SizedBox(width: 8),
                   Expanded(child: Text(t.collFiles, style: Theme.of(context).textTheme.bodySmall)),
                 ]),

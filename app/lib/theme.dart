@@ -84,6 +84,16 @@ abstract final class Radii {
   static const lg = 16.0;
 }
 
+/// The spacing steps used across the app: gaps and padding keep to this small scale so screens line
+/// up the same way. Off-scale values are only for fine typographic nudges.
+abstract final class Insets {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+}
+
 /// A badge colour pair: background and text.
 class Tone {
   const Tone(this.bg, this.fg);
@@ -103,20 +113,38 @@ class AppTones extends ThemeExtension<AppTones> {
     required this.delete,
     required this.otherMethod,
     required this.success,
+    required this.info,
     required this.warning,
     required this.danger,
     required this.neutral,
+    required this.fail,
+    required this.suspicious,
     required this.successStrong,
+    required this.infoStrong,
     required this.warningStrong,
     required this.dangerStrong,
     required this.neutralStrong,
+    required this.failStrong,
+    required this.suspiciousStrong,
     required this.act,
   });
 
   final Look look;
   final Tone get, post, put, patch, delete, otherMethod;
   final Tone success, warning, danger, neutral;
-  final Color successStrong, warningStrong, dangerStrong, neutralStrong;
+
+  /// The redirect blue (3xx): informational, kept apart from the amber of [warning].
+  final Tone info;
+
+  /// A failed request with no response (the "error" class): a red redder than [danger]'s 5xx, so
+  /// it reads as the worst of the classes.
+  final Tone fail;
+
+  /// Worth a look but not an error: a violet (mauve in the warm theme) kept apart from the amber of
+  /// [warning], for the flagged routes and findings.
+  final Tone suspicious;
+  final Color successStrong, infoStrong, warningStrong, dangerStrong, neutralStrong, failStrong;
+  final Color suspiciousStrong;
 
   /// What stops or deletes: a red with some blue in it, which suits the navy and the pale blue
   /// around it better than the orange red of the errors.
@@ -132,13 +160,19 @@ class AppTones extends ThemeExtension<AppTones> {
     delete: Tone(Color(0xFF421319), Color(0xFFF87171)),
     otherMethod: Tone(Color(0xFF1E2A3D), Color(0xFFA8B8CE)),
     success: Tone(Color(0xFF0F3823), Color(0xFF86EFAC)),
+    info: Tone(Color(0xFF0A2A4A), Color(0xFF60B2FF)),
     warning: Tone(Color(0xFF3B2305), Color(0xFFFCD34D)),
     danger: Tone(Color(0xFF451217), Color(0xFFFCA5A5)),
     neutral: Tone(Color(0xFF1E2A3D), Color(0xFFA8B8CE)),
+    fail: Tone(Color(0xFF4A1113), Color(0xFFFF6B6B)),
+    suspicious: Tone(Color(0xFF26274D), Color(0xFFA6AAFF)),
     successStrong: Color(0xFF22C55E),
+    infoStrong: Color(0xFF3B82F6),
     warningStrong: Color(0xFFF59E0B),
     dangerStrong: Color(0xFFEF4444),
     neutralStrong: Color(0xFF64748B),
+    failStrong: Color(0xFFFF4D4D),
+    suspiciousStrong: Color(0xFF8188F5),
     act: Tone(Color(0xFFB4304A), Colors.white),
   );
 
@@ -153,13 +187,19 @@ class AppTones extends ThemeExtension<AppTones> {
     delete: Tone(Color(0xFFFFDAD6), Color(0xFFB91C1C)),
     otherMethod: Tone(Color(0xFFE7EEFF), Color(0xFF414753)),
     success: Tone(Color(0xFFDCF5E6), Color(0xFF166534)),
+    info: Tone(Color(0xFFDCEBFF), Color(0xFF0B5CAD)),
     warning: Tone(Color(0xFFFDF0D5), Color(0xFF92400E)),
     danger: Tone(Color(0xFFFFDAD6), Color(0xFF93000A)),
     neutral: Tone(Color(0xFFE7EEFF), Color(0xFF414753)),
+    fail: Tone(Color(0xFFFFD3CD), Color(0xFF8A0008)),
+    suspicious: Tone(Color(0xFFE4E6FF), Color(0xFF4A4BC0)),
     successStrong: Color(0xFF159845),
+    infoStrong: Color(0xFF2563EB),
     warningStrong: Color(0xFFC76D06),
     dangerStrong: Color(0xFFDC2626),
     neutralStrong: Color(0xFF717784),
+    failStrong: Color(0xFFC81E1E),
+    suspiciousStrong: Color(0xFF5A5BD6),
     act: Tone(Color(0xFFC2334D), Colors.white),
   );
 
@@ -174,13 +214,19 @@ class AppTones extends ThemeExtension<AppTones> {
     delete: Tone(Color(0xFF47271F), Color(0xFFE59A80)),
     otherMethod: Tone(Color(0xFF383836), Color(0xFFBDBDAE)),
     success: Tone(Color(0xFF263A2A), Color(0xFF9CC79C)),
+    info: Tone(Color(0xFF2A3640), Color(0xFF93B4C4)),
     warning: Tone(Color(0xFF442C1B), Color(0xFFE0A070)),
     danger: Tone(Color(0xFF4A251E), Color(0xFFEDA892)),
     neutral: Tone(Color(0xFF383836), Color(0xFFBDBDAE)),
+    fail: Tone(Color(0xFF4A1E16), Color(0xFFEF8A70)),
+    suspicious: Tone(Color(0xFF3E2E3A), Color(0xFFC79AB4)),
     successStrong: Color(0xFF74A574),
+    infoStrong: Color(0xFF6E9BB0),
     warningStrong: Color(0xFFD4834B),
     dangerStrong: Color(0xFFD96C52),
     neutralStrong: Color(0xFF85857A),
+    failStrong: Color(0xFFD9623E),
+    suspiciousStrong: Color(0xFFB77E9E),
     act: Tone(Color(0xFFA5443A), Colors.white),
   );
 
@@ -195,13 +241,19 @@ class AppTones extends ThemeExtension<AppTones> {
     delete: Tone(Color(0xFF4E2B37), Color(0xFFFF9494)),
     otherMethod: Tone(Color(0xFF3C3F51), Color(0xFFC3C7DC)),
     success: Tone(Color(0xFF234534), Color(0xFF50FA7B)),
+    info: Tone(Color(0xFF26414D), Color(0xFF8BE9FD)),
     warning: Tone(Color(0xFF4B3A2C), Color(0xFFFFB86C)),
     danger: Tone(Color(0xFF4E2B37), Color(0xFFFF9494)),
     neutral: Tone(Color(0xFF3C3F51), Color(0xFFC3C7DC)),
+    fail: Tone(Color(0xFF4E2330), Color(0xFFFF8484)),
+    suspicious: Tone(Color(0xFF2E3357), Color(0xFF8AA0FF)),
     successStrong: Color(0xFF3FD467),
+    infoStrong: Color(0xFF66D9EF),
     warningStrong: Color(0xFFFFB86C),
     dangerStrong: Color(0xFFFF5555),
     neutralStrong: Color(0xFF8A94BE),
+    failStrong: Color(0xFFFF4D4D),
+    suspiciousStrong: Color(0xFF7B8CF0),
     act: Tone(Color(0xFFBF3A50), Colors.white),
   );
 
@@ -236,13 +288,17 @@ Tone methodTone(BuildContext context, String method) {
 /// The method's text colour, for method names outside a badge.
 Color methodColor(BuildContext context, String method) => methodTone(context, method).fg;
 
-/// 2xx success, 3xx warning, 4xx and 5xx danger, as in the design system.
+/// One colour per status class: 2xx success (green), 3xx info (blue), 4xx warning (amber),
+/// 5xx danger (red), a failed request fail (a deeper red). For amber or red that is not a status,
+/// use [warnTone]/[dangerTone] instead, so these stay tied to the status.
 Tone statusClassTone(BuildContext context, String cls) {
   final t = tonesOf(context);
   return switch (cls) {
     '2xx' => t.success,
-    '3xx' => t.warning,
-    '4xx' || '5xx' || 'error' => t.danger,
+    '3xx' => t.info,
+    '4xx' => t.warning,
+    '5xx' => t.danger,
+    'error' => t.fail,
     _ => t.neutral,
   };
 }
@@ -252,11 +308,22 @@ Color statusClassColor(BuildContext context, String cls) {
   final t = tonesOf(context);
   return switch (cls) {
     '2xx' => t.successStrong,
-    '3xx' => t.warningStrong,
-    '4xx' || '5xx' || 'error' => t.dangerStrong,
+    '3xx' => t.infoStrong,
+    '4xx' => t.warningStrong,
+    '5xx' => t.dangerStrong,
+    'error' => t.failStrong,
     _ => t.neutralStrong,
   };
 }
+
+/// Amber for a caution that is not a status (a warning note, a flag). [warnColor] is its strong
+/// colour, for icons and dots.
+Tone warnTone(BuildContext context) => tonesOf(context).warning;
+Color warnColor(BuildContext context) => tonesOf(context).warningStrong;
+
+/// Red for a problem that is not a status (a refusal, a failure). [dangerColor] is its strong colour.
+Tone dangerTone(BuildContext context) => tonesOf(context).danger;
+Color dangerColor(BuildContext context) => tonesOf(context).dangerStrong;
 
 String statusClassOf(int? status, String state) {
   if (state == 'error') return 'error';

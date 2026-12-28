@@ -23,7 +23,7 @@ void openIntercept(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InterceptScreen()));
 
 /// The colour of intercept being on: the warning tone, as a held request is something waiting.
-Color interceptColor(BuildContext context) => statusClassColor(context, '3xx');
+Color interceptColor(BuildContext context) => warnColor(context);
 
 /// Lets every held request go and says how many.
 Future<void> releaseAllHeld(BuildContext context) async {
@@ -224,7 +224,7 @@ class _InterceptScreenState extends State<InterceptScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       note(Icons.desktop_windows_outlined, t.interceptStageNote),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       note(Icons.speed_outlined, t.interceptQuicNote),
                     ]),
                   ),
@@ -594,7 +594,7 @@ class RuleTargetCards extends StatelessWidget {
                   ),
               ]),
               if (r.methods.isEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(t.interceptAnyMethod, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
               ],
             ]),

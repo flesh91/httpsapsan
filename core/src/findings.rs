@@ -3,6 +3,7 @@
 //! many requests is one line in the list, told from the others by its key; what the user says of it
 //! (confirmed, or a mistake of the rule) is kept in a file and stays for later requests.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::net::IpAddr;
@@ -23,7 +24,7 @@ use crate::export::header;
 use crate::store::{now_ms, FlowStore, Sample};
 
 /// Grows with every change of the rules: the flows kept from before are checked again.
-pub const VERSION: i32 = 6;
+pub const VERSION: i32 = 7;
 
 /// What flows are cached under: another number when the built-in rules, the custom ones or a switch
 /// change, the same after a restart.
@@ -337,6 +338,8 @@ struct Field {
     /// Not in quotes in JSON.
     number: bool,
     boolean: bool,
+    /// Inside an object of schema.org: what a page says of itself.
+    markup: bool,
 }
 
 impl Field {
@@ -481,6 +484,7 @@ fn form(text: &str, place: FindingPlace) -> Vec<Field> {
         json: false,
         number: false,
         boolean: false,
+        markup: false,
     };
     pairs.take(500).map(field).collect()
 }
@@ -508,7 +512,7 @@ fn body(raw: &[u8], headers: &[Header], place: FindingPlace) -> (Vec<Field>, Opt
     if text.trim_start().starts_with(['{', '[']) {
         if let Ok(v) = serde_json::from_str::<Value>(&text) {
             let mut fields = Vec::new();
-            walk(&v, "", "", 0, place, &mut fields);
+            walk(&v, "", "", 0, place, false, &mut fields);
             return (fields, None);
         }
     }
@@ -552,6 +556,7 @@ fn walk_xml(text: &str, parents: &str, depth: usize, place: FindingPlace, out: &
         json: false,
         number: false,
         boolean: false,
+        markup: false,
     };
     let value = |raw: String, open: &[String], out: &mut Vec<Field>| {
         let Some((name, outer)) = open.split_last().filter(|_| !raw.is_empty()) else { return };
@@ -560,7 +565,7 @@ fn walk_xml(text: &str, parents: &str, depth: usize, place: FindingPlace, out: &
         }
         if raw.starts_with(['{', '[']) {
             if let Ok(v) = serde_json::from_str::<Value>(&raw) {
-                return walk(&v, name, &path(outer), depth + open.len(), place, out);
+                return walk(&v, name, &path(outer), depth + open.len(), place, false, out);
             }
         }
         out.push(field(name.clone(), raw, outer));
@@ -593,21 +598,27 @@ fn walk_xml(text: &str, parents: &str, depth: usize, place: FindingPlace, out: &
     }
 }
 
-fn walk(v: &Value, name: &str, parents: &str, depth: usize, place: FindingPlace, out: &mut Vec<Field>) {
+fn is_schema_org(m: &serde_json::Map<String, Value>) -> bool {
+    m.get("@context").is_some_and(|c| c.to_string().contains("schema.org"))
+}
+
+fn walk(v: &Value, name: &str, parents: &str, depth: usize, place: FindingPlace, markup: bool, out: &mut Vec<Field>) {
     if out.len() >= VALUES_MAX {
         return;
     }
     let text = match v {
         Value::Object(m) => {
             let inside = if parents.is_empty() { name.to_owned() } else { format!("{parents}.{name}") };
-            return m.iter().for_each(|(k, v)| walk(v, k, &inside, depth + 1, place, out));
+            // The whole body in the words of schema.org is an event of the app, not a page.
+            let markup = markup || (depth > 0 && is_schema_org(m));
+            return m.iter().for_each(|(k, v)| walk(v, k, &inside, depth + 1, place, markup, out));
         }
-        Value::Array(a) => return a.iter().for_each(|v| walk(v, name, parents, depth, place, out)),
+        Value::Array(a) => return a.iter().for_each(|v| walk(v, name, parents, depth, place, markup, out)),
         Value::Null => return,
         Value::String(s) => s.clone(),
         other => other.to_string(),
     };
-    out.push(Field { place, parents: parents.to_owned(), depth, name: name.to_owned(), text, json: true, number: v.is_number(), boolean: v.is_boolean() });
+    out.push(Field { place, parents: parents.to_owned(), depth, name: name.to_owned(), text, json: true, number: v.is_number(), boolean: v.is_boolean(), markup });
 }
 
 // ---------------------------------------------------------------- hosts
@@ -1333,18 +1344,51 @@ fn is_iban(text: &str) -> bool {
     IBAN_LENGTHS.split_whitespace().any(|c| c == country) && sum == 1
 }
 
+/// What a page says of itself to search engines and social networks, by the name a pixel sends it under.
+fn page_markup(name: &str) -> bool {
+    let name = plain(name);
+    ["jsonld", "microdata", "opengraph"].iter().any(|n| name.ends_with(n))
+}
+
+/// [text] without the objects of schema.org in its JSON. Any other text as it is.
+fn without_markup(text: &str) -> Cow<'_, str> {
+    fn clear(v: &mut Value) {
+        match v {
+            Value::Object(m) if is_schema_org(m) => *v = Value::Null,
+            Value::Object(m) => m.values_mut().for_each(clear),
+            Value::Array(a) => a.iter_mut().for_each(clear),
+            Value::String(s) => {
+                if let Cow::Owned(left) = without_markup(s) {
+                    *s = left;
+                }
+            }
+            _ => {}
+        }
+    }
+    if !text.contains("schema.org") || !text.trim_start().starts_with(['{', '[']) {
+        return Cow::Borrowed(text);
+    }
+    let Ok(mut v) = serde_json::from_str(text) else { return Cow::Borrowed(text) };
+    clear(&mut v);
+    Cow::Owned(v.to_string())
+}
+
 fn trackers(f: &Flow, out: &mut Out) {
     if !is_tracker(&f.s.host) {
         return;
     }
+    // The pixel of a shop sends the markup of its page along. The email, the phone and the place in it
+    // are the shop's, for everybody to see.
+    let in_markup = |v: &Field| v.markup || page_markup(&v.name) || v.parents.split('.').any(page_markup);
     let mut add = |what, v: &Field, secret: &str| out.add(FindingRule::PersonalToTracker, RiskLevel::Medium, false, what, v.place, v.line(), Some(secret));
-    for v in f.request_values() {
+    for v in f.request_values().filter(|v| !in_markup(v)) {
         let word = v.word();
-        if let Some(m) = EMAIL.find(&v.text).filter(|_| v.text.len() < 4096 && !off("HS-1801")) {
+        let text = if v.text.len() < 4096 { without_markup(&v.text) } else { Cow::Borrowed("") };
+        if let Some(m) = EMAIL.find(&text).filter(|_| !off("HS-1801")) {
             add("email", v, m.as_str());
         }
-        if v.text.len() < 4096 && !off("HS-1806") {
-            if let Some(m) = IBAN.find_iter(&v.text).find(|m| is_iban(m.as_str())) {
+        if !off("HS-1806") {
+            if let Some(m) = IBAN.find_iter(&text).find(|m| is_iban(m.as_str())) {
                 add("iban", v, m.as_str());
             }
         }
@@ -1603,6 +1647,10 @@ mod tests {
         fn send(mut self, json: Value) -> Self {
             self.request = json.to_string().into_bytes();
             self.head("content-type", "application/json")
+        }
+        fn send_form(mut self, form: &str) -> Self {
+            self.request = form.into();
+            self.head("content-type", "application/x-www-form-urlencoded")
         }
         fn answer(self, json: Value) -> Self {
             let text = json.to_string();
@@ -1918,6 +1966,42 @@ mod tests {
         what.sort_unstable();
         assert_eq!(what, ["email", "location", "phone"]);
         assert!(req("POST https://api.shop.example/profile").send(event).rules().is_empty(), "the app's own server");
+    }
+
+    #[test]
+    fn the_markup_of_a_page_is_nobodys_data() {
+        let shop = json!({ "@context": "https://schema.org", "@type": "Store", "email": "hello@shop.example", "telephone": "+1 555 010 0142",
+            "geo": { "latitude": "50.4501", "longitude": "30.5234" }, "founder": [{ "@type": "Person", "email": "owner@shop.example" }] });
+        let mine = json!({ "email": "a.baker@example.com" });
+        let to = |body: Value| {
+            let f = req("POST https://analytics.tiktok.com/api/v2/pixel").send(body).found();
+            f.into_iter().map(|f| (f.subject, f.secret.unwrap_or_default())).collect::<Vec<_>>()
+        };
+        let email = vec![("email".to_owned(), "a.baker@example.com".to_owned())];
+        // As text in the JSON, as an object in it, and by its name when the context is not sent.
+        let bare = json!({ "@type": "Store", "email": "hello@shop.example" });
+        for page in [
+            json!({ "json_ld": json!([shop]).to_string() }),
+            json!({ "data": json!([shop]).to_string() }),
+            json!({ "data": json!({ "page": json!([shop]).to_string() }).to_string() }),
+            json!({ "json_ld": [shop] }),
+            json!({ "pageInfo": shop }),
+            json!({ "JSON-LD": bare }),
+            json!({ "microdata": json!([{ "type": "http://schema.org/Store", "properties": { "email": "hello@shop.example" } }]).to_string() }),
+        ] {
+            assert_eq!(to(json!({ "event": "Metadata", "metadata": page })), [], "{page}");
+            // The user's own beside it is found all the same, in another field and in the same text.
+            assert_eq!(to(json!({ "metadata": page, "user": mine })), email, "{page}");
+        }
+        // Too long to be shown whole, so only what it is about.
+        assert_eq!(to(json!({ "data": json!({ "page": shop, "user": mine }).to_string() }))[0].0, "email");
+        let events = json!([{ "type": "track", "properties": shop }, { "type": "track", "properties": mine }]);
+        assert_eq!(to(json!({ "batch": events })), email, "the next event of the same list");
+        // An address that speaks of schema.org is not its markup.
+        assert_eq!(to(json!({ "data": "a.baker@example.com read https://schema.org" })), email);
+        assert_eq!(to(json!({ "@context": "https://schema.org", "agent": mine })), email, "an event in the words of schema.org");
+        let form = |v: &str| req("POST https://analytics.tiktok.com/p").send_form(&format!("ev=Microdata&cd[JSON-LD]={v}")).found();
+        assert!(form("[{\"email\":\"hello@shop.example\"}]").is_empty());
     }
 
     #[test]

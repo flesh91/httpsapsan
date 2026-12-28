@@ -22,6 +22,13 @@ const certRejectionLogsMark = 'does not know its transparency logs';
 /// (proxy.rs HANDSHAKE_DROPPED): not a refusal by itself.
 const handshakeDroppedPrefix = 'The app closed the connection during the TLS handshake without refusing the certificate';
 
+/// The errors of a connection whose server could not be reached (proxy.rs).
+const _unreachablePrefix = 'Cannot reach the server:', _connectTimeout = 'Connect timeout';
+
+/// The server did not answer, broke the connection off or has a certificate that does not fit it:
+/// nothing the app or the HttpSapsan certificate decides.
+bool isUnreachable(String? error) => error != null && (error.startsWith(_unreachablePrefix) || error == _connectTimeout);
+
 /// The app refused the HttpSapsan certificate on this connection; the host is tunnelled since.
 bool isCertRejection(String? error) => error != null && error.startsWith(certRejectionPrefix);
 
@@ -215,8 +222,37 @@ class T {
   String get filters => _s.filters;
   String get apply => _s.apply;
   String get done => _s.done;
+  String get lawfulUse => _s.lawfulUse;
   String get supportDev => _s.supportDev;
   String get supportDevText => _s.supportDevText;
+  String get updateAsk => _s.updateAsk;
+  String get updateAskText => _s.updateAskText;
+  String get updateAskYes => _s.updateAskYes;
+  String get updateAskNo => _s.updateAskNo;
+  String updateOut(String version) => _s.updateOut(version);
+  String get updatesSetting => _s.updatesSetting;
+  String get updatesSettingText => _s.updatesSettingText;
+  String versionTitle(String version) => _s.versionTitle(version);
+  String get versionCheck => _s.versionCheck;
+  String get versionChecking => _s.versionChecking;
+  String get versionLatest => _s.versionLatest;
+  String get versionCheckedNow => _s.versionCheckedNow;
+  String get versionNoAnswer => _s.versionNoAnswer;
+  String get updates => _s.updates;
+  String versionIsLatest(String version) => _s.versionIsLatest(version);
+  String versionChecked(String when) => _s.versionChecked(when);
+  String versionMine(String version) => _s.versionMine(version);
+  String get updateNow => _s.updateNow;
+  String get updateInstall => _s.updateInstall;
+  String get updateInstallReady => _s.updateInstallReady;
+  String get whatsNew => _s.whatsNew;
+  String updateLoading(String version) => _s.updateLoading(version);
+  String loadedOf(String done, String all) => _s.loadedOf(done, all);
+  String updateReady(String version) => _s.updateReady(version);
+  String get updateNotLoaded => _s.updateNotLoaded;
+  String get updateNotForThis => _s.updateNotForThis;
+  String get updateOtherKey => _s.updateOtherKey;
+  String get updateStops => _s.updateStops;
   String get noLinkApp => _s.noLinkApp;
   String get licences => _s.licences;
   String get licencesText => _s.licencesText;
@@ -235,6 +271,12 @@ class T {
   String get unpin => _s.unpin;
   String get replay => _s.replay;
   String get editAndSend => _s.editAndSend;
+  String get replayTimes => _s.replayTimes;
+  String get replayCountTitle => _s.replayCountTitle;
+  String get replayCustom => _s.replayCustom;
+  String get replayCustomTitle => _s.replayCustomTitle;
+  String replayProgress(int done, int total) => _s.replayProgress(done, total);
+  String replayDoneN(int ok, int total) => _s.replayDoneN(ok, total);
   String get onlyThisApp => _s.onlyThisApp;
   String get onlyThisHost => _s.onlyThisHost;
   String get delete => _s.delete;
@@ -358,6 +400,13 @@ class T {
   String get showValue => _s.showValue;
   String get hideValue => _s.hideValue;
   String get copyValue => _s.copyValue;
+  String get base64Text => _s.base64Text;
+  String get base64Invalid => _s.base64Invalid;
+  String get base64Binary => _s.base64Binary;
+  String get base64Open => _s.base64Open;
+  String get base64Pad => _s.base64Pad;
+  String get base64InBody => _s.base64InBody;
+  String get base64ShowInTree => _s.base64ShowInTree;
   String valueCopied(String name) => _s.valueCopied(name);
   String get showMore => _s.showMore;
   String get showLess => _s.showLess;
@@ -581,9 +630,7 @@ class T {
   }
 
   // The core's own English errors that have a translation (proxy.rs); not texts to translate.
-  static const _unreachablePrefix = 'Cannot reach the server:';
   static const _upstreamPrefix = 'Upstream:';
-  static const _connectTimeout = 'Connect timeout';
   // Certificate
   String storeName(String n) => _s.storeName(n);
   String get userStore => _s.userStore;

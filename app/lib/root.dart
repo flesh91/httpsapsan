@@ -20,6 +20,13 @@ const String openLicence = 'GNU GPL 3.0 · github.com/flesh91/httpsapsan';
 /// The page for donations. Null in the build for Google Play, which allows no donation links.
 const String? supportUrl = _flavor == 'play' ? null : 'https://donatello.to/flesh91';
 
+/// Whether the app looks for its new versions itself (updates.dart): not in the build for Google
+/// Play, where the store does.
+const bool updatesBuild = _flavor != 'play';
+
+/// Whether the APK on GitHub is the one to update this app with.
+const bool apkUpdates = updatesBuild;
+
 /// Whether HttpSapsan may use root (see RootAccess.kt).
 enum RootState {
   /// No su binary was found.

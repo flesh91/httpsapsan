@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,6 +46,154 @@ Future<void> replayFlow(BuildContext context, int id, {ModalRoute<Object?>? from
   } finally {
     replaying.value = {...replaying.value}..remove(id);
   }
+}
+
+/// The counts offered for repeating a request, besides one.
+const replayCounts = [5, 10, 25, 50, 100];
+
+/// Asks how many times to repeat the request: one of [replayCounts], or a number of the user's own.
+/// Null if the user backed out.
+Future<int?> pickReplayCount(BuildContext context) async {
+  final picked = await showModalBottomSheet<int>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(t.replayCountTitle, style: Theme.of(sheet).textTheme.titleMedium),
+            ),
+          ),
+          for (final n in replayCounts)
+            ListTile(
+              leading: const Icon(Icons.repeat),
+              title: Text('×$n'),
+              onTap: () => Navigator.pop(sheet, n),
+            ),
+          ListTile(
+            leading: const Icon(Icons.tune),
+            title: Text(t.replayCustom),
+            onTap: () => Navigator.pop(sheet, -1),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (picked == null) return null;
+  if (picked != -1) return picked;
+  if (!context.mounted) return null;
+  return _askCustomCount(context);
+}
+
+Future<int?> _askCustomCount(BuildContext context) async {
+  final controller = TextEditingController();
+  final n = await showDialog<int>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(t.replayCustomTitle),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onSubmitted: (_) => Navigator.pop(c, int.tryParse(controller.text)),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(MaterialLocalizations.of(c).cancelButtonLabel)),
+        FilledButton(onPressed: () => Navigator.pop(c, int.tryParse(controller.text)), child: Text(MaterialLocalizations.of(c).okButtonLabel)),
+      ],
+    ),
+  );
+  controller.dispose();
+  return (n != null && n >= 1) ? n : null;
+}
+
+/// Sends the flow's request [count] times, one after another, with a dialog that shows the
+/// progress and can stop it. A [count] of one is a plain [replayFlow].
+Future<void> replayFlowTimes(BuildContext context, int id, int count) async {
+  if (count <= 1) return replayFlow(context, id);
+  if (replaying.value.contains(id)) return;
+  replaying.value = {...replaying.value, id};
+  final messenger = ScaffoldMessenger.of(context);
+  final nav = Navigator.of(context);
+  var done = 0, ok = 0;
+  var cancelled = false, closed = false;
+  void Function(void Function())? refresh;
+  BuildContext? dialogContext;
+  int? lastId;
+  void closeDialog() {
+    if (closed) return;
+    closed = true;
+    final c = dialogContext;
+    if (c != null && Navigator.of(c).canPop()) Navigator.of(c).pop();
+  }
+
+  unawaited(showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: StatefulBuilder(builder: (c, setD) {
+        dialogContext = c;
+        refresh = setD;
+        return AlertDialog(
+          title: Text(t.replayTimes),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(value: done / count),
+              const SizedBox(height: 16),
+              Text(t.replayProgress(done, count)),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                cancelled = true;
+                closeDialog();
+              },
+              child: Text(MaterialLocalizations.of(c).cancelButtonLabel),
+            ),
+          ],
+        );
+      }),
+    ),
+  ).then((_) => closed = true));
+
+  try {
+    for (var i = 0; i < count && !cancelled; i++) {
+      try {
+        lastId = await core.replayFlow(id: id);
+        ok++;
+      } catch (_) {}
+      done++;
+      if (!closed) {
+        try {
+          refresh?.call(() {});
+        } catch (_) {}
+      }
+    }
+  } finally {
+    replaying.value = {...replaying.value}..remove(id);
+    closeDialog();
+  }
+  final last = lastId;
+  showAfterUndo(
+    messenger,
+    SnackBar(
+      content: Text(t.replayDoneN(ok, count)),
+      action: last != null
+          ? SnackBarAction(
+              label: t.show,
+              onPressed: () => nav.mounted ? nav.push(MaterialPageRoute(builder: (_) => FlowDetailScreen(id: last))) : null,
+            )
+          : null,
+    ),
+  );
 }
 
 Future<void> editAndSend(BuildContext context, int id) async {
@@ -111,6 +261,16 @@ Future<void> showFlowActions(BuildContext context, FlowSummary f, {bool filters 
                   onTap: () {
                     close();
                     replayFlow(context, id, from: route);
+                  },
+                ),
+                ListTile(
+                  key: const ValueKey('flow-action-replay-times'),
+                  leading: const Icon(Icons.repeat),
+                  title: Text(t.replayTimes),
+                  onTap: () async {
+                    close();
+                    final n = await pickReplayCount(context);
+                    if (n != null && context.mounted) replayFlowTimes(context, id, n);
                   },
                 ),
                 ListTile(

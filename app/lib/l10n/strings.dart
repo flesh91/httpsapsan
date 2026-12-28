@@ -666,6 +666,12 @@ abstract class Strings {
   /// **'Apply'**
   String get apply;
 
+  /// No description provided for @lawfulUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use HttpSapsan only with apps and services that are yours or that you are allowed to test.'**
+  String get lawfulUse;
+
   /// No description provided for @supportDev.
   ///
   /// In en, this message translates to:
@@ -677,6 +683,174 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Donate for new features and fixes'**
   String get supportDevText;
+
+  /// No description provided for @updateAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for new versions?'**
+  String get updateAsk;
+
+  /// No description provided for @updateAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'Once an hour HttpSapsan will ask GitHub for the latest version. The author sees only how many phones do that: per day, per month and in total. What you capture stays on the phone.'**
+  String get updateAskText;
+
+  /// No description provided for @updateAskYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get updateAskYes;
+
+  /// No description provided for @updateAskNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, thanks'**
+  String get updateAskNo;
+
+  /// No description provided for @updateOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is out'**
+  String updateOut(String version);
+
+  /// No description provided for @updatesSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Check automatically'**
+  String get updatesSetting;
+
+  /// No description provided for @updatesSettingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Once an hour, on GitHub. The author sees only the number of phones.'**
+  String get updatesSettingText;
+
+  /// No description provided for @versionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionTitle(String version);
+
+  /// No description provided for @versionCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get versionCheck;
+
+  /// No description provided for @versionChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get versionChecking;
+
+  /// No description provided for @versionLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version'**
+  String get versionLatest;
+
+  /// No description provided for @versionCheckedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked just now'**
+  String get versionCheckedNow;
+
+  /// No description provided for @versionNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub did not answer. Try again later'**
+  String get versionNoAnswer;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @versionIsLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}, the latest'**
+  String versionIsLatest(String version);
+
+  /// No description provided for @versionChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked: {when}'**
+  String versionChecked(String when);
+
+  /// No description provided for @versionMine.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {version}'**
+  String versionMine(String version);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updateInstall;
+
+  /// No description provided for @updateInstallReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updateInstallReady;
+
+  /// No description provided for @whatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew;
+
+  /// No description provided for @updateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {version}'**
+  String updateLoading(String version);
+
+  /// No description provided for @loadedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all}'**
+  String loadedOf(String done, String all);
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is downloaded'**
+  String updateReady(String version);
+
+  /// No description provided for @updateNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed. Try again'**
+  String get updateNotLoaded;
+
+  /// No description provided for @updateNotForThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This version cannot be installed on this phone'**
+  String get updateNotForThis;
+
+  /// No description provided for @updateOtherKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This app was signed with another key, so the version from GitHub cannot go over it. Remove this app first, along with its data'**
+  String get updateOtherKey;
+
+  /// No description provided for @updateStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating stops the capture'**
+  String get updateStops;
 
   /// No description provided for @noLinkApp.
   ///
@@ -785,6 +959,42 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Edit and send'**
   String get editAndSend;
+
+  /// No description provided for @replayTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat several times'**
+  String get replayTimes;
+
+  /// No description provided for @replayCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times to repeat'**
+  String get replayCountTitle;
+
+  /// No description provided for @replayCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get replayCustom;
+
+  /// No description provided for @replayCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of repeats'**
+  String get replayCustomTitle;
+
+  /// No description provided for @replayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating… {done}/{total}'**
+  String replayProgress(int done, int total);
+
+  /// No description provided for @replayDoneN.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated {ok}/{total}'**
+  String replayDoneN(int ok, int total);
 
   /// No description provided for @onlyThisApp.
   ///
@@ -1175,6 +1385,48 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Copy the value'**
   String get copyValue;
+
+  /// No description provided for @base64Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get base64Text;
+
+  /// No description provided for @base64Invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not valid base64'**
+  String get base64Invalid;
+
+  /// No description provided for @base64Binary.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary data, shown as hex'**
+  String get base64Binary;
+
+  /// No description provided for @base64Open.
+  ///
+  /// In en, this message translates to:
+  /// **'Decode base64'**
+  String get base64Open;
+
+  /// No description provided for @base64Pad.
+  ///
+  /// In en, this message translates to:
+  /// **'Padding “=”'**
+  String get base64Pad;
+
+  /// No description provided for @base64InBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Base64 in the body'**
+  String get base64InBody;
+
+  /// No description provided for @base64ShowInTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in tree'**
+  String get base64ShowInTree;
 
   /// No description provided for @valueCopied.
   ///
@@ -4167,7 +4419,7 @@ abstract class Strings {
   /// No description provided for @welcomeVpnText.
   ///
   /// In en, this message translates to:
-  /// **'To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. Nothing is sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.'**
+  /// **'To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. What you capture is not sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.'**
   String get welcomeVpnText;
 
   /// No description provided for @agree.

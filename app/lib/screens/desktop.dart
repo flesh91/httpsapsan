@@ -71,7 +71,7 @@ class _DesktopScreenState extends State<DesktopScreen> {
               );
           Widget note(IconData icon, String text, Color color) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(icon, size: 18, color: color),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
               ]);
           return Scaffold(
@@ -137,20 +137,20 @@ class _DesktopScreenState extends State<DesktopScreen> {
                             '${d.code.substring(0, 3)} ${d.code.substring(3)}',
                             style: mono.copyWith(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 4, color: accentOf(context)),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           // The server runs (code and sessions stay); only the Wi-Fi address
                           // could not be listened on, and the app keeps trying.
                           if (d.error != null)
                             note(Icons.error_outline, t.desktopCannotListen(d.error!), scheme.error)
                           else if (d.waitingWifi)
-                            note(Icons.wifi_off, t.desktopWaitingWifi, statusClassColor(context, '3xx'))
+                            note(Icons.wifi_off, t.desktopWaitingWifi, warnColor(context))
                           else
                             Text(t.desktopRunning(d.lan ? '${d.address}:${d.port}' : 'localhost:${d.port}', d.sessions),
                                 style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                           if (d.failedLogins > 0) ...[
                             const SizedBox(height: 8),
                             note(Icons.warning_amber_rounded, t.desktopFailedLogins(d.failedLogins, d.lan),
-                                statusClassColor(context, '3xx')),
+                                warnColor(context)),
                           ],
                         ],
                       ]),
@@ -162,7 +162,7 @@ class _DesktopScreenState extends State<DesktopScreen> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          note(Icons.notifications_off_outlined, t.desktopNoNotification, statusClassColor(context, '3xx')),
+                          note(Icons.notifications_off_outlined, t.desktopNoNotification, warnColor(context)),
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(onPressed: Host.openNotificationSettings, child: Text(t.openSettings)),
@@ -186,7 +186,7 @@ class _DesktopScreenState extends State<DesktopScreen> {
                           ]),
                           const SizedBox(height: 8),
                           Text(t.desktopUsbStep1, style: theme.textTheme.bodyMedium),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           Text(t.desktopUsbStep2, style: theme.textTheme.bodyMedium),
                           command('adb forward tcp:$port tcp:$port'),
                           Text(t.desktopUsbStep3, style: theme.textTheme.bodyMedium),
@@ -215,7 +215,7 @@ class _DesktopScreenState extends State<DesktopScreen> {
                           ],
                           Text(t.desktopWifiNote, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                           if (d?.address != null && d?.fingerprint != null) ...[
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             Text(t.desktopFingerprint, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                             const SizedBox(height: 4),
                             SelectableText(

@@ -220,7 +220,7 @@ class _CaptureButtonState extends State<CaptureButton>
                     mainAxisSize: MainAxisSize.max,
                     children: <Widget>[
                       AnimatedSwitcher(duration: _morph, child: KeyedSubtree(key: ValueKey(label + widget.busy.toString()), child: icon)),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(child: Center(heightFactor: 1, child: FittedBox(fit: BoxFit.scaleDown, child: labelText))),
                       const SizedBox(width: 8),
                       SizedBox.square(

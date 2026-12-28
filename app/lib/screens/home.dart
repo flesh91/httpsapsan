@@ -1150,7 +1150,7 @@ List<HostGroup> _shownHosts(List<HostGroup> groups, String kind) {
   final f = capture.hostFilter;
   return groups.where((g) {
     if (kind == 'decrypted' && !g.decrypted) return false;
-    if (kind == 'tunnelled' && g.decrypted) return false;
+    if (kind == 'tunnelled' && !g.metadataOnly) return false;
     if (!f.matches(g)) return false;
     if (q.isEmpty) return true;
     return searchFinds(g.host, q) || g.endpoints.keys.any((e) => _endpointFound(g.host, e.$2, q));
@@ -1291,7 +1291,7 @@ class ScopeAppsScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   child: ScopeAppsList(packages: true),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Text(
                   t.swipeToRemove,
                   textAlign: TextAlign.center,
@@ -1386,7 +1386,7 @@ class _DesktopBar extends StatelessWidget {
                   ),
                 ),
                 if (info.failedLogins > 0 || info.error != null)
-                  Icon(Icons.warning_amber_rounded, size: 18, color: statusClassColor(context, '3xx')),
+                  Icon(Icons.warning_amber_rounded, size: 18, color: warnColor(context)),
                 Icon(Icons.chevron_right, size: 18, color: scheme.outline),
               ],
             ),
@@ -1958,6 +1958,7 @@ class _HostListState extends State<_HostList> {
     final filtered = filter.active == 0 ? widget.groups : widget.groups.where(filter.matches).toList();
     final all = filtered.length;
     final decrypted = filtered.where((g) => g.decrypted).length;
+    final metadata = filtered.where((g) => g.metadataOnly).length;
     final refused = widget.groups.any((g) => !g.decrypted && g.rejected > 0);
     final ca = certNoticeOf(user: capture.trust.user, system: capture.trust.system);
     Widget chip(String kind, String label) {
@@ -1996,7 +1997,7 @@ class _HostListState extends State<_HostList> {
             children: [
               chip('all', t.allHostsN(all)),
               chip('decrypted', t.decryptedHostsN(decrypted)),
-              chip('tunnelled', t.tunnelledHostsN(all - decrypted)),
+              chip('tunnelled', t.tunnelledHostsN(metadata)),
             ],
           ),
           if (filter.active > 0)
@@ -2005,7 +2006,7 @@ class _HostListState extends State<_HostList> {
               child: Row(
                 children: [
                   Icon(Icons.filter_list, size: 16, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '${t.filters}: ${t.shown(shown, widget.groups.length)}',
@@ -2027,12 +2028,12 @@ class _HostListState extends State<_HostList> {
               ),
             ),
           // Said once for the list: without root most hosts are like this.
-          if (_kind != 'decrypted' && widget.groups.any((g) => !g.decrypted)) ...[
-            const SizedBox(height: 10),
+          if (_kind != 'decrypted' && widget.groups.any((g) => g.metadataOnly)) ...[
+            const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.shield_outlined, size: 16, color: refused ? statusClassColor(context, '5xx') : scheme.onSurfaceVariant),
+                Icon(Icons.shield_outlined, size: 16, color: refused ? dangerColor(context) : scheme.onSurfaceVariant),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -2098,7 +2099,8 @@ class _HostListState extends State<_HostList> {
   Widget _cardBody(BuildContext context, HostGroup g, List<(String, String, int)> endpoints, bool open) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final tunnelled = !g.decrypted;
+    // Neither this nor decrypted: a host whose server failed, with its errors as a chip.
+    final tunnelled = g.metadataOnly;
     // Foretold, not a failure: most apps accept no user certificate.
     final expected = tunnelled && g.rejected == 0 && capture.forecastApplies;
     // Failures as chips, like "4xx: 14%"; a rare one is still there, not "0%".
@@ -2139,7 +2141,7 @@ class _HostListState extends State<_HostList> {
                             ],
                           ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2147,12 +2149,16 @@ class _HostListState extends State<_HostList> {
                         Row(
                           children: [
                             Icon(
-                              tunnelled ? Icons.shield_outlined : Icons.lock_open_rounded,
+                              g.failed
+                                  ? Icons.link_off
+                                  : tunnelled
+                                  ? Icons.shield_outlined
+                                  : Icons.lock_open_rounded,
                               size: 15,
-                              color: expected
+                              color: expected || g.failed
                                   ? scheme.outline
                                   : tunnelled
-                                  ? statusClassColor(context, '5xx')
+                                  ? dangerColor(context)
                                   : scheme.secondary,
                             ),
                             const SizedBox(width: 5),
@@ -2180,7 +2186,7 @@ class _HostListState extends State<_HostList> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   // Endpoints unfold from here; a tunnelled host has none and says so instead; why is said above the list.
                   if (tunnelled)
                     // At most 40% of the screen, so a long label in large text leaves the host its room.
@@ -2188,7 +2194,7 @@ class _HostListState extends State<_HostList> {
                       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
                       child: expected
                           ? Pill(t.tunnelledBadge, color: scheme.outline, filled: false)
-                          : Pill(t.tunnelledBadge, tone: statusClassTone(context, '5xx')),
+                          : Pill(t.tunnelledBadge, tone: dangerTone(context)),
                     )
                   else if (endpoints.isNotEmpty)
                     IconButton(
@@ -2202,14 +2208,14 @@ class _HostListState extends State<_HostList> {
                 ],
               ),
               if (open && endpoints.isNotEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Divider(height: 1, color: scheme.outlineVariant),
                 const SizedBox(height: 8),
                 Text(
                   t.endpointsN(endpoints.length),
                   style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 for (final (m, path, n) in endpoints.take(_maxEndpoints))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -2373,7 +2379,7 @@ class _FlowList extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, size: 14, color: accentOf(context)),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Text(text, style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
         ],
       ),
@@ -2540,7 +2546,7 @@ class FlowRow extends StatelessWidget {
                 ],
               ),
               if (f.error != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   t.flowError(f.error!),
                   maxLines: 2,
@@ -2548,10 +2554,10 @@ class FlowRow extends StatelessWidget {
                   style: plain.copyWith(fontSize: 12, color: scheme.error),
                 ),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Row(
                 children: [
-                  if (f.app != null) ...[AppIcon(package: f.app!.package, size: 14), const SizedBox(width: 6)],
+                  if (f.app != null) ...[AppIcon(package: f.app!.package, size: 14), const SizedBox(width: 8)],
                   // The host gives way first: time and app keep up to 60% of the line.
                   Expanded(
                     child: LayoutBuilder(
@@ -2657,7 +2663,7 @@ class _QuickFilters extends StatelessWidget {
         QuickChip(
           '4xx/5xx',
           on: errors,
-          tone: statusClassTone(context, '5xx'),
+          tone: dangerTone(context),
           onTap: () {
             if (errors) {
               f.status.removeAll(['4xx', '5xx']);
@@ -2828,7 +2834,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -2868,7 +2874,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           Row(
             children: [
               Text(t.hosts, style: theme.textTheme.titleSmall),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Pill('${hosts.length}/${counts.length}', color: theme.colorScheme.outline),
             ],
           ),
@@ -3072,7 +3078,7 @@ class _SessionFilterSheetState extends State<SessionFilterSheet> {
         children: [
           Text(title, style: theme.textTheme.titleSmall),
           if (hint != null) ...[const SizedBox(height: 2), Text(hint, style: theme.textTheme.bodySmall)],
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: chips),
         ],
       ),

@@ -42,7 +42,7 @@ void main() {
       for (final under in [Colors.black, Colors.white]) {
         for (final (what, c) in [
           ('text', s.onSurface),
-          for (final cls in ['2xx', '3xx', '4xx', 'error']) (cls, statusClassTone(context, cls).fg),
+          for (final cls in ['2xx', '3xx', '4xx', '5xx', 'error']) (cls, statusClassTone(context, cls).fg),
         ]) {
           // Black or white under all of it is the worst there is: a little less than 4.5 there.
           check('$what over $under', over(c, under), {'the window': over(s.surface, under)}, 4.2);
@@ -95,13 +95,13 @@ void main() {
       final tones = tonesOf(context);
       final pairs = {
         'get': tones.get, 'post': tones.post, 'put': tones.put, 'patch': tones.patch, 'delete': tones.delete,
-        'other': tones.otherMethod, 'success': tones.success, 'warning': tones.warning, 'danger': tones.danger, 'neutral': tones.neutral, //
+        'other': tones.otherMethod, 'success': tones.success, 'info': tones.info, 'warning': tones.warning, 'danger': tones.danger, 'fail': tones.fail, 'neutral': tones.neutral, //
       };
       for (final e in pairs.entries) {
         check(e.key, e.value.fg, {'its badge': e.value.bg, ...all}, 4.5);
       }
       check('stop and delete', tones.act.fg, {'their red': tones.act.bg}, 4.5);
-      for (final c in [tones.successStrong, tones.warningStrong, tones.dangerStrong, tones.neutralStrong]) {
+      for (final c in [tones.successStrong, tones.infoStrong, tones.warningStrong, tones.dangerStrong, tones.neutralStrong, tones.failStrong]) {
         check('a strong colour $c', c, all, 3);
       }
       final colors = CodeColors(b);

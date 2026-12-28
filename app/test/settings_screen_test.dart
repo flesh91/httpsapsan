@@ -63,7 +63,7 @@ void main() {
     Look look() => Theme.of(tester.element(find.byKey(const ValueKey('settings-theme')))).look;
     expect(look(), Look.light);
     for (final (name, want) in [('warm', Look.warm), ('dracula', Look.dracula), ('dark', Look.dark), ('light', Look.light)]) {
-      await tester.tap(find.descendant(of: find.byKey(const ValueKey('settings-theme')), matching: find.byType(DropdownButton<String>)));
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey('settings-theme')), matching: find.byType(PopupMenuButton<String>)));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.themeName(name)).last);
       await tester.pumpAndSettle();

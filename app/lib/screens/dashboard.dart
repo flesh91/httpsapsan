@@ -13,6 +13,7 @@ import '../src/rust/api/model.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/live.dart';
+import '../widgets/update_card.dart';
 import 'cert_wizard.dart';
 import 'findings.dart';
 import 'home.dart';
@@ -59,14 +60,35 @@ class DashboardTab extends StatelessWidget {
               // Overview existed; the picker offers the whole phone at its top.
               if (!capture.settings.hasScope && !session && flows.isEmpty)
                 Expanded(
-                  child: Column(
-                    children: [
-                      // They are there without any app, too.
-                      if (capture.savedFindings.isNotEmpty)
-                        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: SavedFindingsRow()),
-                      Expanded(child: _AddAppsHero()),
-                    ],
-                  ),
+                  // They are there without any app, too.
+                  child: UpdateCard.shown
+                      // With big letters it may need more than the screen: all of it scrolls then, clear of
+                      // the button that floats over its end.
+                      ? CustomScrollView(slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                            sliver: SliverList.list(children: [
+                              if (capture.savedFindings.isNotEmpty) ...[SavedFindingsRow(), const SizedBox(height: 12)],
+                              UpdateCard(),
+                            ]),
+                          ),
+                          // Its height is measured at the width of the sliver, so that has to be the width it is
+                          // laid out at: 360 and twice 22 at the sides (see EmptyState).
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: math.max(0, (MediaQuery.sizeOf(context).width - 404) / 2)),
+                            sliver: SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Padding(padding: const EdgeInsets.only(bottom: 96), child: _AddAppsHero(inList: true)),
+                            ),
+                          ),
+                        ])
+                      : Column(
+                          children: [
+                            if (capture.savedFindings.isNotEmpty)
+                              Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: SavedFindingsRow()),
+                            Expanded(child: _AddAppsHero()),
+                          ],
+                        ),
                 )
               else
                 Expanded(
@@ -89,6 +111,10 @@ class DashboardTab extends StatelessWidget {
                       if (capture.savedFindings.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         SavedFindingsRow(),
+                      ],
+                      if (UpdateCard.shown) ...[
+                        const SizedBox(height: 12),
+                        UpdateCard(),
                       ],
                       if (flows.isNotEmpty) ...[
                         const SizedBox(height: 16),
@@ -144,7 +170,7 @@ class _CaptureCard extends StatelessWidget {
         _NoteLine(
           key: const ValueKey('private-dns-line'),
           icon: Icons.dns_outlined,
-          color: statusClassColor(context, '3xx'),
+          color: warnColor(context),
           text: t.privateDnsNote,
           onTap: Host.openNetworkSettings,
         ),
@@ -278,7 +304,7 @@ class _CertLine extends StatelessWidget {
   Widget build(BuildContext context) => _NoteLine(
         key: const ValueKey('cert-line'),
         icon: Icons.gpp_bad_outlined,
-        color: statusClassColor(context, '5xx'),
+        color: dangerColor(context),
         text: t.certStateMissing,
         onTap: () => CertWizard.open(context),
       );
@@ -327,7 +353,7 @@ class _NoteLine extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, size: 18, color: color),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
               ),
@@ -400,8 +426,9 @@ class _Tiles extends StatelessWidget {
       up += f.requestSize.toInt();
       down += f.responseSize.toInt();
     }
-    // Hosts behind TLS that was not decrypted. Plain TCP is not decrypted either, but no
-    // certificate would change that, so it is not counted here (nor as decrypted).
+    // Hosts behind TLS that was not decrypted. Plain TCP is not decrypted either, nor a host whose
+    // server failed, but no certificate would change that, so neither is counted here (nor as
+    // decrypted).
     final metadata = groups.where((g) => g.encryptedOnly).length;
     final decrypted = groups.where((g) => g.decrypted).length;
     // Two tiles of one height with their numbers on one line, whatever is above and below them: a
@@ -568,7 +595,7 @@ class _Tile extends StatelessWidget {
                   Icon(icon, size: 16, color: iconColor),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -622,9 +649,9 @@ class _MetadataNote extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 1),
-                child: Icon(Icons.shield_outlined, size: 18, color: statusClassColor(context, '3xx')),
+                child: Icon(Icons.shield_outlined, size: 18, color: warnColor(context)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -651,6 +678,13 @@ class _MetadataNote extends StatelessWidget {
 
 /// The first thing to do when nothing is picked: a big "+" that opens the app picker.
 class _AddAppsHero extends StatelessWidget {
+  // Not const: it reads the capture.
+  // ignore: prefer_const_constructors_in_immutables
+  _AddAppsHero({this.inList = false});
+
+  /// Under a card, in one scroll with it.
+  final bool inList;
+
   @override
   Widget build(BuildContext context) {
     final ca = capture.ca == null ? null : certNoticeOf(user: capture.trust.user, system: capture.trust.system);
@@ -658,6 +692,7 @@ class _AddAppsHero extends StatelessWidget {
       key: const ValueKey('add-apps-hero'),
       // The same empty look as every section; "Add apps" floats below.
       child: EmptyState(
+        inList: inList,
         icon: Icons.dashboard_outlined,
         title: t.emptyOverviewTitle,
         text: t.emptyOverviewText,

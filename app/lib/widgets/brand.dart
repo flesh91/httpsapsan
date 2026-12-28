@@ -101,7 +101,7 @@ class BrandTitle extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             head,
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Flexible(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               FittedBox(

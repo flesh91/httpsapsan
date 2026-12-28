@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../base64_tool.dart';
 import '../json_text.dart';
+import '../l10n.dart';
+import '../screens/base64.dart';
 import 'common.dart';
 import 'highlight.dart';
 
@@ -29,6 +32,25 @@ class _Node extends StatefulWidget {
 class _NodeState extends State<_Node> {
   late bool _open = widget.startOpen || widget.depth < 1;
 
+  /// The leaf is a string of base64 that decodes to text: a button opens it in the base64 window.
+  late bool _isBase64 = _checkBase64();
+
+  String? get _leafString {
+    final v = widget.value;
+    return v is JsonNode && v.isString ? v.string : (v is String ? v : null);
+  }
+
+  bool _checkBase64() {
+    final s = _leafString;
+    return s != null && looksLikeBase64(s);
+  }
+
+  @override
+  void didUpdateWidget(covariant _Node old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) _isBase64 = _checkBase64();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = CodeColors(Theme.of(context).look);
@@ -52,11 +74,27 @@ class _NodeState extends State<_Node> {
         null => ('null', c.literal),
         _ => ('$v', c.punct),
       };
+      final leaf = SelectableText.rich(
+        TextSpan(style: mono, children: [...key, TextSpan(text: text, style: TextStyle(color: color))]),
+      );
       return Padding(
         padding: indent.add(const EdgeInsets.symmetric(vertical: 1)),
         child: GestureDetector(
           onLongPress: () => Clipboard.setData(ClipboardData(text: string ?? text)),
-          child: SelectableText.rich(TextSpan(style: mono, children: [...key, TextSpan(text: text, style: TextStyle(color: color))])),
+          child: _isBase64 && string != null
+              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: leaf),
+                  IconButton(
+                    tooltip: t.base64Open,
+                    icon: const Icon(Icons.data_object, size: 18),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 32, height: 28),
+                    color: c.comment,
+                    onPressed: () => openBase64(context, value: string.trim()),
+                  ),
+                ])
+              : leaf,
         ),
       );
     }

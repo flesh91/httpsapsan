@@ -292,7 +292,7 @@ class HeldRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Row(children: [
-                    if (h.app != null) ...[AppIcon(package: h.app!.package, size: 14), const SizedBox(width: 6)],
+                    if (h.app != null) ...[AppIcon(package: h.app!.package, size: 14), const SizedBox(width: 8)],
                     Expanded(child: Text(h.host, maxLines: 1, overflow: TextOverflow.ellipsis, style: meta)),
                   ]),
                 ]),
@@ -356,7 +356,7 @@ class HeldSection extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(dense ? 4 : 14, 4, dense ? 0 : 6, 0),
           child: Row(children: [
             Icon(Icons.pause_circle_outline_rounded, size: 16, color: warn),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 t.heldSection(held.length),

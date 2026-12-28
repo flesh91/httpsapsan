@@ -25,7 +25,7 @@ class WelcomeScreen extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 18),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, size: 24, color: color),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
@@ -56,18 +56,26 @@ class WelcomeScreen extends StatelessWidget {
                   !rootBuild || capture.root == RootState.absent ? t.welcomeMetaText : '${t.welcomeMetaText} ${t.welcomeRootText}',
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Card(
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(t.welcomeVpn, style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(t.welcomeVpnText, style: theme.textTheme.bodyMedium),
                   ]),
                 ),
               ),
+              const SizedBox(height: 16),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.info_outline, size: 18, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(t.lawfulUse, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ),
+              ]),
             ]),
           ),
           Padding(

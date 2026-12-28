@@ -630,7 +630,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       // The language menu, open: every language under its own name.
-      await tester.tap(find.byType(DropdownButton<String>).first);
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       for (final l in appLanguages) {
@@ -639,7 +639,7 @@ void main() {
       await tester.tap(find.text(t.languageSystem).last);
       await tester.pumpAndSettle();
       // And the theme's.
-      await tester.tap(find.byType(DropdownButton<String>).last);
+      await tester.tap(find.byType(PopupMenuButton<String>).last);
       await tester.pumpAndSettle();
       expect(find.text(t.themeName('warm')), findsWidgets);
       expect(tester.takeException(), isNull);

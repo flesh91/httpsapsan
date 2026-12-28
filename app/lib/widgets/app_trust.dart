@@ -8,7 +8,7 @@ import 'common.dart';
 
 (IconData, Color) _look(BuildContext context, AppTrust trust) => switch (trust) {
       AppTrust.yes => (Icons.lock_open_rounded, tonesOf(context).successStrong),
-      AppTrust.part => (Icons.lock_open_rounded, statusClassColor(context, '3xx')),
+      AppTrust.part => (Icons.lock_open_rounded, warnColor(context)),
       AppTrust.no => (Icons.lock_outline_rounded, Theme.of(context).colorScheme.outline),
       AppTrust.maybe => (Icons.help_outline_rounded, Theme.of(context).colorScheme.outline),
     };
@@ -107,7 +107,7 @@ class AppTrustLegend extends StatelessWidget {
           ]),
         // The locks tell what the apps allow: without the certificate nothing is decrypted yet.
         if (!capture.trust.user && !capture.trust.system)
-          Text(t.certNotInstalled, style: theme.textTheme.bodySmall?.copyWith(color: statusClassColor(context, '3xx'))),
+          Text(t.certNotInstalled, style: theme.textTheme.bodySmall?.copyWith(color: warnColor(context))),
       ]),
     );
   }

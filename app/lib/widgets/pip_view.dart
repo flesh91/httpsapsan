@@ -209,7 +209,7 @@ class _PipViewState extends State<PipView> with SingleTickerProviderStateMixin {
                   Row(
                     children: [
                       const BrandHead(height: 16),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       RepaintBoundary(
                         child: FadeTransition(
                           opacity: _pulse.drive(Tween(begin: 0.35, end: 1.0)),
@@ -236,7 +236,7 @@ class _PipViewState extends State<PipView> with SingleTickerProviderStateMixin {
                   else ...[
                     // The share of each status class, then its count under it.
                     _Share(counts: counts, colors: c),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Row(
                       children: [for (final cls in counts.keys) Expanded(child: _Count(cls: cls, value: counts[cls]!, colors: c))],
                     ),
@@ -254,7 +254,7 @@ class _PipViewState extends State<PipView> with SingleTickerProviderStateMixin {
                     : RepaintBoundary(key: const ValueKey('pip-pace'), child: CustomPaint(painter: _Pace(perSecond, c.accent))),
               ),
             ],
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             // The newest requests; the last one fades out instead of being cut by the edge.
             Expanded(
               child: Stack(
@@ -303,7 +303,7 @@ class _HeldCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line = interceptColor(context);
-    final warn = statusClassTone(context, '3xx').fg;
+    final warn = warnTone(context).fg;
     final path = pathWithQuery(held.url).split('?').first;
     return HeldClock(
       key: const ValueKey('pip-held'),

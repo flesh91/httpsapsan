@@ -78,11 +78,21 @@ void main() {
   }
 
   testWidgets('settings', (tester) async {
+    capture.updates.version = '1.2.0';
+    addTearDown(() => capture.updates.version = null);
     await show(tester, const SettingsScreen());
     expect(find.text(t.decryptHttps), findsOneWidget);
     // Google Play allows no links to donations.
     expect(supportUrl, isNull);
     nothingOfRoot();
+    // Google Play brings the new versions itself. The place of the switch is above the licenses.
+    await tester.scrollUntilVisible(find.text(t.licences), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const ValueKey('settings-updates')), findsNothing);
+    expect(find.text(t.versionTitle('1.2.0')), findsOneWidget);
+    expect(find.text(t.updates), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('settings-version')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('updates-title')), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await show(tester, const AdvancedSettingsScreen());
     expect(find.text(t.autoBypass), findsOneWidget);

@@ -1199,7 +1199,8 @@
       ],
       "regex": "[0-9A-Za-z._%+-]+@[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*\\.[A-Za-z]{2,}",
       "conditions": [
-        "the host is analytics or ads"
+        "the host is analytics or ads",
+        "not in the markup of a page (schema.org, Open Graph)"
       ]
     },
     {
@@ -1213,6 +1214,7 @@
       ],
       "conditions": [
         "the host is analytics or ads",
+        "not in the markup of a page (schema.org, Open Graph)",
         "the field is msisdn or ends in phone or phonenumber",
         "9 to 15 digits"
       ]
@@ -1231,6 +1233,7 @@
       ],
       "conditions": [
         "the host is analytics or ads",
+        "not in the markup of a page (schema.org, Open Graph)",
         "3 or more digits after the point"
       ]
     },
@@ -1282,6 +1285,7 @@
       "regex": "\\b[A-Z]{2}\\d{2}(?: ?[0-9A-Z]{4}){2,7}(?: ?[0-9A-Z]{1,4})?\\b",
       "conditions": [
         "the host is analytics or ads",
+        "not in the markup of a page (schema.org, Open Graph)",
         "an IBAN: the length is right for its country and the check digits fit"
       ]
     },

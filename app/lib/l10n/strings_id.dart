@@ -350,10 +350,117 @@ class StringsId extends Strings {
   String get apply => 'Terapkan';
 
   @override
+  String get lawfulUse =>
+      'Gunakan HttpSapsan hanya dengan aplikasi dan layanan milik Anda atau yang boleh Anda uji.';
+
+  @override
   String get supportDev => 'Dukung pengembangan';
 
   @override
   String get supportDevText => 'Donasi untuk fitur baru dan perbaikan';
+
+  @override
+  String get updateAsk => 'Periksa versi baru?';
+
+  @override
+  String get updateAskText =>
+      'Sekali per jam HttpSapsan akan menanyakan versi terbaru ke GitHub. Pembuatnya hanya melihat berapa ponsel yang melakukannya: per hari, per bulan, dan total. Yang Anda tangkap tetap di ponsel.';
+
+  @override
+  String get updateAskYes => 'Periksa';
+
+  @override
+  String get updateAskNo => 'Tidak, terima kasih';
+
+  @override
+  String updateOut(String version) {
+    return 'Versi $version sudah keluar';
+  }
+
+  @override
+  String get updatesSetting => 'Periksa otomatis';
+
+  @override
+  String get updatesSettingText =>
+      'Sekali per jam, di GitHub. Pembuatnya hanya melihat jumlah ponsel.';
+
+  @override
+  String versionTitle(String version) {
+    return 'Versi $version';
+  }
+
+  @override
+  String get versionCheck => 'Periksa pembaruan';
+
+  @override
+  String get versionChecking => 'Memeriksa pembaruan…';
+
+  @override
+  String get versionLatest => 'Versi Anda sudah yang terbaru';
+
+  @override
+  String get versionCheckedNow => 'Baru saja diperiksa';
+
+  @override
+  String get versionNoAnswer => 'GitHub tidak menjawab. Coba lagi nanti';
+
+  @override
+  String get updates => 'Pembaruan';
+
+  @override
+  String versionIsLatest(String version) {
+    return 'Versi $version, terbaru';
+  }
+
+  @override
+  String versionChecked(String when) {
+    return 'Diperiksa: $when';
+  }
+
+  @override
+  String versionMine(String version) {
+    return 'Versi Anda $version';
+  }
+
+  @override
+  String get updateNow => 'Perbarui';
+
+  @override
+  String get updateInstall => 'Unduh dan pasang';
+
+  @override
+  String get updateInstallReady => 'Pasang';
+
+  @override
+  String get whatsNew => 'Yang baru';
+
+  @override
+  String updateLoading(String version) {
+    return 'Mengunduh $version';
+  }
+
+  @override
+  String loadedOf(String done, String all) {
+    return '$done dari $all';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Versi $version sudah diunduh';
+  }
+
+  @override
+  String get updateNotLoaded => 'Gagal mengunduh. Coba lagi';
+
+  @override
+  String get updateNotForThis => 'Versi ini tidak bisa dipasang di ponsel ini';
+
+  @override
+  String get updateOtherKey =>
+      'Aplikasi ini ditandatangani dengan kunci lain, jadi versi dari GitHub tidak bisa dipasang di atasnya. Hapus dulu aplikasi ini beserta datanya';
+
+  @override
+  String get updateStops => 'Pembaruan menghentikan penangkapan';
 
   @override
   String get noLinkApp => 'Tidak ada aplikasi yang bisa membuka tautan ini';
@@ -408,6 +515,28 @@ class StringsId extends Strings {
 
   @override
   String get editAndSend => 'Edit dan kirim';
+
+  @override
+  String get replayTimes => 'Ulangi beberapa kali';
+
+  @override
+  String get replayCountTitle => 'Berapa kali diulang';
+
+  @override
+  String get replayCustom => 'Khusus';
+
+  @override
+  String get replayCustomTitle => 'Jumlah pengulangan';
+
+  @override
+  String replayProgress(int done, int total) {
+    return 'Mengulang… $done/$total';
+  }
+
+  @override
+  String replayDoneN(int ok, int total) {
+    return 'Diulang $ok/$total';
+  }
 
   @override
   String get onlyThisApp => 'Hanya aplikasi ini';
@@ -632,6 +761,27 @@ class StringsId extends Strings {
 
   @override
   String get copyValue => 'Salin nilai';
+
+  @override
+  String get base64Text => 'Teks';
+
+  @override
+  String get base64Invalid => 'Bukan base64 yang valid';
+
+  @override
+  String get base64Binary => 'Data biner, ditampilkan sebagai hex';
+
+  @override
+  String get base64Open => 'Dekode base64';
+
+  @override
+  String get base64Pad => 'Padding “=”';
+
+  @override
+  String get base64InBody => 'Base64 di body';
+
+  @override
+  String get base64ShowInTree => 'Tampilkan di pohon';
 
   @override
   String valueCopied(String name) {
@@ -2476,7 +2626,7 @@ class StringsId extends Strings {
 
   @override
   String get welcomeVpnText =>
-      'Untuk melihat lalu lintas, HttpSapsan menyalakan VPN langsung di ponsel ini. Hanya aplikasi pilihan Anda yang melewatinya, dan hanya setelah Anda menekan Mulai. HttpSapsan membaca dan merekam lalu lintasnya, lalu meneruskannya ke server aplikasi itu. Tidak ada yang dikirim ke pengembang HttpSapsan. Rekaman tetap di ponsel dan sampai ke komputer hanya jika Anda sendiri mengaktifkan mode desktop.';
+      'Untuk melihat lalu lintas, HttpSapsan menyalakan VPN langsung di ponsel ini. Hanya aplikasi pilihan Anda yang melewatinya, dan hanya setelah Anda menekan Mulai. HttpSapsan membaca dan merekam lalu lintasnya, lalu meneruskannya ke server aplikasi itu. Hasil tangkapan tidak dikirim ke pengembang HttpSapsan. Rekaman tetap di ponsel dan sampai ke komputer hanya jika Anda sendiri mengaktifkan mode desktop.';
 
   @override
   String get agree => 'Setuju';

@@ -361,10 +361,117 @@ class StringsUk extends Strings {
   String get apply => 'Застосувати';
 
   @override
+  String get lawfulUse =>
+      'Користуйтеся HttpSapsan лише із застосунками й сервісами, які належать вам або які вам дозволено перевіряти.';
+
+  @override
   String get supportDev => 'Підтримати розробку';
 
   @override
   String get supportDevText => 'Донат на нові функції та виправлення';
+
+  @override
+  String get updateAsk => 'Перевіряти оновлення?';
+
+  @override
+  String get updateAskText =>
+      'Раз на годину HttpSapsan питатиме в GitHub номер останньої версії. Автор бачить лише, скільки телефонів це робить: за день, за місяць і всього. Перехоплене залишається на телефоні.';
+
+  @override
+  String get updateAskYes => 'Перевіряти';
+
+  @override
+  String get updateAskNo => 'Ні, дякую';
+
+  @override
+  String updateOut(String version) {
+    return 'Вийшла версія $version';
+  }
+
+  @override
+  String get updatesSetting => 'Перевіряти автоматично';
+
+  @override
+  String get updatesSettingText =>
+      'Раз на годину, на GitHub. Автор бачить лише кількість телефонів.';
+
+  @override
+  String versionTitle(String version) {
+    return 'Версія $version';
+  }
+
+  @override
+  String get versionCheck => 'Перевірити оновлення';
+
+  @override
+  String get versionChecking => 'Шукаю оновлення…';
+
+  @override
+  String get versionLatest => 'У вас остання версія';
+
+  @override
+  String get versionCheckedNow => 'Щойно перевірено';
+
+  @override
+  String get versionNoAnswer => 'GitHub не відповів. Спробуйте пізніше';
+
+  @override
+  String get updates => 'Оновлення';
+
+  @override
+  String versionIsLatest(String version) {
+    return 'Версія $version, остання';
+  }
+
+  @override
+  String versionChecked(String when) {
+    return 'Перевірено: $when';
+  }
+
+  @override
+  String versionMine(String version) {
+    return 'У вас $version';
+  }
+
+  @override
+  String get updateNow => 'Оновити';
+
+  @override
+  String get updateInstall => 'Завантажити й установити';
+
+  @override
+  String get updateInstallReady => 'Встановити';
+
+  @override
+  String get whatsNew => 'Що нового';
+
+  @override
+  String updateLoading(String version) {
+    return 'Завантаження $version';
+  }
+
+  @override
+  String loadedOf(String done, String all) {
+    return '$done з $all';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Версію $version завантажено';
+  }
+
+  @override
+  String get updateNotLoaded => 'Не вдалося завантажити. Спробуйте ще раз';
+
+  @override
+  String get updateNotForThis => 'Ця версія не встановлюється на цей телефон';
+
+  @override
+  String get updateOtherKey =>
+      'Цей застосунок підписано іншим ключем, тож версія з GitHub не стане поверх нього. Спершу видаліть його разом із даними';
+
+  @override
+  String get updateStops => 'Оновлення зупиняє перехоплення';
 
   @override
   String get noLinkApp => 'Немає застосунку, щоб відкрити посилання';
@@ -419,6 +526,28 @@ class StringsUk extends Strings {
 
   @override
   String get editAndSend => 'Змінити й надіслати';
+
+  @override
+  String get replayTimes => 'Повторити кілька разів';
+
+  @override
+  String get replayCountTitle => 'Скільки разів повторити';
+
+  @override
+  String get replayCustom => 'Своя кількість';
+
+  @override
+  String get replayCustomTitle => 'Кількість повторів';
+
+  @override
+  String replayProgress(int done, int total) {
+    return 'Повторюю… $done/$total';
+  }
+
+  @override
+  String replayDoneN(int ok, int total) {
+    return 'Повторено $ok/$total';
+  }
 
   @override
   String get onlyThisApp => 'Лише цей застосунок';
@@ -649,6 +778,27 @@ class StringsUk extends Strings {
 
   @override
   String get copyValue => 'Копіювати значення';
+
+  @override
+  String get base64Text => 'Текст';
+
+  @override
+  String get base64Invalid => 'Не схоже на base64';
+
+  @override
+  String get base64Binary => 'Двійкові дані, показано як hex';
+
+  @override
+  String get base64Open => 'Декодувати base64';
+
+  @override
+  String get base64Pad => 'Доповнення «=»';
+
+  @override
+  String get base64InBody => 'Base64 у тілі';
+
+  @override
+  String get base64ShowInTree => 'Показати у дереві';
 
   @override
   String valueCopied(String name) {
@@ -2529,7 +2679,7 @@ class StringsUk extends Strings {
 
   @override
   String get welcomeVpnText =>
-      'Щоб бачити трафік, HttpSapsan вмикає VPN прямо на цьому телефоні. Через нього йдуть лише вибрані вами застосунки і лише після натискання «Старт». HttpSapsan читає й записує їхній трафік і передає його далі на їхні сервери. Розробнику HttpSapsan нічого не надсилається. Запис лишається на телефоні, а на комп\'ютер потрапить, тільки якщо ви самі ввімкнете десктоп-режим.';
+      'Щоб бачити трафік, HttpSapsan вмикає VPN прямо на цьому телефоні. Через нього йдуть лише вибрані вами застосунки і лише після натискання «Старт». HttpSapsan читає й записує їхній трафік і передає його далі на їхні сервери. Перехоплене розробнику HttpSapsan не надсилається. Запис лишається на телефоні, а на комп\'ютер потрапить, тільки якщо ви самі ввімкнете десктоп-режим.';
 
   @override
   String get agree => 'Погоджуюсь';

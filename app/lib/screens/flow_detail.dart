@@ -7,11 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' as frb;
 
+import '../base64_tool.dart';
 import '../body_doc.dart';
 import '../body_file.dart';
 import '../flow_actions.dart';
 import '../format.dart';
 import '../host.dart';
+import '../json_text.dart';
 import '../l10n.dart';
 import '../main.dart';
 import '../root.dart';
@@ -29,6 +31,7 @@ import '../widgets/xml.dart';
 import '../intercept.dart';
 import '../widgets/held.dart';
 import '../widgets/send_button.dart';
+import 'base64.dart';
 import 'compose.dart';
 import 'home.dart';
 import 'intercept.dart' show interceptColor;
@@ -360,12 +363,18 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
                       icon: const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                       onPressed: null,
                     )
-                  : IconButton(
-                      tooltip: t.replay,
-                      icon: const Icon(Icons.replay),
-                      onPressed: () {
-                        if (!(_justOpened?.isActive ?? false)) replayFlow(context, widget.id);
+                  : GestureDetector(
+                      onLongPress: () async {
+                        final n = await pickReplayCount(context);
+                        if (n != null && context.mounted) replayFlowTimes(context, widget.id, n);
                       },
+                      child: IconButton(
+                        tooltip: t.replay,
+                        icon: const Icon(Icons.replay),
+                        onPressed: () {
+                          if (!(_justOpened?.isActive ?? false)) replayFlow(context, widget.id);
+                        },
+                      ),
                     ),
             ),
             IconButton(tooltip: t.editAndSend, icon: const Icon(Icons.edit_note), onPressed: () => editAndSend(context, widget.id)),
@@ -374,6 +383,11 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
           PopupMenuButton<String>(
             onSelected: (v) async {
               switch (v) {
+                case 'replayN':
+                  final n = await pickReplayCount(context);
+                  if (n != null && context.mounted) replayFlowTimes(context, widget.id, n);
+                case 'base64':
+                  openBase64(context);
                 case 'curl':
                   copyCurl(context, widget.id);
                 case 'har':
@@ -387,7 +401,9 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
               }
             },
             itemBuilder: (_) => [
+              if (http) PopupMenuItem(value: 'replayN', child: Text(t.replayTimes)),
               if (http) PopupMenuItem(value: 'curl', child: Text(t.copyCurl)),
+              const PopupMenuItem(value: 'base64', child: Text('Base64')),
               if (http) PopupMenuItem(value: 'har', child: Text(t.saveHar)),
               // From the whole response once it has ended; from the request alone without one.
               if (http && (s.status == null || s.state != 'active') && !ws)
@@ -640,7 +656,7 @@ class FlowHeader extends StatelessWidget {
             child: Text(cost, maxLines: 1, overflow: TextOverflow.ellipsis, style: plain.copyWith(fontSize: 12, color: hc.muted)),
           ),
         ]),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         _Path(
           color: hc.muted,
           text: urlSpan(context, url),
@@ -1069,6 +1085,20 @@ class _BodySectionState extends State<BodySection> {
   CodeDoc? _matchesIn;
   String _matchesFor = '';
 
+  /// Whether the JSON body has a base64 value worth the tree's marks: read once per body.
+  JsonNode? _b64ScanOf;
+  bool _b64InBody = false;
+
+  bool _hasBase64(PreparedBody? p) {
+    final j = p?.json;
+    if (j == null) return false;
+    if (!identical(j, _b64ScanOf)) {
+      _b64ScanOf = j;
+      _b64InBody = jsonHasBase64(j);
+    }
+    return _b64InBody;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1404,6 +1434,9 @@ class _BodySectionState extends State<BodySection> {
         ),
       ],
       if (searchable && _mode == _Mode.pretty && p != null && p.highlightSkipped) _bigNotice(context),
+      // A base64 value lives in the JSON body: the tree marks each one, so point there from the
+      // other modes.
+      if (_mode != _Mode.tree && _hasBase64(p)) _base64Notice(context),
       const SizedBox(height: 8),
       Container(
         padding: searchable ? const EdgeInsets.fromLTRB(4, 8, 6, 8) : const EdgeInsets.all(10),
@@ -1445,7 +1478,7 @@ class _BodySectionState extends State<BodySection> {
       padding: const EdgeInsets.only(top: 6),
       child: Row(children: [
         Icon(Icons.info_outline, size: 16, color: theme.colorScheme.outline),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(child: Text(t.highlightOffLarge, style: theme.textTheme.labelSmall)),
         _highlighting
             ? const Padding(
@@ -1453,6 +1486,26 @@ class _BodySectionState extends State<BodySection> {
                 child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
               )
             : TextButton(onPressed: _highlightEverything, child: Text(t.highlightAll)),
+      ]),
+    );
+  }
+
+  /// Says the JSON body has base64 and switches to the tree, where each value is marked.
+  Widget _base64Notice(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(children: [
+        Icon(Icons.data_object, size: 16, color: theme.colorScheme.outline),
+        const SizedBox(width: 8),
+        Expanded(child: Text(t.base64InBody, style: theme.textTheme.labelSmall)),
+        TextButton(
+          onPressed: () => setState(() {
+            _mode = _Mode.tree;
+            _current = 0;
+          }),
+          child: Text(t.base64ShowInTree),
+        ),
       ]),
     );
   }
@@ -1512,7 +1565,7 @@ class _WsMessages extends StatelessWidget {
     return ListView.separated(
       padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
       itemCount: messages.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 6),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) => _WsFrame(message: messages[i]),
     );
   }
@@ -1570,7 +1623,7 @@ class _WsFrame extends StatelessWidget {
               style: plain.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
         ]),
         if (payload.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           m.kind == 'text'
               ? SelectableText.rich(messageSpan(payload, CodeStyles.of(Theme.of(context).look)), maxLines: 12)
               : SelectableText(payload, style: mono.copyWith(color: scheme.onSurface), maxLines: 12),
@@ -1721,7 +1774,7 @@ class HoldDecisionBar extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(Icons.pause_circle_outline_rounded, size: 16, color: warn),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               heldAutoText(autoAction, heldSeconds(left)),

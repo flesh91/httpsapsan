@@ -184,7 +184,7 @@ class _CertWizardState extends State<CertWizard> with WidgetsBindingObserver {
   List<Widget> _content(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final warn = statusClassColor(context, '3xx');
+    final warn = warnColor(context);
     final (icon, title, text) = switch (_page) {
       _Page.why => (Icons.lock_open_rounded, t.certWhy, t.certWhyText),
       _Page.save => (Icons.download_rounded, t.caSave, t.certSaveText),
@@ -269,7 +269,7 @@ class _Note extends StatelessWidget {
         padding: const EdgeInsets.only(top: 12, bottom: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline, size: 20, color: color),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
         ]),
       );
@@ -295,7 +295,7 @@ class _Row extends StatelessWidget {
               textScaler: TextScaler.noScaling,
               style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimaryContainer)),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 16),
         Expanded(child: Text(text, style: theme.textTheme.titleMedium)),
       ]),
     );

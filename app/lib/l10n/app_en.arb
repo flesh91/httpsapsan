@@ -237,8 +237,96 @@
   },
   "filters": "Filters",
   "apply": "Apply",
+  "lawfulUse": "Use HttpSapsan only with apps and services that are yours or that you are allowed to test.",
   "supportDev": "Support the development",
   "supportDevText": "Donate for new features and fixes",
+  "updateAsk": "Check for new versions?",
+  "updateAskText": "Once an hour HttpSapsan will ask GitHub for the latest version. The author sees only how many phones do that: per day, per month and in total. What you capture stays on the phone.",
+  "updateAskYes": "Check",
+  "updateAskNo": "No, thanks",
+  "updateOut": "Version {version} is out",
+  "@updateOut": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesSetting": "Check automatically",
+  "updatesSettingText": "Once an hour, on GitHub. The author sees only the number of phones.",
+  "versionTitle": "Version {version}",
+  "@versionTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "versionCheck": "Check for updates",
+  "versionChecking": "Checking for updates…",
+  "versionLatest": "You have the latest version",
+  "versionCheckedNow": "Checked just now",
+  "versionNoAnswer": "GitHub did not answer. Try again later",
+  "updates": "Updates",
+  "versionIsLatest": "Version {version}, the latest",
+  "@versionIsLatest": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "versionChecked": "Checked: {when}",
+  "@versionChecked": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "versionMine": "You have {version}",
+  "@versionMine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "updateInstall": "Download and install",
+  "updateInstallReady": "Install",
+  "whatsNew": "What's new",
+  "updateLoading": "Downloading {version}",
+  "@updateLoading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "loadedOf": "{done} of {all}",
+  "@loadedOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReady": "Version {version} is downloaded",
+  "@updateReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotLoaded": "The download failed. Try again",
+  "updateNotForThis": "This version cannot be installed on this phone",
+  "updateOtherKey": "This app was signed with another key, so the version from GitHub cannot go over it. Remove this app first, along with its data",
+  "updateStops": "Updating stops the capture",
   "noLinkApp": "No app can open this link",
   "licences": "Third-party licences",
   "licencesText": "Components of the core, Flutter and Dart packages",
@@ -257,6 +345,32 @@
   "unpin": "Unpin",
   "replay": "Repeat",
   "editAndSend": "Edit and send",
+  "replayTimes": "Repeat several times",
+  "replayCountTitle": "How many times to repeat",
+  "replayCustom": "Custom",
+  "replayCustomTitle": "Number of repeats",
+  "replayProgress": "Repeating… {done}/{total}",
+  "replayDoneN": "Repeated {ok}/{total}",
+  "@replayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@replayDoneN": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "onlyThisApp": "Only this app",
   "onlyThisHost": "Only this host",
   "delete": "Delete",
@@ -383,6 +497,13 @@
   "showValue": "Show the value",
   "hideValue": "Hide the value",
   "copyValue": "Copy the value",
+  "base64Text": "Text",
+  "base64Invalid": "Not valid base64",
+  "base64Binary": "Binary data, shown as hex",
+  "base64Open": "Decode base64",
+  "base64Pad": "Padding “=”",
+  "base64InBody": "Base64 in the body",
+  "base64ShowInTree": "Show in tree",
   "valueCopied": "{name} value copied",
   "@valueCopied": {
     "placeholders": {
@@ -1663,7 +1784,7 @@
   "welcomeMetaText": "Some apps don't trust a certificate like this. Their content won't open, but you'll still see their connections.",
   "welcomeRootText": "With root there will be far fewer of them.",
   "welcomeVpn": "Your data stays with you",
-  "welcomeVpnText": "To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. Nothing is sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.",
+  "welcomeVpnText": "To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. What you capture is not sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.",
   "agree": "Agree",
   "caSave": "Save the certificate",
   "caInstall": "Install it in Settings",

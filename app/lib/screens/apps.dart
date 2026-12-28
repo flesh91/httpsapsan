@@ -203,14 +203,14 @@ class _AppsScreenState extends State<AppsScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       // Two halves across the width.
                       Row(children: [
                         for (final (k, label) in [
                           (_Kind.user, t.userAppsN(users)),
                           (_Kind.system, t.systemAppsN(systems)),
                         ]) ...[
-                          if (k != _Kind.user) const SizedBox(width: 6),
+                          if (k != _Kind.user) const SizedBox(width: 8),
                           Expanded(child: _KindChip(label: label, on: _kind == k, onTap: () => _show(k))),
                         ],
                       ]),
@@ -379,9 +379,9 @@ class _AppTile extends StatelessWidget {
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  if (added) ...[const SizedBox(width: 6), Pill(t.addedBadge, tone: statusClassTone(context, '2xx'))],
-                  if (a.system) ...[const SizedBox(width: 6), Pill(t.systemBadge, tone: statusClassTone(context, ''))],
-                  if (a.debuggable) ...[const SizedBox(width: 6), Pill(t.debuggable, tone: statusClassTone(context, '3xx'))],
+                  if (added) ...[const SizedBox(width: 8), Pill(t.addedBadge, tone: statusClassTone(context, '2xx'))],
+                  if (a.system) ...[const SizedBox(width: 8), Pill(t.systemBadge, tone: statusClassTone(context, ''))],
+                  if (a.debuggable) ...[const SizedBox(width: 8), Pill(t.debuggable, tone: warnTone(context))],
                 ]),
                 const SizedBox(height: 2),
                 Text(

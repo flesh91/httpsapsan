@@ -17,6 +17,8 @@ import 'root.dart';
 import 'src/rust/api.dart' as core;
 import 'src/rust/api/model.dart';
 import 'theme.dart';
+import 'update_download.dart';
+import 'updates.dart';
 
 /// User settings kept in the app's files.
 /// [j]'s value for [key] when it has the default's type, else the default.
@@ -61,6 +63,7 @@ class AppSettings {
     this.desktopAutoOff = true,
     this.bodyWrap = true,
     this.caNoteDismissed,
+    this.updateCheck,
     this.interceptRules = const [],
     this.holdNotify = false,
     this.interceptTimeoutS = interceptDefaultTimeoutS,
@@ -145,6 +148,8 @@ class AppSettings {
   /// The certificate state (caTrustKey) the user-store note was closed for: it stays closed
   /// until the state changes.
   String? caNoteDismissed;
+  /// Ask GitHub for new versions (updates.dart); null until the user said yes or no.
+  bool? updateCheck;
   /// Long lines of a body wrap to their indent; off, the body scrolls sideways.
   bool bodyWrap;
   /// Intercept rules, the decision time and what happens when it runs out. The switch is not
@@ -181,6 +186,7 @@ class AppSettings {
         'desktopPort': desktopPort,
         'desktopAutoOff': desktopAutoOff,
         'caNoteDismissed': caNoteDismissed,
+        'updateCheck': updateCheck,
         'bodyWrap': bodyWrap,
         'interceptRules': [for (final r in interceptRules) ruleToJson(r)],
         'holdNotify': holdNotify,
@@ -220,6 +226,7 @@ class AppSettings {
         desktopPort: _v(j, 'desktopPort', 8899),
         desktopAutoOff: _v(j, 'desktopAutoOff', true),
         caNoteDismissed: j['caNoteDismissed'] is String ? j['caNoteDismissed'] as String : null,
+        updateCheck: _v<bool?>(j, 'updateCheck', null),
         bodyWrap: _v(j, 'bodyWrap', true),
         interceptRules: rulesFromJson(j['interceptRules']),
         holdNotify: _v(j, 'holdNotify', false),
@@ -365,9 +372,19 @@ class HostGroup {
   /// Flows per protocol ("HTTP/2", "HTTP/1.1", "TLS tunnel"...).
   final Map<String, int> protocols = {};
 
+  /// Connections whose server could not be reached, and the others. One still being made counts as
+  /// neither: it may fail yet.
+  int unreachable = 0, reached = 0;
+
+  /// The server failed every time, so there was nothing to decrypt: no certificate would change that.
+  bool get failed => !decrypted && unreachable > 0 && reached == 0;
+
+  /// Nothing but where the connections went and how much went through.
+  bool get metadataOnly => !decrypted && !failed;
+
   /// Not decrypted, and TLS: what the certificate (or a pinning app) decides. A host spoken to
   /// over plain TCP is not decrypted either, but no certificate would change that.
-  bool get encryptedOnly => !decrypted && (rejected > 0 || protocols.keys.any((p) => p.startsWith('TLS')));
+  bool get encryptedOnly => metadataOnly && (rejected > 0 || protocols.keys.any((p) => p.startsWith('TLS')));
 
   /// Requests per endpoint: method and path without the query.
   final Map<(String, String), int> endpoints = {};
@@ -482,8 +499,13 @@ bool searchFinds(String text, String q) {
   return readable.contains(q) || readable.contains(_readable(q).toLowerCase());
 }
 
+/// How long the core tries to reach a server (proxy.rs CONNECT_TIMEOUT): a connection open for
+/// longer has reached it.
+const _connectTimeoutMs = 15 * 1000;
+
 /// [flows] grouped by host, the most recently active host first.
 List<HostGroup> groupByHost(Iterable<FlowSummary> flows) {
+  final now = DateTime.now().millisecondsSinceEpoch;
   final m = <String, HostGroup>{};
   for (final f in flows) {
     final g = m.putIfAbsent(f.host, () => HostGroup(f.host));
@@ -511,6 +533,11 @@ List<HostGroup> groupByHost(Iterable<FlowSummary> flows) {
     }
     if (f.app != null) g.apps.add(f.app!.package);
     if (f.protocol.isNotEmpty) g.protocols.update(f.protocol, (v) => v + 1, ifAbsent: () => 1);
+    if (isUnreachable(f.error)) {
+      g.unreachable++;
+    } else if (f.state != 'active' || now - f.startedMs.toInt() > _connectTimeoutMs) {
+      g.reached++;
+    }
     if (isCertRejection(f.error)) g.rejected++;
   }
   return m.values.toList()..sort((a, b) => b.lastMs.compareTo(a.lastMs));
@@ -908,6 +935,75 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     await refreshPrivateDns();
     await refreshFindings();
     notifyListeners();
+    await _startUpdates().catchError((Object e) => debugPrint('updates: $e'));
+  }
+
+  /// New versions of the app.
+  // Tests put their own in place of these.
+  UpdateChecker updates = UpdateChecker();
+  UpdateDownload updateDownload = UpdateDownload();
+  Timer? _updatesTimer;
+
+  /// Looks for a new version now and then for as long as the app is open or captures. It asks far
+  /// more often than there is something to do: [UpdateChecker.check] knows when the hour is over.
+  Future<void> _startUpdates() async {
+    // Settings show it in every build.
+    final version = updates.version = await Host.version();
+    notifyListeners();
+    if (!updatesBuild || version == null) return;
+    updates.addListener(notifyListeners);
+    updates.allowed = settings.updateCheck ?? false;
+    await updates.load(_filesDir, version);
+    _updatesTimer = Timer.periodic(const Duration(minutes: 5), (_) => checkForUpdate());
+    checkForUpdate();
+    if (apkUpdates) await updateDownload.load(_filesDir, version);
+  }
+
+  void checkForUpdate() {
+    if (running || pip || (_lifecycle ?? AppLifecycleState.resumed) == AppLifecycleState.resumed) unawaited(updates.check());
+  }
+
+  /// The user's answer, on the overview or in Settings.
+  Future<void> setUpdateCheck(bool on) async {
+    updates.allowed = on;
+    await updateSettings((s) => s.updateCheck = on);
+    if (on) unawaited(updates.check());
+  }
+
+  bool _updating = false;
+
+  /// The way to the new version: downloads it, unless that is done, and hands it to Android's
+  /// installer if the app is still in front. Asks for the latest version first when the last answer
+  /// is old: there may be a later one by now, or this one may be gone.
+  Future<void> update() async {
+    if (_updating) return;
+    _updating = true;
+    try {
+      if (updates.stale && !await updates.checkNow() && updateDownload.ready == null) return;
+      final version = updates.available;
+      if (version == null) return;
+      updates.silent = false;
+      if (updateDownload.ready != version) {
+        if (!await updateDownload.start(version)) return;
+        if (pip || (_lifecycle ?? AppLifecycleState.resumed) != AppLifecycleState.resumed) return;
+      }
+      await _installUpdate();
+    } finally {
+      _updating = false;
+    }
+  }
+
+  /// Android asks the user, and closes the app to put the new version over it.
+  Future<void> _installUpdate() async {
+    String? wrong;
+    try {
+      wrong = await Host.installUpdate(updateDownload.path);
+    } catch (e) {
+      // It did not open. That says nothing of the file.
+      debugPrint('update: $e');
+      updateDownload.failed(UpdateProblem.install);
+    }
+    if (wrong != null) await updateDownload.refused(wrong);
   }
 
   @visibleForTesting
@@ -1672,6 +1768,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
         unawaited(checkForecasts(settings.onlyApps));
       }
       if (settings.holdNotify) unawaited(syncHoldNotifications());
+      checkForUpdate();
     }
   }
 
@@ -2106,6 +2203,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _restartTimer?.cancel();
+    _updatesTimer?.cancel();
     _sub?.cancel();
     super.dispose();
   }

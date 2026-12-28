@@ -9,8 +9,10 @@ import '../src/rust/api.dart' as core;
 import '../theme.dart';
 import '../widgets/live.dart';
 import '../widgets/common.dart';
+import '../widgets/menu_field.dart';
 import 'findings.dart';
 import 'security_rules.dart';
+import 'updates.dart';
 
 /// What is changed now and then: the language and the theme, how requests are watched, what is decrypted. The
 /// rest is a tap away, in [AdvancedSettingsScreen] and [UndecryptedHostsScreen].
@@ -156,6 +158,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _open(const AdvancedSettingsScreen()),
               ),
+              // Not const: it reads the capture.
+              UpdatesTile(),
               if (supportUrl != null)
                 ListTile(
                   key: const ValueKey('settings-support'),
@@ -179,6 +183,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   applicationName: 'HttpSapsan',
                   applicationLegalese: '© 2026 $copyrightHolder. $openLicence',
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.info_outline, size: 18, color: Theme.of(context).hintColor),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(t.lawfulUse, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor)),
+                  ),
+                ]),
               ),
             ],
           ),
@@ -207,22 +221,16 @@ class _ChoiceTile extends StatelessWidget {
         // cut with an ellipsis (the menu shows it whole).
         trailing: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
-          child: DropdownButton<String>(
+          child: MenuField<String>(
             value: value,
-            isExpanded: true,
-            alignment: AlignmentDirectional.centerEnd,
-            underline: const SizedBox(),
-            selectedItemBuilder: (context) => [
-              for (final name in choices.values)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            items: [for (final e in choices.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-            onChanged: (v) {
-              if (v != null) onChanged(v);
+            fill: false,
+            labels: {
+              // An explicit style so the value in the row and the entries in the menu match: without it
+              // the row inherits ListTile's small trailing style and the menu its own larger one.
+              for (final e in choices.entries)
+                e.key: Text(e.value, style: Theme.of(context).textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
             },
+            onChanged: onChanged,
           ),
         ),
       );

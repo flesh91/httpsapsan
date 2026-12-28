@@ -353,10 +353,118 @@ class StringsEn extends Strings {
   String get apply => 'Apply';
 
   @override
+  String get lawfulUse =>
+      'Use HttpSapsan only with apps and services that are yours or that you are allowed to test.';
+
+  @override
   String get supportDev => 'Support the development';
 
   @override
   String get supportDevText => 'Donate for new features and fixes';
+
+  @override
+  String get updateAsk => 'Check for new versions?';
+
+  @override
+  String get updateAskText =>
+      'Once an hour HttpSapsan will ask GitHub for the latest version. The author sees only how many phones do that: per day, per month and in total. What you capture stays on the phone.';
+
+  @override
+  String get updateAskYes => 'Check';
+
+  @override
+  String get updateAskNo => 'No, thanks';
+
+  @override
+  String updateOut(String version) {
+    return 'Version $version is out';
+  }
+
+  @override
+  String get updatesSetting => 'Check automatically';
+
+  @override
+  String get updatesSettingText =>
+      'Once an hour, on GitHub. The author sees only the number of phones.';
+
+  @override
+  String versionTitle(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get versionCheck => 'Check for updates';
+
+  @override
+  String get versionChecking => 'Checking for updates…';
+
+  @override
+  String get versionLatest => 'You have the latest version';
+
+  @override
+  String get versionCheckedNow => 'Checked just now';
+
+  @override
+  String get versionNoAnswer => 'GitHub did not answer. Try again later';
+
+  @override
+  String get updates => 'Updates';
+
+  @override
+  String versionIsLatest(String version) {
+    return 'Version $version, the latest';
+  }
+
+  @override
+  String versionChecked(String when) {
+    return 'Checked: $when';
+  }
+
+  @override
+  String versionMine(String version) {
+    return 'You have $version';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateInstall => 'Download and install';
+
+  @override
+  String get updateInstallReady => 'Install';
+
+  @override
+  String get whatsNew => 'What\'s new';
+
+  @override
+  String updateLoading(String version) {
+    return 'Downloading $version';
+  }
+
+  @override
+  String loadedOf(String done, String all) {
+    return '$done of $all';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Version $version is downloaded';
+  }
+
+  @override
+  String get updateNotLoaded => 'The download failed. Try again';
+
+  @override
+  String get updateNotForThis =>
+      'This version cannot be installed on this phone';
+
+  @override
+  String get updateOtherKey =>
+      'This app was signed with another key, so the version from GitHub cannot go over it. Remove this app first, along with its data';
+
+  @override
+  String get updateStops => 'Updating stops the capture';
 
   @override
   String get noLinkApp => 'No app can open this link';
@@ -412,6 +520,28 @@ class StringsEn extends Strings {
 
   @override
   String get editAndSend => 'Edit and send';
+
+  @override
+  String get replayTimes => 'Repeat several times';
+
+  @override
+  String get replayCountTitle => 'How many times to repeat';
+
+  @override
+  String get replayCustom => 'Custom';
+
+  @override
+  String get replayCustomTitle => 'Number of repeats';
+
+  @override
+  String replayProgress(int done, int total) {
+    return 'Repeating… $done/$total';
+  }
+
+  @override
+  String replayDoneN(int ok, int total) {
+    return 'Repeated $ok/$total';
+  }
 
   @override
   String get onlyThisApp => 'Only this app';
@@ -638,6 +768,27 @@ class StringsEn extends Strings {
 
   @override
   String get copyValue => 'Copy the value';
+
+  @override
+  String get base64Text => 'Text';
+
+  @override
+  String get base64Invalid => 'Not valid base64';
+
+  @override
+  String get base64Binary => 'Binary data, shown as hex';
+
+  @override
+  String get base64Open => 'Decode base64';
+
+  @override
+  String get base64Pad => 'Padding “=”';
+
+  @override
+  String get base64InBody => 'Base64 in the body';
+
+  @override
+  String get base64ShowInTree => 'Show in tree';
 
   @override
   String valueCopied(String name) {
@@ -2491,7 +2642,7 @@ class StringsEn extends Strings {
 
   @override
   String get welcomeVpnText =>
-      'To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. Nothing is sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.';
+      'To see the traffic, HttpSapsan turns on a VPN right on this phone. Only the apps you pick go through it, and only after you press Start. HttpSapsan reads and records their traffic and passes it on to their servers. What you capture is not sent to the developer of HttpSapsan. The record stays on the phone and reaches a computer only if you turn on desktop mode yourself.';
 
   @override
   String get agree => 'Agree';
