@@ -368,7 +368,7 @@ class StringsEs extends Strings {
 
   @override
   String get updateAskText =>
-      'Una vez por hora, HttpSapsan preguntará a GitHub cuál es la última versión. El autor solo ve cuántos teléfonos lo hacen: por día, por mes y en total. Lo que captura se queda en el teléfono.';
+      'Una vez por hora, HttpSapsan preguntará a GitHub cuál es la última versión. Lo que captura se queda en el teléfono.';
 
   @override
   String get updateAskYes => 'Buscar';
@@ -385,8 +385,7 @@ class StringsEs extends Strings {
   String get updatesSetting => 'Comprobar automáticamente';
 
   @override
-  String get updatesSettingText =>
-      'Una vez por hora, en GitHub. El autor solo ve el número de teléfonos.';
+  String get updatesSettingText => 'Una vez por hora, en GitHub.';
 
   @override
   String versionTitle(String version) {
@@ -1065,7 +1064,7 @@ class StringsEs extends Strings {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Solo metadatos ($n)';
+    return 'Metadatos ($n)';
   }
 
   @override

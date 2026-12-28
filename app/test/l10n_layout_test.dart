@@ -21,6 +21,7 @@ import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
 import 'package:netsieve/widgets/held.dart';
+import 'package:netsieve/widgets/hiding_scaffold.dart';
 
 /// The translated interface on a small phone with large text: the key screens in every language
 /// besides English and Ukrainian (home_test.dart and flow_header_test.dart cover those two), on
@@ -133,6 +134,13 @@ Future<void> _scrollAll(WidgetTester tester) async {
     await tester.pump();
     expect(tester.takeException(), isNull);
   }
+}
+
+/// Pulls the page down by hand: its header, left at the end of the page, comes back.
+Future<void> _pull(WidgetTester tester) async {
+  await tester.dragFrom(const Offset(180, 380), const Offset(0, 160));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
 }
 
 Future<void> _slide(WidgetTester tester) async {
@@ -298,6 +306,7 @@ void main() {
       await _scrollAll(tester);
       await tester.tap(find.text(t.apply));
       await settle();
+      await _pull(tester);
       await tester.tap(find.byKey(const ValueKey('hosts-delete')));
       await settle();
       expect(find.text(t.deleteShownHostsTitle), findsOneWidget);
@@ -311,6 +320,7 @@ void main() {
       await _scrollAll(tester);
       await tester.tapAt(const Offset(180, 20));
       await settle();
+      await _pull(tester);
       await tester.tap(find.byType(MoreMenu).last);
       await settle();
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
@@ -693,13 +703,10 @@ void main() {
         await tester.pumpWidget(_app2(DefaultTabController(
           length: 2,
           initialIndex: 1,
-          child: Scaffold(
+          child: HidingScaffold(
             appBar: AppBar(title: const Text('api.example.com')),
-            body: FlowDetailFrame(
-              detail: d,
-              tabs: [Tab(text: t.request), Tab(text: t.response)],
-              body: const TabBarView(children: [SizedBox.expand(), SizedBox.expand()]),
-            ),
+            below: [FlowDetailHead(detail: d, tabs: [Tab(text: t.request), Tab(text: t.response)])],
+            body: (context) => const TabBarView(children: [SizedBox.expand(), SizedBox.expand()]),
           ),
         )));
         await tester.pump();

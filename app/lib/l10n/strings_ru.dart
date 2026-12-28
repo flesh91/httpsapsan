@@ -376,7 +376,7 @@ class StringsRu extends Strings {
 
   @override
   String get updateAskText =>
-      'Раз в час HttpSapsan будет спрашивать у GitHub номер последней версии. Автор видит только, сколько телефонов это делает: за день, за месяц и всего. Перехваченное остаётся на телефоне.';
+      'Раз в час HttpSapsan будет спрашивать у GitHub номер последней версии. Перехваченное остаётся на телефоне.';
 
   @override
   String get updateAskYes => 'Проверять';
@@ -393,8 +393,7 @@ class StringsRu extends Strings {
   String get updatesSetting => 'Проверять автоматически';
 
   @override
-  String get updatesSettingText =>
-      'Раз в час, на GitHub. Автор видит только количество телефонов.';
+  String get updatesSettingText => 'Раз в час, на GitHub.';
 
   @override
   String versionTitle(String version) {
@@ -1077,7 +1076,7 @@ class StringsRu extends Strings {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Только метаданные ($n)';
+    return 'Метаданные ($n)';
   }
 
   @override

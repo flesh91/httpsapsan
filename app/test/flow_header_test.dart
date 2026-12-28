@@ -8,6 +8,7 @@ import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/theme.dart';
 import 'package:netsieve/widgets/highlight.dart';
 import 'package:netsieve/screens/home.dart';
+import 'package:netsieve/widgets/hiding_scaffold.dart';
 
 FlowDetail flow(
         {String method = 'GET', String protocol = 'HTTP/2', int? status = 200, String state = 'done', String? error, String? url, String scheme = 'https', int port = 443, Timings? timings, String? tlsVersion}) =>
@@ -65,13 +66,10 @@ Widget screen(FlowDetail d, {required Size size, double scale = 1, Brightness br
       home: DefaultTabController(
         length: 2,
         initialIndex: 1,
-        child: Scaffold(
+        child: HidingScaffold(
           appBar: AppBar(title: const Text('api.example.com')),
-          body: FlowDetailFrame(
-            detail: d,
-            tabs: [Tab(text: t.request), Tab(text: t.response)],
-            body: const TabBarView(children: [SizedBox.expand(key: Key('req')), SizedBox.expand(key: Key('resp'))]),
-          ),
+          below: [FlowDetailHead(detail: d, tabs: [Tab(text: t.request), Tab(text: t.response)])],
+          body: (context) => const TabBarView(children: [SizedBox.expand(key: Key('req')), SizedBox.expand(key: Key('resp'))]),
         ),
       ),
     );

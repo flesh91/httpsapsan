@@ -580,10 +580,10 @@ void main() {
       await tester.tap(chip);
       await tester.pumpAndSettle();
       expect(sheet, findsOneWidget);
+      // At once: the window goes with it.
       await tester.tap(find.descendant(of: sheet, matching: find.text(t.resetFilters)));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.apply));
-      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
       expect(capture.settings.scopeOnly, isFalse);
       expect(capture.settings.scopeHosts, isEmpty);
       expect(chip, findsNothing);
@@ -654,6 +654,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(row(1), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('nav-hosts')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(t.tunnelledHostsN(0)));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.tunnelledHostsN(0)));
       await tester.pumpAndSettle();

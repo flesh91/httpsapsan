@@ -336,14 +336,11 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
     final s = d.summary;
     final http = s.method.isNotEmpty;
     final ws = d.wsMessages.isNotEmpty || s.protocol == 'WebSocket';
-    final scaffold = Scaffold(
+    final scaffold = HidingScaffold(
       bottomNavigationBar: http ? _holdBar(d) : null,
       appBar: AppBar(
         titleSpacing: 0,
         title: FlowTitle(app: s.app, otherwise: http ? t.request : t.connection),
-        // The head continues the bar below it: no line between them, no tint on scrolling.
-        shape: const Border(),
-        notificationPredicate: (_) => false,
         actions: [
           // The copy kept with a saved finding is in no list to pin it in.
           if (widget.id >= 0) IconButton(
@@ -417,34 +414,33 @@ class _FlowDetailScreenState extends State<FlowDetailScreen> {
           ),
         ],
       ),
-      body: FlowDetailFrame(
-        detail: d,
-        tabs: http
-            ? [
-                Tab(text: t.request),
-                Tab(text: t.response),
-                if (ws) Tab(text: t.messages(d.wsMessages.length)),
-              ]
-            : null,
-        // A connection without HTTP has nothing to split into tabs: only why.
-        body: http
-            ? TabBarView(children: [
-                _KeptTab(child: _RequestTab(detail: d, id: widget.id)),
-                _KeptTab(child: _ResponseTab(detail: d, id: widget.id)),
-                if (ws) _KeptTab(child: _WsMessages(messages: d.wsMessages)),
-              ])
-            : _NotDecrypted(detail: d),
-      ),
+      below: [
+        FlowDetailHead(
+          detail: d,
+          tabs: http
+              ? [
+                  Tab(text: t.request),
+                  Tab(text: t.response),
+                  if (ws) Tab(text: t.messages(d.wsMessages.length)),
+                ]
+              : null,
+        ),
+      ],
+      // A connection without HTTP has nothing to split into tabs: only why.
+      body: (context) => http
+        ? TabBarView(children: [
+            _KeptTab(child: _RequestTab(detail: d, id: widget.id)),
+            _KeptTab(child: _ResponseTab(detail: d, id: widget.id)),
+            if (ws) _KeptTab(child: _WsMessages(messages: d.wsMessages)),
+          ])
+        : _NotDecrypted(detail: d),
     );
     if (!http) return scaffold;
-    // Opens on the response (the frames of a WebSocket), as the web view does; a held request on
-    // itself: there is no response yet, and the decision is about it. Keyed by the WebSocket, so a
-    // flow that turns into one (the upgrade answered) opens its frames; not by the hold, so the
-    // tab stays where it is once decided.
+    // Opens on the request. Keyed by the WebSocket: a flow that turns into one (the upgrade
+    // answered) has a tab more.
     return DefaultTabController(
       key: ValueKey(ws),
       length: ws ? 3 : 2,
-      initialIndex: ws ? 2 : (s.hold != null || capture.heldForFlow(widget.id) != null ? 0 : 1),
       child: scaffold,
     );
   }
@@ -471,45 +467,31 @@ class _KeptTabState extends State<_KeptTab> with AutomaticKeepAliveClientMixin {
   }
 }
 
-/// The screen under the app bar: the head ([FlowHeader] and the tabs) on the app bar's colour,
-/// then [body] in the rest. The head is sized by its content (a long error, a large font) but
-/// never takes more than [headShare] of the height: past that it scrolls, so the tabs and their
-/// content always stay on screen, in landscape too.
-class FlowDetailFrame extends StatelessWidget {
-  const FlowDetailFrame({super.key, required this.detail, required this.body, this.tabs});
+/// The head of the screen under its app bar: [FlowHeader] and the tabs. It is sized by its content (a
+/// long error, a large font) but never takes more than [share] of the height: past that it scrolls, so
+/// the tabs and their content always stay on screen, in landscape too.
+class FlowDetailHead extends StatelessWidget {
+  const FlowDetailHead({super.key, required this.detail, this.tabs});
   final FlowDetail detail;
-  final Widget body;
 
   /// The tabs under the header, or none (a connection without HTTP).
   final List<Widget>? tabs;
 
-  /// The largest part of the height the header may take.
-  static const headShare = 0.45;
+  /// The largest part of the height under the app bar the header may take.
+  static const share = 0.45;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bar = theme.appBarTheme;
-    return LayoutBuilder(builder: (context, box) {
-      final maxHead = box.maxHeight.isFinite ? box.maxHeight * headShare : double.infinity;
-      // A Material, not a decoration: the tabs' ink has to show on it.
-      final head = Material(
-        color: bar.backgroundColor ?? theme.colorScheme.surface,
-        shape: bar.shape ?? const Border(),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHead),
-            child: _HeadScroll(child: FlowHeader(detail: detail)),
-          ),
-          Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
-          if (tabs != null) TabBar(tabs: tabs!),
-        ]),
-      );
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        head,
-        Expanded(child: body),
-      ]);
-    });
+    final media = MediaQuery.of(context);
+    final room = media.size.height - media.padding.vertical - kToolbarHeight - media.viewInsets.bottom;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: math.max(0, room * share)),
+        child: _HeadScroll(child: FlowHeader(detail: detail)),
+      ),
+      Divider(height: 1, thickness: 1, color: Theme.of(context).colorScheme.outlineVariant),
+      if (tabs != null) TabBar(tabs: tabs!),
+    ]);
   }
 }
 
@@ -959,7 +941,7 @@ class _RequestTab extends StatelessWidget {
     final query = queryRows(detail.url);
     final cookies = cookieRows(detail.requestHeaders.where((h) => h.name.toLowerCase() == 'cookie').map((h) => h.value));
     final headers = detail.requestHeaders.where((h) => h.name.toLowerCase() != 'cookie').toList();
-    return ListView(padding: clearOfNavBar(context, const EdgeInsets.only(bottom: 24, top: 4)), children: [
+    return ListView(padding: clearOfBars(context, const EdgeInsets.only(bottom: 24, top: 4)), children: [
       if (detail.mockTrace case final trace?) MockTraceSection(trace: trace, response: false),
       ConnectionSection(detail: detail),
       if (query.isNotEmpty) Section(title: t.queryParams, count: query.length, child: KeyValueTable(rows: query, code: true, secrets: true)),
@@ -985,7 +967,7 @@ class _ResponseTab extends StatelessWidget {
     final setCookies = setCookieRows(detail.responseHeaders.where((h) => h.name.toLowerCase() == 'set-cookie').map((h) => h.value));
     final headers = detail.responseHeaders.where((h) => h.name.toLowerCase() != 'set-cookie').toList();
     if (s.status == null && s.state != 'active') {
-      return ListView(padding: clearOfNavBar(context, const EdgeInsets.only(top: 4)), children: [
+      return ListView(padding: clearOfBars(context, const EdgeInsets.only(top: 4)), children: [
         // A rule that matched but was skipped (the app's body could not be read) explains why.
         if (detail.mockTrace case final trace?) MockTraceSection(trace: trace, response: true),
         Section(
@@ -996,7 +978,7 @@ class _ResponseTab extends StatelessWidget {
         ),
       ]);
     }
-    return ListView(padding: clearOfNavBar(context, const EdgeInsets.only(bottom: 24, top: 4)), children: [
+    return ListView(padding: clearOfBars(context, const EdgeInsets.only(bottom: 24, top: 4)), children: [
       if (detail.mockTrace case final trace?) MockTraceSection(trace: trace, response: true),
       Section(
         title: t.headers(headers.length).split(' (').first,
@@ -1563,7 +1545,7 @@ class _WsMessages extends StatelessWidget {
   Widget build(BuildContext context) {
     if (messages.isEmpty) return Center(child: Text(t.noMessages));
     return ListView.separated(
-      padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
+      padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
       itemCount: messages.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) => _WsFrame(message: messages[i]),
@@ -1643,7 +1625,7 @@ class _NotDecrypted extends StatelessWidget {
     final theme = Theme.of(context);
     final summary = detail.summary;
     final error = summary.error == null ? null : t.flowError(summary.error!);
-    return ListView(padding: clearOfNavBar(context, const EdgeInsets.only(top: 4)), children: [
+    return ListView(padding: clearOfBars(context, const EdgeInsets.only(top: 4)), children: [
       Section(
         title: t.noHttpTitle(summary.protocol, summary.error != null),
         trailing: Icon(Icons.lock_outline, color: theme.colorScheme.outline, size: 18),

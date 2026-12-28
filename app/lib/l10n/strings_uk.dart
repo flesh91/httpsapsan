@@ -375,7 +375,7 @@ class StringsUk extends Strings {
 
   @override
   String get updateAskText =>
-      'Раз на годину HttpSapsan питатиме в GitHub номер останньої версії. Автор бачить лише, скільки телефонів це робить: за день, за місяць і всього. Перехоплене залишається на телефоні.';
+      'Раз на годину HttpSapsan питатиме в GitHub номер останньої версії. Перехоплене залишається на телефоні.';
 
   @override
   String get updateAskYes => 'Перевіряти';
@@ -392,8 +392,7 @@ class StringsUk extends Strings {
   String get updatesSetting => 'Перевіряти автоматично';
 
   @override
-  String get updatesSettingText =>
-      'Раз на годину, на GitHub. Автор бачить лише кількість телефонів.';
+  String get updatesSettingText => 'Раз на годину, на GitHub.';
 
   @override
   String versionTitle(String version) {
@@ -1075,7 +1074,7 @@ class StringsUk extends Strings {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Лише метадані ($n)';
+    return 'Метадані ($n)';
   }
 
   @override

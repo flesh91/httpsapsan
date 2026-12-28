@@ -376,7 +376,7 @@ class StringsPl extends Strings {
 
   @override
   String get updateAskText =>
-      'Raz na godzinę HttpSapsan będzie pytać GitHuba o najnowszą wersję. Autor widzi tylko, ile telefonów to robi: dziennie, miesięcznie i łącznie. To, co przechwytujesz, zostaje na telefonie.';
+      'Raz na godzinę HttpSapsan będzie pytać GitHuba o najnowszą wersję. To, co przechwytujesz, zostaje na telefonie.';
 
   @override
   String get updateAskYes => 'Sprawdzaj';
@@ -393,8 +393,7 @@ class StringsPl extends Strings {
   String get updatesSetting => 'Sprawdzaj automatycznie';
 
   @override
-  String get updatesSettingText =>
-      'Raz na godzinę, na GitHubie. Autor widzi tylko liczbę telefonów.';
+  String get updatesSettingText => 'Raz na godzinę, na GitHubie.';
 
   @override
   String versionTitle(String version) {
@@ -1077,7 +1076,7 @@ class StringsPl extends Strings {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Tylko metadane ($n)';
+    return 'Metadane ($n)';
   }
 
   @override

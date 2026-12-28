@@ -157,10 +157,10 @@ class _InterceptScreenState extends State<InterceptScreen> {
           final held = capture.interceptState?.held ?? const <HeldItem>[];
           final limits = capture.interceptLimits;
           final seconds = (_timer ?? s.interceptTimeoutS.toDouble()).round();
-          return Scaffold(
+          return HidingScaffold(
             appBar: AppBar(title: screenTitle(t.interceptTitle)),
-            body: ListView(
-              padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
+            body: (context) => ListView(
+              padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
               children: [
                 Card(
                   child: SwitchListTile(
@@ -713,7 +713,7 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return LeaveGuard(changed: () => !_done && !listEquals(_state, _opened), child: Scaffold(
+    return LeaveGuard(changed: () => !_done && !listEquals(_state, _opened), child: HidingScaffold(
       appBar: AppBar(
         title: screenTitle(widget.rule == null ? t.interceptNewRule : t.interceptEditRule),
         actions: [
@@ -726,8 +726,8 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
             ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 24),
+      body: (context) => ListView(
+        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
         children: [
           // Radio rows rather than a segmented button: the labels run long in some languages.
           Card(

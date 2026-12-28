@@ -54,9 +54,9 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => HidingScaffold(
     appBar: AppBar(title: screenTitle(t.updates)),
-    body: ListenableBuilder(
+    body: (context) => ListenableBuilder(
       listenable: Listenable.merge([capture, capture.updates, capture.updateDownload]),
       // In the middle of the screen, the button at its end; with large letters, or the phone on its
       // side, all of it scrolls.
@@ -65,7 +65,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: room.maxHeight, maxWidth: 480),
-              child: Padding(padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(20, 16, 20, 20)), child: _body(context)),
+              child: Padding(padding: clearOfBars(context, const EdgeInsets.fromLTRB(20, 16, 20, 20)), child: _body(context)),
             ),
           ),
         ),

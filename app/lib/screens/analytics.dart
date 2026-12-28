@@ -88,7 +88,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         final flows = inWindow.where(filter.matchesFlow).toList();
         final s = _Stats.of(flows, since == 0 ? null : since, now);
         final theme = Theme.of(context);
-        return Scaffold(
+        return HidingScaffold(
           // The same header as the other sections: the brand, the filter (as on Hosts), the menu.
           appBar: AppBar(
             title: const BrandTitle(),
@@ -112,11 +112,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               const MoreMenu(),
             ],
           ),
-          body: capture.sessionFlows.isEmpty
+          body: (context) => capture.sessionFlows.isEmpty
               // Nothing captured yet: the same empty view, in the same place, as the other sections.
               ? sectionEmpty(EmptySection.analytics)
               : flows.isEmpty
-              ? Column(children: [
+              ? SafeArea(bottom: false, child: Column(children: [
                   Padding(padding: const EdgeInsets.fromLTRB(10, 10, 10, 0), child: _header()),
                   Expanded(
                     child: inWindow.isEmpty
@@ -136,9 +136,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                           ),
                   ),
-                ])
+                ]))
               : ListView(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 96), // room for Start/Stop below
+            padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 10, 10, 96)), // room for Start/Stop below
             children: [
               _header(),
               const SizedBox(height: 12),

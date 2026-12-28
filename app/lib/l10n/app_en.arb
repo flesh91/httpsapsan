@@ -241,7 +241,7 @@
   "supportDev": "Support the development",
   "supportDevText": "Donate for new features and fixes",
   "updateAsk": "Check for new versions?",
-  "updateAskText": "Once an hour HttpSapsan will ask GitHub for the latest version. The author sees only how many phones do that: per day, per month and in total. What you capture stays on the phone.",
+  "updateAskText": "Once an hour HttpSapsan will ask GitHub for the latest version. What you capture stays on the phone.",
   "updateAskYes": "Check",
   "updateAskNo": "No, thanks",
   "updateOut": "Version {version} is out",
@@ -253,7 +253,7 @@
     }
   },
   "updatesSetting": "Check automatically",
-  "updatesSettingText": "Once an hour, on GitHub. The author sees only the number of phones.",
+  "updatesSettingText": "Once an hour, on GitHub.",
   "versionTitle": "Version {version}",
   "@versionTitle": {
     "placeholders": {
@@ -702,7 +702,7 @@
       }
     }
   },
-  "tunnelledHostsN": "Metadata only ({n})",
+  "tunnelledHostsN": "Metadata ({n})",
   "@tunnelledHostsN": {
     "placeholders": {
       "n": {

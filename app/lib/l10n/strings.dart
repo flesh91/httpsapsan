@@ -693,7 +693,7 @@ abstract class Strings {
   /// No description provided for @updateAskText.
   ///
   /// In en, this message translates to:
-  /// **'Once an hour HttpSapsan will ask GitHub for the latest version. The author sees only how many phones do that: per day, per month and in total. What you capture stays on the phone.'**
+  /// **'Once an hour HttpSapsan will ask GitHub for the latest version. What you capture stays on the phone.'**
   String get updateAskText;
 
   /// No description provided for @updateAskYes.
@@ -723,7 +723,7 @@ abstract class Strings {
   /// No description provided for @updatesSettingText.
   ///
   /// In en, this message translates to:
-  /// **'Once an hour, on GitHub. The author sees only the number of phones.'**
+  /// **'Once an hour, on GitHub.'**
   String get updatesSettingText;
 
   /// No description provided for @versionTitle.
@@ -1875,7 +1875,7 @@ abstract class Strings {
   /// No description provided for @tunnelledHostsN.
   ///
   /// In en, this message translates to:
-  /// **'Metadata only ({n})'**
+  /// **'Metadata ({n})'**
   String tunnelledHostsN(int n);
 
   /// No description provided for @tunnelledBadge.

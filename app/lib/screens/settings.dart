@@ -49,9 +49,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       listenable: capture,
       builder: (context) {
         final s = capture.settings;
-        return Scaffold(
+        return HidingScaffold(
           appBar: AppBar(title: screenTitle(t.settings)),
-          body: ListView(
+          body: (context) => ListView(
             children: [
               _ChoiceTile(
                 icon: Icons.language,
@@ -252,9 +252,9 @@ class _AdvancedSettingsScreenState extends State<AdvancedSettingsScreen> {
       listenable: capture,
       builder: (context) {
         final s = capture.settings;
-        return Scaffold(
+        return HidingScaffold(
           appBar: AppBar(title: screenTitle(t.advancedSettings)),
-          body: ListView(
+          body: (context) => ListView(
             children: [
               SwitchListTile(
                 secondary: const Icon(Icons.alt_route),
@@ -337,9 +337,9 @@ class _UndecryptedHostsScreenState extends State<UndecryptedHostsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(title: screenTitle(t.undecryptedHosts)),
-      body: ListView(
+      body: (context) => ListView(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),

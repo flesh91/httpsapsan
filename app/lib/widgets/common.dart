@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import '../theme.dart';
 import 'highlight.dart';
 import 'kv_value.dart';
 
+export 'hiding_scaffold.dart' show GlassBar, HidingScaffold;
 export '../theme.dart'
     show
         Tone,
@@ -29,11 +31,14 @@ export '../theme.dart'
         ThemeLook,
         panelColor;
 
-/// [padding] of a list that reaches the bottom of the screen, plus the height of the system's
-/// navigation bar: a list with a padding of its own does not add it, and its end stays under the
-/// bar. Inside a body above a bottom bar of ours the height is zero already.
-EdgeInsets clearOfNavBar(BuildContext context, EdgeInsets padding) =>
-    padding.copyWith(bottom: padding.bottom + MediaQuery.paddingOf(context).bottom);
+/// [padding] of a list that fills the screen, plus the bars over its ends: the header it runs under in
+/// a [HidingScaffold], and the system's navigation bar. A list with a padding of its own does not add
+/// them, and its ends stay under the bars. In a body above a bottom bar of ours the height of that end
+/// is zero already.
+EdgeInsets clearOfBars(BuildContext context, EdgeInsets padding) => clearOfHeader(context, padding.copyWith(bottom: padding.bottom + MediaQuery.paddingOf(context).bottom));
+
+/// The same for the top alone: the end of the list has room enough of its own.
+EdgeInsets clearOfHeader(BuildContext context, EdgeInsets padding) => padding.copyWith(top: padding.top + MediaQuery.paddingOf(context).top);
 
 /// A card with rows in it: a raised tonal surface with a thin outline.
 BoxDecoration cardPanel(BuildContext context) {
@@ -496,9 +501,11 @@ class EmptyState extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     double line(TextStyle? s) => scaler.scale(s?.fontSize ?? 14) * (s?.height ?? 1.4);
     final usual = 96 + 20 + line(theme.textTheme.titleLarge) + 8 + 2 * line(theme.textTheme.bodyMedium);
+    // Between the header and the bar the page runs under: centred in what is left.
+    final bars = MediaQuery.paddingOf(context);
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(32, math.max(24, (box.maxHeight - usual) / 2), 32, 24),
+        padding: EdgeInsets.fromLTRB(32, bars.top + math.max(24, (box.maxHeight - bars.vertical - usual) / 2), 32, 24 + bars.bottom),
         child: Align(alignment: Alignment.topCenter, child: body),
       ),
     );
@@ -507,8 +514,14 @@ class EmptyState extends StatelessWidget {
 
 /// A row of [QuickChip]s over a list, scrolled sideways.
 class QuickChips extends StatelessWidget {
-  const QuickChips({super.key, required this.children});
+  const QuickChips({super.key, required this.children, this.chip, this.start = 10});
   final List<Widget> children;
+
+  /// The height of a chip, where it is not that of a [QuickChip].
+  final double? chip;
+
+  /// The room before the first one.
+  final double start;
 
   /// The room over the chips and under them. It is the row's own, so the cards that scroll away
   /// are cut below it rather than at the chips.
@@ -516,11 +529,11 @@ class QuickChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: _gap + math.max(30, MediaQuery.textScalerOf(context).scale(12) * 1.35 + 10) + _gap,
+    height: _gap + (chip ?? math.max(30, MediaQuery.textScalerOf(context).scale(12) * 1.35 + 10)) + _gap,
     child: EdgeFade(
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(10, _gap, 4, _gap),
+        padding: EdgeInsets.fromLTRB(start, _gap, 4, _gap),
         children: children,
       ),
     ),
@@ -582,8 +595,8 @@ class QuickChip extends StatelessWidget {
   }
 }
 
-/// Fades a horizontal list out at an edge where its items are cut off: the left edge
-/// once it is scrolled, the right edge until the end is reached.
+/// Takes a horizontal list out of focus at an edge where its items are cut off, and a little out of
+/// sight: the left edge once it is scrolled, the right edge until the end is reached.
 class EdgeFade extends StatefulWidget {
   const EdgeFade({required this.child});
   final Widget child;
@@ -593,6 +606,9 @@ class EdgeFade extends StatefulWidget {
 }
 
 class EdgeFadeState extends State<EdgeFade> {
+  /// What is left of an item at the very edge.
+  static const _dim = Color(0x59000000);
+
   bool _left = false;
   bool _right = false;
 
@@ -614,15 +630,59 @@ class EdgeFadeState extends State<EdgeFade> {
       onNotification: (n) => _onMetrics(n.metrics),
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) => _onMetrics(n.metrics),
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (rect) => LinearGradient(
-            colors: [_left ? Colors.transparent : Colors.black, Colors.black, Colors.black, _right ? Colors.transparent : Colors.black],
-            stops: const [0, 0.08, 0.92, 1],
-          ).createShader(rect),
-          child: widget.child,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) {
+                final edge = rect.width > 0 ? math.min(0.5, _EdgeBlur.width / rect.width) : 0.5;
+                return LinearGradient(
+                  colors: [_left ? _dim : Colors.black, Colors.black, Colors.black, _right ? _dim : Colors.black],
+                  stops: [0, edge, 1 - edge, 1],
+                ).createShader(rect);
+              },
+              child: widget.child,
+            ),
+            if (_left) const _EdgeBlur(left: true),
+            if (_right) const _EdgeBlur(left: false),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Strips one beside the other, each more out of focus than the one before it.
+class _EdgeBlur extends StatelessWidget {
+  const _EdgeBlur({required this.left});
+  final bool left;
+
+  static const _sigmas = [0.5, 1.0, 1.6, 2.3];
+  static const _strip = 3.5;
+
+  /// Only the very edge: what is beside it is to be read.
+  static const double width = 14;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: 0,
+    bottom: 0,
+    left: left ? 0 : null,
+    right: left ? null : 0,
+    child: IgnorePointer(
+      child: Row(
+        textDirection: left ? TextDirection.rtl : TextDirection.ltr,
+        children: [
+          for (final s in _sigmas)
+            SizedBox(
+              width: _strip,
+              child: ClipRect(
+                child: BackdropFilter(filter: ImageFilter.blur(sigmaX: s, sigmaY: s), child: const SizedBox.expand()),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

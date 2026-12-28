@@ -130,7 +130,7 @@ void main() {
   String titled(WidgetTester tester) => (tester.widget(title) as Text).textSpan!.toPlainText(includePlaceholders: false);
   final check = find.byKey(const ValueKey('updates-check'));
   final install = find.byKey(const ValueKey('updates-install'));
-  Answer latest(String version) => (status: 302, location: '$latestRelease/'.replaceFirst('latest/', 'tag/v$version'), date: DateTime.now(), size: null);
+  Answer latest(String version) => (status: 302, location: '$latestRelease/'.replaceFirst('latest/', 'tag/v$version'), size: null);
 
   for (final apk in [true, if (!apkUpdates) false]) {
     testWidgets('a new version is told on the overview until it is closed, and in Settings after that${apk ? '' : ', of Premium'}', (tester) async {
@@ -168,7 +168,7 @@ void main() {
     final asked = <String>[];
     begin(ask: (url, want) {
       asked.add('$url');
-      if (want == Want.size) return Future.value((status: 200, location: null, date: null, size: 34604433));
+      if (want == Want.size) return Future.value((status: 200, location: null, size: 34604433));
       return (answer = Completer<Answer>()).future;
     });
     final u = capture.updates;
@@ -296,7 +296,7 @@ void main() {
     var tag = '1.4.0', offline = false;
     begin(ask: (url, want) async {
       if (offline) throw const SocketException('no network');
-      return want == Want.address ? latest(tag) : (status: 200, location: null, date: null, size: 34604433);
+      return want == Want.address ? latest(tag) : (status: 200, location: null, size: 34604433);
     });
     await tester.runAsync(() => found('1.3.0', checked: DateTime.now().subtract(const Duration(days: 60))));
     await show(tester, const UpdatesScreen());

@@ -50,86 +50,81 @@ class DashboardTab extends StatelessWidget {
         // A restart with a new app list (after a swipe) is still the same session: the running
         // form stays, rather than the pre-start list flashing for the second it takes.
         final session = capture.sessionOn;
-        return Scaffold(
+        return HidingScaffold(
           appBar: AppBar(title: const BrandTitle(), actions: [MocksIndicator(), InterceptShield(), const MoreMenu()]),
-          body: Column(
-            children: [
-              // Not const: these read the capture, and a const widget is not rebuilt with it.
-              CaptureNotices(certNotes: false),
-              // Nothing picked and not running: one big "+" over the whole screen, as before the
-              // Overview existed; the picker offers the whole phone at its top.
-              if (!capture.settings.hasScope && !session && flows.isEmpty)
-                Expanded(
-                  // They are there without any app, too.
-                  child: UpdateCard.shown
-                      // With big letters it may need more than the screen: all of it scrolls then, clear of
-                      // the button that floats over its end.
-                      ? CustomScrollView(slivers: [
-                          SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                            sliver: SliverList.list(children: [
-                              if (capture.savedFindings.isNotEmpty) ...[SavedFindingsRow(), const SizedBox(height: 12)],
-                              UpdateCard(),
-                            ]),
-                          ),
-                          // Its height is measured at the width of the sliver, so that has to be the width it is
-                          // laid out at: 360 and twice 22 at the sides (see EmptyState).
-                          SliverPadding(
-                            padding: EdgeInsets.symmetric(horizontal: math.max(0, (MediaQuery.sizeOf(context).width - 404) / 2)),
-                            sliver: SliverFillRemaining(
-                              hasScrollBody: false,
-                              child: Padding(padding: const EdgeInsets.only(bottom: 96), child: _AddAppsHero(inList: true)),
-                            ),
-                          ),
-                        ])
-                      : Column(
-                          children: [
-                            if (capture.savedFindings.isNotEmpty)
-                              Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: SavedFindingsRow()),
-                            Expanded(child: _AddAppsHero()),
-                          ],
+          below: [
+            // Not const: these read the capture, and a const widget is not rebuilt with it.
+            CaptureNotices(certNotes: false),
+          ],
+          // Nothing picked and not running: one big "+" over the whole screen, as before the
+          // Overview existed; the picker offers the whole phone at its top.
+          body: (context) => !capture.settings.hasScope && !session && flows.isEmpty
+              // They are there without any app, too.
+              ? UpdateCard.shown
+                  // With big letters it may need more than the screen: all of it scrolls then, clear of
+                  // the button that floats over its end.
+                  ? CustomScrollView(slivers: [
+                      SliverPadding(
+                        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(16, 12, 16, 0)),
+                        sliver: SliverList.list(children: [
+                          if (capture.savedFindings.isNotEmpty) ...[SavedFindingsRow(), const SizedBox(height: 12)],
+                          UpdateCard(),
+                        ]),
+                      ),
+                      // Its height is measured at the width of the sliver, so that has to be the width it is
+                      // laid out at: 360 and twice 22 at the sides (see EmptyState).
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(horizontal: math.max(0, (MediaQuery.sizeOf(context).width - 404) / 2)),
+                        sliver: SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Padding(padding: EdgeInsets.only(bottom: 96 + MediaQuery.paddingOf(context).bottom), child: _AddAppsHero(inList: true)),
                         ),
-                )
-              else
-                Expanded(
-                  child: ListView(
-                    // Room under the end of the list for the floating Start / Stop (see HomeScreen).
-                    padding: EdgeInsets.fromLTRB(16, 12, 16, session || capture.settings.hasScope ? 96 : 24),
-                    children: [
-                      // Not const: these read the capture.
-                      _CaptureCard(),
-                      // Held requests in short under the capture card; all of them on Traffic.
-                      if (capture.interceptState?.held.isNotEmpty ?? false) ...[
-                        const SizedBox(height: 12),
-                        HeldSection(max: 2, onViewAll: onOpenTraffic),
-                      ],
-                      if (capture.settings.findProblems && capture.openFindings.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        // Not const, too.
-                        FindingsRow(),
-                      ],
-                      if (capture.savedFindings.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        SavedFindingsRow(),
-                      ],
-                      if (UpdateCard.shown) ...[
-                        const SizedBox(height: 12),
-                        UpdateCard(),
-                      ],
-                      if (flows.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        _Tiles(flows: flows, groups: groups, onViewAll: _viewAll, onOpenHosts: onOpenHosts),
-                      ] else if (session)
-                        // Running with nothing caught yet: one line instead of zeros.
-                        KeyedSubtree(
-                          key: const ValueKey('waiting-traffic'),
-                          child: EmptyState(icon: Icons.hourglass_empty_rounded, title: t.waitingTitle, text: t.waitingText, inList: true),
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+                      ),
+                    ])
+                  : capture.savedFindings.isEmpty
+                  ? _AddAppsHero()
+                  : SafeArea(
+                      bottom: false,
+                      child: Column(children: [
+                        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: SavedFindingsRow()),
+                        Expanded(child: _AddAppsHero()),
+                      ]),
+                    )
+              : ListView(
+                // Room under the end of the list for the floating Start / Stop (see HomeScreen).
+                padding: clearOfBars(context, EdgeInsets.fromLTRB(16, 12, 16, session || capture.settings.hasScope ? 96 : 24)),
+                children: [
+                  // Not const: these read the capture.
+                  _CaptureCard(),
+                  // Held requests in short under the capture card; all of them on Traffic.
+                  if (capture.interceptState?.held.isNotEmpty ?? false) ...[
+                    const SizedBox(height: 12),
+                    HeldSection(max: 2, onViewAll: onOpenTraffic),
+                  ],
+                  if (capture.settings.findProblems && capture.openFindings.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    // Not const, too.
+                    FindingsRow(),
+                  ],
+                  if (capture.savedFindings.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    SavedFindingsRow(),
+                  ],
+                  if (UpdateCard.shown) ...[
+                    const SizedBox(height: 12),
+                    UpdateCard(),
+                  ],
+                  if (flows.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    _Tiles(flows: flows, groups: groups, onViewAll: _viewAll, onOpenHosts: onOpenHosts),
+                  ] else if (session)
+                    // Running with nothing caught yet: one line instead of zeros.
+                    KeyedSubtree(
+                      key: const ValueKey('waiting-traffic'),
+                      child: EmptyState(icon: Icons.hourglass_empty_rounded, title: t.waitingTitle, text: t.waitingText, inList: true),
+                    ),
+                ],
+              ),
         );
       },
     );

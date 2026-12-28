@@ -47,6 +47,8 @@ void main() {
   Future<void> tap(WidgetTester tester, String key) async {
     // Further down the list than what is built.
     await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 100, scrollable: find.byType(Scrollable).first);
+    // Not at the top edge, where the header is over it.
+    await Scrollable.ensureVisible(tester.element(find.byKey(ValueKey(key))), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey(key)));
     await tester.pumpAndSettle();

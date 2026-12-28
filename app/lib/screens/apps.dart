@@ -160,7 +160,7 @@ class _AppsScreenState extends State<AppsScreen> {
       ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(
         titleSpacing: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -168,10 +168,10 @@ class _AppsScreenState extends State<AppsScreen> {
           Text(wholePhone ? t.wholePhone : t.inListN(picked.length), style: theme.textTheme.labelSmall?.copyWith(color: HeaderColors.of(context).muted)),
         ]),
       ),
-      body: _apps == null
+      body: (context) => _apps == null
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: clearOfHeader(context, const EdgeInsets.only(bottom: 24)),
               itemCount: apps.length + 1,
               itemBuilder: (_, index) {
                 if (index == 0) {

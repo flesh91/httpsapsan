@@ -231,6 +231,8 @@ class _HomeScreenState extends State<HomeScreen> {
             if (!didPop) _back();
           },
           child: Scaffold(
+            // The sections run on under the bottom navigation.
+            extendBody: true,
             body: _SectionPager(current: _tab, onSelect: _go, builder: _buildPage),
             // Start and Stop float over every section, in the same place. Here rather than in the
             // section, so snack bars push the button up. While nothing is picked it reads "Add apps"
@@ -641,7 +643,8 @@ class _BottomNav extends StatelessWidget {
       (HomeTab.hosts, Icons.dns_outlined, Icons.dns, t.hosts),
       (HomeTab.analytics, Icons.bar_chart_outlined, Icons.bar_chart, t.analytics),
     ];
-    return Material(
+    // Glass, as the header is: the page runs on under it.
+    return GlassBar(
       color: scheme.surfaceContainerLow,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -904,7 +907,7 @@ class _TrafficTabState extends State<_TrafficTab> implements _Search {
         final filters = capture.filter.active;
         final narrowed = capture.trafficFiltered;
         final bar = _FilterBar.shows(capture.filter);
-        return Scaffold(
+        return HidingScaffold(
           appBar: AppBar(
             title: _searching ? _HeaderSearch(controller: _search, hint: t.searchHint, onChanged: capture.setQuery) : const BrandTitle(),
             actions: [
@@ -939,33 +942,34 @@ class _TrafficTabState extends State<_TrafficTab> implements _Search {
               ),
             ],
           ),
-          body: Column(
-            children: [
-              // Not const: these read the capture, and a const widget is not rebuilt with it.
-              // The desktop mode's line is on the Overview alone.
-              CaptureNotices(desktopBar: false),
-              // Held requests on top, whatever the filters: each waits for a decision. At most
-              // part of the screen, scrolling beyond it, so the list stays in view.
-              if (capture.interceptState?.held.isNotEmpty ?? false)
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.42),
-                  child: SingleChildScrollView(child: HeldSection()),
-                ),
-              if (capture.all.isNotEmpty || capture.filter.active > 0) _QuickFilters(),
-              if (bar) _FilterBar(total: capture.sessionFlows.length, shown: flows.length),
-              Expanded(
-                child: flows.isEmpty
-                    ? capture.sessionFlows.isEmpty
-                          ? _Empty(running: capture.running)
-                          : _NoMatches(total: capture.sessionFlows.length, onReset: capture.showAllTraffic)
-                    : _FlowList(
-                        flows: flows,
-                        roomAbove: !bar,
-                        onOpen: (id) => _open(FlowDetailScreen(id: id)),
-                      ),
+          // Held requests wait for a decision: they do not leave with the list.
+          pinned: _searching || (capture.interceptState?.held.isNotEmpty ?? false),
+          below: [
+            // Not const: these read the capture, and a const widget is not rebuilt with it.
+            // The desktop mode's line is on the Overview alone.
+            CaptureNotices(desktopBar: false),
+            // Held requests on top, whatever the filters: each waits for a decision. At most
+            // part of the screen, scrolling beyond it, so the list stays in view.
+            if (capture.interceptState?.held.isNotEmpty ?? false)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.42),
+                child: SingleChildScrollView(child: HeldSection()),
               ),
-            ],
-          ),
+          ],
+          fixed: [
+            // Not const, too.
+            if (capture.all.isNotEmpty || capture.filter.active > 0) _QuickFilters(),
+            if (bar) _FilterBar(total: capture.sessionFlows.length, shown: flows.length),
+          ],
+          body: (context) => flows.isEmpty
+            ? capture.sessionFlows.isEmpty
+                  ? _Empty(running: capture.running)
+                  : _NoMatches(total: capture.sessionFlows.length, onReset: capture.showAllTraffic)
+            : _FlowList(
+                flows: flows,
+                roomAbove: !bar,
+                onOpen: (id) => _open(FlowDetailScreen(id: id)),
+              ),
         );
       },
     );
@@ -1086,7 +1090,7 @@ class _HostsTabState extends State<_HostsTab> implements _Search {
         final toDelete = _HostsToDelete.of(shown);
         final filters = capture.hostFilter.active;
         final scheme = Theme.of(context).colorScheme;
-        return Scaffold(
+        return HidingScaffold(
           appBar: AppBar(
             title: _searching
                 ? _HeaderSearch(controller: _search, hint: t.searchHostsHint, onChanged: capture.setHostQuery)
@@ -1128,7 +1132,9 @@ class _HostsTabState extends State<_HostsTab> implements _Search {
               ),
             ],
           ),
-          body: groups.isEmpty
+          pinned: _searching,
+          fixed: [if (groups.isNotEmpty) _HostChips(groups: groups, shown: shown.length, kind: kind)],
+          body: (context) => groups.isEmpty
               ? _Empty(running: capture.running, hosts: true)
               : _HostList(
                   groups: groups,
@@ -1279,11 +1285,11 @@ class ScopeAppsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: capture,
-    builder: (context, _) => Scaffold(
+    builder: (context, _) => HidingScaffold(
       appBar: AppBar(title: screenTitle(t.selectedApps)),
-      body: capture.settings.hasScope
+      body: (context) => capture.settings.hasScope
           ? ListView(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+              padding: clearOfHeader(context, const EdgeInsets.fromLTRB(12, 12, 12, 24)),
               // Not const: it reads the capture.
               children: [
                 Container(
@@ -1831,6 +1837,100 @@ class AppIcon extends StatelessWidget {
   }
 }
 
+/// Over the hosts: the kind chips (they count the hosts the filter leaves), and with a filter on, how
+/// many are shown.
+class _HostChips extends StatelessWidget {
+  const _HostChips({required this.groups, required this.shown, required this.kind});
+  final List<HostGroup> groups;
+  final int shown;
+  final ValueNotifier<String> kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final filter = capture.hostFilter;
+    final filtered = filter.active == 0 ? groups : groups.where(filter.matches).toList();
+    final all = filtered.length;
+    final decrypted = filtered.where((g) => g.decrypted).length;
+    final metadata = filtered.where((g) => g.metadataOnly).length;
+    Widget chip(String kind, String label) {
+      final on = this.kind.value == kind;
+      return Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: Material(
+          color: on ? scheme.primary : scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.xs),
+            side: BorderSide(color: on ? scheme.primary : scheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => this.kind.value = kind,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              // The row says how high it is.
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: on ? scheme.onPrimary : scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final text = MediaQuery.textScalerOf(context).scale(theme.textTheme.labelLarge?.fontSize ?? 14) * (theme.textTheme.labelLarge?.height ?? 1.43);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        QuickChips(
+          chip: text + 14,
+          start: 12,
+          children: [
+            chip('all', t.allHostsN(all)),
+            chip('decrypted', t.decryptedHostsN(decrypted)),
+            chip('tunnelled', t.tunnelledHostsN(metadata)),
+          ],
+        ),
+        if (filter.active > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+            child: Row(
+              children: [
+                Icon(Icons.filter_list, size: 16, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${t.filters}: ${t.shown(shown, groups.length)}',
+                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+                // Half the width at most: in large text the label wraps instead of taking the row.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
+                  child: TextButton(
+                    onPressed: () {
+                      filter.reset();
+                      capture.filterChanged();
+                    },
+                    child: Text(t.resetFilters, textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Hosts as cards: apps, requests, size, methods, the status mix, and the endpoints, which
 /// unfold under the card. A tap on the card opens the host's requests, on an endpoint its own
 /// (the request itself when there is only one).
@@ -1925,11 +2025,11 @@ class _HostListState extends State<_HostList> {
       onNotification: _scrollEnded,
       child: SteadyList(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 88),
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 0, 10, 88)),
         itemCount: 1 + math.max(1, groups.length),
         placeOf: (key) => places[key],
         itemBuilder: (context, i) {
-          if (i == 0) return KeyedSubtree(key: header, child: _header(context, groups.length));
+          if (i == 0) return KeyedSubtree(key: header, child: _note(context));
           if (groups.isEmpty) {
             return _NoMatches(
               key: none,
@@ -1949,106 +2049,32 @@ class _HostListState extends State<_HostList> {
 
   Key _cardKey(HostGroup g) => ValueKey(['host', g.host, ?_swiped[g.host]].join('-'));
 
-  /// A search over hosts and endpoints, the kind chips (they count the hosts the filter leaves),
-  /// and with a filter on, how many are shown.
-  Widget _header(BuildContext context, int shown) {
+  /// What the list says of all its hosts, over them.
+  Widget _note(BuildContext context) {
+    // Said once for the list: without root most hosts are like this.
+    if (_kind == 'decrypted' || !widget.groups.any((g) => g.metadataOnly)) return const SizedBox(height: 0);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final filter = capture.hostFilter;
-    final filtered = filter.active == 0 ? widget.groups : widget.groups.where(filter.matches).toList();
-    final all = filtered.length;
-    final decrypted = filtered.where((g) => g.decrypted).length;
-    final metadata = filtered.where((g) => g.metadataOnly).length;
     final refused = widget.groups.any((g) => !g.decrypted && g.rejected > 0);
     final ca = certNoticeOf(user: capture.trust.user, system: capture.trust.system);
-    Widget chip(String kind, String label) {
-      final on = _kind == kind;
-      return Material(
-        color: on ? scheme.primary : scheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.xs),
-          side: BorderSide(color: on ? scheme.primary : scheme.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => widget.kind.value = kind,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            child: Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: on ? scheme.onPrimary : scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              chip('all', t.allHostsN(all)),
-              chip('decrypted', t.decryptedHostsN(decrypted)),
-              chip('tunnelled', t.tunnelledHostsN(metadata)),
-            ],
+          Icon(Icons.shield_outlined, size: 16, color: refused ? dangerColor(context) : scheme.onSurfaceVariant),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              refused || ca == CertNotice.missing
+                  ? t.hostRejectedText(
+                      ca,
+                      logsMissing: capture.logsMissing,
+                    )
+                  : t.hostTunnelText,
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
-          if (filter.active > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(
-                children: [
-                  Icon(Icons.filter_list, size: 16, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${t.filters}: ${t.shown(shown, widget.groups.length)}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-                  // Half the width at most: in large text the label wraps instead of taking the row.
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
-                    child: TextButton(
-                      onPressed: () {
-                        filter.reset();
-                        capture.filterChanged();
-                      },
-                      child: Text(t.resetFilters, textAlign: TextAlign.center),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          // Said once for the list: without root most hosts are like this.
-          if (_kind != 'decrypted' && widget.groups.any((g) => g.metadataOnly)) ...[
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.shield_outlined, size: 16, color: refused ? dangerColor(context) : scheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    refused || ca == CertNotice.missing
-                        ? t.hostRejectedText(
-                            ca,
-                            logsMissing: capture.logsMissing,
-                          )
-                        : t.hostTunnelText,
-                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );
@@ -2290,7 +2316,7 @@ class HostFlowsScreen extends StatelessWidget {
     listenable: capture,
     builder: (context, _) {
       final flows = _flowsOf(host, method, path);
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(
           titleSpacing: 0,
           title: Column(
@@ -2306,7 +2332,7 @@ class HostFlowsScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: flows.isEmpty
+        body: (context) => flows.isEmpty
             ? _Empty(running: capture.running)
             : _FlowList(
                 flows: flows,
@@ -2332,7 +2358,7 @@ class PickedFlowsScreen extends StatelessWidget {
     listenable: capture,
     builder: (context, _) {
       final flows = [for (final f in capture.sessionFlows) if (ids.contains(f.id.toInt())) f];
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(
           titleSpacing: 0,
           title: Column(
@@ -2343,7 +2369,7 @@ class PickedFlowsScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: flows.isEmpty
+        body: (context) => flows.isEmpty
             ? _Empty(running: capture.running)
             : _FlowList(
                 flows: flows,
@@ -2390,7 +2416,7 @@ class _FlowList extends StatelessWidget {
     late final places = {for (final (i, item) in items.indexed) item is FlowSummary ? item.id.toInt() : item: i};
     return SteadyList(
       // With the margin of the first card, as much as there is between two cards.
-      padding: EdgeInsets.only(top: roomAbove ? 0 : 4, bottom: 88),
+      padding: clearOfBars(context, EdgeInsets.only(top: roomAbove ? 0 : 4, bottom: 88)),
       itemCount: items.length,
       placeOf: (key) {
         final item = (key as ValueKey<Object>).value;
@@ -2822,11 +2848,13 @@ class _FilterSheetState extends State<_FilterSheet> {
     Navigator.pop(context);
   }
 
-  void _reset() => setState(() {
+  /// At once, and the window goes: there is nothing left in it to apply.
+  void _reset() {
     f.reset();
     hosts = [];
     captureOnly = false;
-  });
+    _apply();
+  }
 
   Widget _group(String title, Map<String, String> options, Set<String> selected, {bool status = false, bool icons = false}) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -3065,7 +3093,11 @@ class _SessionFilterSheetState extends State<SessionFilterSheet> {
     Navigator.pop(context);
   }
 
-  void _reset() => setState(f.reset);
+  /// At once, and the window goes: there is nothing left in it to apply.
+  void _reset() {
+    f.reset();
+    _apply();
+  }
 
   void _toggle(Set<String> set, String key, bool on) => setState(() => on ? set.add(key) : set.remove(key));
 

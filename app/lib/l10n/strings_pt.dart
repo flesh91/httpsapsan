@@ -369,7 +369,7 @@ class StringsPt extends Strings {
 
   @override
   String get updateAskText =>
-      'Uma vez por hora, o HttpSapsan vai perguntar ao GitHub qual é a versão mais recente. O autor vê apenas quantos celulares fazem isso: por dia, por mês e no total. O que você captura fica no celular.';
+      'Uma vez por hora, o HttpSapsan vai perguntar ao GitHub qual é a versão mais recente. O que você captura fica no celular.';
 
   @override
   String get updateAskYes => 'Verificar';
@@ -386,8 +386,7 @@ class StringsPt extends Strings {
   String get updatesSetting => 'Verificar automaticamente';
 
   @override
-  String get updatesSettingText =>
-      'Uma vez por hora, no GitHub. O autor vê apenas o número de celulares.';
+  String get updatesSettingText => 'Uma vez por hora, no GitHub.';
 
   @override
   String versionTitle(String version) {
@@ -1064,7 +1063,7 @@ class StringsPt extends Strings {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Só metadados ($n)';
+    return 'Metadados ($n)';
   }
 
   @override
@@ -4082,7 +4081,7 @@ class StringsPtBr extends StringsPt {
 
   @override
   String get updateAskText =>
-      'Uma vez por hora, o HttpSapsan vai perguntar ao GitHub qual é a versão mais recente. O autor vê apenas quantos celulares fazem isso: por dia, por mês e no total. O que você captura fica no celular.';
+      'Uma vez por hora, o HttpSapsan vai perguntar ao GitHub qual é a versão mais recente. O que você captura fica no celular.';
 
   @override
   String get updateAskYes => 'Verificar';
@@ -4099,8 +4098,7 @@ class StringsPtBr extends StringsPt {
   String get updatesSetting => 'Verificar automaticamente';
 
   @override
-  String get updatesSettingText =>
-      'Uma vez por hora, no GitHub. O autor vê apenas o número de celulares.';
+  String get updatesSettingText => 'Uma vez por hora, no GitHub.';
 
   @override
   String versionTitle(String version) {
@@ -4777,7 +4775,7 @@ class StringsPtBr extends StringsPt {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Só metadados ($n)';
+    return 'Metadados ($n)';
   }
 
   @override

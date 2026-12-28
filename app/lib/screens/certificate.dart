@@ -220,10 +220,10 @@ class _CertificateScreenState extends State<CertificateScreen>
         // The Play build cannot use root: always by hand, wherever the certificate is.
         final manual = !rootBuild || (root == RootState.absent && !capture.trust.system);
         final trusted = capture.trust.user || capture.trust.system;
-        return Scaffold(
+        return HidingScaffold(
           appBar: AppBar(title: screenTitle(t.certificate)),
-          body: ListView(
-            padding: clearOfNavBar(context, const EdgeInsets.all(16)),
+          body: (context) => ListView(
+            padding: clearOfBars(context, const EdgeInsets.all(16)),
             children: [
               // Always there, or the cards below would shift by one and fold themselves.
               SizedBox(height: 4, child: _working ? const LinearProgressIndicator() : null),

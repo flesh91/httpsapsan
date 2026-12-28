@@ -363,6 +363,9 @@ void main() {
       await tester.ensureVisible(x);
       await tester.tap(x);
       await tester.pumpAndSettle();
+      // Send is in the header: a pull of the page brings it back.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 150));
+      await tester.pumpAndSettle();
       await send(tester);
       expect(_core.sent.last.headers.any((h) => h.name == 'Content-Type'), false);
     });

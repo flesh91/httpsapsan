@@ -201,7 +201,7 @@ class _MocksScreenState extends State<MocksScreen> {
       final scheme = theme.colorScheme;
       final active = capture.mocksActive;
       final on = m.rules.where((r) => r.enabled).length;
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(
           title: screenTitle(t.mocksTitle),
           actions: [
@@ -225,8 +225,8 @@ class _MocksScreenState extends State<MocksScreen> {
             ),
           ],
         ),
-        body: ReorderableListView.builder(
-          padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
+        body: (context) => ReorderableListView.builder(
+          padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
           buildDefaultDragHandles: false,
           itemCount: m.rules.length,
           onReorderItem: (from, to) => _run(() => capture.moveMockRule(from, to)),
@@ -857,7 +857,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
         _target.pathMatch == null &&
         _queryName.text.trim().isEmpty;
     // Being saved or deleted it is on its way out: "back" asks nothing then.
-    return LeaveGuard(changed: () => !_saving && !listEquals(_state, _opened), child: Scaffold(
+    return LeaveGuard(changed: () => !_saving && !listEquals(_state, _opened), child: HidingScaffold(
       appBar: AppBar(
         title: screenTitle(_new ? t.mockNewRule : t.mockEditRule),
         actions: [
@@ -870,8 +870,8 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
             ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 24),
+      body: (context) => ListView(
+        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
         children: [
           if (warnings.isNotEmpty || !capture.mocks.enabled)
             Card(

@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsieve/updates.dart';
 
-/// Checking for new versions, and what the phones are counted by (lib/updates.dart).
+/// Checking for new versions (lib/updates.dart).
 void main() {
   late Directory dir;
-  // The phone's clock and GitHub's.
-  late DateTime phone, server;
+  // The phone's clock.
+  late DateTime phone;
   late String tag;
   // What was asked for, and which files answer with something else than 200.
   late List<String> asked;
@@ -19,7 +19,6 @@ void main() {
   setUp(() {
     dir = Directory.systemTemp.createTempSync('updates');
     phone = DateTime.utc(2027, 1, 5, 10);
-    server = phone;
     tag = 'v1.2.0';
     asked = [];
     refuses = {};
@@ -32,32 +31,24 @@ void main() {
     if ('$url' == latestRelease) {
       expect(want, Want.address);
       asked.add('latest');
-      return (status: 302, location: 'https://github.com/flesh91/httpsapsan/releases/tag/$tag', date: server, size: null);
+      return (status: 302, location: 'https://github.com/flesh91/httpsapsan/releases/tag/$tag', size: null);
     }
     if (want == Want.size) {
       expect('$url', 'https://api.github.com/repos/flesh91/httpsapsan/releases/tags/$tag', reason: 'asking the APK itself counts as a download');
       asked.add('size');
-      return (status: refuses['size'] ?? 200, location: null, date: server, size: 34604433);
+      return (status: refuses['size'] ?? 200, location: null, size: 34604433);
     }
-    expect('$url', startsWith('$counterFiles/'));
-    expect(want, Want.file, reason: 'only a whole download is counted');
-    final file = '$url'.substring(counterFiles.length + 1);
-    asked.add(file);
-    return (status: refuses[file] ?? 200, location: null, date: server, size: 1);
+    fail('nothing else is asked: $url');
   }
 
   /// The app started anew: the same phone, the same files.
-  Future<UpdateChecker> start({bool allowed = true, bool counts = true, bool apk = false, String version = '1.2.0', Ask? by}) async {
-    final u = UpdateChecker(ask: by ?? ask, now: () => phone, counts: counts, apk: apk, least: Duration.zero)..allowed = allowed;
+  Future<UpdateChecker> start({bool allowed = true, bool apk = false, String version = '1.2.0', Ask? by}) async {
+    final u = UpdateChecker(ask: by ?? ask, now: () => phone, apk: apk, least: Duration.zero)..allowed = allowed;
     await u.load(dir.path, version);
     return u;
   }
 
-  /// Time goes on for both.
-  void later(Duration d) {
-    phone = phone.add(d);
-    server = server.add(d);
-  }
+  void later(Duration d) => phone = phone.add(d);
 
   /// What was asked since the last look.
   List<String> take() {
@@ -74,27 +65,17 @@ void main() {
     expect(asked, isEmpty);
   });
 
-  test('a phone is counted once a day, once a month and once at all, however often it asks', () async {
+  test('however often it checks, the version is all it asks for', () async {
     final u = await start();
-    await u.check();
-    expect(take(), ['latest', '2027/2027-01-05.txt', '2027/2027-01.txt', '2027/installs.txt']);
-    for (var i = 0; i < 5; i++) {
-      later(const Duration(hours: 1));
+    for (var i = 0; i < 40; i++) {
       await u.check();
+      later(const Duration(hours: 20));
     }
-    expect(take(), ['latest', 'latest', 'latest', 'latest', 'latest']);
-    later(const Duration(hours: 12));
-    await u.check();
-    expect(take(), ['latest', '2027/2027-01-06.txt']);
-    server = phone = DateTime.utc(2027, 2, 1, 0, 30);
-    await u.check();
-    expect(take(), ['latest', '2027/2027-02-01.txt', '2027/2027-02.txt']);
-    server = phone = DateTime.utc(2028, 1, 1, 0, 30);
-    await u.check();
-    expect(take(), ['latest', '2028/2028-01-01.txt', '2028/2028-01.txt'], reason: 'an install is counted once, not once a year');
+    expect(take(), List.filled(40, 'latest'));
+    expect(jsonDecode(File('${dir.path}/updates.json').readAsStringSync()), {'latest': '1.2.0', 'closed': null, 'checked': isA<String>(), 'size': null});
   });
 
-  test('a restart of the app neither asks sooner nor counts again', () async {
+  test('a restart of the app does not make it ask sooner', () async {
     await (await start()).check();
     take();
     await (await start()).check();
@@ -116,25 +97,17 @@ void main() {
     expect(take(), ['latest']);
   });
 
-  test('the day is the server\'s: a wrong clock counts on the day of the others, and stops nothing', () async {
+  test('a wrong clock set right does not stop the checks', () async {
     phone = DateTime.utc(2031, 7, 1);
     final u = await start();
     await u.check();
-    expect(take(), ['latest', '2027/2027-01-05.txt', '2027/2027-01.txt', '2027/installs.txt']);
-    // Set right: the last check now seems to be years ahead.
-    phone = server = DateTime.utc(2027, 1, 5, 11);
+    // The last check now seems to be years ahead.
+    phone = DateTime.utc(2027, 1, 5, 11);
     await u.check();
-    expect(take(), ['latest']);
+    expect(take(), ['latest', 'latest']);
   });
 
-  test('with a phone east or west of Greenwich the day is still the server\'s', () async {
-    server = DateTime.utc(2027, 1, 5, 23, 59);
-    phone = server.toLocal();
-    await (await start()).check();
-    expect(take(), contains('2027/2027-01-05.txt'));
-  });
-
-  test('without a network it is tried again in ten minutes, and nothing is taken as counted', () async {
+  test('without a network it is tried again in ten minutes', () async {
     offline = true;
     final u = await start();
     await u.check();
@@ -144,38 +117,10 @@ void main() {
     expect(take(), isEmpty);
     later(const Duration(minutes: 5));
     await u.check();
-    expect(take(), ['latest', '2027/2027-01-05.txt', '2027/2027-01.txt', '2027/installs.txt']);
+    expect(take(), ['latest']);
   });
 
-  test('a file that was not given is asked for again at the next check, the others are not', () async {
-    refuses['2027/2027-01.txt'] = 404;
-    final u = await start();
-    await u.check();
-    take();
-    refuses.clear();
-    later(const Duration(hours: 1));
-    await u.check();
-    expect(take(), ['latest', '2027/2027-01.txt']);
-  });
-
-  test('turned off in the middle of a check, it asks for nothing more', () async {
-    late UpdateChecker u;
-    u = UpdateChecker(
-      ask: (url, want) async {
-        final a = await ask(url, want);
-        if (asked.length == 2) u.allowed = false;
-        return a;
-      },
-      now: () => phone,
-      counts: true,
-    )..allowed = true;
-    await u.load(dir.path, '1.2.0');
-    await u.check();
-    expect(take(), ['latest', '2027/2027-01-05.txt']);
-    expect(u.available, isNull);
-  });
-
-  test('the button asks at once, also one who wants no checks, and does not count that phone', () async {
+  test('the button asks at once, also for one who wants no checks', () async {
     tag = 'v1.3.0';
     final u = await start(allowed: false);
     expect((u.available, u.upToDate), (null, false));
@@ -189,7 +134,7 @@ void main() {
     expect((await start(allowed: false)).available, '1.3.0');
   });
 
-  test('the button waits for no hour, and counts who agreed as any check does', () async {
+  test('the button waits for no hour', () async {
     final u = await start();
     await u.check();
     take();
@@ -200,18 +145,18 @@ void main() {
     later(const Duration(days: 1));
     expect(u.upToDate, isFalse, reason: 'a day later there may be one');
     expect(await u.checkNow(), isTrue);
-    expect(take(), ['latest', '2027/2027-01-06.txt']);
+    expect(take(), ['latest']);
   });
 
   test('pressed during a check, or twice, it asks one after another', () async {
     final u = await start();
     await Future.wait([u.check(), u.checkNow(), u.checkNow()]);
-    expect(take(), ['latest', '2027/2027-01-05.txt', '2027/2027-01.txt', '2027/installs.txt', 'latest', 'latest']);
+    expect(take(), ['latest', 'latest', 'latest']);
   });
 
-  test('no network or no counter: the button says whether the version was learnt', () async {
+  test('no network: the button says whether the version was learnt', () async {
     offline = true;
-    final u = await start(by: (url, want) => want == Want.file ? throw const SocketException('cut off') : ask(url, want));
+    final u = await start();
     expect(await u.checkNow(), isFalse);
     expect((u.upToDate, u.silent, u.asking), (false, true, false));
     offline = false;
@@ -252,7 +197,7 @@ void main() {
 
   test('a check the user asked for is seen, however fast the answer; one by itself does not wait', () async {
     const least = Duration(milliseconds: 300);
-    final u = UpdateChecker(ask: ask, now: () => phone, counts: false, least: least)..allowed = true;
+    final u = UpdateChecker(ask: ask, now: () => phone, least: least)..allowed = true;
     await u.load(dir.path, '1.2.0');
     for (final off in [false, true]) {
       offline = off;
@@ -293,31 +238,6 @@ void main() {
     }
   });
 
-  test('what the user waits for is told before the counting', () async {
-    final done = Completer<void>();
-    final u = await start(by: (url, want) async {
-      if (want == Want.file) await done.future;
-      return ask(url, want);
-    });
-    final states = <bool>[];
-    u.addListener(() => states.add(u.asking));
-    final check = u.checkNow();
-    expect(u.asking, isTrue);
-    for (var i = 0; i < 200 && u.asking; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-    expect((u.asking, u.upToDate), (false, true));
-    expect(take(), ['latest']);
-    done.complete();
-    expect(await check, isTrue);
-    expect(states, [true, false, false]);
-  });
-
-  test('a debug build checks but is not counted', () async {
-    await (await start(counts: false)).check();
-    expect(take(), ['latest']);
-  });
-
   test('closing the news during a check loses neither', () async {
     tag = 'v1.3.0';
     for (var i = 0; i < 60; i++) {
@@ -333,8 +253,7 @@ void main() {
       await u.close();
       await check;
       final kept = jsonDecode(File('${dir.path}/updates.json').readAsStringSync()) as Map<String, dynamic>;
-      final day = server.toIso8601String().substring(0, 10);
-      expect((kept['closed'], kept['day'], kept['month'], kept['counted']), ('1.3.0', day, day.substring(0, 7), true), reason: 'round $i');
+      expect((kept['closed'], kept['checked']), ('1.3.0', phone.toIso8601String()), reason: 'round $i');
       File('${dir.path}/updates.json').deleteSync();
       later(const Duration(days: 40));
     }
@@ -370,9 +289,9 @@ void main() {
     File('${dir.path}/updates.json').writeAsStringSync('{"latest": 5, "checked": "x", "day"');
     final u = await start();
     await u.check();
-    expect(take(), hasLength(4));
+    expect(take(), hasLength(1));
     final saved = jsonDecode(File('${dir.path}/updates.json').readAsStringSync()) as Map<String, dynamic>;
-    expect(saved['day'], '2027-01-05');
+    expect(saved['latest'], '1.2.0');
   });
 
   test('versions compare as numbers', () {
@@ -390,7 +309,7 @@ void main() {
     expect(versionOf(null), isNull);
   });
 
-  test('over the network: the headers alone, or the file wherever it is kept; nothing about the phone goes along', () async {
+  test('over the network: the headers alone, or the text; nothing about the phone goes along', () async {
     final web = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => web.close(force: true));
     final seen = <(String, String, String?)>[];
@@ -399,26 +318,20 @@ void main() {
       expect(r.uri.query, isEmpty);
       expect(r.headers.value('accept-language'), isNull);
       expect(r.headers.value('cookie'), isNull);
-      r.response.headers.date = DateTime.utc(2027, 1, 5, 10);
-      if (r.uri.path == '/latest' || r.uri.path == '/file') {
+      if (r.uri.path == '/latest') {
         r.response.statusCode = 302;
-        r.response.headers.set('location', r.uri.path == '/latest' ? '/releases/tag/v1.2.1' : '/kept/elsewhere');
-      } else if (r.uri.path == '/about') {
-        r.response.write('{"assets": [{"name": "HttpSapsan-1.2.1-arm64.apk", "size": 5}]}');
+        r.response.headers.set('location', '/releases/tag/v1.2.1');
       } else {
-        r.response.write('1');
+        r.response.write('{"assets": [{"name": "HttpSapsan-1.2.1-arm64.apk", "size": 5}]}');
       }
       await r.response.close();
     });
     final root = 'http://127.0.0.1:${web.port}';
     final latest = await askOverHttps(Uri.parse('$root/latest'), Want.address);
-    expect((latest.status, versionOf(latest.location), latest.date), (302, '1.2.1', DateTime.utc(2027, 1, 5, 10)));
-    expect((await askOverHttps(Uri.parse('$root/file'), Want.file)).status, 200);
+    expect((latest.status, versionOf(latest.location)), (302, '1.2.1'));
     expect((await askOverHttps(Uri.parse('$root/about'), Want.size)).size, 5);
     expect(seen, [
       ('HEAD', '/latest', 'HttpSapsan'),
-      ('GET', '/file', 'HttpSapsan'),
-      ('GET', '/kept/elsewhere', 'HttpSapsan'),
       ('GET', '/about', 'HttpSapsan'),
     ]);
   });

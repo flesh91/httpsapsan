@@ -478,6 +478,13 @@ void main() {
     await tester.tap(card);
     await tester.pumpAndSettle();
     Finder endpoint(int i) => find.byKey(ValueKey('finding-endpoint-k$i'));
+    // The way back is in the header, which a pull of the page brings.
+    Future<void> back() async {
+      await tester.drag(find.byType(ListView).last, const Offset(0, 200));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+    }
+
     Future<void> press(Finder f) async {
       await tester.ensureVisible(f);
       await tester.pumpAndSettle();
@@ -497,7 +504,7 @@ void main() {
     expect(find.text('/v1/orders/20417/a2'), findsOneWidget);
     final yes = find.byKey(const ValueKey('finding-confirmed')), no = find.byKey(const ValueKey('finding-falsePositive'));
     await press(yes);
-    await tester.pageBack();
+    await back();
     await tester.pumpAndSettle();
     expect(endpoint(2), findsNothing);
     expect(find.text(t.endpointsN(6)), findsOneWidget);
@@ -511,7 +518,7 @@ void main() {
     expect(find.text(t.endpointsN(6)), findsOneWidget);
     await press(no);
     expect(capture.findings.where((f) => f.verdict == FindingVerdict.falsePositive), isEmpty);
-    await tester.pageBack();
+    await back();
     await tester.pumpAndSettle();
     expect(tabs(tester), ['Open 2', 'Confirmed 1', 'False 0'], reason: 'the confirmed one is on its own, apart from those still to check');
     expect(card, findsOneWidget);

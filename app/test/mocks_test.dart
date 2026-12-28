@@ -821,6 +821,8 @@ void main() {
       await tester.pumpWidget(_wrap(const FlowDetailScreen(id: 8)));
       await tester.pump();
       await tester.pump();
+      await tester.tap(find.widgetWithText(Tab, t.response));
+      await tester.pumpAndSettle();
       expect(find.text(t.mockTag), findsOneWidget);
       expect(find.text(t.mockTraceAnswered('#4 Balance')), findsOneWidget);
       expect(find.text(t.mockTraceSkipped('#9', t.mockSkipTooLarge)), findsOneWidget);

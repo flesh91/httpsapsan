@@ -133,10 +133,10 @@ class _Base64ScreenState extends State<Base64Screen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(title: screenTitle('Base64')),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+      body: (context) => ListView(
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(16, 16, 16, 24)),
         children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilterChip(

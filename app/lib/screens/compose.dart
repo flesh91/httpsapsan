@@ -1580,7 +1580,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
   @override
   Widget build(BuildContext context) {
     final held = widget.held;
-    return LeaveGuard(changed: () => !_leaving && _changed, child: Scaffold(
+    return LeaveGuard(changed: () => !_leaving && _changed, child: HidingScaffold(
       bottomNavigationBar: held == null ? null : _heldBar(context),
       appBar: AppBar(
         titleSpacing: 0,
@@ -1635,7 +1635,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
           ],
         ],
       ),
-      body: ListView(padding: held == null ? clearOfNavBar(context, const EdgeInsets.only(bottom: 32)) : const EdgeInsets.only(bottom: 32), children: [
+      body: (context) => ListView(padding: held == null ? clearOfBars(context, const EdgeInsets.only(bottom: 32)) : clearOfHeader(context, const EdgeInsets.only(bottom: 32)), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(_edge, 10, _edge, 6),
           child: TextField(

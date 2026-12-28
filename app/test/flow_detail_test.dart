@@ -53,11 +53,11 @@ class _Core implements RustLibApi {
 
 final _core = _Core();
 
-FlowDetail _flow({String state = 'done', int size = 100, HoldInfo? hold, String version = 'HTTP/2.0', String label = 'Demo Shop'}) => FlowDetail(
+FlowDetail _flow({String state = 'done', int size = 100, HoldInfo? hold, String version = 'HTTP/2.0', String label = 'Demo Shop', String protocol = 'HTTP/2'}) => FlowDetail(
       summary: FlowSummary(
         id: 1,
         startedMs: 1700000000000,
-        protocol: 'HTTP/2',
+        protocol: protocol,
         scheme: 'https',
         method: 'POST',
         host: 'api.example.com',
@@ -103,7 +103,7 @@ void main() {
   });
   tearDown(() => setLanguage('en'));
 
-  Future<void> open(WidgetTester tester, {double width = 412, double scale = 1, Brightness brightness = Brightness.light, int id = 1}) async {
+  Future<void> open(WidgetTester tester, {double width = 412, double scale = 1, Brightness brightness = Brightness.light, int id = 1, bool response = true}) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -118,6 +118,13 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
+    await tester.pump();
+    // It opens on the request; most of these are about the response.
+    final tab = find.widgetWithText(Tab, t.response);
+    if (!response || tab.evaluate().isEmpty) return;
+    await tester.tap(tab);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
   }
 
@@ -175,8 +182,8 @@ void main() {
     expect(shown(tester), startsWith('00000000  7b'));
     expect(find.widgetWithText(TextField, '7b'), findsOneWidget);
     expect(find.byType(KeyValueTable), findsNothing);
-    // The request's body was read once, the response's not again.
-    expect(_core.reads.length - reads, 1);
+    // Both were read before: neither again.
+    expect(_core.reads.length - reads, 0);
     await close(tester);
   });
 
@@ -357,17 +364,20 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a held request opens on itself, and stays there once decided', (tester) async {
+  testWidgets('opens on the request, held or not, also of a WebSocket, and stays there', (tester) async {
     _core.flow = _flow(state: 'active', size: 0, hold: const HoldInfo(hid: 5, deadlineMs: 4000000000000, autoAction: AutoAction.forward));
-    await open(tester);
+    await open(tester, response: false);
     int tab() => DefaultTabController.of(tester.element(find.byType(TabBar))).index;
     expect(tab(), 0);
     _core.flow = _flow(state: 'active');
     await second(tester);
     expect(tab(), 0);
-    _core.flow = _flow();
-    await open(tester);
-    expect(tab(), 1);
+    for (final protocol in ['HTTP/2', 'WebSocket']) {
+      _core.flow = _flow(protocol: protocol);
+      await open(tester, response: false);
+      expect(find.byType(Tab), findsNWidgets(protocol == 'WebSocket' ? 3 : 2));
+      expect(tab(), 0);
+    }
     await close(tester);
   });
 

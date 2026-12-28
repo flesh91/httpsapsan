@@ -153,12 +153,12 @@ class _SavedFindingsScreenState extends State<SavedFindingsScreen> {
     listenable: capture,
     builder: (context, _) {
       final groups = groupFindings(capture.savedFindings);
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(title: screenTitle(t.findingsSaved)),
-        body: groups.isEmpty
+        body: (context) => groups.isEmpty
             ? EmptyState(icon: savedIcon, title: t.findingsSavedNone, text: t.findingsSavedNoneText)
             : ListView.builder(
-                padding: EdgeInsets.fromLTRB(10, 10, 10, 16 + MediaQuery.paddingOf(context).bottom),
+                padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 10, 10, 16)),
                 itemCount: groups.length,
                 itemBuilder: (context, i) => _FindingCard(groups[i], saved: true, key: ValueKey((groups[i].first.group, groups[i].first.verdict))),
               ),
@@ -273,7 +273,7 @@ class _FindingsScreenState extends State<FindingsScreen> with SingleTickerProvid
     builder: (context, _) {
       final all = [for (final v in _tabs) _of(v)];
       final any = capture.findings.isNotEmpty;
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(
           title: screenTitle(t.findings),
           actions: [
@@ -302,7 +302,7 @@ class _FindingsScreenState extends State<FindingsScreen> with SingleTickerProvid
           ],
           bottom: any ? _bar(context, [(t.findingsOpen, all[0].length), (t.findingsConfirmed, all[1].length), (t.findingsFalse, all[2].length)]) : null,
         ),
-        body: any
+        body: (context) => any
             ? TabBarView(
                 controller: _tab,
                 children: [
@@ -349,32 +349,33 @@ class _FindingsListState extends State<_FindingsList> with AutomaticKeepAliveCli
     final shown = [for (final g in groups) if (_levels.isEmpty || _levels.contains(g.first.found.level)) g];
     // All of one level: no choice to offer.
     final chips = counts.length > 1;
-    return Column(
-      children: [
-        // As far under the tabs as the cards are where there are no chips.
-        const SizedBox(height: 4),
-        if (chips)
-          QuickChips(
-            children: [
-              for (final l in RiskLevel.values.reversed)
-                if (counts[l] case final n?)
-                  QuickChip(
-                    '${switch (l) { RiskLevel.high => t.findingsHigh, RiskLevel.medium => t.findingsMedium, RiskLevel.low => t.findingsLow }} $n',
-                    key: ValueKey('findings-${l.name}'),
-                    on: _levels.contains(l),
-                    tone: riskTone(context, l),
-                    onTap: () => setState(() => _levels.contains(l) ? _levels.remove(l) : _levels.add(l)),
-                  ),
-            ],
-          ),
-        Expanded(
-          child: ListView.builder(
-            padding: EdgeInsets.fromLTRB(10, chips ? 0 : 8, 10, 16 + MediaQuery.paddingOf(context).bottom),
-            itemCount: shown.length,
-            itemBuilder: (context, i) => _FindingCard(shown[i], key: ValueKey((shown[i].first.group, shown[i].first.verdict))),
-          ),
-        ),
-      ],
+    return ListView.builder(
+      // As far under the tabs as the cards are where there are no chips.
+      padding: clearOfBars(context, const EdgeInsets.only(top: 4, bottom: 16)),
+      itemCount: shown.length + 1,
+      itemBuilder: (context, i) {
+        if (i > 0) {
+          return Padding(
+            key: ValueKey((shown[i - 1].first.group, shown[i - 1].first.verdict)),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: _FindingCard(shown[i - 1]),
+          );
+        }
+        if (!chips) return const SizedBox(height: 8);
+        return QuickChips(
+          children: [
+            for (final l in RiskLevel.values.reversed)
+              if (counts[l] case final n?)
+                QuickChip(
+                  '${switch (l) { RiskLevel.high => t.findingsHigh, RiskLevel.medium => t.findingsMedium, RiskLevel.low => t.findingsLow }} $n',
+                  key: ValueKey('findings-${l.name}'),
+                  on: _levels.contains(l),
+                  tone: riskTone(context, l),
+                  onTap: () => setState(() => _levels.contains(l) ? _levels.remove(l) : _levels.add(l)),
+                ),
+          ],
+        );
+      },
     );
   }
 }
@@ -573,10 +574,10 @@ class _FindingScreenState extends State<FindingScreen> {
       final scheme = theme.colorScheme;
       final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
       final flows = {for (final f in now) for (final id in f.flows) id.toInt()}.toList();
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(title: screenTitle(t.finding)),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+        body: (context) => ListView(
+          padding: clearOfBars(context, const EdgeInsets.fromLTRB(16, 16, 16, 24)),
           children: [
             Text(findingTitle(f.found), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),

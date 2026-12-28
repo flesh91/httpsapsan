@@ -74,10 +74,10 @@ class _DesktopScreenState extends State<DesktopScreen> {
                 const SizedBox(width: 8),
                 Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
               ]);
-          return Scaffold(
+          return HidingScaffold(
             appBar: AppBar(title: screenTitle(t.desktopTitle)),
-            body: ListView(
-              padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
+            body: (context) => ListView(
+              padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
               children: [
                 Card(
                   child: Column(children: [

@@ -10,10 +10,6 @@ import 'root.dart';
 /// version.
 const latestRelease = 'https://github.com/flesh91/httpsapsan/releases/latest';
 
-/// Small files, one for each day and month and one for new installs. GitHub counts how often a
-/// file was downloaded, and that number is all anyone learns from them.
-const counterFiles = 'https://github.com/flesh91/httpsapsan-counters/releases/download';
-
 /// The APK of [version]: every release has it under this name.
 Uri apkOf(String version) =>
     Uri.parse('https://github.com/flesh91/httpsapsan/releases/download/v$version/HttpSapsan-$version-arm64.apk');
@@ -25,33 +21,26 @@ Uri aboutOf(String version) => Uri.parse('https://api.github.com/repos/flesh91/h
 /// What there is to read about [version].
 String notesOf(String version) => 'https://github.com/flesh91/httpsapsan/releases/tag/v$version';
 
-/// What came back: the status, where it sends, the server's clock, and the size of the APK.
-typedef Answer = ({int status, String? location, DateTime? date, int? size});
+/// What came back: the status, where it sends, and the size of the APK.
+typedef Answer = ({int status, String? location, int? size});
 
-/// What of an address is wanted: where it sends, the size of the APK it tells of, or its file.
-enum Want { address, size, file }
+/// What of an address is wanted: where it sends, or the size of the APK it tells of.
+enum Want { address, size }
 
 typedef Ask = Future<Answer> Function(Uri url, Want want);
 
-/// Asks GitHub for the latest version once an hour, if the user agreed to it, and lets the phones
-/// be counted without telling them apart. The phone itself remembers whether it was counted today,
-/// this month, and at all; only when it was not does it take the file of that day, of that month,
-/// or of the installs. So a file's downloads are the number of phones, however often each one asks,
-/// and no request says which phone it came from.
+/// Asks GitHub for the latest version once an hour, if the user agreed to it. No request says anything
+/// about the phone it came from, and nobody counts them.
 class UpdateChecker extends ChangeNotifier {
   UpdateChecker({
     this.ask = askOverHttps,
     DateTime Function()? now,
-    this.counts = !kDebugMode,
     this.apk = apkUpdates,
     this.least = const Duration(milliseconds: 900),
   }) : _now = now ?? DateTime.now;
 
   final Ask ask;
   final DateTime Function() _now;
-
-  /// Off in debug builds: a developer's phone is not a user.
-  final bool counts;
 
   /// Whether the APK on GitHub is the one to update this app with.
   final bool apk;
@@ -68,17 +57,13 @@ class UpdateChecker extends ChangeNotifier {
   /// The version of this app; null until [load].
   String? version;
 
-  /// The user agreed to checks by themselves, and to be counted. Read before every request, so
-  /// turning it off stops a check on its way.
+  /// The user agreed to checks by themselves.
   bool allowed = false;
 
   String? _latest;
   String? _closed;
   DateTime? _checked;
   DateTime? _tried;
-  String? _day;
-  String? _month;
-  bool _counted = false;
   int? _size;
   File? _file;
   Future<bool>? _running;
@@ -122,9 +107,6 @@ class UpdateChecker extends ChangeNotifier {
       _latest = _text(j['latest']);
       _closed = _text(j['closed']);
       _checked = DateTime.tryParse(_text(j['checked']) ?? '');
-      _day = _text(j['day']);
-      _month = _text(j['month']);
-      _counted = j['counted'] == true;
       _size = j['size'] is int ? j['size'] as int : null;
     } catch (_) {
       // None yet, or damaged: asked anew.
@@ -148,9 +130,6 @@ class UpdateChecker extends ChangeNotifier {
         'latest': _latest,
         'closed': _closed,
         'checked': _checked?.toUtc().toIso8601String(),
-        'day': _day,
-        'month': _month,
-        'counted': _counted,
         'size': _size,
       }),
       flush: true,
@@ -178,8 +157,8 @@ class UpdateChecker extends ChangeNotifier {
     await (_running ??= _run());
   }
 
-  /// Checks at once, because the user pressed the button for it: also one who did not agree to
-  /// checks by themselves, and who is not counted then. False when GitHub did not say.
+  /// Checks at once, because the user pressed the button for it: also for one who did
+  /// not agree to checks by themselves. False when GitHub did not say.
   Future<bool> checkNow() async {
     asking = true;
     silent = false;
@@ -215,12 +194,9 @@ class UpdateChecker extends ChangeNotifier {
     if (apk && available != null) _size ??= await _sizeOf(latest);
     // The answer stands, whether there is room to keep it or not.
     await _write().catchError((Object e) => debugPrint('updates: $e'));
-    // What the user waits for is there; the counting goes on behind it.
     if (asking) await _seen;
     asking = false;
     notifyListeners();
-    final today = answer.date?.toUtc();
-    if (counts && today != null) await _count(today).catchError((Object e) => debugPrint('updates: $e'));
     return true;
   }
 
@@ -233,28 +209,6 @@ class UpdateChecker extends ChangeNotifier {
       return null;
     }
   }
-
-  /// The day is the server's, not the phone's: a phone with a wrong clock is counted on the same
-  /// day as the others.
-  Future<void> _count(DateTime today) async {
-    final year = '${today.year}';
-    final month = '$year-${'${today.month}'.padLeft(2, '0')}';
-    final day = '$month-${'${today.day}'.padLeft(2, '0')}';
-    if (_day != day && await _take('$year/$day.txt')) {
-      _day = day;
-      await _write();
-    }
-    if (_month != month && await _take('$year/$month.txt')) {
-      _month = month;
-      await _write();
-    }
-    if (!_counted && await _take('$year/installs.txt')) {
-      _counted = true;
-      await _write();
-    }
-  }
-
-  Future<bool> _take(String file) async => allowed && (await ask(Uri.parse('$counterFiles/$file'), Want.file)).status == 200;
 }
 
 /// The size of the APK in what GitHub tells of a release; null when it is not there.
@@ -296,10 +250,6 @@ Future<Answer> askOverHttps(Uri url, Want want) {
     final request = await client.openUrl(want == Want.address ? 'HEAD' : 'GET', url);
     request.followRedirects = want != Want.address;
     final response = await request.close();
-    DateTime? date;
-    try {
-      date = response.headers.date;
-    } catch (_) {}
     final location = response.headers.value(HttpHeaders.locationHeader);
     int? size;
     if (want == Want.size) {
@@ -307,7 +257,7 @@ Future<Answer> askOverHttps(Uri url, Want want) {
     } else {
       await response.drain<void>();
     }
-    return (status: response.statusCode, location: location, date: date, size: size);
+    return (status: response.statusCode, location: location, size: size);
   }
 
   return ask().timeout(const Duration(seconds: 30)).whenComplete(() => client.close(force: true));

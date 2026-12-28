@@ -10,6 +10,7 @@ import '../root.dart';
 import '../src/rust/api.dart' as core;
 import '../src/rust/api/model.dart' show CaInfo;
 import '../theme.dart';
+import '../widgets/common.dart' show HidingScaffold, clearOfHeader;
 import 'settings.dart' show askRoot;
 
 enum _Page { why, save, settings, done }
@@ -149,7 +150,7 @@ class _CertWizardState extends State<CertWizard> with WidgetsBindingObserver {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) _back();
             },
-            child: Scaffold(
+            child: HidingScaffold(
               appBar: AppBar(
                 bottom: PreferredSize(
                   preferredSize: const Size.fromHeight(4),
@@ -158,7 +159,7 @@ class _CertWizardState extends State<CertWizard> with WidgetsBindingObserver {
                       : const SizedBox(height: 4),
                 ),
               ),
-              body: ca == null
+              body: (context) => ca == null
                   ? const SizedBox()
                   : SafeArea(
                       top: false,
@@ -166,7 +167,7 @@ class _CertWizardState extends State<CertWizard> with WidgetsBindingObserver {
                         Expanded(
                           child: ListView(
                             key: ValueKey(_page),
-                            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                            padding: clearOfHeader(context, const EdgeInsets.fromLTRB(24, 16, 24, 16)),
                             children: _content(context),
                           ),
                         ),

@@ -629,7 +629,7 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _toggleSearch();
       },
-      child: Scaffold(
+      child: HidingScaffold(
         appBar: AppBar(
           title: _searching
               ? TextField(
@@ -659,50 +659,45 @@ class _SecurityRulesScreenState extends State<SecurityRulesScreen> {
             ],
           ],
         ),
+        fixed: [if (!_loading) _chips(context)],
+        pinned: _searching,
         floatingActionButton: FloatingActionButton.extended(onPressed: () => _edit(), icon: const Icon(Icons.add), label: Text(t.ruleAdd)),
-        body: _loading
+        body: (context) => _loading
             ? const Center(child: CircularProgressIndicator())
-            : Column(
+            : ListView(
+                controller: _scroll,
+                padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 0, 10, 88)),
                 children: [
-                  _chips(context),
-                  Expanded(
-                    child: ListView(
-                      controller: _scroll,
-                      padding: EdgeInsets.fromLTRB(10, 0, 10, 88 + MediaQuery.paddingOf(context).bottom),
-                      children: [
-                        if (asked && mine.isEmpty && builtin.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(6, 24, 6, 6),
-                            child: Text(
-                              t.noMatches,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ),
-                        if (!asked) _falseOnes(),
-                        if (mine.isNotEmpty) _header(context, t.rulesMine, _rules, mine.length, mine: true, asked: asked),
-                        if (_rules.isEmpty && !asked)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-                            child: Text(
-                              t.rulesNoneText,
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ),
-                        ..._cards(context, mine, _mineShown, mine: true),
-                        if (builtin.isNotEmpty) _header(context, t.rulesBuiltin, _builtin, builtin.length, mine: false, asked: asked),
-                        if (!asked)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-                            child: Text(
-                              t.rulesBuiltinNote,
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ),
-                        ..._cards(context, builtin, _builtinShown, mine: false),
-                      ],
+                  if (asked && mine.isEmpty && builtin.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 24, 6, 6),
+                      child: Text(
+                        t.noMatches,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
                     ),
-                  ),
+                  if (!asked) _falseOnes(),
+                  if (mine.isNotEmpty) _header(context, t.rulesMine, _rules, mine.length, mine: true, asked: asked),
+                  if (_rules.isEmpty && !asked)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+                      child: Text(
+                        t.rulesNoneText,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ),
+                  ..._cards(context, mine, _mineShown, mine: true),
+                  if (builtin.isNotEmpty) _header(context, t.rulesBuiltin, _builtin, builtin.length, mine: false, asked: asked),
+                  if (!asked)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                      child: Text(
+                        t.rulesBuiltinNote,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ),
+                  ..._cards(context, builtin, _builtinShown, mine: false),
                 ],
               ),
       ),
@@ -720,7 +715,7 @@ class BuiltinRuleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final text = const JsonEncoder.withIndent('  ').convert(rule);
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(
         title: Text('${rule['id']}'),
         actions: [
@@ -734,8 +729,8 @@ class BuiltinRuleScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+      body: (context) => ListView(
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(16, 16, 16, 24)),
         children: [
           Text('${rule['title']}', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
           if (rule['level'] == 'low') ...[const SizedBox(height: 8), Text(t.ruleNotReported, style: theme.textTheme.bodyMedium)],
@@ -970,7 +965,7 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
         },
         child: screen!,
       ),
-      child: Scaffold(
+      child: HidingScaffold(
         appBar: AppBar(
           title: screenTitle(_isNew ? t.ruleAdd : t.ruleEdit),
           actions: [
@@ -978,8 +973,8 @@ class _RuleEditScreenState extends State<RuleEditScreen> {
             IconButton(tooltip: MaterialLocalizations.of(context).saveButtonLabel, onPressed: () => _save(), icon: const Icon(Icons.check)),
           ],
         ),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.paddingOf(context).bottom),
+        body: (context) => ListView(
+          padding: clearOfBars(context, const EdgeInsets.fromLTRB(16, 16, 16, 24)),
           children: [
             field(_title, t.ruleTitleLabel),
             Text(t.ruleLevel, style: theme.textTheme.labelLarge),

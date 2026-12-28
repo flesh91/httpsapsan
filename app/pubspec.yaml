@@ -1,7 +1,7 @@
 name: netsieve
 description: "HTTP(S) traffic inspector for Android."
 publish_to: 'none'
-version: 1.3.0+7
+version: 1.4.0+8
 
 environment:
   sdk: ^3.14.0
@@ -55,6 +55,8 @@ flutter:
   assets:
     - assets/brand/
     - assets/licenses/
+  shaders:
+    - shaders/header_blur.frag
 
   # Commissioner for the interface and JetBrains Mono for code, both with Cyrillic
   # (SIL Open Font License 1.1, texts in assets/licenses/).

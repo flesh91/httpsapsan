@@ -30,9 +30,9 @@ class OwnAppScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(title: screenTitle(t.ownApp)),
-      body: ListView(padding: clearOfNavBar(context, const EdgeInsets.all(16)), children: [
+      body: (context) => ListView(padding: clearOfBars(context, const EdgeInsets.all(16)), children: [
         Text(t.ownAppText),
         const SizedBox(height: 16),
         const _Code(name: 'res/xml/network_security_config.xml', code: debugNetworkConfig),

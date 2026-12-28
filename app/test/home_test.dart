@@ -781,6 +781,27 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('scrolled, the filters of the traffic and of the hosts stay, and the page runs under both bars', (tester) async {
+    capture.settings.onlyApps = ['com.example.shop'];
+    capture.debugSetFlows([for (var i = 1; i <= 30; i++) _flow(i)]);
+    await _pumpHome(tester);
+    await tester.tap(find.byKey(const ValueKey('nav-traffic')));
+    await _slide(tester);
+    final list = find.ancestor(of: find.byType(FlowRow).first, matching: find.byType(SteadyList)).first;
+    expect(tester.getRect(list), Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio);
+    final before = tester.getTopLeft(find.text(t.allShort)).dy;
+    await tester.drag(list, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text(t.allShort)).dy, before - kToolbarHeight);
+    expect(tester.getBottomLeft(find.byKey(const ValueKey('search-button')).first).dy, lessThanOrEqualTo(0));
+    await tester.tap(find.byKey(const ValueKey('nav-hosts')));
+    await _slide(tester);
+    // One row, whatever does not fit is to the right.
+    final rows = {for (final e in find.descendant(of: find.byType(QuickChips), matching: find.textContaining('(')).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
+    expect(rows, hasLength(1));
+    await _unmount(tester);
+  });
+
   testWidgets('the quick filters have the same room over them and under them', (tester) async {
     capture.settings.onlyApps = ['com.example.shop'];
     capture.debugSetFlows(_sample());
@@ -791,9 +812,8 @@ void main() {
     final bar = tester.getRect(find.ancestor(of: find.byKey(const ValueKey('search-button')), matching: find.byType(AppBar)).first);
     final card = tester.getRect(find.descendant(of: find.byType(FlowRow).first, matching: find.byType(InkWell)).first);
     expect(chip.top - bar.bottom, moreOrLessEquals(card.top - chip.bottom, epsilon: 0.6));
-    // The cards scrolled away are cut as far below the chips, not at them.
-    final list = tester.getRect(find.ancestor(of: find.byType(FlowRow).first, matching: find.byType(SteadyList)).first);
-    expect(list.top - chip.bottom, moreOrLessEquals(chip.top - bar.bottom, epsilon: 0.6));
+    // The cards scrolled away run on under the header, to the edge of the screen.
+    expect(tester.getRect(find.ancestor(of: find.byType(FlowRow).first, matching: find.byType(SteadyList)).first).top, 0);
     await _unmount(tester);
   });
 
@@ -1987,15 +2007,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('hosts-filter')));
       await settle(tester);
       await tester.tap(find.text(t.resetFilters).last);
-      await tester.pump();
-      await tester.tap(find.text(t.apply));
       await settle(tester);
+      expect(find.text(t.apply), findsNothing);
       expect(shownHosts(), hasLength(4));
       expect(tester.widget<Badge>(badge).isLabelVisible, isFalse);
       await _search(tester, 'example');
       await tester.pump();
       expect(shownHosts(), ['api.example.com', 'pinned.example.net']);
       // And the chips with it: metadata only.
+      await tester.ensureVisible(find.text(t.tunnelledHostsN(1)));
+      await tester.pump();
       await tester.tap(find.text(t.tunnelledHostsN(1)));
       await tester.pump();
       expect(shownHosts(), ['pinned.example.net']);

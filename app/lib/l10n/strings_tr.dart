@@ -366,7 +366,7 @@ class StringsTr extends Strings {
 
   @override
   String get updateAskText =>
-      'HttpSapsan saatte bir GitHub\'a son sürümü sorar. Geliştirici yalnızca bunu kaç telefonun yaptığını görür: günlük, aylık ve toplam. Yakaladıklarınız telefonda kalır.';
+      'HttpSapsan saatte bir GitHub\'a son sürümü sorar. Yakaladıklarınız telefonda kalır.';
 
   @override
   String get updateAskYes => 'Denetle';
@@ -383,8 +383,7 @@ class StringsTr extends Strings {
   String get updatesSetting => 'Otomatik denetle';
 
   @override
-  String get updatesSettingText =>
-      'Saatte bir, GitHub\'da. Geliştirici yalnızca telefon sayısını görür.';
+  String get updatesSettingText => 'Saatte bir, GitHub\'da.';
 
   @override
   String versionTitle(String version) {
@@ -1062,7 +1061,7 @@ class StringsTr extends Strings {
 
   @override
   String tunnelledHostsN(int n) {
-    return 'Yalnızca meta veri ($n)';
+    return 'Meta veri ($n)';
   }
 
   @override

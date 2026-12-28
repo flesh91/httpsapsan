@@ -551,9 +551,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> with _Fresh {
     listenable: collections,
     builder: (context, _) {
       final list = collections.list;
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(title: screenTitle(t.collections)),
-        body: switch (list) {
+        body: (context) => switch (list) {
           null => const Center(child: CircularProgressIndicator()),
           [] => EmptyState(
             icon: collectionsIcon,
@@ -562,7 +562,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> with _Fresh {
             extra: Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: _buttons),
           ),
           _ => ListView.builder(
-            padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
+            padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 32)),
             itemCount: list.length + 1,
             itemBuilder: (context, i) => i < list.length
                 ? _CollectionTile(key: ValueKey('collection-${list[i].id}'), collection: list[i])
@@ -724,7 +724,7 @@ class _CollectionScreenState extends State<CollectionScreen> with _Fresh {
       _openAtFirst ??= c.count <= _openUpTo;
       final rows = _rowsOf(c.nodes, _isOpen);
       final theme = Theme.of(context);
-      return Scaffold(
+      return HidingScaffold(
         appBar: AppBar(
           title: Text(c.name),
           actions: [
@@ -737,13 +737,13 @@ class _CollectionScreenState extends State<CollectionScreen> with _Fresh {
             ),
           ],
         ),
-        body: rows.isEmpty
+        body: (context) => rows.isEmpty
             ? ListView(
-                padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(16, 16, 16, 32)),
+                padding: clearOfBars(context, const EdgeInsets.fromLTRB(16, 16, 16, 32)),
                 children: [Text(t.collNoRequests, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))],
               )
             : ListView.builder(
-                padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 4, 10, 32)),
+                padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 4, 10, 32)),
                 itemCount: rows.length,
                 itemBuilder: (context, i) {
                   final r = rows[i];

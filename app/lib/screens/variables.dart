@@ -202,11 +202,11 @@ class _ChooseVariablesScreenState extends State<ChooseVariablesScreen> {
       for (var i = 0; i < _rows.length; i++)
         if (_on[i]) _rows[i],
     ];
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(title: screenTitle(t.collVars)),
-      body: ListView(
+      body: (context) => ListView(
         key: const ValueKey('variables-choose'),
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 20),
+        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(10, 4, 10, 20)),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -602,7 +602,7 @@ class _VariablesScreenState extends State<VariablesScreen> {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final list = _list;
-    return Scaffold(
+    return HidingScaffold(
       appBar: AppBar(
         title: screenTitle(t.collVars),
         actions: [
@@ -617,7 +617,7 @@ class _VariablesScreenState extends State<VariablesScreen> {
             IconButton(key: const ValueKey('variables-add'), tooltip: t.collVarAdd, onPressed: _edit, icon: const Icon(Icons.add)),
         ],
       ),
-      body: list == null
+      body: (context) => list == null
           ? Center(
               child: _error == null
                   ? const CircularProgressIndicator()
@@ -627,7 +627,7 @@ class _VariablesScreenState extends State<VariablesScreen> {
                     ),
             )
           : ListView(
-              padding: clearOfNavBar(context, const EdgeInsets.fromLTRB(10, 4, 10, 32)),
+              padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 4, 10, 32)),
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
