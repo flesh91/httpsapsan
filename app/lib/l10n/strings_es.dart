@@ -1417,6 +1417,13 @@ class StringsEs extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Desenfoque';
+
+  @override
+  String get blurText =>
+      'Lo que pasa bajo las barras se desenfoca. Desactívalo si el desplazamiento va a tirones';
+
+  @override
   String get floating => 'Ventana flotante';
 
   @override

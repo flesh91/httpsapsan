@@ -206,7 +206,7 @@ class _ChooseVariablesScreenState extends State<ChooseVariablesScreen> {
       appBar: AppBar(title: screenTitle(t.collVars)),
       body: (context) => ListView(
         key: const ValueKey('variables-choose'),
-        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(10, 4, 10, 20)),
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 4, 10, 20)),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -221,7 +221,8 @@ class _ChooseVariablesScreenState extends State<ChooseVariablesScreen> {
           for (final i in more) _row(i),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      form: true,
+      foot: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(

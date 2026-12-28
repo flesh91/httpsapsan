@@ -1420,6 +1420,13 @@ class StringsFr extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Flou';
+
+  @override
+  String get blurText =>
+      'Ce qui défile sous les barres devient flou. À désactiver si le défilement saccade';
+
+  @override
   String get floating => 'Fenêtre flottante';
 
   @override

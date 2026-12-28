@@ -1429,6 +1429,13 @@ class StringsPl extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Rozmycie';
+
+  @override
+  String get blurText =>
+      'To, co przewija się pod paskami, jest rozmyte. Wyłącz, jeśli przewijanie się zacina';
+
+  @override
   String get floating => 'Pływające okno';
 
   @override

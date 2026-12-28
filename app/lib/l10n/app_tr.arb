@@ -393,6 +393,8 @@
   "themeDark": "Koyu",
   "themeWarm": "Koyu, sıcak",
   "themeDracula": "Dracula",
+  "blur": "Bulanıklık",
+  "blurText": "Çubukların altından geçen içerik bulanıklaşır. Kaydırma takılıyorsa kapatın",
   "floating": "Kayan pencere",
   "holdNotify": "Bildirimlerde karar ver",
   "holdNotifyText": "Bekletilen istek, kayan pencere yerine herhangi bir uygulamanın üzerinde Geçir, Reddet ve Düzenle düğmeleriyle açılır.",

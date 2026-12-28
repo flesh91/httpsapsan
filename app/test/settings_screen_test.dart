@@ -102,6 +102,16 @@ void main() {
     expect(AppSettings.fromJson({}).keepHistory, isTrue);
   });
 
+  testWidgets('the blur is on until turned off, and stays off', (tester) async {
+    await pump(tester);
+    expect(AppSettings.fromJson({}).blur, isTrue);
+    await tap(tester, 'settings-blur');
+    expect(capture.settings.blur, isFalse);
+    expect(AppSettings.fromJson(capture.settings.toJson()).blur, isFalse);
+    await tap(tester, 'settings-blur');
+    expect(capture.settings.blur, isTrue);
+  });
+
   testWidgets('what decryption off means is said only while it is off', (tester) async {
     await pump(tester);
     expect(find.text(t.decryptHttpsText), findsNothing);
@@ -115,6 +125,7 @@ void main() {
     core.auto = ['a.example.com', 'b.example.com'];
     capture.settings.bypassHosts = ['*.bank.example'];
     await pump(tester);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('settings-hosts')), 100, scrollable: find.byType(Scrollable).first);
     expect(find.text(t.undecryptedHostsCounts(1, 2)), findsOneWidget);
     await tap(tester, 'settings-hosts');
     expect(find.text('*.bank.example'), findsOneWidget);

@@ -871,7 +871,7 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
         ],
       ),
       body: (context) => ListView(
-        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
         children: [
           if (warnings.isNotEmpty || !capture.mocks.enabled)
             Card(
@@ -1071,7 +1071,8 @@ class _MockRuleScreenState extends State<MockRuleScreen> {
           ]),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      form: true,
+      foot: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(

@@ -393,6 +393,8 @@
   "themeDark": "Oscuro",
   "themeWarm": "Oscuro cálido",
   "themeDracula": "Dracula",
+  "blur": "Desenfoque",
+  "blurText": "Lo que pasa bajo las barras se desenfoca. Desactívalo si el desplazamiento va a tirones",
   "floating": "Ventana flotante",
   "holdNotify": "Decidir en las notificaciones",
   "holdNotifyText": "Una solicitud retenida aparece sobre cualquier app con Dejar pasar, Descartar y Editar, en lugar de en la ventana flotante.",

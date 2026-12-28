@@ -171,7 +171,7 @@ class _AppsScreenState extends State<AppsScreen> {
       body: (context) => _apps == null
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
-              padding: clearOfHeader(context, const EdgeInsets.only(bottom: 24)),
+              padding: clearOfBars(context, const EdgeInsets.only(bottom: 24)),
               itemCount: apps.length + 1,
               itemBuilder: (_, index) {
                 if (index == 0) {
@@ -232,7 +232,7 @@ class _AppsScreenState extends State<AppsScreen> {
                 return _AppTile(app: a, added: picked.contains(a.package), onTap: () => _toggle(a));
               },
             ),
-      bottomNavigationBar: _apps == null
+      foot: _apps == null
           ? null
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),

@@ -1421,6 +1421,13 @@ class StringsDe extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Unschärfe';
+
+  @override
+  String get blurText =>
+      'Was unter den Leisten durchläuft, wird unscharf. Ausschalten, wenn das Scrollen ruckelt';
+
+  @override
   String get floating => 'Schwebendes Fenster';
 
   @override

@@ -393,6 +393,8 @@
   "themeDark": "Dunkel",
   "themeWarm": "Dunkel, warm",
   "themeDracula": "Dracula",
+  "blur": "Unschärfe",
+  "blurText": "Was unter den Leisten durchläuft, wird unscharf. Ausschalten, wenn das Scrollen ruckelt",
   "floating": "Schwebendes Fenster",
   "holdNotify": "In Benachrichtigungen entscheiden",
   "holdNotifyText": "Eine angehaltene Anfrage erscheint über jeder App mit Durchlassen, Verwerfen und Bearbeiten statt im schwebenden Fenster.",

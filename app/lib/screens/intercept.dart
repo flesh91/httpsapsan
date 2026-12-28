@@ -727,7 +727,7 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
         ],
       ),
       body: (context) => ListView(
-        padding: clearOfHeader(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 8, 10, 24)),
         children: [
           // Radio rows rather than a segmented button: the labels run long in some languages.
           Card(
@@ -752,7 +752,8 @@ class _InterceptRuleScreenState extends State<InterceptRuleScreen> {
           RuleTargetCards(target: _target, keyPrefix: 'intercept'),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      form: true,
+      foot: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: FilledButton(

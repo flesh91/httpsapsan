@@ -393,6 +393,8 @@
   "themeDark": "Ciemny",
   "themeWarm": "Ciemny ciepły",
   "themeDracula": "Dracula",
+  "blur": "Rozmycie",
+  "blurText": "To, co przewija się pod paskami, jest rozmyte. Wyłącz, jeśli przewijanie się zacina",
   "floating": "Pływające okno",
   "holdNotify": "Decyzje w powiadomieniach",
   "holdNotifyText": "Wstrzymane żądanie pojawia się nad dowolną aplikacją z przyciskami Przepuść, Odrzuć i Edytuj, zamiast w pływającym oknie.",

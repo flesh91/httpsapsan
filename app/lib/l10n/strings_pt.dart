@@ -1417,6 +1417,13 @@ class StringsPt extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Desfoque';
+
+  @override
+  String get blurText =>
+      'O que passa sob as barras fica desfocado. Desative se a rolagem travar';
+
+  @override
   String get floating => 'Janela flutuante';
 
   @override
@@ -5127,6 +5134,13 @@ class StringsPtBr extends StringsPt {
 
   @override
   String get themeDracula => 'Dracula';
+
+  @override
+  String get blur => 'Desfoque';
+
+  @override
+  String get blurText =>
+      'O que passa sob as barras fica desfocado. Desative se a rolagem travar';
 
   @override
   String get floating => 'Janela flutuante';

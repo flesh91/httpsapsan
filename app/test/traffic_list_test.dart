@@ -14,7 +14,9 @@ import 'package:netsieve/screens/home.dart';
 import 'package:netsieve/src/rust/api.dart' show FlowBatch;
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
+import 'package:netsieve/widgets/common.dart';
 import 'package:netsieve/widgets/pip_view.dart';
+import 'package:netsieve/widgets/steady_list.dart';
 import 'package:netsieve/widgets/swipe_away.dart';
 import 'package:netsieve/widgets/undo_bar.dart';
 
@@ -143,6 +145,17 @@ void main() {
     await tester.drag(f, const Offset(-500, 0));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the first card is as far under the filters in the traffic as in the hosts', (tester) async {
+    for (final tab in ['traffic', 'hosts']) {
+      capture.debugSetFlows([_flow(1), _flow(2)]);
+      await open(tester, tab: tab);
+      final card = find.descendant(of: find.byType(SteadyList), matching: find.byType(Card)).first;
+      final shape = tester.getRect(find.descendant(of: card, matching: find.byType(Material)).first);
+      expect(shape.top - tester.getRect(find.byType(QuickChips)).bottom, 12, reason: tab);
+      await close(tester);
+    }
+  });
 
   group('requests coming in', () {
     for (final tab in ['traffic', 'hosts']) {

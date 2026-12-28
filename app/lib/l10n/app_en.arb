@@ -954,6 +954,8 @@
   "themeDark": "Dark",
   "themeWarm": "Dark, warm",
   "themeDracula": "Dracula",
+  "blur": "Blur",
+  "blurText": "What scrolls under the bars goes out of focus. Turn it off if scrolling stutters",
   "floating": "Floating window",
   "holdNotify": "Decide in notifications",
   "holdNotifyText": "A held request pops up over any app with Let through, Drop and Edit, instead of in the floating window.",

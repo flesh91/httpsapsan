@@ -1415,6 +1415,13 @@ class StringsTr extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Bulanıklık';
+
+  @override
+  String get blurText =>
+      'Çubukların altından geçen içerik bulanıklaşır. Kaydırma takılıyorsa kapatın';
+
+  @override
   String get floating => 'Kayan pencere';
 
   @override

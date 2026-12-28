@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../theme.dart';
+
 /// A screen whose header leaves with the page: scrolled down it goes up out of the way, and the page
 /// runs on to the edge of the screen, out of focus under the status bar; scrolled up, from any place,
 /// it slides back in, in its own time however fast the page goes. The filters of a list stay ([fixed]).
@@ -22,7 +24,9 @@ class HidingScaffold extends StatefulWidget {
     required this.body,
     this.floatingActionButton,
     this.bottomNavigationBar,
-  });
+    this.foot,
+    this.form = false,
+  }) : assert(foot == null || bottomNavigationBar == null);
   final AppBar appBar;
 
   /// What comes and goes with the app bar, under it: a notice, the head of a request.
@@ -36,6 +40,13 @@ class HidingScaffold extends StatefulWidget {
   final WidgetBuilder body;
   final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
+
+  /// The buttons under the page, on glass: the page runs on under them too, so the padding of its
+  /// lists goes through [clearOfBars].
+  final Widget? foot;
+
+  /// The page is one of fields: while one is written in, it ends above the [foot].
+  final bool form;
 
   @override
   State<HidingScaffold> createState() => _HidingScaffoldState();
@@ -66,6 +77,33 @@ class _HidingScaffoldState extends State<HidingScaffold> with SingleTickerProvid
 
   bool get _stays => widget.pinned || MediaQuery.accessibleNavigationOf(context);
 
+  /// The page ends above the foot: what gets the focus is scrolled into the page, and that would be
+  /// behind the buttons. (A keyboard at the bottom of the screen ends the page by itself; one that
+  /// floats, or is a real one, does not.)
+  bool _above = false;
+
+  void _focusMoved([_]) {
+    final at = FocusManager.instance.primaryFocus?.context;
+    final writes =
+        widget.form &&
+        at != null &&
+        at.mounted &&
+        at.findAncestorWidgetOfExactType<EditableText>() != null &&
+        at.findAncestorStateOfType<_HidingScaffoldState>() == this;
+    final above = writes || FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    if (above == _above) return;
+    _soon(() => setState(() => _above = above));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _above = FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    FocusManager.instance
+      ..addListener(_focusMoved)
+      ..addHighlightModeListener(_focusMoved);
+  }
+
   @override
   void didUpdateWidget(HidingScaffold old) {
     super.didUpdateWidget(old);
@@ -74,6 +112,9 @@ class _HidingScaffoldState extends State<HidingScaffold> with SingleTickerProvid
 
   @override
   void dispose() {
+    FocusManager.instance
+      ..removeListener(_focusMoved)
+      ..removeHighlightModeListener(_focusMoved);
     _gone.dispose();
     _under.dispose();
     super.dispose();
@@ -184,9 +225,13 @@ class _HidingScaffoldState extends State<HidingScaffold> with SingleTickerProvid
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      extendBody: widget.foot != null && !_above,
       appBar: _Header(gone: _gone, under: _under, way: _way, bar: widget.appBar, below: widget.below, fixed: widget.fixed),
       floatingActionButton: widget.floatingActionButton,
-      bottomNavigationBar: widget.bottomNavigationBar,
+      bottomNavigationBar: switch (widget.foot) {
+        final foot? => GlassBar(color: Theme.of(context).colorScheme.surfaceContainerLow, child: foot),
+        null => widget.bottomNavigationBar,
+      },
       body: NotificationListener<ScrollMetricsNotification>(
         onNotification: _onMetrics,
         child: NotificationListener<ScrollNotification>(
@@ -226,7 +271,9 @@ class _Header extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final status = MediaQuery.paddingOf(context).top;
-    // The colour and the line are the glass's, under all of the header.
+    // The same as over the bottom bar.
+    final line = theme.colorScheme.outlineVariant;
+    // The colour is the glass's, under all of the header.
     final clear = theme.copyWith(
       appBarTheme: theme.appBarTheme.copyWith(
         backgroundColor: Colors.transparent,
@@ -260,9 +307,13 @@ class _Header extends StatelessWidget implements PreferredSizeWidget {
                     // All of it is out of sight a little before it is out of the way.
                     opacity: gone.drive(CurveTween(curve: const Interval(0, 0.8))).drive(Tween(begin: 1.0, end: 0.0)),
                     child: _solid([
-                      Theme(
-                        data: clear,
-                        child: SizedBox(height: status + bar.preferredSize.height, child: bar),
+                      Container(
+                        height: status + bar.preferredSize.height,
+                        // Over filters that stay, the line is right under the bar and leaves with it: they
+                        // have none of their own. Always a decoration: the bar would be made anew with the
+                        // first filter, and a menu open in it lost.
+                        foregroundDecoration: BoxDecoration(border: fixed.isEmpty ? null : Border(bottom: BorderSide(color: line))),
+                        child: Theme(data: clear, child: bar),
                       ),
                       ...below,
                     ]),
@@ -289,7 +340,7 @@ class _Header extends StatelessWidget implements PreferredSizeWidget {
 
 /// The ground of the header: its own colour while the page is at the top, glass over the page after
 /// that. As the header goes, what is left of it is the band under the status bar, or with something
-/// that stays the glass under that ([whole]).
+/// that stays the glass under that ([whole]). With [blurOn] off it is a plain colour all the way.
 class _Glass extends StatefulWidget {
   const _Glass({required this.gone, required this.under, required this.way, required this.status, required this.whole});
   final Animation<double> gone;
@@ -346,17 +397,18 @@ class _GlassState extends State<_Glass> {
     final theme = Theme.of(context);
     final header = theme.appBarTheme.backgroundColor ?? theme.colorScheme.surface;
     final page = theme.scaffoldBackgroundColor;
-    final line = theme.brightness == Brightness.light ? theme.colorScheme.outlineVariant : null;
+    final line = theme.colorScheme.outlineVariant;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final band = widget.status == 0 || widget.whole ? 0.0 : widget.status + _beyond;
     return LayoutBuilder(
       builder: (context, box) => AnimatedBuilder(
-        animation: Listenable.merge([widget.gone, widget.under]),
+        animation: Listenable.merge([widget.gone, widget.under, blurOn]),
         builder: (context, _) {
           final gone = widget.gone.value, there = widget.whole ? 1.0 : 1 - gone;
-          final height = math.max(band, box.maxHeight - gone * widget.way.length);
-          final edge = line == null
-              ? null
+          final left = box.maxHeight - gone * widget.way.length;
+          final height = blurOn.value ? math.max(band, left) : left;
+          final edge = widget.whole
+              ? const SizedBox.expand()
               : Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(height: 1, color: line.withValues(alpha: line.a * there)),
@@ -367,8 +419,8 @@ class _GlassState extends State<_Glass> {
             child: SizedBox(
               height: height,
               width: double.infinity,
-              child: !widget.under.value && gone == 0
-                  ? ColoredBox(color: header, child: edge)
+              child: !blurOn.value || (!widget.under.value && gone == 0)
+                  ? ColoredBox(color: Color.lerp(page, header, there)!, child: edge)
                   : ClipRect(child: _blurred(there, band * ratio, _sigma * ratio, Color.lerp(page, header, there)!, edge)),
             ),
           );
@@ -377,7 +429,7 @@ class _GlassState extends State<_Glass> {
     );
   }
 
-  Widget _blurred(double there, double band, double sigma, Color color, Widget? child) {
+  Widget _blurred(double there, double band, double sigma, Color color, Widget child) {
     final shaders = _shaders;
     if (shaders == null) {
       // Without Impeller: even all over, under a colour that fades.
@@ -391,7 +443,7 @@ class _GlassState extends State<_Glass> {
               colors: [color.withValues(alpha: 0.62 + (_tint - 0.62) * there), color.withValues(alpha: _tint * there)],
             ),
           ),
-          child: child ?? const SizedBox.expand(),
+          child: child,
         ),
       );
     }
@@ -412,7 +464,7 @@ class _GlassState extends State<_Glass> {
       child: child,
     );
     // The second is painted over the first, and so takes what came of it.
-    return pass(0, pass(1, child ?? const SizedBox.expand()));
+    return pass(0, pass(1, child));
   }
 }
 
@@ -510,18 +562,30 @@ class _RenderLeaving extends RenderProxyBox {
   }
 }
 
-/// A bar over the end of the page, of the same glass as the header. The Scaffold has to let the page
-/// run under it ([Scaffold.extendBody]).
+/// A bar over the end of the page, of the same glass as the header, with a line over it. The Scaffold has to let the page
+/// run under it ([Scaffold.extendBody]). A plain colour with [blurOn] off.
 class GlassBar extends StatelessWidget {
   const GlassBar({super.key, required this.color, required this.child});
   final Color color;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ClipRect(
-    child: BackdropFilter(
-      filter: ui.ImageFilter.blur(sigmaX: _GlassState._sigma, sigmaY: _GlassState._sigma),
-      child: Material(color: color.withValues(alpha: _GlassState._tint), child: child),
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: blurOn,
+    builder: (context, blur, _) => ClipRect(
+      child: BackdropFilter(
+        enabled: blur,
+        filter: ui.ImageFilter.blur(sigmaX: _GlassState._sigma, sigmaY: _GlassState._sigma),
+        child: Material(
+          color: blur ? color.withValues(alpha: _GlassState._tint) : color,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+            ),
+            child: child,
+          ),
+        ),
+      ),
     ),
   );
 }

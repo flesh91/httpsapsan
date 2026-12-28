@@ -2472,6 +2472,18 @@ abstract class Strings {
   /// **'Dracula'**
   String get themeDracula;
 
+  /// No description provided for @blur.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur'**
+  String get blur;
+
+  /// No description provided for @blurText.
+  ///
+  /// In en, this message translates to:
+  /// **'What scrolls under the bars goes out of focus. Turn it off if scrolling stutters'**
+  String get blurText;
+
   /// No description provided for @floating.
   ///
   /// In en, this message translates to:

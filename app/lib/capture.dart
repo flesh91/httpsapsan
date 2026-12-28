@@ -49,6 +49,7 @@ class AppSettings {
     this.bodyLimitMb = 16,
     this.language = 'system',
     this.theme = 'system',
+    this.blur = true,
     this.floating = true,
     this.scopeHosts = const [],
     this.scopeOnly = false,
@@ -119,6 +120,9 @@ class AppSettings {
 
   /// The name of a ThemeChoice.
   String theme;
+
+  /// [blurOn].
+  bool blur;
   bool floating;
   /// Hosts of interest; with [scopeOnly] the rest is neither decrypted nor recorded. A filter, so
   /// it lasts as long as the others: written down only for a UI made anew while capture runs
@@ -173,6 +177,7 @@ class AppSettings {
         'bodyLimitMb': bodyLimitMb,
         'language': language,
         'theme': theme,
+        'blur': blur,
         'floating': floating,
         'scopeHosts': scopeHosts,
         'scopeOnly': scopeOnly,
@@ -213,6 +218,7 @@ class AppSettings {
         bodyLimitMb: _v(j, 'bodyLimitMb', 16),
         language: _v(j, 'language', 'system'),
         theme: _v(j, 'theme', 'system'),
+        blur: _v(j, 'blur', true),
         floating: _v(j, 'floating', true),
         scopeHosts: _list(j, 'scopeHosts'),
         scopeOnly: _v(j, 'scopeOnly', false),
@@ -2069,6 +2075,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _pushSettings() async {
     setLanguage(settings.language);
     themeChoice.value = ThemeChoice.of(settings.theme);
+    blurOn.value = settings.blur;
     filter.scope = settings.scopeHosts;
     await core.applySettings(settings: settings.toCore());
     await Host.setLanguage(settings.language);

@@ -693,6 +693,8 @@ class T {
   String get language => _s.language;
   String get languageSystem => _s.languageSystem;
   String get theme => _s.theme;
+  String get blur => _s.blur;
+  String get blurText => _s.blurText;
 
   /// The name of a ThemeChoice; the phone's own is said as for the language.
   String themeName(String choice) => switch (choice) {

@@ -802,7 +802,7 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('the quick filters have the same room over them and under them', (tester) async {
+  testWidgets('the first card keeps its distance from the quick filters', (tester) async {
     capture.settings.onlyApps = ['com.example.shop'];
     capture.debugSetFlows(_sample());
     await _pumpHome(tester);
@@ -811,7 +811,8 @@ void main() {
     final chip = tester.getRect(find.ancestor(of: find.text(t.allShort), matching: find.byType(InkWell)).first);
     final bar = tester.getRect(find.ancestor(of: find.byKey(const ValueKey('search-button')), matching: find.byType(AppBar)).first);
     final card = tester.getRect(find.descendant(of: find.byType(FlowRow).first, matching: find.byType(InkWell)).first);
-    expect(chip.top - bar.bottom, moreOrLessEquals(card.top - chip.bottom, epsilon: 0.6));
+    // The row has the same room over the chips and under them; the list adds its own.
+    expect(card.top - chip.bottom, moreOrLessEquals(chip.top - bar.bottom + 12, epsilon: 0.6));
     // The cards scrolled away run on under the header, to the edge of the screen.
     expect(tester.getRect(find.ancestor(of: find.byType(FlowRow).first, matching: find.byType(SteadyList)).first).top, 0);
     await _unmount(tester);

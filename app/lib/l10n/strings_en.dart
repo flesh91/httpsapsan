@@ -1414,6 +1414,13 @@ class StringsEn extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Blur';
+
+  @override
+  String get blurText =>
+      'What scrolls under the bars goes out of focus. Turn it off if scrolling stutters';
+
+  @override
   String get floating => 'Floating window';
 
   @override

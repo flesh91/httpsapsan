@@ -393,6 +393,8 @@
   "themeDark": "Sombre",
   "themeWarm": "Sombre chaud",
   "themeDracula": "Dracula",
+  "blur": "Flou",
+  "blurText": "Ce qui défile sous les barres devient flou. À désactiver si le défilement saccade",
   "floating": "Fenêtre flottante",
   "holdNotify": "Décider dans les notifications",
   "holdNotifyText": "Une requête retenue s’affiche par-dessus toute application avec Laisser passer, Rejeter et Modifier, au lieu de la fenêtre flottante.",

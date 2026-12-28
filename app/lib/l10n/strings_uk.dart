@@ -1427,6 +1427,13 @@ class StringsUk extends Strings {
   String get themeDracula => 'Дракула';
 
   @override
+  String get blur => 'Розмиття';
+
+  @override
+  String get blurText =>
+      'Вміст під панелями м\'яко розмивається. Вимкніть, якщо прокрутка гальмує';
+
+  @override
   String get floating => 'Плаваюче вікно';
 
   @override

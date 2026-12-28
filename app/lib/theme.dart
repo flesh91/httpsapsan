@@ -70,6 +70,10 @@ enum ThemeChoice {
 /// Changes when another theme is picked, so the app can rebuild.
 final themeChoice = ValueNotifier<ThemeChoice>(ThemeChoice.system);
 
+/// The page is out of focus where it runs under a bar. The dearest thing the app paints: a phone too
+/// slow for it can do without (Settings).
+final blurOn = ValueNotifier<bool>(true);
+
 extension ThemeLook on ThemeData {
   Look get look => extension<AppTones>()?.look ?? (brightness == Brightness.dark ? Look.dark : Look.light);
 }
@@ -571,13 +575,15 @@ ThemeData lookTheme(Look look) {
     canvasColor: scheme.surface,
     dividerColor: outlineVariant,
     extensions: [AppTones.of(look)],
-    // In the dark themes the header is the page's colour; white with a thin line under it in the light one.
+    // In the dark themes the header is the page's colour, in the light one white; a thin line under it
+    // in all of them, as over the bottom bar.
     appBarTheme: dark
         ? AppBarTheme(
             backgroundColor: scheme.surface,
             foregroundColor: scheme.onSurface,
             surfaceTintColor: Colors.transparent,
             systemOverlayStyle: _barsOnDark,
+            shape: Border(bottom: BorderSide(color: outlineVariant)),
           )
         : AppBarTheme(
             backgroundColor: scheme.surfaceContainerLowest,

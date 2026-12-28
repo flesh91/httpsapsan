@@ -25,6 +25,7 @@ Future<void> main() async {
   } catch (_) {}
   setLanguage(capture.settings.language);
   themeChoice.value = ThemeChoice.of(capture.settings.theme);
+  blurOn.value = capture.settings.blur;
   // The app draws under the system's bars on every Android, not only from 15 on.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   WidgetsBinding.instance.addObserver(_PhoneLanguage());

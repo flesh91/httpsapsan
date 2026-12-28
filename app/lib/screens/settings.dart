@@ -69,6 +69,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onChanged: (v) => capture.updateSettings((s) => s.theme = v),
               ),
               SwitchListTile(
+                key: const ValueKey('settings-blur'),
+                secondary: const Icon(Icons.blur_on),
+                title: Text(t.blur),
+                subtitle: Text(t.blurText),
+                value: s.blur,
+                onChanged: (v) => capture.updateSettings((s) => s.blur = v),
+              ),
+              SwitchListTile(
                 secondary: const Icon(Icons.picture_in_picture_alt_outlined),
                 title: Text(t.floating),
                 subtitle: Text(t.floatingText),

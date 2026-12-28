@@ -1430,6 +1430,13 @@ class StringsRu extends Strings {
   String get themeDracula => 'Дракула';
 
   @override
+  String get blur => 'Размытие';
+
+  @override
+  String get blurText =>
+      'Содержимое под панелями мягко размывается. Выключите, если прокрутка тормозит';
+
+  @override
   String get floating => 'Плавающее окно';
 
   @override

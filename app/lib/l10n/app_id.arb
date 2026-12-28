@@ -393,6 +393,8 @@
   "themeDark": "Gelap",
   "themeWarm": "Gelap hangat",
   "themeDracula": "Dracula",
+  "blur": "Buram",
+  "blurText": "Isi yang lewat di bawah bilah menjadi buram. Matikan jika guliran tersendat",
   "floating": "Jendela mengambang",
   "holdNotify": "Putuskan di notifikasi",
   "holdNotifyText": "Permintaan yang ditahan muncul di atas aplikasi apa pun dengan Loloskan, Tolak, dan Edit, bukan di jendela mengambang.",

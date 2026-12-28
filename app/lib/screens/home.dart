@@ -646,61 +646,56 @@ class _BottomNav extends StatelessWidget {
     // Glass, as the header is: the page runs on under it.
     return GlassBar(
       color: scheme.surfaceContainerLow,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: scheme.outlineVariant)),
-        ),
-        child: SafeArea(
-          top: false,
-          // Off the screen's rounded corners: the outer labels were cut on a phone with them.
-          minimum: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            children: [
-              for (final (tab, icon, selectedIcon, label) in items)
-                Expanded(
-                  child: Semantics(
-                    selected: tab == current,
-                    button: true,
-                    label: label,
-                    excludeSemantics: true,
-                    child: InkWell(
-                      key: ValueKey('nav-${tab.name}'),
-                      onTap: () => onSelect(tab),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 58),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                tab == current ? selectedIcon : icon,
-                                size: 22,
-                                color: tab == current ? accent : scheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 4),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  label,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: tab == current ? accent : scheme.onSurfaceVariant,
-                                    fontWeight: tab == current ? FontWeight.w700 : FontWeight.w500,
-                                  ),
+      child: SafeArea(
+        top: false,
+        // Off the screen's rounded corners: the outer labels were cut on a phone with them.
+        minimum: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            for (final (tab, icon, selectedIcon, label) in items)
+              Expanded(
+                child: Semantics(
+                  selected: tab == current,
+                  button: true,
+                  label: label,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    key: ValueKey('nav-${tab.name}'),
+                    onTap: () => onSelect(tab),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 58),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              tab == current ? selectedIcon : icon,
+                              size: 22,
+                              color: tab == current ? accent : scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 4),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: tab == current ? accent : scheme.onSurfaceVariant,
+                                  fontWeight: tab == current ? FontWeight.w700 : FontWeight.w500,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -967,7 +962,6 @@ class _TrafficTabState extends State<_TrafficTab> implements _Search {
                   : _NoMatches(total: capture.sessionFlows.length, onReset: capture.showAllTraffic)
             : _FlowList(
                 flows: flows,
-                roomAbove: !bar,
                 onOpen: (id) => _open(FlowDetailScreen(id: id)),
               ),
         );
@@ -2025,7 +2019,7 @@ class _HostListState extends State<_HostList> {
       onNotification: _scrollEnded,
       child: SteadyList(
         controller: _scroll,
-        padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, 0, 10, 88)),
+        padding: clearOfBars(context, const EdgeInsets.fromLTRB(10, _overFirst, 10, 88)),
         itemCount: 1 + math.max(1, groups.length),
         placeOf: (key) => places[key],
         itemBuilder: (context, i) {
@@ -2381,19 +2375,20 @@ class PickedFlowsScreen extends StatelessWidget {
   );
 }
 
+/// The room over the first card of the requests and of the hosts: with the card's margin the same 12
+/// as on the overview.
+const _overFirst = 8.0;
+
 /// Newest first, pinned ones in their own group on top. A swipe either way deletes, with Undo in
 /// the snack bar; pinning and every other action are in the long-press menu.
 class _FlowList extends StatelessWidget {
-  const _FlowList({required this.flows, required this.onOpen, this.showHost = true, this.filters = true, this.roomAbove = false});
+  const _FlowList({required this.flows, required this.onOpen, this.showHost = true, this.filters = true});
   final List<FlowSummary> flows;
   final void Function(int id) onOpen;
   final bool showHost;
 
   /// The long-press menu offers "Only this host / app", which filter the traffic: only there.
   final bool filters;
-
-  /// What is above leaves the room there is between two cards: the list adds none of its own.
-  final bool roomAbove;
 
   @override
   Widget build(BuildContext context) {
@@ -2415,8 +2410,7 @@ class _FlowList extends StatelessWidget {
     Key keyOf(Object item) => ValueKey(item is FlowSummary ? (item.id.toInt(), item.pinned) : item);
     late final places = {for (final (i, item) in items.indexed) item is FlowSummary ? item.id.toInt() : item: i};
     return SteadyList(
-      // With the margin of the first card, as much as there is between two cards.
-      padding: clearOfBars(context, EdgeInsets.only(top: roomAbove ? 0 : 4, bottom: 88)),
+      padding: clearOfBars(context, const EdgeInsets.only(top: _overFirst, bottom: 88)),
       itemCount: items.length,
       placeOf: (key) {
         final item = (key as ValueKey<Object>).value;
@@ -2428,7 +2422,7 @@ class _FlowList extends StatelessWidget {
         if (item == '#pinned') return KeyedSubtree(key: keyOf(item), child: header(t.pinned, Icons.push_pin));
         if (item == '#rest') return SizedBox(key: keyOf(item), height: 6);
         final f = item as FlowSummary;
-        final margin = EdgeInsets.fromLTRB(10, roomAbove && i == 0 ? 0 : 4, 10, 4);
+        const margin = EdgeInsets.fromLTRB(10, 4, 10, 4);
         return SwipeAway(
           key: keyOf(f),
           color: tonesOf(context).act.bg,

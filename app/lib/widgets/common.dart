@@ -630,23 +630,26 @@ class EdgeFadeState extends State<EdgeFade> {
       onNotification: (n) => _onMetrics(n.metrics),
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) => _onMetrics(n.metrics),
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) {
-                final edge = rect.width > 0 ? math.min(0.5, _EdgeBlur.width / rect.width) : 0.5;
-                return LinearGradient(
-                  colors: [_left ? _dim : Colors.black, Colors.black, Colors.black, _right ? _dim : Colors.black],
-                  stops: [0, edge, 1 - edge, 1],
-                ).createShader(rect);
-              },
-              child: widget.child,
-            ),
-            if (_left) const _EdgeBlur(left: true),
-            if (_right) const _EdgeBlur(left: false),
-          ],
+        child: ValueListenableBuilder(
+          valueListenable: blurOn,
+          builder: (context, blur, _) => Stack(
+            fit: StackFit.passthrough,
+            children: [
+              ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) {
+                  final edge = rect.width > 0 ? math.min(0.5, _EdgeBlur.width / rect.width) : 0.5;
+                  return LinearGradient(
+                    colors: [_left ? _dim : Colors.black, Colors.black, Colors.black, _right ? _dim : Colors.black],
+                    stops: [0, edge, 1 - edge, 1],
+                  ).createShader(rect);
+                },
+                child: widget.child,
+              ),
+              if (_left && blur) const _EdgeBlur(left: true),
+              if (_right && blur) const _EdgeBlur(left: false),
+            ],
+          ),
         ),
       ),
     );

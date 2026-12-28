@@ -1407,6 +1407,13 @@ class StringsId extends Strings {
   String get themeDracula => 'Dracula';
 
   @override
+  String get blur => 'Buram';
+
+  @override
+  String get blurText =>
+      'Isi yang lewat di bawah bilah menjadi buram. Matikan jika guliran tersendat';
+
+  @override
   String get floating => 'Jendela mengambang';
 
   @override
