@@ -17,7 +17,6 @@ import 'root.dart';
 import 'src/rust/api.dart' as core;
 import 'src/rust/api/model.dart';
 import 'theme.dart';
-import 'update_download.dart';
 import 'updates.dart';
 
 /// User settings kept in the app's files.
@@ -945,9 +944,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// New versions of the app.
-  // Tests put their own in place of these.
+  // Tests put their own in place of this.
   UpdateChecker updates = UpdateChecker();
-  UpdateDownload updateDownload = UpdateDownload();
   Timer? _updatesTimer;
 
   /// Looks for a new version now and then for as long as the app is open or captures. It asks far
@@ -962,7 +960,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     await updates.load(_filesDir, version);
     _updatesTimer = Timer.periodic(const Duration(minutes: 5), (_) => checkForUpdate());
     checkForUpdate();
-    if (apkUpdates) await updateDownload.load(_filesDir, version);
+    await forgetDownloads(_filesDir);
   }
 
   void checkForUpdate() {
@@ -974,42 +972,6 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     updates.allowed = on;
     await updateSettings((s) => s.updateCheck = on);
     if (on) unawaited(updates.check());
-  }
-
-  bool _updating = false;
-
-  /// The way to the new version: downloads it, unless that is done, and hands it to Android's
-  /// installer if the app is still in front. Asks for the latest version first when the last answer
-  /// is old: there may be a later one by now, or this one may be gone.
-  Future<void> update() async {
-    if (_updating) return;
-    _updating = true;
-    try {
-      if (updates.stale && !await updates.checkNow() && updateDownload.ready == null) return;
-      final version = updates.available;
-      if (version == null) return;
-      updates.silent = false;
-      if (updateDownload.ready != version) {
-        if (!await updateDownload.start(version)) return;
-        if (pip || (_lifecycle ?? AppLifecycleState.resumed) != AppLifecycleState.resumed) return;
-      }
-      await _installUpdate();
-    } finally {
-      _updating = false;
-    }
-  }
-
-  /// Android asks the user, and closes the app to put the new version over it.
-  Future<void> _installUpdate() async {
-    String? wrong;
-    try {
-      wrong = await Host.installUpdate(updateDownload.path);
-    } catch (e) {
-      // It did not open. That says nothing of the file.
-      debugPrint('update: $e');
-      updateDownload.failed(UpdateProblem.install);
-    }
-    if (wrong != null) await updateDownload.refused(wrong);
   }
 
   @visibleForTesting

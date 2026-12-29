@@ -293,39 +293,9 @@
     }
   },
   "updateNow": "Update",
-  "updateInstall": "Download and install",
-  "updateInstallReady": "Install",
+  "updateDownload": "Download",
+  "updateInBrowser": "The APK downloads in your browser. Open the file to install the new version. Your data stays.",
   "whatsNew": "What's new",
-  "updateLoading": "Downloading {version}",
-  "@updateLoading": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "loadedOf": "{done} of {all}",
-  "@loadedOf": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "all": {
-        "type": "String"
-      }
-    }
-  },
-  "updateReady": "Version {version} is downloaded",
-  "@updateReady": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "updateNotLoaded": "The download failed. Try again",
-  "updateNotForThis": "This version cannot be installed on this phone",
-  "updateOtherKey": "This app was signed with another key, so the version from GitHub cannot go over it. Remove this app first, along with its data",
   "updateStops": "Updating stops the capture",
   "noLinkApp": "No app can open this link",
   "licences": "Third-party licences",

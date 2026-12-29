@@ -349,7 +349,13 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
             "openUrl" -> {
-                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(call.argument<String>("url"))))
+                val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(call.argument<String>("url")))
+                // Browsers are the apps that take any address. Asked for by this one, Android may
+                // give it to the app of that site instead.
+                if (call.argument<Boolean>("browser") == true) {
+                    intent.selector = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https:")).addCategory(Intent.CATEGORY_BROWSABLE)
+                }
+                startActivity(intent)
                 result.success(null)
             }
             else -> result.notImplemented()

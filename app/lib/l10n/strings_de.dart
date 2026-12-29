@@ -432,40 +432,14 @@ class StringsDe extends Strings {
   String get updateNow => 'Aktualisieren';
 
   @override
-  String get updateInstall => 'Herunterladen und installieren';
+  String get updateDownload => 'Herunterladen';
 
   @override
-  String get updateInstallReady => 'Installieren';
+  String get updateInBrowser =>
+      'Die APK wird im Browser heruntergeladen. Öffnen Sie die Datei, um die neue Version zu installieren. Ihre Daten bleiben erhalten.';
 
   @override
   String get whatsNew => 'Was ist neu';
-
-  @override
-  String updateLoading(String version) {
-    return '$version wird geladen';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done von $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'Version $version ist heruntergeladen';
-  }
-
-  @override
-  String get updateNotLoaded =>
-      'Der Download ist fehlgeschlagen. Versuchen Sie es noch einmal';
-
-  @override
-  String get updateNotForThis =>
-      'Diese Version lässt sich auf diesem Telefon nicht installieren';
-
-  @override
-  String get updateOtherKey =>
-      'Diese App ist mit einem anderen Schlüssel signiert, deshalb lässt sich die Version von GitHub nicht darüber installieren. Entfernen Sie zuerst diese App samt ihren Daten';
 
   @override
   String get updateStops => 'Das Update beendet die Aufzeichnung';

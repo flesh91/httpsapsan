@@ -437,39 +437,14 @@ class StringsPl extends Strings {
   String get updateNow => 'Zaktualizuj';
 
   @override
-  String get updateInstall => 'Pobierz i zainstaluj';
+  String get updateDownload => 'Pobierz';
 
   @override
-  String get updateInstallReady => 'Zainstaluj';
+  String get updateInBrowser =>
+      'Plik APK pobierze się w przeglądarce. Otwórz go, aby zainstalować nową wersję. Dane pozostaną.';
 
   @override
   String get whatsNew => 'Co nowego';
-
-  @override
-  String updateLoading(String version) {
-    return 'Pobieranie $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done z $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'Wersja $version jest pobrana';
-  }
-
-  @override
-  String get updateNotLoaded => 'Nie udało się pobrać. Spróbuj jeszcze raz';
-
-  @override
-  String get updateNotForThis =>
-      'Tej wersji nie da się zainstalować na tym telefonie';
-
-  @override
-  String get updateOtherKey =>
-      'Ta aplikacja jest podpisana innym kluczem, więc wersja z GitHuba nie zainstaluje się na niej. Najpierw usuń tę aplikację razem z danymi';
 
   @override
   String get updateStops => 'Aktualizacja zatrzymuje przechwytywanie';

@@ -437,39 +437,14 @@ class StringsRu extends Strings {
   String get updateNow => 'Обновить';
 
   @override
-  String get updateInstall => 'Скачать и установить';
+  String get updateDownload => 'Скачать';
 
   @override
-  String get updateInstallReady => 'Установить';
+  String get updateInBrowser =>
+      'APK скачается в браузере. Откройте файл, чтобы установить новую версию. Данные останутся.';
 
   @override
   String get whatsNew => 'Что нового';
-
-  @override
-  String updateLoading(String version) {
-    return 'Загрузка $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done из $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'Версия $version скачана';
-  }
-
-  @override
-  String get updateNotLoaded => 'Не удалось скачать. Попробуйте ещё раз';
-
-  @override
-  String get updateNotForThis =>
-      'Эта версия не устанавливается на этот телефон';
-
-  @override
-  String get updateOtherKey =>
-      'Это приложение подписано другим ключом, поэтому версия с GitHub не встанет поверх него. Сначала удалите его вместе с данными';
 
   @override
   String get updateStops => 'Обновление останавливает перехват';

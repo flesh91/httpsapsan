@@ -428,39 +428,14 @@ class StringsEn extends Strings {
   String get updateNow => 'Update';
 
   @override
-  String get updateInstall => 'Download and install';
+  String get updateDownload => 'Download';
 
   @override
-  String get updateInstallReady => 'Install';
+  String get updateInBrowser =>
+      'The APK downloads in your browser. Open the file to install the new version. Your data stays.';
 
   @override
   String get whatsNew => 'What\'s new';
-
-  @override
-  String updateLoading(String version) {
-    return 'Downloading $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done of $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'Version $version is downloaded';
-  }
-
-  @override
-  String get updateNotLoaded => 'The download failed. Try again';
-
-  @override
-  String get updateNotForThis =>
-      'This version cannot be installed on this phone';
-
-  @override
-  String get updateOtherKey =>
-      'This app was signed with another key, so the version from GitHub cannot go over it. Remove this app first, along with its data';
 
   @override
   String get updateStops => 'Updating stops the capture';

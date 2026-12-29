@@ -52,7 +52,7 @@ android {
     // One source, two builds, told apart in Dart by lib/root.dart:
     //  - `free`, with root (optional) for the certificate in the system store;
     //  - `play`, for Google Play, with no root code at all.
-    // Root code and the app's own updates are in src/root; each build has a RootFeatures of its own.
+    // Root code is in src/root; each build has a RootFeatures of its own.
     flavorDimensions += "store"
     productFlavors {
         create("free") {
@@ -72,7 +72,6 @@ android {
             getByName(name) {
                 kotlin.directories += "src/root/kotlin"
                 assets.directories += "src/root/assets"
-                res.directories += "src/root/res"
             }
         }
     }

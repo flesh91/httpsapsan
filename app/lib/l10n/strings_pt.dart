@@ -430,39 +430,14 @@ class StringsPt extends Strings {
   String get updateNow => 'Atualizar';
 
   @override
-  String get updateInstall => 'Baixar e instalar';
+  String get updateDownload => 'Baixar';
 
   @override
-  String get updateInstallReady => 'Instalar';
+  String get updateInBrowser =>
+      'O APK é baixado no navegador. Abra o arquivo para instalar a nova versão. Seus dados são mantidos.';
 
   @override
   String get whatsNew => 'Novidades';
-
-  @override
-  String updateLoading(String version) {
-    return 'Baixando $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done de $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'A versão $version foi baixada';
-  }
-
-  @override
-  String get updateNotLoaded => 'Não foi possível baixar. Tente de novo';
-
-  @override
-  String get updateNotForThis =>
-      'Esta versão não pode ser instalada neste celular';
-
-  @override
-  String get updateOtherKey =>
-      'Este app foi assinado com outra chave, então a versão do GitHub não pode ser instalada por cima. Remova-o primeiro, junto com os dados';
 
   @override
   String get updateStops => 'A atualização interrompe a captura';
@@ -4149,39 +4124,14 @@ class StringsPtBr extends StringsPt {
   String get updateNow => 'Atualizar';
 
   @override
-  String get updateInstall => 'Baixar e instalar';
+  String get updateDownload => 'Baixar';
 
   @override
-  String get updateInstallReady => 'Instalar';
+  String get updateInBrowser =>
+      'O APK é baixado no navegador. Abra o arquivo para instalar a nova versão. Seus dados são mantidos.';
 
   @override
   String get whatsNew => 'Novidades';
-
-  @override
-  String updateLoading(String version) {
-    return 'Baixando $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done de $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'A versão $version foi baixada';
-  }
-
-  @override
-  String get updateNotLoaded => 'Não foi possível baixar. Tente de novo';
-
-  @override
-  String get updateNotForThis =>
-      'Esta versão não pode ser instalada neste celular';
-
-  @override
-  String get updateOtherKey =>
-      'Este app foi assinado com outra chave, então a versão do GitHub não pode ser instalada por cima. Remova-o primeiro, junto com os dados';
 
   @override
   String get updateStops => 'A atualização interrompe a captura';

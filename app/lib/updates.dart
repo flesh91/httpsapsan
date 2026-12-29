@@ -10,7 +10,9 @@ import 'root.dart';
 /// version.
 const latestRelease = 'https://github.com/flesh91/httpsapsan/releases/latest';
 
-/// The APK of [version]: every release has it under this name.
+/// The APK of [version]: every release has it under this name. The app leaves it to the browser: to
+/// put it over itself it would have to ask for the permission to install apps, and Google Play Protect
+/// takes an app that has that and downloads APKs for malware, and blocks it.
 Uri apkOf(String version) =>
     Uri.parse('https://github.com/flesh91/httpsapsan/releases/download/v$version/HttpSapsan-$version-arm64.apk');
 
@@ -209,6 +211,12 @@ class UpdateChecker extends ChangeNotifier {
       return null;
     }
   }
+}
+
+/// Deletes the APKs that the versions from 1.3.0 to 1.4.1 downloaded into [dir].
+Future<void> forgetDownloads(String dir) async {
+  final d = Directory('$dir/update');
+  if (await d.exists()) await d.delete(recursive: true);
 }
 
 /// The size of the APK in what GitHub tells of a release; null when it is not there.

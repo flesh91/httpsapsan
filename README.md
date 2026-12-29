@@ -175,7 +175,7 @@ Flutter does not read this file: bundle the saved certificate with the debug bui
 ## Your data stays with you
 
 - **Kept on the phone.** There is no HttpSapsan server and no account, and nothing you capture is sent to us. Traffic goes on to the servers your apps use. Host names are looked up at your network's DNS server, or at 1.1.1.1 if the network offers no IPv4 one.
-- **New versions are checked only if you agree.** HttpSapsan asks once. If you say yes, it asks GitHub for the latest version once an hour while it is open or captures. The requests carry nothing about you or the phone; like any website, GitHub sees the IP address. You can turn the check off in Settings, Updates; the **Check for updates** button there asks once. When there is a newer version, the app also asks GitHub how big its APK is, and downloads it only when you press the button for that.
+- **New versions are checked only if you agree.** HttpSapsan asks once. If you say yes, it asks GitHub for the latest version once an hour while it is open or captures. The requests carry nothing about you or the phone; like any website, GitHub sees the IP address. You can turn the check off in Settings, Updates; the **Check for updates** button there asks once. When there is a newer version, the app also asks GitHub how big its APK is. It downloads nothing itself: the button for that opens your browser.
 - **Your own certificate.** Its key is made on your phone and never leaves it, not even in an Android backup.
 - **History under control.** Requests older than 7 days are deleted when HttpSapsan starts; pinned ones stay until you delete them. You can clear the list at any time (pinned requests stay), or turn the history off, which deletes the saved requests. Findings and collections you saved stay until you delete them.
 
@@ -188,7 +188,7 @@ You need Android 10 or later and an arm64 phone, which means almost any recent p
 1. Download the APK from [Releases](../../releases/latest).
 2. Open it. Android asks to allow installs from your browser or file manager.
 
-The app can update itself: in **Settings**, **Updates** press **Check for updates**, then **Download and install**. It takes the new APK from Releases and hands it to Android to install. Your data stays. Turn on **Check automatically** there to be told about new versions.
+To update, open **Settings**, **Updates**, press **Check for updates**, then **Download**. Your browser downloads the new APK from Releases; open it, and Android installs it over the old version. Your data stays. Turn on **Check automatically** there to be told about new versions.
 
 The app speaks English, Ukrainian, Spanish, Portuguese, German, French, Turkish, Indonesian, Polish and Russian, and has light, dark, warm dark and Dracula themes.
 

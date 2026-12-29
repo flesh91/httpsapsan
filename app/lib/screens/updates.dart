@@ -7,22 +7,21 @@ import '../l10n.dart';
 import '../main.dart';
 import '../root.dart';
 import '../theme.dart';
-import '../update_download.dart';
 import '../updates.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 
-/// Opens [url] in the browser, or says that nothing on the phone does.
-Future<void> openLink(BuildContext context, String url) async {
+/// Opens [url] (see [Host.openUrl]), or says that nothing on the phone does.
+Future<void> openLink(BuildContext context, String url, {bool browser = false}) async {
   final messenger = ScaffoldMessenger.of(context);
-  if (!await Host.openUrl(url)) messenger.showSnackBar(SnackBar(content: Text(t.noLinkApp)));
+  if (!await Host.openUrl(url, browser: browser)) messenger.showSnackBar(SnackBar(content: Text(t.noLinkApp)));
 }
 
 /// "33 MB".
 String _megabytes(int bytes) => '${t.count((bytes / (1 << 20)).round())} ${t.unitMB}';
 
 /// As Android's own screen of system updates: the version, whether it is the latest, and one button
-/// for the next step, down to installing the new one.
+/// for the next step, down to the APK of the new one.
 class UpdatesScreen extends StatefulWidget {
   const UpdatesScreen({super.key, this.start = false});
 
@@ -41,23 +40,46 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   void initState() {
     super.initState();
     _minutes;
-    if (widget.start && capture.updates.apk) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(capture.update()));
+    if (widget.start && capture.updates.apk) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_download()));
   }
 
-  /// What went wrong was read by now. What goes wrong later is told the next time.
+  /// What went wrong was read by now.
   @override
   void dispose() {
     _minutes.cancel();
     capture.updates.silent = false;
-    capture.updateDownload.problem = null;
     super.dispose();
+  }
+
+  /// The user is on this screen still, and not in another app.
+  bool get _here =>
+      mounted && !capture.pip && (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) == AppLifecycleState.resumed;
+
+  bool _opening = false;
+
+  /// Sends the browser for the APK of the new version; Android installs it over this one once the
+  /// user opens the file. Asks for the latest version first when the last answer is old: there may be
+  /// a later one by now, or this one may be gone. Whoever left meanwhile is not sent anywhere.
+  Future<void> _download() async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      final u = capture.updates;
+      if (u.stale && !await u.checkNow()) return;
+      final version = u.available;
+      if (version == null || !_here) return;
+      setState(() => u.silent = false);
+      await openLink(context, '${apkOf(version)}', browser: true);
+    } finally {
+      _opening = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) => HidingScaffold(
     appBar: AppBar(title: screenTitle(t.updates)),
     body: (context) => ListenableBuilder(
-      listenable: Listenable.merge([capture, capture.updates, capture.updateDownload]),
+      listenable: Listenable.merge([capture, capture.updates]),
       // In the middle of the screen, the button at its end; with large letters, or the phone on its
       // side, all of it scrolls.
       builder: (context, _) => LayoutBuilder(
@@ -76,47 +98,30 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   Widget _body(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final u = capture.updates, d = capture.updateDownload;
+    final u = capture.updates;
     final version = u.version ?? '';
     final out = u.available;
-    final loading = d.loading;
-    final ready = out != null && d.ready == out;
     // The answer of before is put away until there is a new one.
-    final asking = loading == null && u.asking;
-    final latest = loading == null && !asking && !u.silent && u.upToDate;
+    final latest = !u.asking && !u.silent && u.upToDate;
 
-    final title = loading != null
-        ? t.updateLoading(loading)
-        : asking
+    final title = u.asking
         ? t.versionChecking
-        : ready
-        ? t.updateReady(out)
         : out != null
         ? t.updateOut(out)
         : latest
         ? t.versionLatest
         : 'HttpSapsan $version';
     final under = [
-      if (loading != null)
-        d.total > 0 ? t.loadedOf(t.count((d.got / (1 << 20)).round()), _megabytes(d.total)) : _megabytes(d.got)
-      else if (asking)
+      if (u.asking)
         'HttpSapsan $version'
       else if (out != null)
-        [t.versionMine(version), if (u.size case final size? when !ready) _megabytes(size)].join(' · ')
+        [t.versionMine(version), if (u.size case final size?) _megabytes(size)].join(' · ')
       else ...[
         if (latest) 'HttpSapsan $version',
         // Without an answer now, this is when there was one.
         if (u.checked case final at?) u.silent ? t.versionChecked(_when(context, at)) : _checked(context, at),
       ],
     ];
-    final wrong = u.silent
-        ? t.versionNoAnswer
-        : switch (d.problem) {
-            UpdateProblem.download => t.updateNotLoaded,
-            UpdateProblem.install => t.updateNotForThis,
-            UpdateProblem.otherKey => t.updateOtherKey,
-            null => null,
-          };
 
     final news = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,7 +130,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
         const SizedBox(height: 24),
         // Read out when it changes: it is the answer to the button.
         Semantics(
-          liveRegion: loading == null,
+          liveRegion: true,
           child: Text.rich(
             TextSpan(children: [
               // In the line, so that it stays with the words where they take two.
@@ -147,13 +152,12 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
         const SizedBox(height: 8),
         for (final line in under)
           Text(line, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: muted, height: 1.5)),
-        if (loading != null || asking)
+        if (u.asking)
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(Radii.xs),
               child: LinearProgressIndicator(
-                value: loading != null && d.total > 0 ? d.got / d.total : null,
                 minHeight: 6,
                 color: accentOf(context),
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
@@ -164,11 +168,11 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
           Center(
             child: TextButton(key: const ValueKey('updates-notes'), onPressed: () => openLink(context, notesOf(out)), child: Text(t.whatsNew)),
           ),
-        if (wrong != null) ...[
+        if (u.silent) ...[
           const SizedBox(height: 12),
           Semantics(
             liveRegion: true,
-            child: Text(wrong, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: tonesOf(context).danger.fg)),
+            child: Text(t.versionNoAnswer, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: tonesOf(context).danger.fg)),
           ),
         ],
         const SizedBox(height: 24),
@@ -179,11 +183,12 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
       children: [
         _automatic(context),
         const SizedBox(height: 16),
-        if (capture.running && out != null && u.apk) ...[
-          Text(t.updateStops, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+        if (out != null && u.apk) ...[
+          for (final line in [t.updateInBrowser, if (capture.running) t.updateStops])
+            Text(line, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
           const SizedBox(height: 12),
         ],
-        _button(context, out: out, ready: ready),
+        _button(context, out: out),
       ],
     );
     return Column(
@@ -211,18 +216,10 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   );
 
   /// The one next step.
-  Widget _button(BuildContext context, {required String? out, required bool ready}) {
-    final u = capture.updates, d = capture.updateDownload;
+  Widget _button(BuildContext context, {required String? out}) {
+    final u = capture.updates;
     const size = Size.fromHeight(48);
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
-    if (d.loading != null) {
-      return OutlinedButton(
-        key: const ValueKey('updates-cancel'),
-        style: OutlinedButton.styleFrom(minimumSize: size, shape: shape),
-        onPressed: d.cancel,
-        child: Text(t.cancel),
-      );
-    }
     // Also before an update, when the last answer is old.
     if (out == null || u.asking) {
       return FilledButton.tonal(
@@ -233,10 +230,10 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
       );
     }
     return FilledButton(
-      key: const ValueKey('updates-install'),
+      key: const ValueKey('updates-download'),
       style: FilledButton.styleFrom(minimumSize: size, shape: shape),
-      onPressed: () => unawaited(capture.update()),
-      child: Text(ready ? t.updateInstallReady : t.updateInstall, textAlign: TextAlign.center),
+      onPressed: () => unawaited(_download()),
+      child: Text(t.updateDownload, textAlign: TextAlign.center),
     );
   }
 

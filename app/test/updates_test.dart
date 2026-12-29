@@ -285,6 +285,29 @@ void main() {
     expect((await start(version: '1.3.0')).available, isNull);
   });
 
+  test('the APKs that earlier versions downloaded are deleted, and nothing else', () async {
+    await forgetDownloads(dir.path);
+    File('${dir.path}/updates.json').writeAsStringSync('{}');
+    Directory('${dir.path}/update').createSync();
+    for (final name in ['HttpSapsan-1.4.2.apk', 'part']) {
+      File('${dir.path}/update/$name').writeAsStringSync('apk');
+    }
+    await forgetDownloads(dir.path);
+    expect([for (final f in dir.listSync()) f.path.split('/').last], ['updates.json']);
+  });
+
+  // With it Google Play Protect calls the app harmful and blocks it: 1.3.0 to 1.4.1 had it.
+  test('no build asks for the permission to install apps', () {
+    final manifests = [
+      for (final f in Directory('android/app/src').listSync(recursive: true))
+        if (f.path.endsWith('/AndroidManifest.xml')) f.path,
+    ];
+    expect(manifests, contains('android/app/src/main/AndroidManifest.xml'));
+    for (final path in manifests) {
+      expect(File(path).readAsStringSync(), isNot(contains('REQUEST_INSTALL_PACKAGES')), reason: path);
+    }
+  });
+
   test('an unreadable file of an earlier run is no reason to stop', () async {
     File('${dir.path}/updates.json').writeAsStringSync('{"latest": 5, "checked": "x", "day"');
     final u = await start();

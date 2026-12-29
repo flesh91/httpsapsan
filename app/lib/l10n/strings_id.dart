@@ -425,38 +425,14 @@ class StringsId extends Strings {
   String get updateNow => 'Perbarui';
 
   @override
-  String get updateInstall => 'Unduh dan pasang';
+  String get updateDownload => 'Unduh';
 
   @override
-  String get updateInstallReady => 'Pasang';
+  String get updateInBrowser =>
+      'APK diunduh di browser. Buka filenya untuk memasang versi baru. Data Anda tetap ada.';
 
   @override
   String get whatsNew => 'Yang baru';
-
-  @override
-  String updateLoading(String version) {
-    return 'Mengunduh $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done dari $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'Versi $version sudah diunduh';
-  }
-
-  @override
-  String get updateNotLoaded => 'Gagal mengunduh. Coba lagi';
-
-  @override
-  String get updateNotForThis => 'Versi ini tidak bisa dipasang di ponsel ini';
-
-  @override
-  String get updateOtherKey =>
-      'Aplikasi ini ditandatangani dengan kunci lain, jadi versi dari GitHub tidak bisa dipasang di atasnya. Hapus dulu aplikasi ini beserta datanya';
 
   @override
   String get updateStops => 'Pembaruan menghentikan penangkapan';

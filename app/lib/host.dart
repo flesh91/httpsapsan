@@ -86,9 +86,6 @@ class Host {
   /// The version of this app ("1.2.0").
   static Future<String?> version() => _ch.invokeMethod<String>('version');
 
-  /// Opens Android's installer with the APK of a new version. Null when it opened; else what is
-  /// wrong with the file: "not_for_this" or "other_key" (UpdateInstaller.kt).
-  static Future<String?> installUpdate(String path) => _ch.invokeMethod<String>('installUpdate', {'path': path});
   static Future<int> sdkInt() async => (await _ch.invokeMethod<int>('sdkInt'))!;
   static Future<bool> prepareVpn() async => (await _ch.invokeMethod<bool>('prepareVpn')) ?? false;
   static Future<String> dnsServer() async => (await _ch.invokeMethod<String>('dnsServer')) ?? '1.1.1.1';
@@ -128,10 +125,11 @@ class Host {
   /// The app's notification settings.
   static Future<void> openNotificationSettings() => _ch.invokeMethod('openNotificationSettings');
 
-  /// Opens [url] in the user's browser. False when no app takes it.
-  static Future<bool> openUrl(String url) async {
+  /// Opens [url] in the user's browser, or in the app of that site if the phone has one; with
+  /// [browser] in a browser and nowhere else. False when nothing takes it.
+  static Future<bool> openUrl(String url, {bool browser = false}) async {
     try {
-      await _ch.invokeMethod('openUrl', {'url': url});
+      await _ch.invokeMethod('openUrl', {'url': url, 'browser': browser});
       return true;
     } on PlatformException {
       return false;

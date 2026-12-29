@@ -792,59 +792,23 @@ abstract class Strings {
   /// **'Update'**
   String get updateNow;
 
-  /// No description provided for @updateInstall.
+  /// No description provided for @updateDownload.
   ///
   /// In en, this message translates to:
-  /// **'Download and install'**
-  String get updateInstall;
+  /// **'Download'**
+  String get updateDownload;
 
-  /// No description provided for @updateInstallReady.
+  /// No description provided for @updateInBrowser.
   ///
   /// In en, this message translates to:
-  /// **'Install'**
-  String get updateInstallReady;
+  /// **'The APK downloads in your browser. Open the file to install the new version. Your data stays.'**
+  String get updateInBrowser;
 
   /// No description provided for @whatsNew.
   ///
   /// In en, this message translates to:
   /// **'What\'s new'**
   String get whatsNew;
-
-  /// No description provided for @updateLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading {version}'**
-  String updateLoading(String version);
-
-  /// No description provided for @loadedOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {all}'**
-  String loadedOf(String done, String all);
-
-  /// No description provided for @updateReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} is downloaded'**
-  String updateReady(String version);
-
-  /// No description provided for @updateNotLoaded.
-  ///
-  /// In en, this message translates to:
-  /// **'The download failed. Try again'**
-  String get updateNotLoaded;
-
-  /// No description provided for @updateNotForThis.
-  ///
-  /// In en, this message translates to:
-  /// **'This version cannot be installed on this phone'**
-  String get updateNotForThis;
-
-  /// No description provided for @updateOtherKey.
-  ///
-  /// In en, this message translates to:
-  /// **'This app was signed with another key, so the version from GitHub cannot go over it. Remove this app first, along with its data'**
-  String get updateOtherKey;
 
   /// No description provided for @updateStops.
   ///

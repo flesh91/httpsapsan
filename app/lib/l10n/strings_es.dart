@@ -429,39 +429,14 @@ class StringsEs extends Strings {
   String get updateNow => 'Actualizar';
 
   @override
-  String get updateInstall => 'Descargar e instalar';
+  String get updateDownload => 'Descargar';
 
   @override
-  String get updateInstallReady => 'Instalar';
+  String get updateInBrowser =>
+      'El APK se descarga en el navegador. Abra el archivo para instalar la nueva versión. Sus datos se conservan.';
 
   @override
   String get whatsNew => 'Novedades';
-
-  @override
-  String updateLoading(String version) {
-    return 'Descargando $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done de $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'La versión $version está descargada';
-  }
-
-  @override
-  String get updateNotLoaded => 'No se pudo descargar. Inténtelo de nuevo';
-
-  @override
-  String get updateNotForThis =>
-      'Esta versión no se puede instalar en este teléfono';
-
-  @override
-  String get updateOtherKey =>
-      'Esta aplicación está firmada con otra clave, así que la versión de GitHub no puede instalarse encima. Elimine primero esta aplicación, junto con sus datos';
 
   @override
   String get updateStops => 'La actualización detiene la captura';

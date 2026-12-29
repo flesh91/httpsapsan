@@ -7,8 +7,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
 
 /**
- * The root access itself, the CA in the system store and the app's own updates: what the builds
- * outside Google Play share.
+ * The root access itself and the CA in the system store: what the builds outside Google Play share.
  * Their RootFeatures answer from here.
  */
 class RootCalls(
@@ -44,8 +43,6 @@ class RootCalls(
                 val zip = SystemCa.buildModule(context, call.argument<String>("pem")!!, call.argument<String>("hash")!!)
                 CertInstaller.saveToDownloads(context, "httpsapsan-ca-module.zip", zip)
             }
-            // Needs no root, but is for the same builds.
-            "installUpdate" -> background(result) { UpdateInstaller.open(context, call.argument<String>("path")!!) }
             else -> return false
         }
         return true

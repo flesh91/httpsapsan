@@ -14,7 +14,6 @@ import 'package:netsieve/screens/updates.dart';
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
 import 'package:netsieve/theme.dart';
-import 'package:netsieve/update_download.dart';
 import 'package:netsieve/updates.dart';
 import 'package:netsieve/widgets/update_card.dart';
 
@@ -28,44 +27,26 @@ class _Core implements RustLibApi {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   RustLib.initMock(api: _Core());
-  final opened = <String>[], fetched = <String>[], installed = <String>[];
-  String? refusal;
-  late Completer<void> fetching;
-  late void Function(int, int) progress;
+  final opened = <String>[], browsed = <String>[];
   late Directory dir;
   // What an earlier check found: nothing goes over the network in a test.
   Future<void> found(String latest, {String mine = '1.2.0', DateTime? checked}) async {
     File('${dir.path}/updates.json').writeAsStringSync('{"latest": "$latest", "checked": "${(checked ?? DateTime.now()).toUtc().toIso8601String()}"}');
     await capture.updates.load(dir.path, mine);
-    await capture.updateDownload.load(dir.path, mine);
-  }
-
-  Future<void> whole(Uri url, File to, void Function(int, int) told, Future<void> stop) async {
-    await to.writeAsString('apk');
-    progress = told;
-    fetching = Completer<void>();
-    fetched.add('$url');
-    await fetching.future;
   }
 
   /// As in the build that is updated from GitHub, or, without [apk], as in Premium.
-  void begin({Ask ask = askOverHttps, bool apk = true}) {
-    capture.updates = UpdateChecker(ask: ask, apk: apk);
-    capture.updateDownload = UpdateDownload(fetch: whole);
-  }
+  void begin({Ask ask = askOverHttps, bool apk = true}) => capture.updates = UpdateChecker(ask: ask, apk: apk);
 
   setUp(() async {
     dir = Directory.systemTemp.createTempSync('card');
-    for (final l in [opened, fetched, installed]) {
-      l.clear();
-    }
-    refusal = null;
+    opened.clear();
+    browsed.clear();
     begin();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('netsieve/host'), (call) async {
-      if (call.method == 'openUrl') opened.add((call.arguments as Map)['url'] as String);
-      if (call.method == 'installUpdate') {
-        installed.add((call.arguments as Map)['path'] as String);
-        return refusal;
+      if (call.method == 'openUrl') {
+        final (url, browser) = ((call.arguments as Map)['url'] as String, (call.arguments as Map)['browser'] as bool);
+        (browser ? browsed : opened).add(url);
       }
       return null;
     });
@@ -78,7 +59,6 @@ void main() {
     capture.settings = AppSettings();
     capture.debugSaveSettings = null;
     capture.updates = UpdateChecker();
-    capture.updateDownload = UpdateDownload();
     dir.deleteSync(recursive: true);
   });
 
@@ -129,7 +109,7 @@ void main() {
   final title = find.byKey(const ValueKey('updates-title'));
   String titled(WidgetTester tester) => (tester.widget(title) as Text).textSpan!.toPlainText(includePlaceholders: false);
   final check = find.byKey(const ValueKey('updates-check'));
-  final install = find.byKey(const ValueKey('updates-install'));
+  final download = find.byKey(const ValueKey('updates-download'));
   Answer latest(String version) => (status: 302, location: '$latestRelease/'.replaceFirst('latest/', 'tag/v$version'), size: null);
 
   for (final apk in [true, if (!apkUpdates) false]) {
@@ -143,7 +123,7 @@ void main() {
       await tester.tap(news);
       await tester.pumpAndSettle();
       expect(titled(tester), t.updateOut('1.3.0'));
-      expect(fetched, isEmpty, reason: 'only looked at');
+      expect(browsed, isEmpty, reason: 'only looked at');
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('update-close')));
@@ -231,56 +211,27 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }, skip: !updatesBuild);
 
-  testWidgets('one press on the overview downloads the new version and opens the installer', (tester) async {
+  testWidgets('one press on the overview sends the browser for the APK of the new version', (tester) async {
     capture.settings.updateCheck = capture.updates.allowed = true;
     await tester.runAsync(() => found('1.3.0'));
     await show(tester, overview());
     await tester.tap(find.byKey(const ValueKey('update-now')));
-    await until(tester, () => fetched.isNotEmpty);
-    // Not until it settles: before the size is known the line runs without an end.
-    await tester.pump(const Duration(seconds: 1));
-    expect(titled(tester), t.updateLoading('1.3.0'));
-    expect(fetched, ['${apkOf('1.3.0')}']);
-    progress(14 << 20, 33 << 20);
-    await tester.pump();
-    expect(find.text('14 of 33 MB'), findsOneWidget);
-    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, closeTo(14 / 33, .001));
+    await tester.pumpAndSettle();
+    expect(browsed, ['${apkOf('1.3.0')}']);
+    expect(opened, isEmpty, reason: 'the app of GitHub, if the phone has it, downloads nothing');
 
-    // Given up, and again; then it breaks off, and again.
-    await tester.tap(find.byKey(const ValueKey('updates-cancel')));
-    fetching.completeError(const HttpException('closed'));
-    await until(tester, () => capture.updateDownload.loading == null);
-    await tester.pumpAndSettle();
-    expect(find.text(t.updateNotLoaded), findsNothing);
-    await tester.tap(install);
-    await until(tester, () => fetched.length == 2);
-    fetching.completeError(const SocketException('cut off'));
-    await until(tester, () => capture.updateDownload.loading == null);
-    await tester.pumpAndSettle();
-    expect(find.text(t.updateNotLoaded), findsOneWidget);
-    expect(installed, isEmpty);
-    await tester.tap(install);
-    await until(tester, () => fetched.length == 3);
-    fetching.complete();
-    await until(tester, () => installed.isNotEmpty);
-    await tester.pumpAndSettle();
-    expect(find.text(t.updateNotLoaded), findsNothing);
-    expect(installed, ['${dir.path}/update/HttpSapsan-1.3.0.apk']);
-
-    // Put off in Android's own question: it is asked again without downloading.
-    expect(titled(tester), t.updateReady('1.3.0'));
+    // Back from the browser, the screen says what to do with the file, and the way there is open again.
+    expect(titled(tester), t.updateOut('1.3.0'));
+    expect(find.text(t.updateInBrowser), findsOneWidget);
     expect(find.text(t.updateStops), findsNothing);
     capture.running = true;
     addTearDown(() => capture.running = false);
-    refusal = 'other_key';
     await show(tester, const UpdatesScreen());
+    expect(browsed, hasLength(1), reason: 'opened from Settings it waits for the button');
     expect(find.text(t.updateStops), findsOneWidget);
-    await tester.tap(find.text(t.updateInstallReady));
-    await until(tester, () => find.text(t.updateOtherKey).evaluate().isNotEmpty);
+    await tester.tap(download);
     await tester.pumpAndSettle();
-    expect(installed, hasLength(2));
-    expect(find.text(t.updateOtherKey), findsOneWidget);
-    expect(fetched, hasLength(3));
+    expect(browsed, hasLength(2));
     await tester.pumpWidget(const SizedBox());
   }, skip: !updatesBuild);
 
@@ -302,63 +253,58 @@ void main() {
     await show(tester, const UpdatesScreen());
     expect(titled(tester), t.updateOut('1.3.0'));
 
-    // No network: no download is tried either.
+    // No network: the browser is not sent for it either.
     offline = true;
-    await tester.tap(install);
+    await tester.tap(download);
     await until(tester, () => find.text(t.versionNoAnswer).evaluate().isNotEmpty);
-    expect(fetched, isEmpty);
+    expect(browsed, isEmpty);
 
     // A later one is out by now. Two presses are one.
     offline = false;
-    await tester.tap(install);
-    await tester.tap(install);
-    await until(tester, () => fetched.isNotEmpty);
-    expect(fetched, ['${apkOf('1.4.0')}']);
+    await tester.tap(download);
+    await tester.tap(download);
+    await until(tester, () => browsed.isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(browsed, ['${apkOf('1.4.0')}']);
     expect(find.text(t.versionNoAnswer), findsNothing);
-    fetching.complete();
-    await until(tester, () => installed.isNotEmpty);
-    expect(installed, ['${dir.path}/update/HttpSapsan-1.4.0.apk']);
 
     // Or it was taken back.
     tag = '1.2.0';
     await tester.runAsync(() => found('1.3.0', checked: DateTime.now().subtract(const Duration(days: 60))));
     await show(tester, const UpdatesScreen());
-    await tester.tap(install);
+    await tester.tap(download);
     await until(tester, () => !capture.updates.asking);
     await tester.pump();
     expect(titled(tester), t.versionLatest);
-    expect((fetched.length, installed.length), (1, 1));
+    expect(browsed, hasLength(1));
     await tester.pumpWidget(const SizedBox());
   }, skip: !updatesBuild);
 
-  testWidgets('what went wrong while the screen was closed is told when it is opened, once', (tester) async {
-    await tester.runAsync(() => found('1.3.0'));
+  for (final gone in ['closed the screen', 'went to another app', 'shrank the app into the small window'])
+  testWidgets('no browser comes up over one who $gone while GitHub was asked', (tester) async {
+    addTearDown(() {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      capture.pip = false;
+    });
+    final answer = Completer<Answer>();
+    begin(ask: (url, want) async => want == Want.address ? answer.future : (status: 200, location: null, size: 34604433));
+    await tester.runAsync(() => found('1.3.0', checked: DateTime.now().subtract(const Duration(days: 60))));
     await show(tester, const UpdatesScreen());
-    await tester.tap(install);
-    await until(tester, () => fetched.isNotEmpty);
-    await tester.pumpWidget(const SizedBox());
-    fetching.completeError(const SocketException('cut off'));
-    await until(tester, () => capture.updateDownload.loading == null);
-    for (final told in [true, false]) {
-      await show(tester, const UpdatesScreen());
-      expect(find.text(t.updateNotLoaded), told ? findsOneWidget : findsNothing);
-      await tester.pumpWidget(const SizedBox());
+    await tester.tap(download);
+    await tester.pump();
+    expect(capture.updates.asking, isTrue);
+    switch (gone) {
+      case 'closed the screen':
+        await tester.pumpWidget(const SizedBox());
+      case 'went to another app':
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      default:
+        capture.pip = true;
     }
-  }, skip: !updatesBuild);
-
-  testWidgets('downloaded while the app is behind another, it waits for the user', (tester) async {
-    addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
-    await tester.runAsync(() => found('1.3.0'));
-    await show(tester, const UpdatesScreen());
-    await tester.tap(install);
-    await until(tester, () => fetched.isNotEmpty);
-    capture.didChangeAppLifecycleState(AppLifecycleState.inactive);
-    fetching.complete();
-    await until(tester, () => capture.updateDownload.ready != null);
-    await tester.pumpAndSettle();
-    expect(installed, isEmpty);
-    expect(find.text(t.updateInstallReady), findsOneWidget);
-    capture.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    answer.complete(latest('1.3.0'));
+    await until(tester, () => !capture.updates.asking);
+    await tester.pump();
+    expect(browsed, isEmpty);
     await tester.pumpWidget(const SizedBox());
   }, skip: !updatesBuild);
 
@@ -372,18 +318,17 @@ void main() {
     addTearDown(() => capture.running = false);
     for (final language in appLanguages) {
       setLanguage(language);
-      for (final (state, latest, apk) in [('latest', '1.2.0', true), ('asking', '1.2.0', true), ('out', '1.3.0', true), ('other key', '1.3.0', true), ('loading', '1.3.0', true), if (!apkUpdates) ('premium', '1.3.0', false)]) {
+      for (final (state, latest, apk) in [('latest', '1.2.0', true), ('asking', '1.2.0', true), ('out', '1.3.0', true), ('no answer', '1.3.0', true), if (!apkUpdates) ('premium', '1.3.0', false)]) {
         begin(apk: apk);
         await tester.runAsync(() => found(latest));
-        final d = capture.updateDownload..loading = state == 'loading' ? latest : null;
-        capture.updates.asking = state == 'asking';
+        capture.updates
+          ..asking = state == 'asking'
+          ..silent = state == 'no answer';
         await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(MaterialApp(
           theme: appTheme(Brightness.dark),
           home: MediaQuery(data: MediaQueryData(size: size, textScaler: TextScaler.linear(letters)), child: const UpdatesScreen()),
         ));
-        await tester.pump();
-        if (state == 'other key') await tester.runAsync(() => d.refused('other_key'));
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull, reason: '$language $state');
         await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -3000));

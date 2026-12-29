@@ -436,38 +436,14 @@ class StringsUk extends Strings {
   String get updateNow => 'Оновити';
 
   @override
-  String get updateInstall => 'Завантажити й установити';
+  String get updateDownload => 'Завантажити';
 
   @override
-  String get updateInstallReady => 'Встановити';
+  String get updateInBrowser =>
+      'APK завантажиться в браузері. Відкрийте файл, щоб установити нову версію. Дані залишаться.';
 
   @override
   String get whatsNew => 'Що нового';
-
-  @override
-  String updateLoading(String version) {
-    return 'Завантаження $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done з $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'Версію $version завантажено';
-  }
-
-  @override
-  String get updateNotLoaded => 'Не вдалося завантажити. Спробуйте ще раз';
-
-  @override
-  String get updateNotForThis => 'Ця версія не встановлюється на цей телефон';
-
-  @override
-  String get updateOtherKey =>
-      'Цей застосунок підписано іншим ключем, тож версія з GitHub не стане поверх нього. Спершу видаліть його разом із даними';
 
   @override
   String get updateStops => 'Оновлення зупиняє перехоплення';

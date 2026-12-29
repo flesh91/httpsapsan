@@ -428,38 +428,14 @@ class StringsTr extends Strings {
   String get updateNow => 'Güncelle';
 
   @override
-  String get updateInstall => 'İndir ve kur';
+  String get updateDownload => 'İndir';
 
   @override
-  String get updateInstallReady => 'Kur';
+  String get updateInBrowser =>
+      'APK tarayıcıda indirilir. Yeni sürümü kurmak için dosyayı açın. Verileriniz korunur.';
 
   @override
   String get whatsNew => 'Yenilikler';
-
-  @override
-  String updateLoading(String version) {
-    return '$version indiriliyor';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done / $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return '$version sürümü indirildi';
-  }
-
-  @override
-  String get updateNotLoaded => 'İndirilemedi. Yeniden deneyin';
-
-  @override
-  String get updateNotForThis => 'Bu sürüm bu telefona kurulamıyor';
-
-  @override
-  String get updateOtherKey =>
-      'Bu uygulama başka bir anahtarla imzalanmış, bu yüzden GitHub’daki sürüm bu uygulamanın üzerine kurulamaz. Önce bu uygulamayı verileriyle birlikte kaldırın';
 
   @override
   String get updateStops => 'Güncelleme yakalamayı durdurur';

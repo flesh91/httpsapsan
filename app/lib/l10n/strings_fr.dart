@@ -430,39 +430,14 @@ class StringsFr extends Strings {
   String get updateNow => 'Mettre à jour';
 
   @override
-  String get updateInstall => 'Télécharger et installer';
+  String get updateDownload => 'Télécharger';
 
   @override
-  String get updateInstallReady => 'Installer';
+  String get updateInBrowser =>
+      'L’APK se télécharge dans le navigateur. Ouvrez le fichier pour installer la nouvelle version. Vos données sont conservées.';
 
   @override
   String get whatsNew => 'Nouveautés';
-
-  @override
-  String updateLoading(String version) {
-    return 'Téléchargement de $version';
-  }
-
-  @override
-  String loadedOf(String done, String all) {
-    return '$done sur $all';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'La version $version est téléchargée';
-  }
-
-  @override
-  String get updateNotLoaded => 'Le téléchargement a échoué. Réessayez';
-
-  @override
-  String get updateNotForThis =>
-      'Cette version ne peut pas s’installer sur ce téléphone';
-
-  @override
-  String get updateOtherKey =>
-      'Cette application est signée avec une autre clé : la version de GitHub ne peut pas s’installer par-dessus. Supprimez d’abord cette application, avec ses données';
 
   @override
   String get updateStops => 'La mise à jour arrête la capture';

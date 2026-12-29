@@ -243,15 +243,9 @@ class T {
   String versionChecked(String when) => _s.versionChecked(when);
   String versionMine(String version) => _s.versionMine(version);
   String get updateNow => _s.updateNow;
-  String get updateInstall => _s.updateInstall;
-  String get updateInstallReady => _s.updateInstallReady;
+  String get updateDownload => _s.updateDownload;
+  String get updateInBrowser => _s.updateInBrowser;
   String get whatsNew => _s.whatsNew;
-  String updateLoading(String version) => _s.updateLoading(version);
-  String loadedOf(String done, String all) => _s.loadedOf(done, all);
-  String updateReady(String version) => _s.updateReady(version);
-  String get updateNotLoaded => _s.updateNotLoaded;
-  String get updateNotForThis => _s.updateNotForThis;
-  String get updateOtherKey => _s.updateOtherKey;
   String get updateStops => _s.updateStops;
   String get noLinkApp => _s.noLinkApp;
   String get licences => _s.licences;
