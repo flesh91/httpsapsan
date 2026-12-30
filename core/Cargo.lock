@@ -977,8 +977,9 @@ dependencies = [
 
 [[package]]
 name = "netsieve_core"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
+ "aho-corasick",
  "android_logger 0.14.1",
  "anyhow",
  "base64",

@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use once_cell::sync::Lazy;
 use parking_lot::{Mutex, RwLock};
@@ -29,6 +30,7 @@ pub struct Engine {
     /// and only a new connection gets decrypted.
     auto_tunnels: Mutex<HashMap<u64, (String, watch::Sender<bool>)>>,
     next_tunnel: AtomicU64,
+    next_offer: AtomicU64,
     pub running: Mutex<Option<watch::Sender<bool>>>,
     pub data_dir: RwLock<Option<PathBuf>>,
     pub dns_upstream: RwLock<String>,
@@ -89,10 +91,72 @@ pub struct AutoBypass {
     ca_state: Option<String>,
     /// Handshakes dropped by an app with no alert, per app and host, since its last good handshake.
     drops: HashMap<String, u32>,
+    /// The connections open now on which our certificate is offered to an app, by number.
+    offers: HashMap<u64, Offered>,
+}
+
+struct Offered {
+    package: String,
+    host: String,
+    stage: Stage,
+    /// Open beside one the app uses: given up, it says nothing about the certificate.
+    spare: bool,
+    /// How many were given up before it, when it decides whether those were refusals; or 0.
+    before: u32,
+}
+
+enum Stage {
+    /// The app has not seen the certificate yet.
+    Opening,
+    Shown(Instant),
+    /// Since the app's first request.
+    Used(Instant),
+}
+
+impl Offered {
+    fn is(&self, package: &str, host: &str) -> bool {
+        self.package == package && self.host.eq_ignore_ascii_case(host)
+    }
+
+    /// The app has the certificate and is about to use the connection or to give it up. One kept for
+    /// longer with nothing sent was opened ahead of need.
+    fn undecided(&self) -> bool {
+        !self.spare && matches!(self.stage, Stage::Shown(at) if at.elapsed() < crate::proxy::unused_close_max())
+    }
+}
+
+/// What a connection the app gave up without a word says of our certificate.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GivenUp {
+    /// Nothing: the app has not seen it.
+    Unseen,
+    /// Nothing: the app uses another one.
+    Spare,
+    /// So many in a row, which is no refusal so far.
+    Counted(u32),
+    /// So many in a row: the app refuses the certificate.
+    Refused(u32),
+}
+
+/// Connections an app gives up in a row, with no alert and none used in between, before the host
+/// is taken for refused.
+pub const SILENT_REFUSAL_DROPS: u32 = 3;
+
+/// For how long after the app began to use a connection the others it opens are taken for spare
+/// ones. Not for as long as that one is open: an app may have two clients of which only one pins,
+/// and the other's connection stays in use for minutes.
+pub(crate) fn spare_max() -> Duration {
+    Duration::from_secs(if cfg!(test) { 1 } else { 5 })
 }
 
 /// How long a host stays on the automatic bypass list: a week.
 const KEEP_S: u64 = 7 * 24 * 3600;
+
+/// Raised when it changes what counts as a refusal. A list kept under other rules is forgotten, as
+/// after an update: some of its hosts may never have refused, and those that do are found again.
+/// 2: up to 1.4.2 connections that say nothing of the certificate were refusals too
+/// ([`GivenUp::Unseen`], [`GivenUp::Spare`]).
+const RULES: u64 = 2;
 
 /// The key of `host` for an app ("" when it is not known): "package host".
 fn entry(package: &str, host: &str) -> String {
@@ -110,13 +174,10 @@ impl AutoBypass {
         let file = data_dir.join("auto_bypass.json");
         if let Some(saved) = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok()) {
             let now = unix_now();
+            let hosts = saved["hosts"].as_object().filter(|_| saved["rules"] == RULES);
             // A time ahead of the clock (it was set back) counts as now, not as for ever.
-            for (host, at) in saved["hosts"].as_object().into_iter().flatten() {
+            for (host, at) in hosts.into_iter().flatten() {
                 let Some(at) = at.as_u64() else { continue };
-                // Written before the list told apps apart: whose refusal it was is not known.
-                if !host.contains(' ') {
-                    continue;
-                }
                 if at.saturating_add(KEEP_S) > now {
                     self.hosts.entry(host.clone()).or_insert(at.min(now));
                 }
@@ -131,7 +192,7 @@ impl AutoBypass {
     /// Writes the list whole to a new file that then takes the old one's place.
     fn save(&self) {
         let Some(file) = &self.file else { return };
-        let saved = serde_json::json!({ "ca_state": self.ca_state, "hosts": self.hosts });
+        let saved = serde_json::json!({ "rules": RULES, "ca_state": self.ca_state, "hosts": self.hosts });
         let tmp = file.with_extension("json.tmp");
         let done = serde_json::to_vec(&saved)
             .map_err(std::io::Error::from)
@@ -162,6 +223,9 @@ impl AutoBypass {
             package.is_some_and(|x| x != p) || host.as_ref().is_some_and(|x| x != h)
         };
         self.drops.retain(|k, _| keep(k));
+        for o in self.offers.values_mut().filter(|o| !keep(&entry(&o.package, &o.host))) {
+            o.before = 0;
+        }
         let before = self.hosts.len();
         self.hosts.retain(|k, _| keep(k));
         if self.hosts.len() != before {
@@ -170,17 +234,75 @@ impl AutoBypass {
     }
 
     /// One more handshake the app dropped without an alert; returns how many in a row.
-    pub fn note_drop(&mut self, package: &str, host: &str) -> u32 {
+    fn note_drop(&mut self, package: &str, host: &str) -> u32 {
         let n = self.drops.entry(entry(package, host)).or_insert(0);
         *n += 1;
         *n
     }
 
     /// A handshake on `host` went through: earlier drops were not a refusal.
-    pub fn note_ok(&mut self, package: &str, host: &str) {
+    fn note_ok(&mut self, package: &str, host: &str) {
         if !self.drops.is_empty() {
             self.drops.remove(&entry(package, host));
         }
+    }
+
+    fn offer(&mut self, id: u64, package: &str, host: &str) {
+        let spare = self
+            .offers
+            .values()
+            .any(|o| o.is(package, host) && matches!(o.stage, Stage::Used(at) if at.elapsed() < spare_max()));
+        let (package, host) = (package.to_string(), host.to_string());
+        self.offers.insert(id, Offered { package, host, stage: Stage::Opening, spare, before: 0 });
+    }
+
+    fn shown(&mut self, id: u64) {
+        if let Some(o) = self.offers.get_mut(&id) {
+            o.stage = Stage::Shown(Instant::now());
+        }
+    }
+
+    fn used(&mut self, id: u64) {
+        let Some(mut used) = self.offers.remove(&id) else { return };
+        for other in self.offers.values_mut().filter(|o| o.is(&used.package, &used.host)) {
+            other.spare = true;
+        }
+        self.note_ok(&used.package, &used.host);
+        used.stage = Stage::Used(Instant::now());
+        self.offers.insert(id, used);
+    }
+
+    /// An app that pins certificates gives up every connection, so a few in a row are a refusal.
+    ///
+    /// Spare ones do not count. For requests that start together an HTTP/2 client (OkHttp,
+    /// Chromium) opens a connection each, keeps the first and closes the rest at once, often before
+    /// its first request is out. So a full count is no refusal yet while the app has others
+    /// undecided: it goes over to them, and either one is used or the last is given up as well.
+    fn given_up(&mut self, id: u64) -> GivenUp {
+        let Some(gone) = self.offers.remove(&id).filter(|o| !o.spare) else { return GivenUp::Spare };
+        if matches!(gone.stage, Stage::Opening) {
+            return GivenUp::Unseen;
+        }
+        let drops = match gone.before {
+            0 => self.note_drop(&gone.package, &gone.host),
+            n => n + 1,
+        };
+        if drops < SILENT_REFUSAL_DROPS {
+            return GivenUp::Counted(drops);
+        }
+        let mut goes_over = false;
+        for other in self.offers.values_mut().filter(|o| o.is(&gone.package, &gone.host) && o.undecided()) {
+            // Once only: an app that tries again and again always has one more open.
+            if gone.before == 0 || other.before > 0 {
+                other.before = drops;
+                goes_over = true;
+            }
+        }
+        if !goes_over {
+            return GivenUp::Refused(drops);
+        }
+        self.drops.remove(&entry(&gone.package, &gone.host));
+        GivenUp::Counted(drops)
     }
 
     /// Where the CA is trusted, by the last state recorded.
@@ -221,6 +343,7 @@ impl AutoBypass {
         let mut cleared = false;
         if changed {
             self.drops.clear();
+            self.offers.values_mut().for_each(|o| o.before = 0);
             cleared = !self.hosts.is_empty();
             self.hosts.clear();
         }
@@ -244,6 +367,7 @@ pub static ENGINE: Lazy<Engine> = Lazy::new(|| {
         auto_bypass: Mutex::new(AutoBypass::default()),
         auto_tunnels: Mutex::new(HashMap::new()),
         next_tunnel: AtomicU64::new(1),
+        next_offer: AtomicU64::new(1),
         running: Mutex::new(None),
         data_dir: RwLock::new(None),
         dns_upstream: RwLock::new("1.1.1.1".into()),
@@ -334,6 +458,13 @@ impl Engine {
         n
     }
 
+    /// Our certificate is going to be offered to `package` on a connection to `host`.
+    pub fn offer(&self, package: &str, host: &str) -> Offer {
+        let id = self.next_offer.fetch_add(1, Ordering::Relaxed);
+        self.auto_bypass.lock().offer(id, package, host);
+        Offer(id)
+    }
+
     pub fn add_auto_bypass(&self, package: &str, host: &str) {
         if self.settings.read().auto_bypass {
             self.auto_bypass.lock().insert(package, host);
@@ -367,6 +498,7 @@ impl Engine {
         *self.tls_client.write() = None;
         if let Some(dir) = self.data_dir.read().clone() {
             self.store.set_history(&dir, keep_history);
+            self.store.keep_steps(&dir, keep_history);
         }
         self.findings.set_on(&self.store, find_problems);
     }
@@ -496,9 +628,39 @@ impl Drop for AutoTunnelGuard {
     }
 }
 
+/// Our certificate offered to an app: one connection, from before the server is asked until it ends.
+pub struct Offer(u64);
+
+impl Offer {
+    /// The certificate goes to the app.
+    pub fn shown(&self) {
+        ENGINE.auto_bypass.lock().shown(self.0);
+    }
+
+    /// The app uses the connection: neither those it gave up before nor the others it has open now
+    /// are refusals.
+    pub fn used(&self) {
+        ENGINE.auto_bypass.lock().used(self.0);
+    }
+
+    /// The app gave the connection up without a word: it dropped the handshake with no alert, or
+    /// closed the connection right after it with nothing sent.
+    pub fn given_up(&self) -> GivenUp {
+        ENGINE.auto_bypass.lock().given_up(self.0)
+    }
+}
+
+impl Drop for Offer {
+    fn drop(&mut self) {
+        ENGINE.auto_bypass.lock().offers.remove(&self.0);
+    }
+}
+
 #[cfg(test)]
 mod auto_bypass_tests {
-    use super::{AutoBypass, CaStore};
+    use super::{spare_max, AutoBypass, CaStore, GivenUp, Stage, SILENT_REFUSAL_DROPS};
+    use crate::proxy::unused_close_max;
+    use std::time::Instant;
 
     #[test]
     fn tells_the_three_trust_states_apart() {
@@ -573,7 +735,7 @@ mod auto_bypass_tests {
         // Older than a week: tried again. From a clock since set back: kept, a week from now.
         let now = super::unix_now();
         let file = dir.join("auto_bypass.json");
-        std::fs::write(&file, format!(r#"{{"ca_state":null,"hosts":{{"app.a old.test":{},"app.a new.test":{},"app.a ahead.test":{},"before.test":9999999999}}}}"#, now - super::KEEP_S - 1, now - 60, now + 999_999)).unwrap();
+        std::fs::write(&file, format!(r#"{{"rules":{},"ca_state":null,"hosts":{{"app.a old.test":{},"app.a new.test":{},"app.a ahead.test":{}}}}}"#, super::RULES, now - super::KEEP_S - 1, now - 60, now + 999_999)).unwrap();
         assert_eq!(load().hosts(), vec!["ahead.test", "new.test"]);
         assert!(load().hosts["app.a ahead.test"] <= super::unix_now());
         // Unreadable: an empty list, and it is kept again from the next host on.
@@ -585,6 +747,31 @@ mod auto_bypass_tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// Versions up to 1.4.2 listed hosts that never refused: an update frees them all, once.
+    #[test]
+    fn a_list_kept_under_other_rules_is_forgotten() {
+        let dir = std::env::temp_dir().join(format!("httpsapsan-rules-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("auto_bypass.json");
+        let load = || {
+            let mut l = AutoBypass::default();
+            l.load(&dir);
+            l
+        };
+        // As 1.4.2 writes it, with a host from before the list told apps apart.
+        let now = super::unix_now();
+        std::fs::write(&file, format!(r#"{{"ca_state":"abcd1234:system","hosts":{{"app.a cdn.test":{now},"before.test":{now}}}}}"#)).unwrap();
+        let mut list = load();
+        assert!(list.hosts().is_empty());
+        // Where the certificate is trusted is still known.
+        assert_eq!(list.ca_store(), CaStore::System);
+        assert!(!list.note_ca_state("abcd1234:system"));
+        // What refuses from now on is kept.
+        list.insert("app.a", "pinned.test");
+        assert_eq!(load().hosts(), vec!["pinned.test"]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn hosts_are_case_insensitive() {
         let mut list = AutoBypass::default();
@@ -592,6 +779,135 @@ mod auto_bypass_tests {
         assert!(list.contains("app.a", "mixed.example.COM"));
         list.forget(None, Some("MIXED.example.com"));
         assert!(!list.contains("app.a", "mixed.example.com"));
+    }
+
+    /// Connections of an app that it has been shown our certificate on.
+    fn shown(list: &mut AutoBypass, app: &str, ids: std::ops::Range<u64>) {
+        for id in ids {
+            list.offer(id, app, "x.test");
+            list.shown(id);
+        }
+    }
+
+    #[test]
+    fn connections_given_up_beside_one_in_use_are_spare() {
+        let mut list = AutoBypass::default();
+        shown(&mut list, "app.a", 0..3);
+        // Given up before the other is used: counted, and forgiven when it is.
+        assert_eq!(list.given_up(0), GivenUp::Counted(1));
+        list.used(1);
+        assert_eq!(list.given_up(2), GivenUp::Spare);
+        // Opened while it is in use: spare for a while, whatever the letters of the host.
+        list.offer(3, "app.a", "X.Test");
+        assert_eq!(list.given_up(3), GivenUp::Spare);
+        // Another app's, or another host's, is not.
+        shown(&mut list, "app.b", 4..5);
+        list.offer(5, "app.a", "y.test");
+        list.shown(5);
+        assert_eq!(list.given_up(4), GivenUp::Counted(1));
+        assert_eq!(list.given_up(5), GivenUp::Counted(1));
+        // In use for long: it may belong to another client of the app.
+        list.offers.get_mut(&1).unwrap().stage = Stage::Used(Instant::now() - spare_max());
+        shown(&mut list, "app.a", 6..9);
+        assert_eq!(list.given_up(6), GivenUp::Counted(1));
+        assert_eq!(list.given_up(7), GivenUp::Counted(2));
+        assert_eq!(list.given_up(8), GivenUp::Refused(3));
+    }
+
+    /// Cancelled while the server was asked: neither a refusal nor a sign that the others were none.
+    #[test]
+    fn a_connection_closed_before_the_certificate_came_says_nothing() {
+        let mut list = AutoBypass::default();
+        for id in 0..SILENT_REFUSAL_DROPS {
+            list.offer(id.into(), "app.a", "x.test");
+            assert_eq!(list.given_up(id.into()), GivenUp::Unseen);
+        }
+        assert!(list.drops.is_empty());
+        shown(&mut list, "app.a", 10..12);
+        assert_eq!(list.given_up(10), GivenUp::Counted(1));
+        assert_eq!(list.given_up(11), GivenUp::Counted(2));
+        list.offer(12, "app.a", "x.test");
+        assert_eq!(list.given_up(12), GivenUp::Unseen);
+        shown(&mut list, "app.a", 13..14);
+        assert_eq!(list.given_up(13), GivenUp::Refused(3));
+    }
+
+    #[test]
+    fn a_full_count_waits_for_the_connections_still_undecided() {
+        // One is used in the end: none of the others was refused.
+        let mut list = AutoBypass::default();
+        shown(&mut list, "app.a", 0..6);
+        for (id, n) in (1..6).zip(1..) {
+            assert_eq!(list.given_up(id), GivenUp::Counted(n));
+        }
+        list.used(0);
+        assert!(list.drops.is_empty());
+
+        // The last one is given up as well: a refusal.
+        let mut list = AutoBypass::default();
+        shown(&mut list, "app.a", 0..5);
+        for (id, n) in (0..4).zip(1..) {
+            assert_eq!(list.given_up(id), GivenUp::Counted(n));
+        }
+        assert_eq!(list.given_up(4), GivenUp::Refused(5));
+
+        // An app that opens the next connection before it gives up the last one always has one
+        // undecided: only those open when the count was full are waited for.
+        let mut list = AutoBypass::default();
+        shown(&mut list, "app.a", 0..2);
+        for id in 0..SILENT_REFUSAL_DROPS {
+            assert_eq!(list.given_up(id.into()), GivenUp::Counted(id + 1));
+            shown(&mut list, "app.a", u64::from(id) + 2..u64::from(id) + 3);
+        }
+        assert_eq!(list.given_up(3), GivenUp::Refused(4));
+    }
+
+    #[test]
+    fn a_full_count_is_forgotten_with_the_list() {
+        let full = || {
+            let mut list = AutoBypass::default();
+            list.note_ca_state("abcd1234:user");
+            shown(&mut list, "app.a", 0..4);
+            for (id, n) in (0..3).zip(1..) {
+                assert_eq!(list.given_up(id), GivenUp::Counted(n));
+            }
+            list
+        };
+        let mut list = full();
+        list.forget(Some("app.b"), None);
+        assert_eq!(list.given_up(3), GivenUp::Refused(4));
+        let mut list = full();
+        list.forget(Some("app.a"), Some("X.test"));
+        assert_eq!(list.given_up(3), GivenUp::Counted(1));
+        let mut list = full();
+        list.note_ca_state("abcd1234:system");
+        assert_eq!(list.given_up(3), GivenUp::Counted(1));
+    }
+
+    #[test]
+    fn a_connection_opened_ahead_of_need_decides_nothing() {
+        // Kept for a while with nothing sent: not waited for.
+        let mut list = AutoBypass::default();
+        shown(&mut list, "app.a", 0..4);
+        list.offers.get_mut(&0).unwrap().stage = Stage::Shown(Instant::now() - unused_close_max());
+        assert_eq!(list.given_up(1), GivenUp::Counted(1));
+        assert_eq!(list.given_up(2), GivenUp::Counted(2));
+        assert_eq!(list.given_up(3), GivenUp::Refused(3));
+
+        // Waited for, and then closed late and unused: the count is gone with it, so the spare
+        // connections of the next requests do not end it.
+        let mut list = AutoBypass::default();
+        shown(&mut list, "app.a", 0..4);
+        for (id, n) in (1..4).zip(1..) {
+            assert_eq!(list.given_up(id), GivenUp::Counted(n));
+        }
+        list.offers.remove(&0);
+        shown(&mut list, "app.a", 4..8);
+        for (id, n) in (5..8).zip(1..) {
+            assert_eq!(list.given_up(id), GivenUp::Counted(n));
+        }
+        list.used(4);
+        assert!(list.drops.is_empty());
     }
 
     #[test]

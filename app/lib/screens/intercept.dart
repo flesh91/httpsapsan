@@ -75,48 +75,16 @@ class InterceptCardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final on = capture.interceptOn;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 54),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: InkWell(
-                key: const ValueKey('intercept-row'),
-                borderRadius: BorderRadius.circular(Radii.base),
-                onTap: () => openIntercept(context),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 6, 8, 6),
-                  child: Row(
-                    children: [
-                      // As wide as the icons of the apps over it.
-                      SizedBox(
-                        width: 32,
-                        child: Icon(on ? Icons.shield : Icons.shield_outlined, size: 22, color: on ? interceptColor(context) : scheme.onSurfaceVariant),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(t.interceptToggle, style: theme.textTheme.titleSmall)),
-                      Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            VerticalDivider(width: 17, thickness: 1, indent: 13, endIndent: 13, color: scheme.outlineVariant),
-            Center(
-              child: Switch(
-                key: const ValueKey('intercept-card-switch'),
-                value: on,
-                onChanged: capture.setInterceptEnabled,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return SwitchCardRow(
+      rowKey: const ValueKey('intercept-row'),
+      switchKey: const ValueKey('intercept-card-switch'),
+      icon: on ? Icons.shield : Icons.shield_outlined,
+      iconColor: on ? interceptColor(context) : null,
+      title: t.interceptToggle,
+      onTap: () => openIntercept(context),
+      value: on,
+      onChanged: capture.setInterceptEnabled,
     );
   }
 }

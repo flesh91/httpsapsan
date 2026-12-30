@@ -877,7 +877,7 @@ void main() {
       _rules(const []);
       expect(capture.mocksActive, isFalse);
       _core.settings = MockSettings(enabled: true, rules: [_rule(1)]);
-      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: 0, savedRevision: 0));
+      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: 0, savedRevision: 0, stepsRevision: 0));
       expect(capture.mocksActive, isTrue);
       await tester.pump();
       expect(capture.mocks.rules, hasLength(1));

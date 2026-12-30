@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
+
 class _Undos {
   /// On screen, or on their way in or out of it.
   int open = 0;
@@ -39,4 +41,28 @@ void showAfterUndo(ScaffoldMessengerState messenger, SnackBar bar) {
   messenger
     ..removeCurrentSnackBar()
     ..showSnackBar(bar);
+}
+
+/// Says what a swipe took away and offers Undo. [gone] deletes it for good once that is over: the
+/// snack bar went, or the screen it was swiped on was left.
+void offerUndo(BuildContext context, String text, {required VoidCallback undo, required VoidCallback gone}) {
+  final messenger = ScaffoldMessenger.of(context);
+  var offered = true;
+  showUndo(
+    messenger,
+    SnackBar(
+      content: Text(text),
+      persist: false,
+      action: SnackBarAction(label: t.undo, onPressed: undo),
+    ),
+  ).then((reason) {
+    if (offered && reason != SnackBarClosedReason.action) gone();
+    offered = false;
+  });
+  ModalRoute.of(context)?.popped.then((_) {
+    if (!offered) return;
+    offered = false;
+    gone();
+    messenger.hideCurrentSnackBar();
+  });
 }

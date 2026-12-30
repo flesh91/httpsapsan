@@ -3685,4 +3685,168 @@ class StringsEn extends Strings {
   @override
   String get fdTrackerFix =>
       'Leave it out or send a random identifier instead.';
+
+  @override
+  String get steps => 'Steps';
+
+  @override
+  String get stepsEmptyTitle => 'No steps yet';
+
+  @override
+  String get stepsEmptyText =>
+      'Turn on the pictures of the screen on the overview, press Start and use the app. Each step shows the screen and the requests of that moment.';
+
+  @override
+  String stepN(int n) {
+    return 'Step $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n requests',
+      one: '$n request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'Before';
+
+  @override
+  String get stepAfter => 'After';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'In the background: $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return '$n more';
+  }
+
+  @override
+  String get pictureProtected => 'The app does not let this screen be filmed';
+
+  @override
+  String get pictureHidden => 'The app was not on the screen';
+
+  @override
+  String get pictureStopped => 'The filming had ended';
+
+  @override
+  String get pictureGone => 'Deleted to free up space';
+
+  @override
+  String get filmScreen => 'Pictures of the screen';
+
+  @override
+  String get filmTitle => 'What was on the screen?';
+
+  @override
+  String get filmText =>
+      'When the app sends requests, HttpSapsan takes a picture of the screen before them and after the answers. The pictures stay on this phone.';
+
+  @override
+  String get filmOneApp =>
+      'Android will ask what to share. Choose one app: then no notifications or other apps get into the pictures.';
+
+  @override
+  String get filmWhole =>
+      'The whole screen is filmed, with notifications and other apps. The floating window does not appear meanwhile.';
+
+  @override
+  String get filmEnded =>
+      'The filming has ended, the capture goes on. Turn it on again for more pictures.';
+
+  @override
+  String get filmContinue => 'Continue';
+
+  @override
+  String get stepOnScreen => 'What was on the screen';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Selected: $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Select all';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Delete $n steps?',
+      one: 'Delete $n step?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'The pictures are deleted too. The requests stay in the list.';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get reportReview =>
+      'Everything on these pictures gets into the report. Paint over what others should not see, or take the picture out.';
+
+  @override
+  String get reportHide => 'Hide tokens and passwords';
+
+  @override
+  String get reportHideOn =>
+      'Names, addresses and other personal data in the requests stay as they are.';
+
+  @override
+  String get reportHideOff =>
+      'Whoever opens the report will see the tokens and passwords and may get into the account.';
+
+  @override
+  String get reportBodies => 'Bodies of requests and responses';
+
+  @override
+  String get reportPaint => 'Paint over';
+
+  @override
+  String get reportPaintHint =>
+      'Draw a rectangle over what others should not see. Move and zoom with two fingers.';
+
+  @override
+  String get reportTakeOut => 'Take the picture out';
+
+  @override
+  String get reportPutBack => 'Put back';
+
+  @override
+  String get reportTakenOut => 'The picture was taken out';
+
+  @override
+  String get reportSave => 'Save';
+
+  @override
+  String get reportShare => 'Share';
+
+  @override
+  String get reportHidden => 'hidden';
+
+  @override
+  String reportCut(String size) {
+    return 'Only the beginning is shown, $size in all';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Tokens, passwords and cookies are hidden. The same number stands for the same value.';
+
+  @override
+  String get reportNoteTime =>
+      'The pictures and the requests are matched by time only: it is not certain that this very screen sent them.';
 }

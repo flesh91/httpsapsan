@@ -3708,4 +3708,168 @@ class StringsFr extends Strings {
   @override
   String get fdTrackerFix =>
       'Ne les envoyez pas ou remplacez-les par un identifiant aléatoire.';
+
+  @override
+  String get steps => 'Étapes';
+
+  @override
+  String get stepsEmptyTitle => 'Aucune étape pour l’instant';
+
+  @override
+  String get stepsEmptyText =>
+      'Activez les images de l’écran dans l’Aperçu, appuyez sur Démarrer et utilisez l’appli. Chaque étape montre l’écran et les requêtes de ce moment.';
+
+  @override
+  String stepN(int n) {
+    return 'Étape $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n requêtes',
+      one: '$n requête',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'Avant';
+
+  @override
+  String get stepAfter => 'Après';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'En arrière-plan : $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return '$n de plus';
+  }
+
+  @override
+  String get pictureProtected => 'L’appli ne permet pas de filmer cet écran';
+
+  @override
+  String get pictureHidden => 'L’appli n’était pas à l’écran';
+
+  @override
+  String get pictureStopped => 'L’enregistrement de l’écran était déjà terminé';
+
+  @override
+  String get pictureGone => 'Supprimée pour libérer de l’espace';
+
+  @override
+  String get filmScreen => 'Images de l’écran';
+
+  @override
+  String get filmTitle => 'Qu’y avait-il à l’écran ?';
+
+  @override
+  String get filmText =>
+      'Quand l’appli envoie des requêtes, HttpSapsan prend une image de l’écran avant celles-ci et une autre après les réponses. Les images restent sur ce téléphone.';
+
+  @override
+  String get filmOneApp =>
+      'Android demandera ce qu’il faut partager. Choisissez une seule appli : ni les notifications ni les autres applis n’apparaîtront alors sur les images.';
+
+  @override
+  String get filmWhole =>
+      'Tout l’écran est filmé, avec les notifications et les autres applis. Pendant ce temps, la fenêtre flottante n’apparaît pas.';
+
+  @override
+  String get filmEnded =>
+      'L’enregistrement de l’écran est terminé, la capture continue. Réactivez-le pour obtenir d’autres images.';
+
+  @override
+  String get filmContinue => 'Continuer';
+
+  @override
+  String get stepOnScreen => 'Ce qu’il y avait à l’écran';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Sélectionnées : $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Tout sélectionner';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Supprimer $n étapes ?',
+      one: 'Supprimer $n étape ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'Les images sont supprimées aussi. Les requêtes restent dans la liste.';
+
+  @override
+  String get report => 'Rapport';
+
+  @override
+  String get reportReview =>
+      'Tout ce qui figure sur ces images ira dans le rapport. Noircissez ce que les autres ne doivent pas voir, ou retirez l’image.';
+
+  @override
+  String get reportHide => 'Masquer les jetons et les mots de passe';
+
+  @override
+  String get reportHideOn =>
+      'Les noms, adresses et autres données personnelles des requêtes restent tels quels.';
+
+  @override
+  String get reportHideOff =>
+      'Quiconque ouvre le rapport verra les jetons et les mots de passe, et pourrait entrer dans le compte.';
+
+  @override
+  String get reportBodies => 'Corps des requêtes et des réponses';
+
+  @override
+  String get reportPaint => 'Noircir';
+
+  @override
+  String get reportPaintHint =>
+      'Tracez un rectangle sur ce que les autres ne doivent pas voir. Déplacez et zoomez avec deux doigts.';
+
+  @override
+  String get reportTakeOut => 'Retirer l’image';
+
+  @override
+  String get reportPutBack => 'Remettre';
+
+  @override
+  String get reportTakenOut => 'L’image a été retirée';
+
+  @override
+  String get reportSave => 'Enregistrer';
+
+  @override
+  String get reportShare => 'Partager';
+
+  @override
+  String get reportHidden => 'masqué';
+
+  @override
+  String reportCut(String size) {
+    return 'Seul le début est affiché, $size au total';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Les jetons, les mots de passe et les cookies sont masqués. Un même numéro désigne une même valeur.';
+
+  @override
+  String get reportNoteTime =>
+      'Les images et les requêtes sont associées uniquement par le temps : rien ne garantit que cet écran les ait envoyées.';
 }

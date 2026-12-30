@@ -39,6 +39,7 @@ class MainActivity : FlutterActivity() {
     private var pendingPrepare: MethodChannel.Result? = null
     private var pendingPick: MethodChannel.Result? = null
     private var pendingCopy: MethodChannel.Result? = null
+    private var pendingFilm: MethodChannel.Result? = null
 
     /** Opened from the desktop mode's notification: Dart shows that screen once it asks. */
     private var openDesktop = false
@@ -50,6 +51,7 @@ class MainActivity : FlutterActivity() {
         private const val REQUEST_VPN = 41
         private const val REQUEST_PICK = 42
         private const val REQUEST_PICK_COPY = 43
+        private const val REQUEST_FILM = 44
 
         /** The largest body file of a mock rule (the core's mock::FILE_MAX). */
         private const val MOCK_FILE_LIMIT = 100L * 1024 * 1024
@@ -146,6 +148,14 @@ class MainActivity : FlutterActivity() {
         DesktopService.onStopped = {
             main.post { channel?.invokeMethod("desktopStopped", null) }
         }
+        ScreenFilmService.onKnown = { main.post { updatePip() } }
+        ScreenFilmService.onStopped = {
+            main.post {
+                updatePip()
+                channel?.invokeMethod("filmStopped", null)
+            }
+        }
+        io.execute { StepsReport.clear(this) }
     }
 
     private fun background(result: MethodChannel.Result, block: () -> Any?) {
@@ -203,6 +213,18 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
             "vpnRunning" -> result.success(CaptureVpnService.running)
+            // Android's question would open inside the floating window: null, it was not asked.
+            "startFilm" -> if (isInPictureInPictureMode) result.success(null) else {
+                pendingFilm = result
+                val manager = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+                @Suppress("DEPRECATION")
+                startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_FILM)
+            }
+            "stopFilm" -> {
+                ScreenFilmService.stop(this)
+                result.success(null)
+            }
+            "filming" -> result.success(ScreenFilmService.running)
             "desktopService" -> {
                 try {
                     DesktopService.start(this, call.argument<Number>("generation")!!.toLong())
@@ -262,6 +284,19 @@ class MainActivity : FlutterActivity() {
                     call.argument<ByteArray>("bytes")!!,
                 )
             }
+            "appVersion" -> background(result) {
+                runCatching { packageManager.getPackageInfo(call.argument<String>("package")!!, 0).versionName }.getOrNull()
+            }
+            "phone" -> result.success(StepsReport.phone())
+            "paintPicture" -> background(result) {
+                StepsReport.paint(call.argument<ByteArray>("picture")!!, call.argument<List<Double>>("covers")!!)
+            }
+            "reportFile" -> background(result) { StepsReport.file(this, call.argument<String>("name")!!) }
+            "saveReport" -> background(result) { StepsReport.save(this, call.argument<String>("path")!!) }
+            "shareReport" -> {
+                StepsReport.share(this, call.argument<String>("path")!!)
+                result.success(null)
+            }
             "pickFile" -> pickFile(result)
             "copyPickedFile" -> copyPickedFile(result)
             "openCertInstaller" -> {
@@ -303,7 +338,7 @@ class MainActivity : FlutterActivity() {
                 updatePip()
                 result.success(null)
             }
-            "enterPip" -> result.success(enterPip())
+            "enterPip" -> result.success(ScreenFilmService.whole != true && enterPip())
             "toast" -> {
                 toast?.cancel()
                 toast = Toast.makeText(this, call.arguments as String, Toast.LENGTH_SHORT).also { it.show() }
@@ -368,6 +403,12 @@ class MainActivity : FlutterActivity() {
     /** Shrink to a picture-in-picture window when leaving the app during capture. */
     private var floating = true
 
+    /**
+     * Leaving the app shrinks it now. Not while the whole screen is filmed: the window would be in
+     * the pictures, and what moves in it would pass for the app under test.
+     */
+    private fun floats() = floating && CaptureVpnService.running && ScreenFilmService.whole != true
+
     /** The request list has entries: only then does the window offer to clear it. */
     private var pipHasFlows = false
 
@@ -402,7 +443,7 @@ class MainActivity : FlutterActivity() {
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Gesture navigation shrinks the app smoothly instead of after it has left.
-            builder.setAutoEnterEnabled(floating && CaptureVpnService.running && !ownScreen)
+            builder.setAutoEnterEnabled(floats() && !ownScreen)
             builder.setSeamlessResizeEnabled(false)
         }
         return builder.build()
@@ -472,11 +513,10 @@ class MainActivity : FlutterActivity() {
     override fun onPause() {
         super.onPause()
         HoldNotifier.left()
+        ScreenFilmService.covered = false
         // Switching to another app from the recent-apps screen gives no leave hint and no
         // auto-enter (that one follows the home gesture only): float here as well.
-        if (floating && CaptureVpnService.running && !isInPictureInPictureMode &&
-            !isFinishing && !isChangingConfigurations && !ownScreen
-        ) {
+        if (floats() && !isInPictureInPictureMode && !isFinishing && !isChangingConfigurations && !ownScreen) {
             enterPip()
         }
     }
@@ -484,10 +524,16 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         HoldNotifier.appInFront = true
+        ScreenFilmService.covered = !isInMultiWindowMode
         ownScreen = false
         // The activity may have been recreated while capture runs: refresh auto-enter every time.
         updatePip()
         root.verify()
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        ScreenFilmService.covered = HoldNotifier.appInFront && !isInMultiWindowMode
     }
 
     override fun onUserLeaveHint() {
@@ -495,7 +541,7 @@ class MainActivity : FlutterActivity() {
         // Home gesture or button. Auto-enter covers Android 12+ when it is armed; this is the
         // fallback for every version, including when the launcher does not honour auto-enter. Not
         // for a screen the app itself opens (Settings): its own must be there on the way back.
-        if (floating && CaptureVpnService.running && !isInPictureInPictureMode && !ownScreen) enterPip()
+        if (floats() && !isInPictureInPictureMode && !ownScreen) enterPip()
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
@@ -520,6 +566,12 @@ class MainActivity : FlutterActivity() {
         if (requestCode == REQUEST_VPN) {
             pendingPrepare?.success(resultCode == RESULT_OK)
             pendingPrepare = null
+        }
+        if (requestCode == REQUEST_FILM) {
+            val allowed = resultCode == RESULT_OK && data != null
+            if (allowed) ScreenFilmService.start(this, resultCode, data!!)
+            pendingFilm?.success(allowed)
+            pendingFilm = null
         }
         if (requestCode == REQUEST_PICK_COPY) {
             val result = pendingCopy ?: return

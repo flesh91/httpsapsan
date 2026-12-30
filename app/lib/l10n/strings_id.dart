@@ -3660,4 +3660,166 @@ class StringsId extends Strings {
 
   @override
   String get fdTrackerFix => 'Jangan kirim, atau ganti dengan pengenal acak.';
+
+  @override
+  String get steps => 'Langkah';
+
+  @override
+  String get stepsEmptyTitle => 'Belum ada langkah';
+
+  @override
+  String get stepsEmptyText =>
+      'Aktifkan gambar layar di Ringkasan, tekan Mulai, lalu gunakan aplikasinya. Setiap langkah menampilkan layar dan permintaan pada saat itu.';
+
+  @override
+  String stepN(int n) {
+    return 'Langkah $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n permintaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'Sebelum';
+
+  @override
+  String get stepAfter => 'Sesudah';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'Di latar belakang: $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return '$n lagi';
+  }
+
+  @override
+  String get pictureProtected => 'Aplikasi tidak mengizinkan layar ini direkam';
+
+  @override
+  String get pictureHidden => 'Aplikasi tidak sedang tampil di layar';
+
+  @override
+  String get pictureStopped => 'Perekaman layar sudah berhenti';
+
+  @override
+  String get pictureGone => 'Dihapus untuk mengosongkan ruang';
+
+  @override
+  String get filmScreen => 'Gambar layar';
+
+  @override
+  String get filmTitle => 'Apa yang ada di layar?';
+
+  @override
+  String get filmText =>
+      'Saat aplikasi mengirim permintaan, HttpSapsan mengambil gambar layar sebelum permintaan dan sesudah respons. Gambar tetap tersimpan di ponsel ini.';
+
+  @override
+  String get filmOneApp =>
+      'Android akan menanyakan apa yang dibagikan. Pilih satu aplikasi saja: dengan begitu notifikasi dan aplikasi lain tidak masuk ke gambar.';
+
+  @override
+  String get filmWhole =>
+      'Seluruh layar direkam, termasuk notifikasi dan aplikasi lain. Selama itu, jendela mengambang tidak muncul.';
+
+  @override
+  String get filmEnded =>
+      'Perekaman layar berhenti, penangkapan tetap berjalan. Aktifkan lagi untuk mengambil gambar berikutnya.';
+
+  @override
+  String get filmContinue => 'Lanjutkan';
+
+  @override
+  String get stepOnScreen => 'Apa yang ada di layar';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Dipilih: $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Pilih semua';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Hapus $n langkah?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'Gambarnya ikut dihapus. Permintaan tetap ada di daftar.';
+
+  @override
+  String get report => 'Laporan';
+
+  @override
+  String get reportReview =>
+      'Semua yang terlihat di gambar ini akan masuk ke laporan. Tutupi bagian yang tidak boleh dilihat orang lain, atau keluarkan gambarnya.';
+
+  @override
+  String get reportHide => 'Sembunyikan token dan sandi';
+
+  @override
+  String get reportHideOn =>
+      'Nama, alamat, dan data pribadi lain dalam permintaan tetap apa adanya.';
+
+  @override
+  String get reportHideOff =>
+      'Siapa pun yang membuka laporan akan melihat token dan sandi, dan mungkin bisa masuk ke akun.';
+
+  @override
+  String get reportBodies => 'Isi permintaan dan respons';
+
+  @override
+  String get reportPaint => 'Tutupi';
+
+  @override
+  String get reportPaintHint =>
+      'Gambar persegi panjang di atas bagian yang tidak boleh dilihat orang lain. Geser dan perbesar dengan dua jari.';
+
+  @override
+  String get reportTakeOut => 'Keluarkan gambar';
+
+  @override
+  String get reportPutBack => 'Kembalikan';
+
+  @override
+  String get reportTakenOut => 'Gambar dikeluarkan';
+
+  @override
+  String get reportSave => 'Simpan';
+
+  @override
+  String get reportShare => 'Bagikan';
+
+  @override
+  String get reportHidden => 'disembunyikan';
+
+  @override
+  String reportCut(String size) {
+    return 'Hanya bagian awal yang ditampilkan, total $size';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Token, sandi, dan cookie disembunyikan. Nomor yang sama berarti nilai yang sama.';
+
+  @override
+  String get reportNoteTime =>
+      'Gambar dan permintaan dicocokkan hanya berdasarkan waktu: belum tentu layar inilah yang mengirimnya.';
 }

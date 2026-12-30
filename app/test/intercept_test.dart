@@ -254,7 +254,7 @@ void main() {
     });
     var generation = 500;
     Future<void> batch() async {
-      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: ++generation, savedRevision: 0));
+      capture.debugOnBatch(FlowBatch(cleared: false, flows: const [], removed: Int64List(0), heldCount: 0, heldGeneration: ++generation, savedRevision: 0, stepsRevision: 0));
       await tester.pump();
       await tester.pump();
     }

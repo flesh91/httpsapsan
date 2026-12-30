@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show Int64List;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsieve/collections.dart';
 import 'package:netsieve/host.dart';
@@ -17,8 +18,11 @@ import 'package:netsieve/screens/intercept.dart';
 import 'package:netsieve/screens/mocks.dart';
 import 'package:netsieve/mock.dart';
 import 'package:netsieve/screens/settings.dart';
+import 'package:netsieve/screens/steps.dart';
+import 'package:netsieve/screens/steps_report.dart';
 import 'package:netsieve/src/rust/api/model.dart';
 import 'package:netsieve/src/rust/frb_generated.dart';
+import 'package:netsieve/steps.dart';
 import 'package:netsieve/theme.dart';
 import 'package:netsieve/widgets/held.dart';
 import 'package:netsieve/widgets/hiding_scaffold.dart';
@@ -631,6 +635,67 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       await _unmount(tester);
+    });
+
+    testWidgets('360 dp, text at 200%, $lang: the steps, their card and what is said of the pictures do not overflow', (tester) async {
+      setLanguage(lang);
+      _phone(tester);
+      addTearDown(() => steps.debugSet(const []));
+      capture.debugSetFlows([for (var i = 1; i <= 8; i++) _flow(i, app: i.isEven ? _app : _longApp, path: '/v1/a/long/path/of/a/request/$i')]);
+      // Upright, and turned on its side.
+      StepPicture picture(PictureState state, {bool wide = false}) =>
+          StepPicture(state: state, width: wide ? 1280 : 576, height: wide ? 576 : 1280);
+      steps.debugSet([
+        for (final (i, state) in PictureState.values.indexed)
+          StepInfo(
+            id: i,
+            startedMs: 1000 * i,
+            flows: Int64List.fromList(i.isEven ? [1, 2, 3, 4, 5, 6] : [1]),
+            background: Int64List.fromList([7, 8]),
+            before: picture(state, wide: i.isOdd),
+            after: picture(PictureState.values[(i + 1) % PictureState.values.length], wide: i.isOdd),
+          ),
+      ]);
+      final ids = {for (final s in steps.list) s.id};
+      for (final screen in [
+        const StepsScreen(),
+        Scaffold(body: ListView(children: const [FilmCardRow(), StepsCard(), FlowStep(id: 1)])),
+        StepsReportScreen(ids: ids),
+        PaintScreen(picture: const StepImage(1, after: false), size: const Size(576, 1280), covers: const [Rect.fromLTRB(0, 0, 1, 0.1)]),
+      ]) {
+        await tester.pumpWidget(_app2(screen));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        if (screen is! PaintScreen) await _scrollAll(tester);
+        expect(tester.takeException(), isNull);
+        await _unmount(tester);
+      }
+      // Some of them picked, and the question before they are deleted.
+      await tester.pumpWidget(_app2(const StepsScreen()));
+      await tester.pump();
+      await tester.tap(find.byTooltip(t.choose));
+      await tester.pump();
+      await tester.tap(find.byTooltip(t.stepsSelectAll));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip(t.delete));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.stepsDeleteTitle(ids.length)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _unmount(tester);
+      for (final sdk in [33, 36]) {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('netsieve/host'), (call) async => call.method == 'sdkInt' ? sdk : null);
+        await tester.pumpWidget(_app2(const Scaffold(body: FilmCardRow())));
+        await tester.tap(find.byKey(const ValueKey('film-card-switch')));
+        // The picture on its way turns without end.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text(sdk == 33 ? t.filmWhole : t.filmOneApp), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _scrollAll(tester);
+        await _unmount(tester);
+      }
     });
 
     testWidgets('360 dp, text at 200%, $lang: Settings does not overflow', (tester) async {

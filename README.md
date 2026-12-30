@@ -110,6 +110,25 @@ Usually, to see what an Android app sends, you need a computer, a proxy, and bot
 </tr>
 </table>
 
+## See the screen behind the requests
+
+<table>
+<tr>
+<td>
+
+**What was on the screen.** Turn on Pictures of the screen, and HttpSapsan takes one before the requests and one after the answers. Each step shows both, with the requests of that moment.
+
+**From a request to the screen.** Open a request and see what you had in front of you when it was sent.
+
+**One app only.** On Android 14 and later you share a single app, so notifications and other apps stay out of the pictures. A screen its app protects is not filmed.
+
+**A report to share.** One HTML file with the pictures and the requests. Tokens and passwords are hidden, and what others should not see you paint over with a finger.
+
+</td>
+<td width="300"><img src="screenshots/steps.png" width="280" alt="Steps: the screen and its requests"></td>
+</tr>
+</table>
+
 ## The same capture on a big screen
 
 <p align="center"><img src="screenshots/desktop.png" width="100%" alt="Desktop mode in a browser"></p>
@@ -178,8 +197,9 @@ Flutter does not read this file: bundle the saved certificate with the debug bui
 - **New versions are checked only if you agree.** HttpSapsan asks once. If you say yes, it asks GitHub for the latest version once an hour while it is open or captures. The requests carry nothing about you or the phone; like any website, GitHub sees the IP address. You can turn the check off in Settings, Updates; the **Check for updates** button there asks once. When there is a newer version, the app also asks GitHub how big its APK is. It downloads nothing itself: the button for that opens your browser.
 - **Your own certificate.** Its key is made on your phone and never leaves it, not even in an Android backup.
 - **History under control.** Requests older than 7 days are deleted when HttpSapsan starts; pinned ones stay until you delete them. You can clear the list at any time (pinned requests stay), or turn the history off, which deletes the saved requests. Findings and collections you saved stay until you delete them.
+- **Pictures of the screen only when you want them.** Nothing is filmed until you turn it on and allow it in Android, which asks every time. The pictures stay on the phone, outside the gallery and the backup, and go together with their requests.
 
-A capture holds passwords and tokens. Look through a HAR file before you give it to anyone, and remove the certificate when you no longer need it.
+A capture holds passwords and tokens. Look through a HAR file or a report before you give it to anyone, and remove the certificate when you no longer need it.
 
 ## Install
 

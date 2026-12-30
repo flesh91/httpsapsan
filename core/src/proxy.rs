@@ -26,7 +26,7 @@ use tokio_rustls::{TlsAcceptor, TlsConnector};
 
 use crate::api::model::{AppInfo, FlowDetail, FlowSummary, Header};
 use crate::app_trust::UserCaTrust;
-use crate::engine::{CaStore, ENGINE};
+use crate::engine::{CaStore, GivenUp, Offer, ENGINE};
 use crate::prefixed::Prefixed;
 use crate::store::{ConnInfo, FlowStore, Part};
 use crate::tee::{full, ProxyBody, TeeBody};
@@ -175,7 +175,7 @@ where
         // HTTP/2 with prior knowledge over plain TCP (h2c, as gRPC without TLS does): served as
         // HTTP/2 on both sides. The HTTP/1.1 server would choke on the preface and drop it.
         let h2c = first.starts_with(H2_PREFACE);
-        serve_http(Box::new(Prefixed::new(first, client)), Arc::new(ctx), None, h2c).await;
+        serve_http(Box::new(Prefixed::new(first, client)), Arc::new(ctx), None, h2c, None).await;
     } else {
         let record = ENGINE.should_record(&ctx.host);
         relay_raw(client, first, ctx, "TCP", None, record, None, opened).await;
@@ -326,11 +326,12 @@ impl ResolvesServerCert for FixedCert {
     }
 }
 
-async fn intercept_tls<S>(client: Prefixed<S>, mut ctx: ConnCtx)
+async fn intercept_tls<S>(mut client: Prefixed<S>, mut ctx: ConnCtx)
 where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
     let st = store();
+    let offer = ENGINE.offer(ctx.package(), &ctx.host);
     // Talk to the real server first: its ALPN choice is what we offer the app.
     let upstream = match connect_upstream(&ctx).await {
         Ok(v) => v,
@@ -358,6 +359,11 @@ where
         .with_cert_resolver(Arc::new(FixedCert(leaf)));
     server.alpn_protocols = negotiated.iter().cloned().collect();
 
+    // Not when the app has cancelled the request, or lost patience, while the server was asked: it
+    // cannot refuse a certificate it never saw.
+    if !client.is_closed().await {
+        offer.shown();
+    }
     let tls = match tokio::time::timeout(
         CONNECT_TIMEOUT,
         TlsAcceptor::from(Arc::new(server)).accept(client),
@@ -377,8 +383,7 @@ where
                 // A dropped handshake is not a refusal by itself: browsers cancel requests all the
                 // time. An app that refuses without an alert drops every one, so a few in a row
                 // with none going through count as a refusal.
-                let drops = ENGINE.auto_bypass.lock().note_drop(ctx.package(), &ctx.host);
-                if drops >= SILENT_REFUSAL_DROPS {
+                if let GivenUp::Refused(drops) = offer.given_up() {
                     ENGINE.add_auto_bypass(ctx.package(), &ctx.host);
                     st.fail(id, ctx.rejection(&format!("{drops} handshakes dropped in a row: {e}"), store));
                 } else {
@@ -412,7 +417,7 @@ where
                 Ok(n) if n > 0 => break (n, 0),
                 _ => {
                     if accepted.elapsed() <= unused_close_max() {
-                        closed_unused(&ctx).await;
+                        closed_unused(&ctx, &offer).await;
                     }
                     return;
                 }
@@ -430,7 +435,7 @@ where
                     break (0, 0);
                 }
                 kept = true;
-                ENGINE.auto_bypass.lock().note_ok(ctx.package(), &ctx.host);
+                offer.used();
                 if !waits {
                     return;
                 }
@@ -447,12 +452,13 @@ where
         // First bytes are not a request yet: on HTTP/2 the app has sent its preface and settings
         // by the time a pin check in an interceptor fails. `serve_http` counts the handshake as
         // accepted at the first request; a connection closed right away without one is refused.
-        let used = serve_http(Box::new(Prefixed::new(first, tls)), ctx.clone(), waits.then_some(upstream), h2).await;
+        let client = Box::new(Prefixed::new(first, tls));
+        let used = serve_http(client, ctx.clone(), waits.then_some(upstream), h2, Some(&offer)).await;
         if !used && accepted.elapsed() <= unused_close_max() {
-            closed_unused(&ctx).await;
+            closed_unused(&ctx, &offer).await;
         }
     } else {
-        ENGINE.auto_bypass.lock().note_ok(ctx.package(), &ctx.host);
+        offer.used();
         relay_decrypted(Prefixed::new(first, tls), upstream, ctx).await;
     }
 }
@@ -469,7 +475,7 @@ fn kept_unused() -> Duration {
 /// How soon after the handshake a close with nothing sent counts as a refusal. An app whose pins
 /// fail closes within milliseconds; a browser gives up a connection it opened ahead of need only
 /// after seconds, and that says nothing about the certificate.
-fn unused_close_max() -> Duration {
+pub(crate) fn unused_close_max() -> Duration {
     if cfg!(test) {
         Duration::from_millis(400)
     } else {
@@ -479,18 +485,14 @@ fn unused_close_max() -> Duration {
 
 /// The app completed the handshake and closed the connection at once, before any request (on
 /// HTTP/2, after its preface and settings), as an app that pins certificates does. One such close
-/// is not a refusal (requests get cancelled); a few in a row on a host with none used in between
-/// are, like handshakes dropped in silence: the host goes on the automatic bypass list and the
-/// reason is recorded once.
-async fn closed_unused(ctx: &ConnCtx) {
-    let (drops, ca_store) = {
-        let mut list = ENGINE.auto_bypass.lock();
-        (list.note_drop(ctx.package(), &ctx.host), list.ca_store())
-    };
-    log::info!("{}: closed right after the handshake, no request ({drops} in a row)", ctx.host);
-    if drops < SILENT_REFUSAL_DROPS {
-        return;
-    }
+/// is not a refusal (requests get cancelled), nor is that of a connection the app has to spare; a
+/// few in a row on a host with none used in between are, like handshakes dropped in silence: the
+/// host goes on the automatic bypass list and the reason is recorded once.
+async fn closed_unused(ctx: &ConnCtx, offer: &Offer) {
+    let given_up = offer.given_up();
+    log::info!("{}: closed right after the handshake, no request ({given_up:?})", ctx.host);
+    let GivenUp::Refused(drops) = given_up else { return };
+    let ca_store = ENGINE.auto_bypass.lock().ca_store();
     ENGINE.add_auto_bypass(ctx.package(), &ctx.host);
     let st = store();
     let id = st.create(ctx.base_detail("TLS"));
@@ -632,8 +634,9 @@ impl Upstream {
     }
 }
 
-/// Serves the app's side of a connection until it ends; true when a request came on it.
-async fn serve_http(client: BoxIo, ctx: Arc<ConnCtx>, initial: Option<Connected>, h2: bool) -> bool {
+/// Serves the app's side of a connection until it ends; true when a request came on it. `offer` is
+/// there when the app was shown our certificate.
+async fn serve_http(client: BoxIo, ctx: Arc<ConnCtx>, initial: Option<Connected>, h2: bool, offer: Option<&Offer>) -> bool {
     let upstream = Arc::new(Upstream {
         ctx: ctx.clone(),
         h2,
@@ -643,10 +646,10 @@ async fn serve_http(client: BoxIo, ctx: Arc<ConnCtx>, initial: Option<Connected>
     let used = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let seen = used.clone();
     let svc = service_fn(move |req| {
-        if !seen.swap(true, std::sync::atomic::Ordering::Relaxed) && ctx.tls {
-            // The app uses a connection it made with our certificate: what it dropped on this
-            // host before was not a refusal.
-            ENGINE.auto_bypass.lock().note_ok(ctx.package(), &ctx.host);
+        if !seen.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            if let Some(offer) = offer {
+                offer.used();
+            }
         }
         let upstream = upstream.clone();
         let ctx = ctx.clone();
@@ -1022,10 +1025,6 @@ async fn collect(body: Incoming) -> Bytes {
     body.collect().await.map(|c| c.to_bytes()).unwrap_or_default()
 }
 
-/// Handshakes an app drops in a row, with no alert and none going through, before the host is
-/// taken for refused.
-const SILENT_REFUSAL_DROPS: u32 = 3;
-
 /// The start of the error of a handshake the app dropped without saying why; the clients find it
 /// by these words.
 pub(crate) const HANDSHAKE_DROPPED: &str = "The app closed the connection during the TLS handshake without refusing the certificate";
@@ -1113,6 +1112,7 @@ mod tests {
 #[cfg(test)]
 mod app_tls_tests {
     use super::*;
+    use crate::engine::{spare_max, SILENT_REFUSAL_DROPS};
     use crate::android::test_host::{set_app, set_trust};
     use crate::ca::CertAuthority;
     use tokio::net::TcpListener;
@@ -1139,6 +1139,11 @@ mod app_tls_tests {
                 let acceptor = acceptor.clone();
                 tokio::spawn(async move {
                     if let Ok(mut tls) = acceptor.accept(tcp).await {
+                        if tls.get_ref().1.alpn_protocol() == Some(b"h2") {
+                            let answer = service_fn(|_| async { Ok::<_, std::convert::Infallible>(Response::new(full("ok"))) });
+                            let _ = server_h2::Builder::new(TokioExecutor::new()).serve_connection(TokioIo::new(tls), answer).await;
+                            return;
+                        }
                         let mut buf = [0u8; 1024];
                         while matches!(tls.read(&mut buf).await, Ok(n) if n > 0) {}
                     }
@@ -1429,6 +1434,226 @@ mod app_tls_tests {
         *ENGINE.ca.write() = None;
         ENGINE.apply_settings(saved);
     }
+
+    type AppH2 = client_h2::SendRequest<ProxyBody>;
+    type Opened = (AppTls, tokio::task::JoinHandle<()>);
+
+    /// Runs a test with the engine decrypting what goes to the server of [`setup`].
+    async fn decrypting(test: impl AsyncFnOnce(SocketAddr, Arc<CertAuthority>)) {
+        let _s = crate::intercept::TEST_SERIAL.lock().await;
+        let saved = ENGINE.settings.read().clone();
+        ENGINE.apply_settings(crate::api::model::CoreSettings { upstream_insecure: true, ..saved.clone() });
+        let (dst, _real, ours) = setup().await;
+        ENGINE.auto_bypass.lock().forget(None, None);
+        test(dst, ours).await;
+        ENGINE.auto_bypass.lock().forget(None, None);
+        *ENGINE.ca.write() = None;
+        ENGINE.apply_settings(saved);
+    }
+
+    /// Connections an HTTP/2 client opens for requests that start together, one each.
+    async fn open_together(dst: SocketAddr, ca: &Arc<CertAuthority>, n: usize) -> Vec<Opened> {
+        let opening: Vec<_> = (0..n)
+            .map(|_| {
+                let ca = ca.clone();
+                tokio::spawn(async move { open_with(dst, &ca, true).await })
+            })
+            .collect();
+        let mut open = Vec::new();
+        for one in opening {
+            open.push(one.await.unwrap());
+        }
+        open
+    }
+
+    /// The one the client keeps, for all of its requests.
+    async fn keep((tls, _served): Opened) -> AppH2 {
+        let (requests, conn) = client_h2::handshake(TokioExecutor::new(), TokioIo::new(tls)).await.unwrap();
+        tokio::spawn(conn);
+        requests
+    }
+
+    async fn get(kept: &mut AppH2) {
+        let request = Request::get(format!("https://{HOST}/image")).body(crate::tee::empty()).unwrap();
+        let answer = tokio::time::timeout(Duration::from_secs(5), kept.send_request(request)).await.expect("answered");
+        assert_eq!(answer.unwrap().status(), StatusCode::OK);
+    }
+
+    /// The others: closed with the preface and the settings out and no request.
+    async fn close_unused(mut open: Vec<Opened>) {
+        for (tls, _) in &mut open {
+            tls.write_all(b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n\x00\x00\x00\x04\x00\x00\x00\x00\x00").await.unwrap();
+            tls.flush().await.unwrap();
+        }
+        tokio::time::sleep(PIN_CHECK).await;
+        for (tls, served) in open {
+            close(tls, served).await;
+        }
+    }
+
+    /// A connection of an app, with the first bytes of its handshake out.
+    async fn begin(dst: SocketAddr, ca: &CertAuthority) -> (tokio::io::DuplexStream, tokio::task::JoinHandle<()>) {
+        let mut roots = rustls::RootCertStore::empty();
+        roots.add(rustls::pki_types::CertificateDer::from(ca.cert_der.to_vec())).unwrap();
+        let cfg = rustls::ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+        let mut tls = rustls::ClientConnection::new(Arc::new(cfg), ServerName::try_from(HOST).unwrap()).unwrap();
+        let mut hello = Vec::new();
+        tls.write_tls(&mut hello).unwrap();
+        let (mut app, proxy) = tokio::io::duplex(1 << 16);
+        let served = tokio::spawn(handle_tcp(proxy, "127.0.0.1:3".parse().unwrap(), dst));
+        app.write_all(&hello).await.unwrap();
+        (app, served)
+    }
+
+    /// An app that drops the connection when it sees our certificate, with no alert.
+    async fn drop_handshake(dst: SocketAddr, ca: &CertAuthority) {
+        let (mut app, served) = begin(dst, ca).await;
+        assert!(app.read(&mut [0u8; 1024]).await.unwrap() > 0, "our certificate came");
+        drop(app);
+        tokio::time::timeout(Duration::from_secs(3), served).await.expect("ends with the app").unwrap();
+    }
+
+    fn errors(package: &str) -> Vec<String> {
+        let all = ENGINE.store.all_summaries();
+        all.into_iter().filter(|s| s.app.as_ref().is_some_and(|a| a.package == package)).filter_map(|s| s.error).collect()
+    }
+
+    const NONE: [&str; 0] = [];
+
+    /// OkHttp loads six pictures in four threads: four connections at once, one of them used.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn spare_connections_are_not_refusals() {
+        decrypting(async |dst, ours| {
+            let app = "test.spare.after";
+            set_app(dst, app);
+            // Every screen of the app does so.
+            for _ in 0..2 {
+                let mut open = open_together(dst, &ours, 4).await;
+                let mut kept = keep(open.remove(0)).await;
+                get(&mut kept).await;
+                close_unused(open).await;
+                assert!(!ENGINE.is_auto_bypassed(app, HOST), "{:?}", errors(app));
+                get(&mut kept).await;
+            }
+            assert_eq!(errors(app), NONE);
+        })
+        .await;
+    }
+
+    /// The first request comes when the others are closed already.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn spare_connections_closed_before_the_first_request_are_not_refusals() {
+        decrypting(async |dst, ours| {
+            let app = "test.spare.before";
+            set_app(dst, app);
+            let mut open = open_together(dst, &ours, 6).await;
+            let kept = open.remove(0);
+            close_unused(open).await;
+            get(&mut keep(kept).await).await;
+            assert!(!ENGINE.is_auto_bypassed(app, HOST), "{:?}", errors(app));
+            assert_eq!(errors(app), NONE);
+        })
+        .await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn handshakes_dropped_beside_a_connection_in_use_are_not_refusals() {
+        decrypting(async |dst, ours| {
+            let app = "test.drop.beside";
+            set_app(dst, app);
+            let mut kept = keep(open_with(dst, &ours, true).await).await;
+            get(&mut kept).await;
+            for _ in 0..SILENT_REFUSAL_DROPS + 1 {
+                drop_handshake(dst, &ours).await;
+            }
+            assert!(!ENGINE.is_auto_bypassed(app, HOST));
+            assert!(errors(app).iter().all(|e| e.starts_with(HANDSHAKE_DROPPED)), "{:?}", errors(app));
+
+            // With none in use they are.
+            let app = "test.drop.all";
+            set_app(dst, app);
+            for _ in 0..SILENT_REFUSAL_DROPS {
+                assert!(!ENGINE.is_auto_bypassed(app, HOST));
+                drop_handshake(dst, &ours).await;
+            }
+            assert!(ENGINE.is_auto_bypassed(app, HOST));
+            let e = last_error(app).await;
+            assert!(e.starts_with("The app rejected the HttpSapsan certificate (3 handshakes dropped in a row"), "{e}");
+        })
+        .await;
+    }
+
+    /// Search as you type on a slow network: the app cancels each request for the next one while the
+    /// server is still asked. It has not seen our certificate, so it has not refused it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn requests_cancelled_before_the_certificate_are_not_refusals() {
+        decrypting(async |dst, ours| {
+            let app = "test.cancel.early";
+            let server = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let slow = server.local_addr().unwrap();
+            set_app(slow, app);
+            for _ in 0..SILENT_REFUSAL_DROPS + 1 {
+                let (request, served) = begin(slow, &ours).await;
+                let (mut asked, _) = server.accept().await.unwrap();
+                drop(request);
+                // Only now the server answers.
+                tokio::spawn(async move {
+                    let mut answer = TcpStream::connect(dst).await.unwrap();
+                    let _ = tokio::io::copy_bidirectional(&mut asked, &mut answer).await;
+                });
+                tokio::time::timeout(Duration::from_secs(3), served).await.expect("ends with the app").unwrap();
+                assert!(!ENGINE.is_auto_bypassed(app, HOST), "{:?}", errors(app));
+            }
+            // Each is told as a dropped handshake.
+            let e = errors(app);
+            assert_eq!(e.len() as u32, SILENT_REFUSAL_DROPS + 1, "{e:?}");
+            assert!(e.iter().all(|e| e.starts_with(HANDSHAKE_DROPPED)), "{e:?}");
+        })
+        .await;
+    }
+
+    /// An app with two clients of which one pins, on the same host: the connection of the other is
+    /// in use all the time, and the refusals are found all the same.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_client_that_pins_is_found_beside_one_that_does_not() {
+        decrypting(async |dst, ours| {
+            let app = "test.pin.beside";
+            set_app(dst, app);
+            let mut other = keep(open_with(dst, &ours, true).await).await;
+            get(&mut other).await;
+            let begun = Instant::now();
+            while begun.elapsed() <= spare_max() {
+                get(&mut other).await;
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+            for _ in 0..SILENT_REFUSAL_DROPS {
+                assert!(!ENGINE.is_auto_bypassed(app, HOST));
+                connection(dst, &ours, Then::FailPinsH2).await;
+                get(&mut other).await;
+            }
+            assert!(ENGINE.is_auto_bypassed(app, HOST));
+            let e = errors(app);
+            assert_eq!(e.len(), 1, "{e:?}");
+            assert!(e[0].starts_with("The app rejected the HttpSapsan certificate (3 connections closed right after the handshake"), "{e:?}");
+        })
+        .await;
+    }
+
+    /// An app that pins and opens several connections at once: the last one closed decides, and
+    /// the reason is told once.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn connections_refused_together_count_as_pinning() {
+        decrypting(async |dst, ours| {
+            let app = "test.pin.together";
+            set_app(dst, app);
+            close_unused(open_together(dst, &ours, 4).await).await;
+            assert!(ENGINE.is_auto_bypassed(app, HOST));
+            let e = errors(app);
+            assert_eq!(e.len(), 1, "{e:?}");
+            assert!(e[0].starts_with("The app rejected the HttpSapsan certificate (4 connections closed right after the handshake"), "{e:?}");
+        })
+        .await;
+    }
 }
 
 /// Intercept end to end: an app-like client talks to `serve_http` over an in-memory pipe, and
@@ -1525,7 +1750,7 @@ mod intercept_tests {
             upstream_alpn: Vec::new(),
             app: None,
         };
-        tokio::spawn(serve_http(Box::new(proxy), Arc::new(ctx), initial, h2));
+        tokio::spawn(serve_http(Box::new(proxy), Arc::new(ctx), initial, h2, None));
         let io = TokioIo::new(app);
         let (client, task) = if h2 {
             let (s, conn) = client_h2::handshake(TokioExecutor::new(), io).await.unwrap();

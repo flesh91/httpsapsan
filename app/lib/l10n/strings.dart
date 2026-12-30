@@ -6083,6 +6083,258 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Leave it out or send a random identifier instead.'**
   String get fdTrackerFix;
+
+  /// No description provided for @steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
+  /// No description provided for @stepsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps yet'**
+  String get stepsEmptyTitle;
+
+  /// No description provided for @stepsEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the pictures of the screen on the overview, press Start and use the app. Each step shows the screen and the requests of that moment.'**
+  String get stepsEmptyText;
+
+  /// No description provided for @stepN.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n}'**
+  String stepN(int n);
+
+  /// No description provided for @stepRequestsN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{{n} request} other{{n} requests}}'**
+  String stepRequestsN(int n);
+
+  /// No description provided for @stepBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get stepBefore;
+
+  /// No description provided for @stepAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get stepAfter;
+
+  /// No description provided for @stepBackgroundN.
+  ///
+  /// In en, this message translates to:
+  /// **'In the background: {n}'**
+  String stepBackgroundN(int n);
+
+  /// No description provided for @stepMoreN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more'**
+  String stepMoreN(int n);
+
+  /// No description provided for @pictureProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not let this screen be filmed'**
+  String get pictureProtected;
+
+  /// No description provided for @pictureHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was not on the screen'**
+  String get pictureHidden;
+
+  /// No description provided for @pictureStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The filming had ended'**
+  String get pictureStopped;
+
+  /// No description provided for @pictureGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted to free up space'**
+  String get pictureGone;
+
+  /// No description provided for @filmScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures of the screen'**
+  String get filmScreen;
+
+  /// No description provided for @filmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What was on the screen?'**
+  String get filmTitle;
+
+  /// No description provided for @filmText.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app sends requests, HttpSapsan takes a picture of the screen before them and after the answers. The pictures stay on this phone.'**
+  String get filmText;
+
+  /// No description provided for @filmOneApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will ask what to share. Choose one app: then no notifications or other apps get into the pictures.'**
+  String get filmOneApp;
+
+  /// No description provided for @filmWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole screen is filmed, with notifications and other apps. The floating window does not appear meanwhile.'**
+  String get filmWhole;
+
+  /// No description provided for @filmEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The filming has ended, the capture goes on. Turn it on again for more pictures.'**
+  String get filmEnded;
+
+  /// No description provided for @filmContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get filmContinue;
+
+  /// No description provided for @stepOnScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'What was on the screen'**
+  String get stepOnScreen;
+
+  /// No description provided for @stepsSelectedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {n}'**
+  String stepsSelectedN(int n);
+
+  /// No description provided for @stepsSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get stepsSelectAll;
+
+  /// No description provided for @stepsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Delete {n} step?} other{Delete {n} steps?}}'**
+  String stepsDeleteTitle(int n);
+
+  /// No description provided for @stepsDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'The pictures are deleted too. The requests stay in the list.'**
+  String get stepsDeleteText;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @reportReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on these pictures gets into the report. Paint over what others should not see, or take the picture out.'**
+  String get reportReview;
+
+  /// No description provided for @reportHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide tokens and passwords'**
+  String get reportHide;
+
+  /// No description provided for @reportHideOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Names, addresses and other personal data in the requests stay as they are.'**
+  String get reportHideOn;
+
+  /// No description provided for @reportHideOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever opens the report will see the tokens and passwords and may get into the account.'**
+  String get reportHideOff;
+
+  /// No description provided for @reportBodies.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodies of requests and responses'**
+  String get reportBodies;
+
+  /// No description provided for @reportPaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint over'**
+  String get reportPaint;
+
+  /// No description provided for @reportPaintHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a rectangle over what others should not see. Move and zoom with two fingers.'**
+  String get reportPaintHint;
+
+  /// No description provided for @reportTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the picture out'**
+  String get reportTakeOut;
+
+  /// No description provided for @reportPutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get reportPutBack;
+
+  /// No description provided for @reportTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture was taken out'**
+  String get reportTakenOut;
+
+  /// No description provided for @reportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get reportSave;
+
+  /// No description provided for @reportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get reportShare;
+
+  /// No description provided for @reportHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get reportHidden;
+
+  /// No description provided for @reportCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the beginning is shown, {size} in all'**
+  String reportCut(String size);
+
+  /// No description provided for @reportNoteHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens, passwords and cookies are hidden. The same number stands for the same value.'**
+  String get reportNoteHidden;
+
+  /// No description provided for @reportNoteTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The pictures and the requests are matched by time only: it is not certain that this very screen sent them.'**
+  String get reportNoteTime;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

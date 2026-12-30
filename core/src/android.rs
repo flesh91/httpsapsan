@@ -9,7 +9,8 @@ use crate::api::model::AppInfo;
 #[cfg(target_os = "android")]
 mod imp {
     use super::*;
-    use jni::objects::{GlobalRef, JClass, JObject, JString, JValue};
+    use crate::steps::{NoShot, Side};
+    use jni::objects::{GlobalRef, JByteArray, JClass, JLongArray, JObject, JString, JValue};
     use jni::sys::{jboolean, jint, jlong, JNI_VERSION_1_6};
     use jni::JavaVM;
     use once_cell::sync::OnceCell;
@@ -177,6 +178,71 @@ mod imp {
             let _ = env.exception_clear();
         }
         state
+    }
+
+    /// The screen is filmed for the steps from now on, or no more (ScreenFilmService).
+    #[no_mangle]
+    pub extern "system" fn Java_io_github_flesh91_httpsapsan_NativeBridge_filming(
+        _env: jni::JNIEnv,
+        _class: JClass,
+        on: jboolean,
+    ) {
+        crate::engine::ENGINE.store.film(on != 0);
+    }
+
+    /// The screen looks different from `at_ms` on.
+    #[no_mangle]
+    pub extern "system" fn Java_io_github_flesh91_httpsapsan_NativeBridge_screenChanged(
+        _env: jni::JNIEnv,
+        _class: JClass,
+        at_ms: jlong,
+    ) {
+        crate::engine::ENGINE.store.steps.screen_changed(at_ms);
+    }
+
+    /// The frames to keep, three numbers each: the step, 0 before or 1 after, the time. See
+    /// `Steps::wait`. Blocks: from the film's own thread only.
+    #[no_mangle]
+    pub extern "system" fn Java_io_github_flesh91_httpsapsan_NativeBridge_framesWanted<'local>(
+        env: jni::JNIEnv<'local>,
+        _class: JClass<'local>,
+        timeout_ms: jlong,
+    ) -> JLongArray<'local> {
+        let wait = std::time::Duration::from_millis(timeout_ms.max(0) as u64);
+        let wanted: Vec<jlong> = crate::engine::ENGINE
+            .store
+            .steps
+            .wait(wait)
+            .iter()
+            .flat_map(|s| [s.step, (s.side == Side::After) as jlong, s.at_ms])
+            .collect();
+        let Ok(out) = env.new_long_array(wanted.len() as jint) else { return JObject::null().into() };
+        let _ = env.set_long_array_region(&out, 0, &wanted);
+        out
+    }
+
+    /// The picture asked for (WebP); null: the app was not on the screen, or `secret`: it does not
+    /// let it be filmed.
+    #[no_mangle]
+    pub extern "system" fn Java_io_github_flesh91_httpsapsan_NativeBridge_putFrame(
+        env: jni::JNIEnv,
+        _class: JClass,
+        step: jlong,
+        after: jboolean,
+        width: jint,
+        height: jint,
+        picture: JByteArray,
+        secret: jboolean,
+    ) {
+        let side = if after != 0 { Side::After } else { Side::Before };
+        let shot = if !picture.is_null() {
+            env.convert_byte_array(&picture).map(|bytes| (width, height, bytes)).map_err(|_| NoShot::Hidden)
+        } else if secret != 0 {
+            Err(NoShot::Protected)
+        } else {
+            Err(NoShot::Hidden)
+        };
+        crate::engine::ENGINE.store.put_shot(step, side, shot);
     }
 
     /// HAR of every flow, for the adb-only debug dump (see DebugDumpReceiver).

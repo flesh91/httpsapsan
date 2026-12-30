@@ -117,7 +117,7 @@ void main() {
   });
 
   void arrive(List<FlowSummary> flows) =>
-      capture.debugOnBatch(FlowBatch(cleared: false, removed: Int64List(0), flows: flows, heldCount: 0, heldGeneration: 0, savedRevision: 0));
+      capture.debugOnBatch(FlowBatch(cleared: false, removed: Int64List(0), flows: flows, heldCount: 0, heldGeneration: 0, savedRevision: 0, stepsRevision: 0));
 
   Future<void> open(WidgetTester tester, {String tab = 'traffic'}) async {
     tester.view.physicalSize = const Size(412, 900) * 3;

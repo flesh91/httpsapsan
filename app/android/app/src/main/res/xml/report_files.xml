@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The report of the steps, for the app the user shares it with (StepsReport.kt). -->
+<paths>
+    <cache-path name="report" path="report/" />
+</paths>

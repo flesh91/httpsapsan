@@ -133,18 +133,14 @@ class _PipColors {
   }
 }
 
-class _PipViewState extends State<PipView> with SingleTickerProviderStateMixin {
-
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
+/// Nothing here moves by itself: the window lies over another app for hours, and one small thing that
+/// does has the whole window drawn anew sixty times a second.
+class _PipViewState extends State<PipView> {
   Timer? _tick;
 
   @override
   void initState() {
     super.initState();
-    _syncPulse();
     // The chart moves on even when no request arrives.
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (widget.live) setState(() {});
@@ -152,25 +148,8 @@ class _PipViewState extends State<PipView> with SingleTickerProviderStateMixin {
   }
 
   @override
-  void didUpdateWidget(PipView old) {
-    super.didUpdateWidget(old);
-    if (old.live != widget.live) _syncPulse();
-  }
-
-  void _syncPulse() {
-    if (widget.live) {
-      _pulse.repeat(reverse: true);
-    } else {
-      _pulse
-        ..stop()
-        ..value = 1;
-    }
-  }
-
-  @override
   void dispose() {
     _tick?.cancel();
-    _pulse.dispose();
     super.dispose();
   }
 
@@ -210,15 +189,10 @@ class _PipViewState extends State<PipView> with SingleTickerProviderStateMixin {
                     children: [
                       const BrandHead(height: 16),
                       const SizedBox(width: 8),
-                      RepaintBoundary(
-                        child: FadeTransition(
-                          opacity: _pulse.drive(Tween(begin: 0.35, end: 1.0)),
-                          child: Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: widget.live ? c.live : c.muted),
-                          ),
-                        ),
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: widget.live ? c.live : c.muted),
                       ),
                       Expanded(
                         child: Text(

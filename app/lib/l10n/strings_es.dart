@@ -3702,4 +3702,168 @@ class StringsEs extends Strings {
   @override
   String get fdTrackerFix =>
       'No los envíe o use un identificador aleatorio en su lugar.';
+
+  @override
+  String get steps => 'Pasos';
+
+  @override
+  String get stepsEmptyTitle => 'Aún no hay pasos';
+
+  @override
+  String get stepsEmptyText =>
+      'Active las imágenes de la pantalla en el Resumen, pulse Iniciar y use la app. Cada paso muestra la pantalla y las solicitudes de ese momento.';
+
+  @override
+  String stepN(int n) {
+    return 'Paso $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n solicitudes',
+      one: '$n solicitud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'Antes';
+
+  @override
+  String get stepAfter => 'Después';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'En segundo plano: $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return '$n más';
+  }
+
+  @override
+  String get pictureProtected => 'La app no permite grabar esta pantalla';
+
+  @override
+  String get pictureHidden => 'La app no estaba en la pantalla';
+
+  @override
+  String get pictureStopped => 'La grabación ya había terminado';
+
+  @override
+  String get pictureGone => 'Eliminada para liberar espacio';
+
+  @override
+  String get filmScreen => 'Imágenes de la pantalla';
+
+  @override
+  String get filmTitle => '¿Qué había en la pantalla?';
+
+  @override
+  String get filmText =>
+      'Cuando la app envía solicitudes, HttpSapsan toma una imagen de la pantalla antes de ellas y otra después de las respuestas. Las imágenes se quedan en este teléfono.';
+
+  @override
+  String get filmOneApp =>
+      'Android preguntará qué compartir. Elija una sola app: así no saldrán en las imágenes ni notificaciones ni otras apps.';
+
+  @override
+  String get filmWhole =>
+      'Se graba toda la pantalla, con las notificaciones y otras apps. Mientras tanto, la ventana flotante no aparece.';
+
+  @override
+  String get filmEnded =>
+      'La grabación de la pantalla terminó, la captura continúa. Actívela de nuevo para obtener más imágenes.';
+
+  @override
+  String get filmContinue => 'Continuar';
+
+  @override
+  String get stepOnScreen => 'Qué había en la pantalla';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Seleccionados: $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Seleccionar todo';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '¿Eliminar $n pasos?',
+      one: '¿Eliminar $n paso?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'Las imágenes también se eliminan. Las solicitudes siguen en la lista.';
+
+  @override
+  String get report => 'Informe';
+
+  @override
+  String get reportReview =>
+      'Todo lo que se ve en estas imágenes irá al informe. Tape lo que otros no deban ver o quite la imagen.';
+
+  @override
+  String get reportHide => 'Ocultar tokens y contraseñas';
+
+  @override
+  String get reportHideOn =>
+      'Los nombres, las direcciones y otros datos personales de las solicitudes se quedan como están.';
+
+  @override
+  String get reportHideOff =>
+      'Quien abra el informe verá los tokens y las contraseñas, y podría entrar en la cuenta.';
+
+  @override
+  String get reportBodies => 'Cuerpos de solicitudes y respuestas';
+
+  @override
+  String get reportPaint => 'Tapar';
+
+  @override
+  String get reportPaintHint =>
+      'Dibuje un rectángulo sobre lo que otros no deban ver. Mueva y amplíe con dos dedos.';
+
+  @override
+  String get reportTakeOut => 'Quitar la imagen';
+
+  @override
+  String get reportPutBack => 'Restaurar';
+
+  @override
+  String get reportTakenOut => 'Imagen quitada';
+
+  @override
+  String get reportSave => 'Guardar';
+
+  @override
+  String get reportShare => 'Compartir';
+
+  @override
+  String get reportHidden => 'oculto';
+
+  @override
+  String reportCut(String size) {
+    return 'Solo se muestra el principio, $size en total';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Los tokens, las contraseñas y las cookies están ocultos. El mismo número indica el mismo valor.';
+
+  @override
+  String get reportNoteTime =>
+      'Las imágenes y las solicitudes se relacionan solo por el tiempo: no es seguro que las enviara justo esta pantalla.';
 }

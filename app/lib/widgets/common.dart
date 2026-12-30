@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n.dart';
 import '../theme.dart';
 import 'highlight.dart';
 import 'kv_value.dart';
@@ -417,6 +418,67 @@ class StatusFilterChip extends StatelessWidget {
   }
 }
 
+/// A line of the capture card: a tap on the name opens its screen, the switch beside it (set off by
+/// a thin line, a target of its own) turns it on or off in one touch.
+class SwitchCardRow extends StatelessWidget {
+  const SwitchCardRow({
+    super.key,
+    required this.rowKey,
+    required this.switchKey,
+    required this.icon,
+    this.iconColor,
+    required this.title,
+    required this.onTap,
+    required this.value,
+    required this.onChanged,
+  });
+  final Key rowKey;
+  final Key switchKey;
+  final IconData icon;
+  final Color? iconColor;
+  final String title;
+  final VoidCallback onTap;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 54),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: InkWell(
+                key: rowKey,
+                borderRadius: BorderRadius.circular(Radii.base),
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 6, 8, 6),
+                  child: Row(
+                    children: [
+                      // As wide as the icons of the apps over it.
+                      SizedBox(width: 32, child: Icon(icon, size: 22, color: iconColor ?? scheme.onSurfaceVariant)),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
+                      Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            VerticalDivider(width: 17, thickness: 1, indent: 13, endIndent: 13, color: scheme.outlineVariant),
+            Center(child: Switch(key: switchKey, value: value, onChanged: onChanged)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The one look of an empty section: an icon in a circle, a title and a line under it, centred.
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -689,3 +751,22 @@ class _EdgeBlur extends StatelessWidget {
     ),
   );
 }
+
+/// Whether to delete, asked before what cannot be undone.
+Future<bool> askDelete(BuildContext context, {required String title, required String text, required String button}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(c).colorScheme.error, foregroundColor: Theme.of(c).colorScheme.onError),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(button),
+          ),
+        ],
+      ),
+    ) ??
+    false;

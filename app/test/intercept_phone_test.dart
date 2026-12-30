@@ -911,6 +911,15 @@ void main() {
     });
   });
 
+  testWidgets('The small window draws nothing while nothing changes', (tester) async {
+    for (final held in [<HeldItem>[], [_held(1)]]) {
+      await tester.pumpWidget(_app0(Center(child: SizedBox(width: 118, height: 210, child: PipView(live: true, flows: const [], held: held)))));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(tester.binding.hasScheduledFrame, isFalse, reason: '$held');
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   group('held requests in notifications', () {
     test('on while intercept is on; the floating window then leaves them out', () async {
       hostSays['holdNotificationsShown'] = true;

@@ -3748,4 +3748,172 @@ class StringsPl extends Strings {
   @override
   String get fdTrackerFix =>
       'Nie wysyłaj ich lub zastąp losowym identyfikatorem.';
+
+  @override
+  String get steps => 'Kroki';
+
+  @override
+  String get stepsEmptyTitle => 'Nie ma jeszcze kroków';
+
+  @override
+  String get stepsEmptyText =>
+      'Włącz zrzuty ekranu w Przeglądzie, naciśnij Start i korzystaj z aplikacji. Każdy krok pokaże ekran i żądania z tej chwili.';
+
+  @override
+  String stepN(int n) {
+    return 'Krok $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n żądania',
+      many: '$n żądań',
+      few: '$n żądania',
+      one: '$n żądanie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'Przed';
+
+  @override
+  String get stepAfter => 'Po';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'W tle: $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return 'Jeszcze $n';
+  }
+
+  @override
+  String get pictureProtected => 'Aplikacja nie pozwala nagrywać tego ekranu';
+
+  @override
+  String get pictureHidden => 'Aplikacji nie było na ekranie';
+
+  @override
+  String get pictureStopped => 'Nagrywanie ekranu było już zakończone';
+
+  @override
+  String get pictureGone => 'Usunięto, aby zwolnić miejsce';
+
+  @override
+  String get filmScreen => 'Zrzuty ekranu';
+
+  @override
+  String get filmTitle => 'Co było na ekranie?';
+
+  @override
+  String get filmText =>
+      'Gdy aplikacja wysyła żądania, HttpSapsan robi zrzut ekranu przed nimi i po odpowiedziach. Zrzuty zostają na tym telefonie.';
+
+  @override
+  String get filmOneApp =>
+      'Android zapyta, co udostępnić. Wybierz jedną aplikację: wtedy na zrzuty nie trafią powiadomienia ani inne aplikacje.';
+
+  @override
+  String get filmWhole =>
+      'Nagrywany jest cały ekran, razem z powiadomieniami i innymi aplikacjami. Pływające okno w tym czasie się nie pojawia.';
+
+  @override
+  String get filmEnded =>
+      'Nagrywanie ekranu się zakończyło, przechwytywanie trwa. Aby robić kolejne zrzuty, włącz je ponownie.';
+
+  @override
+  String get filmContinue => 'Kontynuuj';
+
+  @override
+  String get stepOnScreen => 'Co było na ekranie';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Wybrano: $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Wybierz wszystkie';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Usunąć $n kroku?',
+      many: 'Usunąć $n kroków?',
+      few: 'Usunąć $n kroki?',
+      one: 'Usunąć $n krok?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'Zrzuty też zostaną usunięte. Żądania pozostaną na liście.';
+
+  @override
+  String get report => 'Raport';
+
+  @override
+  String get reportReview =>
+      'Do raportu trafi wszystko, co widać na tych zrzutach. Zamaluj to, czego inni nie powinni widzieć, albo usuń zrzut.';
+
+  @override
+  String get reportHide => 'Ukryj tokeny i hasła';
+
+  @override
+  String get reportHideOn =>
+      'Imiona, adresy i inne dane osobowe w żądaniach pozostaną bez zmian.';
+
+  @override
+  String get reportHideOff =>
+      'Każdy, kto otworzy raport, zobaczy tokeny i hasła i może dostać się na konto.';
+
+  @override
+  String get reportBodies => 'Treść żądań i odpowiedzi';
+
+  @override
+  String get reportPaint => 'Zamaluj';
+
+  @override
+  String get reportPaintHint =>
+      'Zaznacz prostokątem to, czego inni nie powinni widzieć. Przesuwaj i powiększaj dwoma palcami.';
+
+  @override
+  String get reportTakeOut => 'Usuń zrzut';
+
+  @override
+  String get reportPutBack => 'Przywróć';
+
+  @override
+  String get reportTakenOut => 'Zrzut usunięto';
+
+  @override
+  String get reportSave => 'Zapisz';
+
+  @override
+  String get reportShare => 'Udostępnij';
+
+  @override
+  String get reportHidden => 'ukryto';
+
+  @override
+  String reportCut(String size) {
+    return 'Pokazano tylko początek, łącznie $size';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Tokeny, hasła i pliki cookie są ukryte. Ten sam numer oznacza tę samą wartość.';
+
+  @override
+  String get reportNoteTime =>
+      'Zrzuty i żądania dopasowano tylko według czasu: nie ma pewności, że wysłał je właśnie ten ekran.';
 }

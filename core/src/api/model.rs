@@ -80,6 +80,65 @@ pub struct FlowDetail {
     pub checks: Option<FlowChecks>,
 }
 
+/// A report of steps as one HTML file (report.rs). Its texts are in the language of the app and its
+/// times in the zone of the phone: the core knows neither.
+#[derive(Debug, Clone, Default)]
+pub struct ReportRequest {
+    /// "uk"
+    pub language: String,
+    pub title: String,
+    /// The lines under the title: the app, the phone, the time.
+    pub about: Vec<String>,
+    pub notes: Vec<String>,
+    pub steps: Vec<ReportStep>,
+    /// Tokens and passwords stay as they were sent.
+    pub show_secrets: bool,
+    /// What was sent and answered, not only the headers.
+    pub bodies: bool,
+    pub words: ReportWords,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ReportStep {
+    pub id: i64,
+    /// "Step 3"
+    pub title: String,
+    pub time: String,
+    /// "In the background: 2"
+    pub background: String,
+    pub before: ReportPicture,
+    pub after: ReportPicture,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ReportPicture {
+    /// Why there is none; None: the picture of the step.
+    pub instead: Option<String>,
+    /// In place of the kept one: parts of it are painted over.
+    pub painted: Option<Vec<u8>>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ReportWords {
+    pub before: String,
+    pub after: String,
+    pub request: String,
+    pub response: String,
+    pub messages: String,
+    /// Stands for a token or a password, with its number.
+    pub hidden: String,
+    /// Under the first part of a body; `{size}`: how long it is.
+    pub cut: String,
+    pub not_decrypted: String,
+    pub ms: String,
+    pub s: String,
+    pub b: String,
+    pub kb: String,
+    pub mb: String,
+    /// "1.5" or "1,5"
+    pub point: String,
+}
+
 /// The security check of one flow (findings.rs).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -912,3 +971,40 @@ pub struct VariablePlace {
     pub requests: u32,
 }
 
+/// A step: what was on the screen, and the requests of that moment (`steps.rs`).
+#[derive(Debug, Clone)]
+pub struct StepInfo {
+    /// Grows with time, never used again.
+    pub id: i64,
+    pub started_ms: i64,
+    /// Ids of flows, oldest first.
+    pub flows: Vec<i64>,
+    /// Trackers and what the app asks for by itself again and again.
+    pub background: Vec<i64>,
+    /// The screen before the first request.
+    pub before: StepPicture,
+    /// The screen once the answers are in.
+    pub after: StepPicture,
+}
+
+/// A picture of a step, with its size once it is taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StepPicture {
+    pub state: PictureState,
+    pub width: i32,
+    pub height: i32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PictureState {
+    Awaited,
+    Taken,
+    /// The app does not let its screen be filmed.
+    Protected,
+    /// The app was not on the screen.
+    Hidden,
+    /// The filming ended first.
+    Stopped,
+    /// Deleted to make room.
+    Gone,
+}

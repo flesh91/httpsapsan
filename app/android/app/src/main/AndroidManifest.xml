@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- The steps: pictures of the screen beside the requests, while the user lets it. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Needed to show which app made a request and to pick apps to capture. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
@@ -15,8 +17,11 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:localeConfig="@xml/locales_config"
         android:icon="@mipmap/ic_launcher">
+        <!-- The label is the name under the icon, in two words: where the columns are narrow a launcher
+             breaks the one word before its last letter. Everywhere else the name is HttpSapsan. -->
         <activity
             android:name=".MainActivity"
+            android:label="Http Sapsan"
             android:exported="true"
             android:launchMode="singleTop"
             android:supportsPictureInPicture="true"
@@ -64,9 +69,23 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Local web server, started by the user, that shows the traffic this app captured in a browser on the user's computer (over USB or the same Wi-Fi) until the user turns it off" />
         </service>
+        <service
+            android:name=".ScreenFilmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
         <receiver
             android:name=".HoldReceiver"
             android:exported="false" />
+        <!-- Lets the app the user shares a report of the steps with read that file, and no other. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.report"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/report_files" />
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

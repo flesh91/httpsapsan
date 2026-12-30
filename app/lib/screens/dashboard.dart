@@ -10,6 +10,7 @@ import '../l10n.dart';
 import '../main.dart';
 import '../root.dart';
 import '../src/rust/api/model.dart';
+import '../steps.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/live.dart';
@@ -19,6 +20,7 @@ import 'findings.dart';
 import 'home.dart';
 import 'intercept.dart';
 import 'mocks.dart';
+import 'steps.dart';
 import '../widgets/held.dart';
 import '../theme.dart' show accentOf;
 
@@ -33,6 +35,8 @@ class DashboardTab extends StatelessWidget {
   /// Opens the Hosts section with its kind filter ('all' or 'tunnelled').
   final void Function(String kind) onOpenHosts;
 
+  static final _shows = Listenable.merge([capture, steps]);
+
   /// The overview counts the whole session: the counter of requests shows all of it on the traffic, without
   /// the filters or search left there.
   void _viewAll() {
@@ -43,7 +47,7 @@ class DashboardTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ShownListenableBuilder(
-      listenable: capture,
+      listenable: _shows,
       builder: (context) {
         final flows = capture.sessionFlows;
         final groups = capture.sessionHostGroups;
@@ -114,6 +118,10 @@ class DashboardTab extends StatelessWidget {
                     const SizedBox(height: 12),
                     UpdateCard(),
                   ],
+                  if (steps.list.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const StepsCard(),
+                  ],
                   if (flows.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     _Tiles(flows: flows, groups: groups, onViewAll: _viewAll, onOpenHosts: onOpenHosts),
@@ -146,8 +154,8 @@ String _count(int n) {
 
 /// What is captured, the same card before Start, while capturing and after Stop, so nothing moves
 /// when the button is pressed: a title that tells the state, with the session's time at its end,
-/// a line for all the apps together, the apps, each removed by a swipe, the row that adds one, and
-/// the intercept row. Over it, a certificate that limits decryption in one line, and only then.
+/// a line for all the apps together, the apps, each removed by a swipe, the row that adds one, the
+/// intercept row and that of the pictures of the screen. Over it, a certificate that limits decryption in one line, and only then.
 /// Start and Stop float at the bottom.
 class _CaptureCard extends StatelessWidget {
   const _CaptureCard();
@@ -213,6 +221,8 @@ class _CaptureCard extends StatelessWidget {
             Divider(height: 1, color: scheme.outlineVariant),
             // Not const: it reads the capture.
             InterceptCardRow(),
+            Divider(height: 1, color: scheme.outlineVariant),
+            const FilmCardRow(),
           ],
         ),
       ),

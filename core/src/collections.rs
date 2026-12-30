@@ -30,7 +30,7 @@ use crate::postman_request::{
 };
 use crate::store::{now_ms, FlowRecord};
 
-mod proposals;
+pub(crate) mod proposals;
 pub use proposals::is_secret;
 use proposals::Picks;
 

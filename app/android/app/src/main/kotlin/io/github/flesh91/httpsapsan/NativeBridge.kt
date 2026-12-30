@@ -115,6 +115,26 @@ object NativeBridge {
     @JvmStatic
     external fun interceptDecide(hid: Long, action: String): Boolean
 
+    /** The screen is filmed for the steps from now on, or no more ([ScreenFilmService], `steps.rs`). */
+    @JvmStatic
+    external fun filming(on: Boolean)
+
+    /** The screen looks different from [atMs] on. */
+    @JvmStatic
+    external fun screenChanged(atMs: Long)
+
+    /**
+     * The frames to keep, three numbers each: the step, 0 for before its requests or 1 for after
+     * them, the time. None after [timeoutMs] or once the filming ended. Blocks: the film's own
+     * thread only.
+     */
+    @JvmStatic
+    external fun framesWanted(timeoutMs: Long): LongArray?
+
+    /** The picture asked for (WebP); null: the app was not on the screen, or [secret]: it does not let it be filmed. */
+    @JvmStatic
+    external fun putFrame(step: Long, after: Boolean, width: Int, height: Int, picture: ByteArray?, secret: Boolean)
+
     @JvmStatic
     external fun exportHar(): String
 }

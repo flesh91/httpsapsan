@@ -2385,5 +2385,96 @@
         "type": "String"
       }
     }
+  },
+  "steps": "Steps",
+  "stepsEmptyTitle": "No steps yet",
+  "stepsEmptyText": "Turn on the pictures of the screen on the overview, press Start and use the app. Each step shows the screen and the requests of that moment.",
+  "stepN": "Step {n}",
+  "stepRequestsN": "{n, plural, one{{n} request} other{{n} requests}}",
+  "stepBefore": "Before",
+  "stepAfter": "After",
+  "stepBackgroundN": "In the background: {n}",
+  "stepMoreN": "{n} more",
+  "pictureProtected": "The app does not let this screen be filmed",
+  "pictureHidden": "The app was not on the screen",
+  "pictureStopped": "The filming had ended",
+  "pictureGone": "Deleted to free up space",
+  "filmScreen": "Pictures of the screen",
+  "filmTitle": "What was on the screen?",
+  "filmText": "When the app sends requests, HttpSapsan takes a picture of the screen before them and after the answers. The pictures stay on this phone.",
+  "filmOneApp": "Android will ask what to share. Choose one app: then no notifications or other apps get into the pictures.",
+  "filmWhole": "The whole screen is filmed, with notifications and other apps. The floating window does not appear meanwhile.",
+  "filmEnded": "The filming has ended, the capture goes on. Turn it on again for more pictures.",
+  "filmContinue": "Continue",
+  "stepOnScreen": "What was on the screen",
+  "stepsSelectedN": "Selected: {n}",
+  "stepsSelectAll": "Select all",
+  "stepsDeleteTitle": "{n, plural, one{Delete {n} step?} other{Delete {n} steps?}}",
+  "stepsDeleteText": "The pictures are deleted too. The requests stay in the list.",
+  "report": "Report",
+  "reportReview": "Everything on these pictures gets into the report. Paint over what others should not see, or take the picture out.",
+  "reportHide": "Hide tokens and passwords",
+  "reportHideOn": "Names, addresses and other personal data in the requests stay as they are.",
+  "reportHideOff": "Whoever opens the report will see the tokens and passwords and may get into the account.",
+  "reportBodies": "Bodies of requests and responses",
+  "reportPaint": "Paint over",
+  "reportPaintHint": "Draw a rectangle over what others should not see. Move and zoom with two fingers.",
+  "reportTakeOut": "Take the picture out",
+  "reportPutBack": "Put back",
+  "reportTakenOut": "The picture was taken out",
+  "reportSave": "Save",
+  "reportShare": "Share",
+  "reportHidden": "hidden",
+  "reportCut": "Only the beginning is shown, {size} in all",
+  "reportNoteHidden": "Tokens, passwords and cookies are hidden. The same number stands for the same value.",
+  "reportNoteTime": "The pictures and the requests are matched by time only: it is not certain that this very screen sent them.",
+  "@stepN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepRequestsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepBackgroundN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepMoreN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepsSelectedN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@stepsDeleteTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@reportCut": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
   }
 }

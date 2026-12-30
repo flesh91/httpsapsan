@@ -58,6 +58,25 @@ Future<void> setSecurityRules({required String json}) =>
 
 Future<void> stopCapture() => RustLib.instance.api.crateApiStopCapture();
 
+/// The steps, oldest first (`steps.rs`).
+Future<List<StepInfo>> stepsList() => RustLib.instance.api.crateApiStepsList();
+
+/// A picture of a step (WebP): the screen before its requests, or `after` them.
+Future<Uint8List?> stepPicture({
+  required PlatformInt64 step,
+  required bool after,
+}) => RustLib.instance.api.crateApiStepPicture(step: step, after: after);
+
+/// Writes the steps to `path` as one HTML file (`report.rs`).
+Future<void> stepsReport({
+  required ReportRequest report,
+  required String path,
+}) => RustLib.instance.api.crateApiStepsReport(report: report, path: path);
+
+/// Deletes steps with their pictures; the requests stay in the list.
+Future<void> stepsDelete({required Int64List ids}) =>
+    RustLib.instance.api.crateApiStepsDelete(ids: ids);
+
 bool isCapturing() => RustLib.instance.api.crateApiIsCapturing();
 
 /// Stream of flow changes, sent in batches about seven times a second.
@@ -407,6 +426,9 @@ class FlowBatch {
   /// Changes when a finding is saved, a saved one is deleted or marked, here or on the desktop page.
   final PlatformInt64 savedRevision;
 
+  /// Changes with the steps and their pictures: read `steps_list` again when it does.
+  final PlatformInt64 stepsRevision;
+
   const FlowBatch({
     required this.cleared,
     required this.flows,
@@ -414,6 +436,7 @@ class FlowBatch {
     required this.heldCount,
     required this.heldGeneration,
     required this.savedRevision,
+    required this.stepsRevision,
   });
 
   @override
@@ -423,7 +446,8 @@ class FlowBatch {
       removed.hashCode ^
       heldCount.hashCode ^
       heldGeneration.hashCode ^
-      savedRevision.hashCode;
+      savedRevision.hashCode ^
+      stepsRevision.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -435,5 +459,6 @@ class FlowBatch {
           removed == other.removed &&
           heldCount == other.heldCount &&
           heldGeneration == other.heldGeneration &&
-          savedRevision == other.savedRevision;
+          savedRevision == other.savedRevision &&
+          stepsRevision == other.stepsRevision;
 }

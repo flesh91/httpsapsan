@@ -36,6 +36,7 @@ import 'compose.dart';
 import 'home.dart';
 import 'intercept.dart' show interceptColor;
 import 'mocks.dart';
+import 'steps.dart' show FlowStep;
 import '../mock.dart';
 
 class FlowDetailScreen extends StatefulWidget {
@@ -944,6 +945,7 @@ class _RequestTab extends StatelessWidget {
     return ListView(padding: clearOfBars(context, const EdgeInsets.only(bottom: 24, top: 4)), children: [
       if (detail.mockTrace case final trace?) MockTraceSection(trace: trace, response: false),
       ConnectionSection(detail: detail),
+      FlowStep(id: id),
       if (query.isNotEmpty) Section(title: t.queryParams, count: query.length, child: KeyValueTable(rows: query, code: true, secrets: true)),
       Section(
         title: t.headers(headers.length).split(' (').first,

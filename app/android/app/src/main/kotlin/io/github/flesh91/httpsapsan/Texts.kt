@@ -64,6 +64,18 @@ object Texts {
         "pl" to "Dotknij, aby otworzyć, lub zatrzymaj tutaj",
         "ru" to "Нажмите, чтобы открыть, или остановите здесь",
     )
+    private val FILMING = mapOf(
+        "en" to "Also takes pictures of the screen",
+        "uk" to "Також робить знімки екрана",
+        "es" to "También hace capturas de pantalla",
+        "pt-BR" to "Também faz capturas de tela",
+        "de" to "Macht auch Bildschirmfotos",
+        "fr" to "Prend aussi des captures d’écran",
+        "tr" to "Ekran görüntüsü de alıyor",
+        "id" to "Juga mengambil gambar layar",
+        "pl" to "Robi też zrzuty ekranu",
+        "ru" to "Также делает снимки экрана",
+    )
     private val STOP = mapOf(
         "en" to "Stop",
         "uk" to "Зупинити",
@@ -244,6 +256,7 @@ object Texts {
     fun drop(c: Context) = pick(c, DROP)
     fun capturing(c: Context) = pick(c, CAPTURING)
     fun capturingHint(c: Context) = pick(c, CAPTURING_HINT)
+    fun filming(c: Context) = pick(c, FILMING)
     fun stop(c: Context) = pick(c, STOP)
     fun clearList(c: Context) = pick(c, CLEAR_LIST)
     fun resume(c: Context) = pick(c, RESUME)

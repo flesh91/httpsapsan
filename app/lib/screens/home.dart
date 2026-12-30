@@ -1198,7 +1198,7 @@ class _HostsToDelete {
 Future<void> _deleteShownHosts(BuildContext context, String kind, {required bool narrowed}) async {
   final what = _HostsToDelete.of(_shownHosts(capture.sessionHostGroups, kind));
   if (what.requests == 0) return;
-  final ok = await _askDelete(
+  final ok = await askDelete(
     context,
     title: narrowed ? t.deleteShownHostsTitle : t.clearAllTitle,
     text: t.deleteHostsText(what.hosts, what.requests, what.pinned),
@@ -1215,7 +1215,7 @@ Future<void> _deleteShownFlows(BuildContext context) async {
   final ids = [for (final f in going) f.id.toInt()];
   final pinned = capture.visible.length - going.length;
   if (going.isEmpty) return;
-  final ok = await _askDelete(
+  final ok = await askDelete(
     context,
     title: narrowed ? t.deleteShownFlowsTitle : t.clearAllTitle,
     text: narrowed ? t.deleteFlowsText(going.length, pinned) : t.deleteHostsText({for (final f in going) f.host}.length, going.length, pinned),
@@ -1228,48 +1228,6 @@ Future<void> _deleteShownFlows(BuildContext context) async {
 /// [ids] go.
 Future<void> _deleteCounted(List<int> ids, {required bool all}) =>
     all && !capture.hasHiddenFlows ? capture.clear() : capture.deleteFlowIds(ids);
-
-Future<bool> _askDelete(BuildContext context, {required String title, required String text, required String button}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(title),
-        content: Text(text),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(c).colorScheme.error, foregroundColor: Theme.of(c).colorScheme.onError),
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(button),
-          ),
-        ],
-      ),
-    ) ??
-    false;
-
-/// Says what a swipe took away and offers Undo. [gone] deletes it for good once that is over: the
-/// snack bar went, or the screen it was swiped on was left.
-void _offerUndo(BuildContext context, String text, {required VoidCallback undo, required VoidCallback gone}) {
-  final messenger = ScaffoldMessenger.of(context);
-  var offered = true;
-  showUndo(
-    messenger,
-    SnackBar(
-      content: Text(text),
-      persist: false,
-      action: SnackBarAction(label: t.undo, onPressed: undo),
-    ),
-  ).then((reason) {
-    if (offered && reason != SnackBarClosedReason.action) gone();
-    offered = false;
-  });
-  ModalRoute.of(context)?.popped.then((_) {
-    if (!offered) return;
-    offered = false;
-    gone();
-    messenger.hideCurrentSnackBar();
-  });
-}
 
 /// The apps to capture, from the menu: the picked apps as rows (a swipe removes one), and a
 /// row that opens the picker; a big "+" while nothing is picked.
@@ -2103,7 +2061,7 @@ class _HostListState extends State<_HostList> {
         if (stay > 0) _swiped.update(host, (n) => n + 1, ifAbsent: () => 1);
         capture.hideHost(host);
         _open.remove(host);
-        _offerUndo(
+        offerUndo(
           context,
           t.hostRemoved(host, stay),
           undo: () => capture.restoreHost(host),
@@ -2432,7 +2390,7 @@ class _FlowList extends StatelessWidget {
           onDismissed: (_) {
             final id = f.id.toInt();
             capture.hideFlow(id);
-            _offerUndo(context, t.deleted, undo: () => capture.restoreFlow(id), gone: () => capture.deleteHiddenFlow(id));
+            offerUndo(context, t.deleted, undo: () => capture.restoreFlow(id), gone: () => capture.deleteHiddenFlow(id));
           },
           child: FlowRow(
             flow: f,

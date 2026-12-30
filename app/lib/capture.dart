@@ -16,6 +16,7 @@ import 'mock.dart';
 import 'root.dart';
 import 'src/rust/api.dart' as core;
 import 'src/rust/api/model.dart';
+import 'steps.dart';
 import 'theme.dart';
 import 'updates.dart';
 
@@ -50,6 +51,7 @@ class AppSettings {
     this.theme = 'system',
     this.blur = true,
     this.floating = true,
+    this.filmExplained = false,
     this.scopeHosts = const [],
     this.scopeOnly = false,
     this.keepHistory = true,
@@ -123,6 +125,9 @@ class AppSettings {
   /// [blurOn].
   bool blur;
   bool floating;
+
+  /// What the pictures of the screen are for was said once.
+  bool filmExplained;
   /// Hosts of interest; with [scopeOnly] the rest is neither decrypted nor recorded. A filter, so
   /// it lasts as long as the others: written down only for a UI made anew while capture runs
   /// ([CaptureController.forgetSelectedHosts]).
@@ -178,6 +183,7 @@ class AppSettings {
         'theme': theme,
         'blur': blur,
         'floating': floating,
+        'filmExplained': filmExplained,
         'scopeHosts': scopeHosts,
         'scopeOnly': scopeOnly,
         'keepHistory': keepHistory,
@@ -219,6 +225,7 @@ class AppSettings {
         theme: _v(j, 'theme', 'system'),
         blur: _v(j, 'blur', true),
         floating: _v(j, 'floating', true),
+        filmExplained: _v(j, 'filmExplained', false),
         scopeHosts: _list(j, 'scopeHosts'),
         scopeOnly: _v(j, 'scopeOnly', false),
         keepHistory: _v(j, 'keepHistory', true),
@@ -824,6 +831,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
 
   List<FlowSummary> get all => _flows;
 
+  FlowSummary? flowOf(int id) => switch (_index[id]) { final at? => _flows[at], _ => null };
+
   List<FlowSummary>? _visible;
 
   List<HostGroup>? _sessionGroups;
@@ -902,6 +911,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       runningSince = await _readSince();
       // Most likely the list the running VPN was started with.
       _startedApps = [...settings.onlyApps];
+      await steps.resume();
     }
     await forgetSelectedHosts();
     await _initIntercept();
@@ -911,6 +921,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
         running = false;
         runningSince = null;
         unawaited(_interceptOff());
+        unawaited(steps.captureStopped());
         notifyListeners();
       },
       pipChanged: (v) {
@@ -923,6 +934,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       pipStashed: setPipStashed,
       pipAction: onPipAction,
       desktopStopped: () => _desktop(_refreshDesktop),
+      filmStopped: steps.filmStopped,
       openDesktop: _openDesktopIfAsked,
       openHold: openHoldIfAsked,
       rootChanged: rootBuild ? _rootChanged : (_) {},
@@ -1014,6 +1026,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     if ((settings.findProblems && batch.flows.isNotEmpty) || (findings.isNotEmpty && (batch.cleared || batch.removed.isNotEmpty))) {
       _findingsSoon();
     }
+    unawaited(steps.refresh(batch.stepsRevision.toInt()));
     if (batch.savedRevision.toInt() != _savedRevision) {
       _savedRevision = batch.savedRevision.toInt();
       _findingsSoon();
@@ -1160,6 +1173,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       running = true;
       _startedApps = [...settings.onlyApps];
       _setSince(since ?? DateTime.now());
+      // Not awaited: Android asks the user first.
+      unawaited(steps.captureStarted());
     } catch (e) {
       lastError = '$e';
       await Host.stopVpn();
@@ -1180,6 +1195,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       running = false;
       runningSince = null;
       await _interceptOff();
+      // A new app list is no reason to ask for the filming again.
+      if (!restarting) await steps.captureStopped();
     } finally {
       busy = false;
       notifyListeners();
@@ -2072,6 +2089,7 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
         } finally {
           restarting = false;
           _restartSince = null;
+          if (!running) unawaited(steps.captureStopped());
           notifyListeners();
         }
       }).catchError((Object e) => debugPrint('restart: $e'));

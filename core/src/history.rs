@@ -83,6 +83,10 @@ impl Switch {
     pub fn history(&self) -> Option<Arc<History>> {
         self.history.clone()
     }
+
+    pub fn is_on(&self) -> bool {
+        self.on
+    }
 }
 
 /// What a file just opened holds.

@@ -149,6 +149,8 @@ pub struct FlowStore {
     pub(crate) history: Mutex<Switch>,
     /// Copies of requests with a saved finding, under negative ids.
     pub(crate) saved: crate::saved::Saved,
+    /// What was on the screen with the requests.
+    pub steps: crate::steps::Steps,
     /// Takes the ids of the flows that ended, for the security check (findings.rs).
     pub(crate) ended: OnceCell<Sender<i64>>,
     /// Moves when flows with findings leave the list or come back from the disk.
@@ -258,6 +260,7 @@ impl FlowStore {
             body_limit: AtomicI64::new(16 * 1024 * 1024),
             history: Mutex::new(Switch::default()),
             saved: Default::default(),
+            steps: Default::default(),
             ended: OnceCell::new(),
             risky_moved: AtomicU64::new(0),
         }
@@ -283,6 +286,7 @@ impl FlowStore {
         if detail.summary.state.is_empty() {
             detail.summary.state = "active".into();
         }
+        let begun = self.steps.on().then(|| detail.summary.clone());
         let mut inner = self.inner.lock();
         inner.flows.insert(
             id,
@@ -312,6 +316,10 @@ impl FlowStore {
         drop(inner);
         // An evicted flow that is still held is let go.
         crate::engine::ENGINE.intercept.release_flows(&evicted);
+        self.steps.forget(&evicted);
+        if let Some(s) = begun {
+            self.steps.began(&s);
+        }
         id
     }
 
@@ -383,7 +391,7 @@ impl FlowStore {
             }
             r.ended();
         });
-        self.to_check(id);
+        self.over(id);
     }
 
     pub fn fail(&self, id: i64, error: impl Into<String>) {
@@ -393,6 +401,12 @@ impl FlowStore {
             r.detail.summary.error = Some(error);
             r.ended();
         });
+        self.over(id);
+    }
+
+    /// It is over: for the steps and the security check.
+    fn over(&self, id: i64) {
+        self.steps.ended(id);
         self.to_check(id);
     }
 
@@ -721,6 +735,7 @@ impl FlowStore {
         drop(inner);
         // Deleting a held flow lets it go unchanged.
         crate::engine::ENGINE.intercept.release_flows(ids);
+        self.steps.forget(ids);
     }
 
     /// Removes every flow except pinned ones.
@@ -752,6 +767,7 @@ impl FlowStore {
         std::mem::drop(inner);
         // Held flows cleared away are let go unchanged.
         crate::engine::ENGINE.intercept.release_flows(&drop);
+        self.steps.forget(&drop);
     }
 
     pub fn set_pinned(&self, id: i64, pinned: bool) {
@@ -798,11 +814,12 @@ impl FlowStore {
     }
 
     pub fn all_summaries(&self) -> Vec<FlowSummary> {
+        self.pick(|s| Some(s.clone()))
+    }
+
+    /// What `f` takes from the flows, in their order. Under the lock: `f` is to be short.
+    pub(crate) fn pick<T>(&self, f: impl Fn(&FlowSummary) -> Option<T>) -> Vec<T> {
         let inner = self.inner.lock();
-        inner
-            .order
-            .iter()
-            .filter_map(|id| inner.flows.get(id).map(|r| r.detail.summary.clone()))
-            .collect()
+        inner.order.iter().filter_map(|id| f(&inner.flows.get(id)?.detail.summary)).collect()
     }
 }

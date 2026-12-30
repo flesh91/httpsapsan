@@ -3686,4 +3686,169 @@ class StringsTr extends Strings {
   @override
   String get fdTrackerFix =>
       'Göndermeyin veya yerine rastgele bir kimlik kullanın.';
+
+  @override
+  String get steps => 'Adımlar';
+
+  @override
+  String get stepsEmptyTitle => 'Henüz adım yok';
+
+  @override
+  String get stepsEmptyText =>
+      'Genel bakış’ta ekran görüntülerini açın, Başlat’a basın ve uygulamayı kullanın. Her adım, o andaki ekranı ve istekleri gösterir.';
+
+  @override
+  String stepN(int n) {
+    return 'Adım $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n istek',
+      one: '$n istek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'Önce';
+
+  @override
+  String get stepAfter => 'Sonra';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'Arka planda: $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return '$n tane daha';
+  }
+
+  @override
+  String get pictureProtected =>
+      'Uygulama bu ekranın kaydedilmesine izin vermiyor';
+
+  @override
+  String get pictureHidden => 'Uygulama ekranda değildi';
+
+  @override
+  String get pictureStopped => 'Ekran kaydı zaten bitmişti';
+
+  @override
+  String get pictureGone => 'Yer açmak için silindi';
+
+  @override
+  String get filmScreen => 'Ekran görüntüleri';
+
+  @override
+  String get filmTitle => 'Ekranda ne vardı?';
+
+  @override
+  String get filmText =>
+      'Uygulama istek gönderdiğinde HttpSapsan, isteklerden önce ve yanıtlardan sonra ekran görüntüsü alır. Görüntüler bu telefonda kalır.';
+
+  @override
+  String get filmOneApp =>
+      'Android neyin paylaşılacağını soracak. Tek bir uygulama seçin: böylece bildirimler ve diğer uygulamalar görüntülere girmez.';
+
+  @override
+  String get filmWhole =>
+      'Bildirimler ve diğer uygulamalarla birlikte tüm ekran kaydedilir. Bu sırada kayan pencere görünmez.';
+
+  @override
+  String get filmEnded =>
+      'Ekran kaydı bitti, yakalama sürüyor. Yeni görüntüler için yeniden açın.';
+
+  @override
+  String get filmContinue => 'Devam';
+
+  @override
+  String get stepOnScreen => 'Ekranda ne vardı';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Seçilen: $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Tümünü seç';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n adım silinsin mi?',
+      one: '$n adım silinsin mi?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'Görüntüler de silinir. İstekler listede kalır.';
+
+  @override
+  String get report => 'Rapor';
+
+  @override
+  String get reportReview =>
+      'Bu görüntülerdeki her şey rapora girer. Başkalarının görmemesi gerekenlerin üzerini kapatın ya da görüntüyü çıkarın.';
+
+  @override
+  String get reportHide => 'Token ve parolaları gizle';
+
+  @override
+  String get reportHideOn =>
+      'İsteklerdeki adlar, adresler ve diğer kişisel veriler olduğu gibi kalır.';
+
+  @override
+  String get reportHideOff =>
+      'Raporu açan herkes token ve parolaları görür ve hesaba girebilir.';
+
+  @override
+  String get reportBodies => 'İstek ve yanıt gövdeleri';
+
+  @override
+  String get reportPaint => 'Üzerini kapat';
+
+  @override
+  String get reportPaintHint =>
+      'Başkalarının görmemesi gereken yerin üzerine bir dikdörtgen çizin. İki parmakla kaydırın ve yakınlaştırın.';
+
+  @override
+  String get reportTakeOut => 'Görüntüyü çıkar';
+
+  @override
+  String get reportPutBack => 'Geri koy';
+
+  @override
+  String get reportTakenOut => 'Görüntü çıkarıldı';
+
+  @override
+  String get reportSave => 'Kaydet';
+
+  @override
+  String get reportShare => 'Paylaş';
+
+  @override
+  String get reportHidden => 'gizlendi';
+
+  @override
+  String reportCut(String size) {
+    return 'Yalnızca başı gösteriliyor, toplam $size';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Token’lar, parolalar ve çerezler gizlendi. Aynı numara aynı değeri gösterir.';
+
+  @override
+  String get reportNoteTime =>
+      'Görüntüler ve istekler yalnızca zamana göre eşleştirildi: onları tam olarak bu ekranın gönderdiği kesin değildir.';
 }

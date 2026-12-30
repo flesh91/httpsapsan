@@ -1,6 +1,6 @@
 [package]
 name = "netsieve_core"
-version = "1.4.2"
+version = "1.5.0"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false
@@ -47,6 +47,8 @@ flate2 = "1"
 regex = "1"
 # The parser of regex itself: says what is wrong in a pattern and where.
 regex-syntax = "0.8"
+# In the tree through regex: every known secret found in one pass over a text (hide.rs).
+aho-corasick = "1"
 brotli = "7"
 zstd = { version = "0.13", default-features = false }
 libc = "0.2"

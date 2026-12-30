@@ -309,7 +309,7 @@ void main() {
   testWidgets('the end of the overview list scrolls clear of the floating Start', (tester) async {
     capture.settings.onlyApps = [for (var i = 0; i < 12; i++) 'app.number$i'];
     await _pumpHome(tester, textScale: 2, size: const Size(360, 760));
-    final hint = find.byKey(const ValueKey('intercept-row'));
+    final hint = find.byKey(const ValueKey('film-row'));
     await tester.scrollUntilVisible(hint, 200, scrollable: _vertical());
     _list(tester).position.jumpTo(_list(tester).position.maxScrollExtent);
     await tester.pump();
@@ -1743,7 +1743,7 @@ void main() {
 
     test('a host another app uses too stays, also with the requests cleared', () async {
       choose(['api.example.com', 'cdn.example.net']);
-      capture.debugOnBatch(FlowBatch(cleared: true, removed: Int64List(0), flows: const [], heldCount: 0, heldGeneration: 0, savedRevision: 0));
+      capture.debugOnBatch(FlowBatch(cleared: true, removed: Int64List(0), flows: const [], heldCount: 0, heldGeneration: 0, savedRevision: 0, stepsRevision: 0));
       await capture.removeScopeApp(shop);
       expect(capture.settings.scopeHosts, ['cdn.example.net']);
       expect(capture.settings.scopeOnly, isTrue);

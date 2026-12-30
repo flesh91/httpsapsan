@@ -29,6 +29,8 @@ pub struct FlowBatch {
     pub held_generation: i64,
     /// Changes when a finding is saved, a saved one is deleted or marked, here or on the desktop page.
     pub saved_revision: i64,
+    /// Changes with the steps and their pictures: read `steps_list` again when it does.
+    pub steps_revision: i64,
 }
 
 #[flutter_rust_bridge::frb(init)]
@@ -158,6 +160,30 @@ pub fn stop_capture() {
     ENGINE.intercept.capture_stopped();
 }
 
+/// The steps, oldest first (`steps.rs`).
+pub fn steps_list() -> Vec<StepInfo> {
+    ENGINE.store.steps.list().into_iter().map(Into::into).collect()
+}
+
+/// A picture of a step (WebP): the screen before its requests, or `after` them.
+pub fn step_picture(step: i64, after: bool) -> Option<Vec<u8>> {
+    let side = if after { crate::steps::Side::After } else { crate::steps::Side::Before };
+    ENGINE.store.steps.shot(step, side)
+}
+
+/// Writes the steps to `path` as one HTML file (`report.rs`).
+pub fn steps_report(report: ReportRequest, path: String) -> Result<()> {
+    use std::io::Write;
+    let mut out = std::io::BufWriter::new(std::fs::File::create(path)?);
+    crate::report::write(&ENGINE.store, &report, &mut out)?;
+    Ok(out.flush()?)
+}
+
+/// Deletes steps with their pictures; the requests stay in the list.
+pub fn steps_delete(ids: Vec<i64>) {
+    ENGINE.store.steps.remove(&ids);
+}
+
 #[flutter_rust_bridge::frb(sync)]
 pub fn is_capturing() -> bool {
     ENGINE.running.lock().is_some()
@@ -175,7 +201,9 @@ pub fn flow_updates(sink: StreamSink<FlowBatch>) -> Result<()> {
     let mut held_gen = ENGINE.intercept.generation();
     let (held_count, held_generation) = held(held_gen);
     let mut saved_revision = ENGINE.store.saved.revision();
-    if sink.add(FlowBatch { cleared: true, flows: initial, removed: Vec::new(), held_count, held_generation, saved_revision }).is_err() {
+    let mut steps_revision = ENGINE.store.steps.revision() as i64;
+    let first = FlowBatch { cleared: true, flows: initial, removed: Vec::new(), held_count, held_generation, saved_revision, steps_revision };
+    if sink.add(first).is_err() {
         return Ok(());
     }
     ENGINE.runtime.spawn(async move {
@@ -192,8 +220,12 @@ pub fn flow_updates(sink: StreamSink<FlowBatch>) -> Result<()> {
             let (held_count, held_generation) = held(gen);
             let saved = ENGINE.store.saved.revision();
             let saved_changed = std::mem::replace(&mut saved_revision, saved) != saved;
-            if (cleared || !flows.is_empty() || !removed.is_empty() || held_changed || saved_changed)
-                && sink.add(FlowBatch { cleared, flows, removed, held_count, held_generation, saved_revision }).is_err()
+            let steps = ENGINE.store.steps.revision() as i64;
+            let steps_changed = std::mem::replace(&mut steps_revision, steps) != steps;
+            if (cleared || !flows.is_empty() || !removed.is_empty() || held_changed || saved_changed || steps_changed)
+                && sink
+                    .add(FlowBatch { cleared, flows, removed, held_count, held_generation, saved_revision, steps_revision })
+                    .is_err()
             {
                 break;
             }

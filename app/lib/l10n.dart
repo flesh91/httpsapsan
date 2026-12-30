@@ -1021,6 +1021,50 @@ class T {
     };
   }
 
+  // Steps: the screen, and the requests of that moment
+  String get steps => _s.steps;
+  String get stepsEmptyTitle => _s.stepsEmptyTitle;
+  String get stepsEmptyText => _s.stepsEmptyText;
+  String stepN(int n) => _s.stepN(n);
+  String stepRequestsN(int n) => _s.stepRequestsN(n);
+  String get stepBefore => _s.stepBefore;
+  String get stepAfter => _s.stepAfter;
+  String stepBackgroundN(int n) => _s.stepBackgroundN(n);
+  String stepMoreN(int n) => _s.stepMoreN(n);
+  String get pictureProtected => _s.pictureProtected;
+  String get pictureHidden => _s.pictureHidden;
+  String get pictureStopped => _s.pictureStopped;
+  String get pictureGone => _s.pictureGone;
+  String get filmScreen => _s.filmScreen;
+  String get filmTitle => _s.filmTitle;
+  String get filmText => _s.filmText;
+  String get filmOneApp => _s.filmOneApp;
+  String get filmWhole => _s.filmWhole;
+  String get filmEnded => _s.filmEnded;
+  String get filmContinue => _s.filmContinue;
+  String get stepOnScreen => _s.stepOnScreen;
+  String stepsSelectedN(int n) => _s.stepsSelectedN(n);
+  String get stepsSelectAll => _s.stepsSelectAll;
+  String stepsDeleteTitle(int n) => _s.stepsDeleteTitle(n);
+  String get stepsDeleteText => _s.stepsDeleteText;
+  String get report => _s.report;
+  String get reportReview => _s.reportReview;
+  String get reportHide => _s.reportHide;
+  String get reportHideOn => _s.reportHideOn;
+  String get reportHideOff => _s.reportHideOff;
+  String get reportBodies => _s.reportBodies;
+  String get reportPaint => _s.reportPaint;
+  String get reportPaintHint => _s.reportPaintHint;
+  String get reportTakeOut => _s.reportTakeOut;
+  String get reportPutBack => _s.reportPutBack;
+  String get reportTakenOut => _s.reportTakenOut;
+  String get reportSave => _s.reportSave;
+  String get reportShare => _s.reportShare;
+  String get reportHidden => _s.reportHidden;
+  String reportCut(String size) => _s.reportCut(size);
+  String get reportNoteHidden => _s.reportNoteHidden;
+  String get reportNoteTime => _s.reportNoteTime;
+
   // Collections of requests
   String get collections => _s.collections;
   String get collEmptyTitle => _s.collEmptyTitle;

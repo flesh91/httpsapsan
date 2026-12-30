@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:flutter/services.dart';
 import 'src/rust/api/model.dart';
@@ -16,6 +17,7 @@ class Host {
     required void Function(bool) pipChanged,
     required void Function(String) pipAction,
     required void Function() desktopStopped,
+    required void Function() filmStopped,
     required void Function() openDesktop,
     void Function()? openHold,
     required void Function(RootState) rootChanged,
@@ -32,6 +34,7 @@ class Host {
       // Android 12+: the floating window swiped to the edge of the screen (true) or back.
       if (call.method == 'pipStashed') pipStashed?.call(call.arguments == true);
       if (call.method == 'desktopStopped') desktopStopped();
+      if (call.method == 'filmStopped') filmStopped();
       if (call.method == 'openDesktop') openDesktop();
       if (call.method == 'openHold') openHold?.call();
     });
@@ -99,6 +102,12 @@ class Host {
 
   static Future<void> stopVpn() => _ch.invokeMethod('stopVpn');
   static Future<bool> vpnRunning() async => (await _ch.invokeMethod<bool>('vpnRunning')) ?? false;
+
+  /// Asks Android's question and films the screen for the steps; false when the user said no, null
+  /// when there is no place for the question (the floating window).
+  static Future<bool?> startFilm() => _ch.invokeMethod<bool>('startFilm');
+  static Future<void> stopFilm() => _ch.invokeMethod('stopFilm');
+  static Future<bool> filming() async => (await _ch.invokeMethod<bool>('filming')) ?? false;
 
   /// Starts the desktop mode's foreground service for server [generation] (its notification,
   /// the Wi-Fi address for the core), or points the running service at it.
@@ -190,6 +199,27 @@ class Host {
 
   static Future<String> saveFile(String name, Uint8List bytes) async =>
       (await _ch.invokeMethod<String>('saveFile', {'name': name, 'bytes': bytes}))!;
+
+  /// The version of another app; null when it is not on the phone any more.
+  static Future<String?> appVersion(String package) => _ch.invokeMethod<String>('appVersion', {'package': package});
+
+  /// The phone's model and its Android: "Samsung SM-A266B, Android 16".
+  static Future<String?> phone() => _ch.invokeMethod<String>('phone');
+
+  /// [picture] with black pixels in place of [covers], each from 0 to 1 of its sides.
+  static Future<Uint8List> paintPicture(Uint8List picture, List<Rect> covers) async => (await _ch.invokeMethod<Uint8List>('paintPicture', {
+    'picture': picture,
+    'covers': [for (final c in covers) ...[c.left, c.top, c.right, c.bottom]],
+  }))!;
+
+  /// Where the core is to write a report called [name], then [saveReport] or [shareReport] takes it.
+  static Future<String> reportFile(String name) async => (await _ch.invokeMethod<String>('reportFile', {'name': name}))!;
+
+  /// Moves it to Downloads/HttpSapsan and says where it is.
+  static Future<String> saveReport(String path) async => (await _ch.invokeMethod<String>('saveReport', {'path': path}))!;
+
+  /// The system's "Share": the user picks the app.
+  static Future<void> shareReport(String path) => _ch.invokeMethod('shareReport', {'path': path});
 
   /// The largest file [pickFile] reads (MainActivity.PICK_LIMIT).
   static const pickLimit = 50 * 1024 * 1024;

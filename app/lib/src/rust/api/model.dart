@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `cmp`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`, `hash`, `partial_cmp`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `cmp`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`, `hash`, `partial_cmp`
 
 class AppInfo {
   final int uid;
@@ -2078,6 +2078,23 @@ enum PathMatchKind {
   glob,
 }
 
+enum PictureState {
+  awaited,
+  taken,
+
+  /// The app does not let its screen be filmed.
+  protected,
+
+  /// The app was not on the screen.
+  hidden,
+
+  /// The filming ended first.
+  stopped,
+
+  /// Deleted to make room.
+  gone,
+}
+
 /// A query parameter the request must have.
 class QueryMatch {
   /// Compared after %-decoding, case-sensitive.
@@ -2098,6 +2115,215 @@ class QueryMatch {
           runtimeType == other.runtimeType &&
           name == other.name &&
           value == other.value;
+}
+
+class ReportPicture {
+  /// Why there is none; None: the picture of the step.
+  final String? instead;
+
+  /// In place of the kept one: parts of it are painted over.
+  final Uint8List? painted;
+
+  const ReportPicture({this.instead, this.painted});
+
+  static Future<ReportPicture> default_() =>
+      RustLib.instance.api.crateApiModelReportPictureDefault();
+
+  @override
+  int get hashCode => instead.hashCode ^ painted.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportPicture &&
+          runtimeType == other.runtimeType &&
+          instead == other.instead &&
+          painted == other.painted;
+}
+
+/// A report of steps as one HTML file (report.rs). Its texts are in the language of the app and its
+/// times in the zone of the phone: the core knows neither.
+class ReportRequest {
+  /// "uk"
+  final String language;
+  final String title;
+
+  /// The lines under the title: the app, the phone, the time.
+  final List<String> about;
+  final List<String> notes;
+  final List<ReportStep> steps;
+
+  /// Tokens and passwords stay as they were sent.
+  final bool showSecrets;
+
+  /// What was sent and answered, not only the headers.
+  final bool bodies;
+  final ReportWords words;
+
+  const ReportRequest({
+    required this.language,
+    required this.title,
+    required this.about,
+    required this.notes,
+    required this.steps,
+    required this.showSecrets,
+    required this.bodies,
+    required this.words,
+  });
+
+  static Future<ReportRequest> default_() =>
+      RustLib.instance.api.crateApiModelReportRequestDefault();
+
+  @override
+  int get hashCode =>
+      language.hashCode ^
+      title.hashCode ^
+      about.hashCode ^
+      notes.hashCode ^
+      steps.hashCode ^
+      showSecrets.hashCode ^
+      bodies.hashCode ^
+      words.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportRequest &&
+          runtimeType == other.runtimeType &&
+          language == other.language &&
+          title == other.title &&
+          about == other.about &&
+          notes == other.notes &&
+          steps == other.steps &&
+          showSecrets == other.showSecrets &&
+          bodies == other.bodies &&
+          words == other.words;
+}
+
+class ReportStep {
+  final PlatformInt64 id;
+
+  /// "Step 3"
+  final String title;
+  final String time;
+
+  /// "In the background: 2"
+  final String background;
+  final ReportPicture before;
+  final ReportPicture after;
+
+  const ReportStep({
+    required this.id,
+    required this.title,
+    required this.time,
+    required this.background,
+    required this.before,
+    required this.after,
+  });
+
+  static Future<ReportStep> default_() =>
+      RustLib.instance.api.crateApiModelReportStepDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      time.hashCode ^
+      background.hashCode ^
+      before.hashCode ^
+      after.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportStep &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          time == other.time &&
+          background == other.background &&
+          before == other.before &&
+          after == other.after;
+}
+
+class ReportWords {
+  final String before;
+  final String after;
+  final String request;
+  final String response;
+  final String messages;
+
+  /// Stands for a token or a password, with its number.
+  final String hidden;
+
+  /// Under the first part of a body; `{size}`: how long it is.
+  final String cut;
+  final String notDecrypted;
+  final String ms;
+  final String s;
+  final String b;
+  final String kb;
+  final String mb;
+
+  /// "1.5" or "1,5"
+  final String point;
+
+  const ReportWords({
+    required this.before,
+    required this.after,
+    required this.request,
+    required this.response,
+    required this.messages,
+    required this.hidden,
+    required this.cut,
+    required this.notDecrypted,
+    required this.ms,
+    required this.s,
+    required this.b,
+    required this.kb,
+    required this.mb,
+    required this.point,
+  });
+
+  static Future<ReportWords> default_() =>
+      RustLib.instance.api.crateApiModelReportWordsDefault();
+
+  @override
+  int get hashCode =>
+      before.hashCode ^
+      after.hashCode ^
+      request.hashCode ^
+      response.hashCode ^
+      messages.hashCode ^
+      hidden.hashCode ^
+      cut.hashCode ^
+      notDecrypted.hashCode ^
+      ms.hashCode ^
+      s.hashCode ^
+      b.hashCode ^
+      kb.hashCode ^
+      mb.hashCode ^
+      point.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportWords &&
+          runtimeType == other.runtimeType &&
+          before == other.before &&
+          after == other.after &&
+          request == other.request &&
+          response == other.response &&
+          messages == other.messages &&
+          hidden == other.hidden &&
+          cut == other.cut &&
+          notDecrypted == other.notDecrypted &&
+          ms == other.ms &&
+          s == other.s &&
+          b == other.b &&
+          kb == other.kb &&
+          mb == other.mb &&
+          point == other.point;
 }
 
 enum RiskLevel { low, medium, high }
@@ -2146,6 +2372,80 @@ enum RuleFaultKind {
 
   /// Not in the regex.
   rule,
+}
+
+/// A step: what was on the screen, and the requests of that moment (`steps.rs`).
+class StepInfo {
+  /// Grows with time, never used again.
+  final PlatformInt64 id;
+  final PlatformInt64 startedMs;
+
+  /// Ids of flows, oldest first.
+  final Int64List flows;
+
+  /// Trackers and what the app asks for by itself again and again.
+  final Int64List background;
+
+  /// The screen before the first request.
+  final StepPicture before;
+
+  /// The screen once the answers are in.
+  final StepPicture after;
+
+  const StepInfo({
+    required this.id,
+    required this.startedMs,
+    required this.flows,
+    required this.background,
+    required this.before,
+    required this.after,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      startedMs.hashCode ^
+      flows.hashCode ^
+      background.hashCode ^
+      before.hashCode ^
+      after.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StepInfo &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          startedMs == other.startedMs &&
+          flows == other.flows &&
+          background == other.background &&
+          before == other.before &&
+          after == other.after;
+}
+
+/// A picture of a step, with its size once it is taken.
+class StepPicture {
+  final PictureState state;
+  final int width;
+  final int height;
+
+  const StepPicture({
+    required this.state,
+    required this.width,
+    required this.height,
+  });
+
+  @override
+  int get hashCode => state.hashCode ^ width.hashCode ^ height.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StepPicture &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          width == other.width &&
+          height == other.height;
 }
 
 class SyntheticResponse {

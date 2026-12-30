@@ -57,7 +57,8 @@ const APP_JS: &str = include_str!("../web/app.js");
 const APP_CSS: &str = include_str!("../web/app.css");
 const PROTOBUF_JS: &str = include_str!("../web/protobuf.js");
 const FAVICON_PNG: &[u8] = include_bytes!("../web/favicon.png");
-/// The falcon for the light header, without the navy plate the favicon has.
+/// The falcons of the header, without the plate the favicon has.
+const LOGO_DARK_PNG: &[u8] = include_bytes!("../web/logo-dark.png");
 const LOGO_LIGHT_PNG: &[u8] = include_bytes!("../web/logo-light.png");
 
 const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; \
@@ -630,6 +631,7 @@ async fn handle(req: Request<Incoming>, scheme: &'static str) -> Result<Resp, st
         (Method::GET, "/app.js") => respond(StatusCode::OK, "text/javascript; charset=utf-8", APP_JS),
         (Method::GET, "/app.css") => respond(StatusCode::OK, "text/css; charset=utf-8", APP_CSS),
         (Method::GET, "/favicon.png") | (Method::GET, "/favicon.ico") => respond(StatusCode::OK, "image/png", FAVICON_PNG),
+        (Method::GET, "/logo-dark.png") => respond(StatusCode::OK, "image/png", LOGO_DARK_PNG),
         (Method::GET, "/logo-light.png") => respond(StatusCode::OK, "image/png", LOGO_LIGHT_PNG),
         (Method::GET, "/protobuf.js") => respond(StatusCode::OK, "text/javascript; charset=utf-8", PROTOBUF_JS),
         (Method::POST, "/api/login") => {

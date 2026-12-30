@@ -453,7 +453,7 @@ fn plain(name: &str) -> String {
     name.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
 
-fn unescape(s: &str) -> String {
+pub(crate) fn unescape(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
@@ -655,7 +655,7 @@ fn under(host: &str, names: &[&str]) -> bool {
 }
 
 /// Analytics, advertising and crash reports.
-fn is_tracker(host: &str) -> bool {
+pub(crate) fn is_tracker(host: &str) -> bool {
     const NAMES: &[&str] = &[
         "google-analytics.com", "app-measurement.com", "googletagmanager.com", "doubleclick.net", "googlesyndication.com",
         "googleadservices.com", "crashlytics.com", "firebaselogging-pa.googleapis.com", "amplitude.com", "mixpanel.com", "appsflyer.com",
@@ -830,6 +830,15 @@ static DATABASES: Lazy<Patterns> = Lazy::new(|| patterns_of("databaseLogin"));
 static DATABASE_HINT: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)jdbc:|mongodb(?:\+srv)?://|postgres(?:ql)?://|mysql://|mariadb://|rediss?://").unwrap());
 static AWS_ID: Lazy<Regex> = Lazy::new(|| pattern("HS-1018", "near_regex"));
 static AWS_SECRET: Lazy<Regex> = Lazy::new(|| pattern("HS-1018", "regex"));
+
+/// The keys and the logins of databases in a text, whatever rules are turned off.
+pub(crate) fn secret_keys(text: &str) -> Vec<String> {
+    let kinds = [(&SECRETS, &SECRET_HINT), (&DATABASES, &DATABASE_HINT)];
+    let here = kinds.into_iter().filter(|(_, hint)| hint.is_match(text)).flat_map(|(patterns, _)| patterns.iter());
+    // The line that says what a PEM is goes on to the key itself.
+    let keys = here.filter(|p| p.1 != "PEM").flat_map(|(_, _, re)| re.captures_iter(text));
+    keys.filter_map(|c| Some(c.get(1)?.as_str().to_owned())).collect()
+}
 
 fn secrets(f: &Flow, out: &mut Out) {
     let mut look = |text: &str, place, line: &dyn Fn() -> String| {
@@ -1296,7 +1305,7 @@ fn server_version(f: &Flow, out: &mut Out) {
     }
 }
 
-fn is_card(digits: &str) -> bool {
+pub(crate) fn is_card(digits: &str) -> bool {
     let known = match digits.len() {
         16 => digits.starts_with('4') || ("51".."56").contains(&&digits[..2]) || ("2221".."2721").contains(&&digits[..4]),
         15 => digits.starts_with("34") || digits.starts_with("37"),

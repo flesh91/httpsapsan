@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 
 /**
@@ -30,11 +32,14 @@ class CaptureVpnService : VpnService() {
     companion object {
         const val ACTION_START = "io.github.flesh91.httpsapsan.START"
         const val ACTION_STOP = "io.github.flesh91.httpsapsan.STOP"
+
+        /** From the notification: ends the filming of the screen, too. The app does that by itself. */
+        private const val ACTION_STOP_ALL = "io.github.flesh91.httpsapsan.STOP_ALL"
         const val VPN_ADDRESS_V4 = "10.111.0.2"
         const val VPN_ADDRESS_V6 = "fd6e:7365::2"
         const val FAKE_DNS = "10.111.0.53"
         private const val CHANNEL = "capture"
-        private const val NOTIFICATION_ID = 1
+        const val NOTIFICATION_ID = 1
 
         @Volatile
         var pendingConfig: Config? = null
@@ -53,10 +58,45 @@ class CaptureVpnService : VpnService() {
         /** Tells Flutter that capture stopped outside the app UI. */
         @Volatile
         var onStopped: (() -> Unit)? = null
+
+        @Volatile
+        private var current: CaptureVpnService? = null
+
+        /**
+         * One for the capture and the filming of the screen ([ScreenFilmService]). Android makes a
+         * single row of two, and shows no button in it while the whole screen is filmed.
+         */
+        fun notification(context: Context, filming: Boolean): Notification {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL, Texts.channel(context), NotificationManager.IMPORTANCE_LOW),
+            )
+            val stop = PendingIntent.getService(
+                context, 1, Intent(context, CaptureVpnService::class.java).setAction(ACTION_STOP_ALL),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            return Notification.Builder(context, CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_menu_view)
+                .setContentTitle(Texts.capturing(context))
+                .setContentText(if (filming) Texts.filming(context) else Texts.capturingHint(context))
+                .setContentIntent(openAppIntent(context))
+                .setOngoing(true)
+                .addAction(Notification.Action.Builder(null, Texts.stop(context), stop).build())
+                .build()
+        }
+
+        private fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        /** The filming ended: the notification is of the capture alone again, if that goes on. */
+        fun filmEnded() {
+            Handler(Looper.getMainLooper()).post { if (running) current?.startInForeground() }
+        }
     }
 
     override fun onCreate() {
         super.onCreate()
+        current = this
         NativeBridge.init(this)
     }
 
@@ -64,6 +104,10 @@ class CaptureVpnService : VpnService() {
         when (intent?.action) {
             ACTION_STOP -> {
                 shutdown()
+                return START_NOT_STICKY
+            }
+            ACTION_STOP_ALL -> {
+                stopAll()
                 return START_NOT_STICKY
             }
             ACTION_START -> establish()
@@ -85,7 +129,7 @@ class CaptureVpnService : VpnService() {
             .addAddress(VPN_ADDRESS_V4, 32)
             .addRoute("0.0.0.0", 0)
             .addDnsServer(FAKE_DNS)
-            .setConfigureIntent(openAppIntent())
+            .setConfigureIntent(openAppIntent(this))
         if (config.ipv6) builder.addAddress(VPN_ADDRESS_V6, 128).addRoute("::", 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) builder.setMetered(false)
         if (allowed.isNotEmpty()) {
@@ -129,48 +173,27 @@ class CaptureVpnService : VpnService() {
         stopSelf()
     }
 
-    override fun onRevoke() {
+    /** Not asked for by the app, whose interface may be gone: the filming must not outlive the capture. */
+    private fun stopAll() {
         shutdown()
+        ScreenFilmService.stop(this)
     }
+
+    override fun onRevoke() = stopAll()
 
     override fun onDestroy() {
         if (running) {
             running = false
             runCatching { NativeBridge.stopCapture() }
             onStopped?.invoke()
+            ScreenFilmService.stop(this)
         }
+        current = null
         super.onDestroy()
     }
 
-    private fun openAppIntent(): PendingIntent = PendingIntent.getActivity(
-        this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
-    )
-
     private fun startInForeground() {
-        val manager = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, Texts.channel(this), NotificationManager.IMPORTANCE_LOW),
-            )
-        }
-        val stop = PendingIntent.getService(
-            this, 1, Intent(this, CaptureVpnService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
-        val notification = builder
-            .setSmallIcon(android.R.drawable.ic_menu_view)
-            .setContentTitle(Texts.capturing(this))
-            .setContentText(Texts.capturingHint(this))
-            .setContentIntent(openAppIntent())
-            .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, Texts.stop(this), stop).build())
-            .build()
+        val notification = notification(this, ScreenFilmService.running)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {

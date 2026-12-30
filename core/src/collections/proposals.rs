@@ -38,11 +38,11 @@ enum Kind {
 }
 
 /// The letters and digits of a name: "X-Device-Id" is "xdeviceid".
-fn plain(name: &str) -> String {
+pub(crate) fn plain(name: &str) -> String {
     name.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
 
-fn words(name: &str) -> Vec<String> {
+pub(crate) fn words(name: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for part in name.split(|c: char| !c.is_alphanumeric()).filter(|p| !p.is_empty()) {
         if part.chars().all(|c| !c.is_lowercase()) {

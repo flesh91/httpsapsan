@@ -128,6 +128,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QueryMatch dco_decode_box_autoadd_query_match(dynamic raw);
 
   @protected
+  ReportRequest dco_decode_box_autoadd_report_request(dynamic raw);
+
+  @protected
   RiskLevel dco_decode_box_autoadd_risk_level(dynamic raw);
 
   @protected
@@ -311,6 +314,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ReportStep> dco_decode_list_report_step(dynamic raw);
+
+  @protected
+  List<StepInfo> dco_decode_list_step_info(dynamic raw);
+
+  @protected
   List<VariablePlace> dco_decode_list_variable_place(dynamic raw);
 
   @protected
@@ -443,13 +452,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
   PathMatch dco_decode_path_match(dynamic raw);
 
   @protected
   PathMatchKind dco_decode_path_match_kind(dynamic raw);
 
   @protected
+  PictureState dco_decode_picture_state(dynamic raw);
+
+  @protected
   QueryMatch dco_decode_query_match(dynamic raw);
+
+  @protected
+  ReportPicture dco_decode_report_picture(dynamic raw);
+
+  @protected
+  ReportRequest dco_decode_report_request(dynamic raw);
+
+  @protected
+  ReportStep dco_decode_report_step(dynamic raw);
+
+  @protected
+  ReportWords dco_decode_report_words(dynamic raw);
 
   @protected
   RiskLevel dco_decode_risk_level(dynamic raw);
@@ -462,6 +489,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleFaultKind dco_decode_rule_fault_kind(dynamic raw);
+
+  @protected
+  StepInfo dco_decode_step_info(dynamic raw);
+
+  @protected
+  StepPicture dco_decode_step_picture(dynamic raw);
 
   @protected
   SyntheticResponse dco_decode_synthetic_response(dynamic raw);
@@ -618,6 +651,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   QueryMatch sse_decode_box_autoadd_query_match(SseDeserializer deserializer);
+
+  @protected
+  ReportRequest sse_decode_box_autoadd_report_request(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RiskLevel sse_decode_box_autoadd_risk_level(SseDeserializer deserializer);
@@ -817,6 +855,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ReportStep> sse_decode_list_report_step(SseDeserializer deserializer);
+
+  @protected
+  List<StepInfo> sse_decode_list_step_info(SseDeserializer deserializer);
+
+  @protected
   List<VariablePlace> sse_decode_list_variable_place(
     SseDeserializer deserializer,
   );
@@ -991,13 +1035,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
   PathMatch sse_decode_path_match(SseDeserializer deserializer);
 
   @protected
   PathMatchKind sse_decode_path_match_kind(SseDeserializer deserializer);
 
   @protected
+  PictureState sse_decode_picture_state(SseDeserializer deserializer);
+
+  @protected
   QueryMatch sse_decode_query_match(SseDeserializer deserializer);
+
+  @protected
+  ReportPicture sse_decode_report_picture(SseDeserializer deserializer);
+
+  @protected
+  ReportRequest sse_decode_report_request(SseDeserializer deserializer);
+
+  @protected
+  ReportStep sse_decode_report_step(SseDeserializer deserializer);
+
+  @protected
+  ReportWords sse_decode_report_words(SseDeserializer deserializer);
 
   @protected
   RiskLevel sse_decode_risk_level(SseDeserializer deserializer);
@@ -1010,6 +1072,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RuleFaultKind sse_decode_rule_fault_kind(SseDeserializer deserializer);
+
+  @protected
+  StepInfo sse_decode_step_info(SseDeserializer deserializer);
+
+  @protected
+  StepPicture sse_decode_step_picture(SseDeserializer deserializer);
 
   @protected
   SyntheticResponse sse_decode_synthetic_response(SseDeserializer deserializer);
@@ -1224,6 +1292,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_query_match(
     QueryMatch self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_report_request(
+    ReportRequest self,
     SseSerializer serializer,
   );
 
@@ -1489,6 +1563,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_report_step(
+    List<ReportStep> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_step_info(List<StepInfo> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_variable_place(
     List<VariablePlace> self,
     SseSerializer serializer,
@@ -1708,13 +1791,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_path_match(PathMatch self, SseSerializer serializer);
 
   @protected
   void sse_encode_path_match_kind(PathMatchKind self, SseSerializer serializer);
 
   @protected
+  void sse_encode_picture_state(PictureState self, SseSerializer serializer);
+
+  @protected
   void sse_encode_query_match(QueryMatch self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_report_picture(ReportPicture self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_report_request(ReportRequest self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_report_step(ReportStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_report_words(ReportWords self, SseSerializer serializer);
 
   @protected
   void sse_encode_risk_level(RiskLevel self, SseSerializer serializer);
@@ -1727,6 +1831,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_rule_fault_kind(RuleFaultKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_step_info(StepInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_step_picture(StepPicture self, SseSerializer serializer);
 
   @protected
   void sse_encode_synthetic_response(

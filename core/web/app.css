@@ -473,10 +473,9 @@ select.input option { background: var(--c-lowest); color: var(--fg); }
   border-bottom: 1px solid var(--line);
 }
 .logo { display: inline-flex; align-items: center; font-size: 19px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; user-select: none; }
-.brand-logo { flex: none; width: 30px; height: 30px; margin-right: 9px; border-radius: 7px; }
-.login-card .brand-logo { width: 36px; height: 36px; margin-right: 10px; border-radius: 8px; }
-/* The light header has its own falcon, with no navy plate; the dark one keeps the favicon. */
-.brand-logo.brand-light { width: auto; border-radius: 0; }
+/* The falcon alone, one for the dark themes and one for the light; the icon, with its plate, is for the tab. */
+.brand-logo { flex: none; width: auto; height: 30px; margin-right: 9px; }
+.login-card .brand-logo { height: 36px; margin-right: 10px; }
 .brand-logo.brand-dark { display: none; }
 :root:is([data-theme="dark"], [data-theme="warm"], [data-theme="dracula"]) .brand-logo.brand-dark { display: block; }
 :root:is([data-theme="dark"], [data-theme="warm"], [data-theme="dracula"]) .brand-logo.brand-light { display: none; }

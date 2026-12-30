@@ -3741,4 +3741,172 @@ class StringsRu extends Strings {
   @override
   String get fdTrackerFix =>
       'Не отправляйте их или замените случайным идентификатором.';
+
+  @override
+  String get steps => 'Шаги';
+
+  @override
+  String get stepsEmptyTitle => 'Шагов пока нет';
+
+  @override
+  String get stepsEmptyText =>
+      'Включите снимки экрана на «Обзоре», нажмите «Старт» и пользуйтесь приложением. Каждый шаг покажет экран и запросы того момента.';
+
+  @override
+  String stepN(int n) {
+    return 'Шаг $n';
+  }
+
+  @override
+  String stepRequestsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n запроса',
+      many: '$n запросов',
+      few: '$n запроса',
+      one: '$n запрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepBefore => 'До';
+
+  @override
+  String get stepAfter => 'После';
+
+  @override
+  String stepBackgroundN(int n) {
+    return 'В фоне: $n';
+  }
+
+  @override
+  String stepMoreN(int n) {
+    return 'Ещё $n';
+  }
+
+  @override
+  String get pictureProtected => 'Приложение не разрешает снимать этот экран';
+
+  @override
+  String get pictureHidden => 'Приложения не было на экране';
+
+  @override
+  String get pictureStopped => 'Съёмка уже остановилась';
+
+  @override
+  String get pictureGone => 'Удалено, чтобы освободить место';
+
+  @override
+  String get filmScreen => 'Снимки экрана';
+
+  @override
+  String get filmTitle => 'Что было на экране?';
+
+  @override
+  String get filmText =>
+      'Когда приложение отправляет запросы, HttpSapsan делает снимок экрана до них и после ответов. Снимки остаются на этом телефоне.';
+
+  @override
+  String get filmOneApp =>
+      'Android спросит, что показывать. Выберите одно приложение: тогда уведомления и другие приложения на снимки не попадут.';
+
+  @override
+  String get filmWhole =>
+      'Снимается весь экран, вместе с уведомлениями и другими приложениями. Плавающее окно в это время не появляется.';
+
+  @override
+  String get filmEnded =>
+      'Съёмка остановилась, перехват продолжается. Чтобы снимать дальше, включите ещё раз.';
+
+  @override
+  String get filmContinue => 'Продолжить';
+
+  @override
+  String get stepOnScreen => 'Что было на экране';
+
+  @override
+  String stepsSelectedN(int n) {
+    return 'Выбрано: $n';
+  }
+
+  @override
+  String get stepsSelectAll => 'Выбрать все';
+
+  @override
+  String stepsDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Удалить $n шага?',
+      many: 'Удалить $n шагов?',
+      few: 'Удалить $n шага?',
+      one: 'Удалить $n шаг?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepsDeleteText =>
+      'Снимки тоже удалятся. Запросы останутся в списке.';
+
+  @override
+  String get report => 'Отчёт';
+
+  @override
+  String get reportReview =>
+      'В отчёт попадёт всё, что видно на снимках. Закрасьте то, чего не должны видеть другие, или уберите снимок.';
+
+  @override
+  String get reportHide => 'Скрыть токены и пароли';
+
+  @override
+  String get reportHideOn =>
+      'Имена, адреса и другие личные данные в запросах останутся как есть.';
+
+  @override
+  String get reportHideOff =>
+      'Кто откроет отчёт, увидит токены и пароли и сможет попасть в аккаунт.';
+
+  @override
+  String get reportBodies => 'Тела запросов и ответов';
+
+  @override
+  String get reportPaint => 'Закрасить';
+
+  @override
+  String get reportPaintHint =>
+      'Обведите прямоугольником то, чего не должны видеть другие. Двигайте и увеличивайте двумя пальцами.';
+
+  @override
+  String get reportTakeOut => 'Убрать снимок';
+
+  @override
+  String get reportPutBack => 'Вернуть';
+
+  @override
+  String get reportTakenOut => 'Снимок убран';
+
+  @override
+  String get reportSave => 'Сохранить';
+
+  @override
+  String get reportShare => 'Поделиться';
+
+  @override
+  String get reportHidden => 'скрыто';
+
+  @override
+  String reportCut(String size) {
+    return 'Показано только начало, всего $size';
+  }
+
+  @override
+  String get reportNoteHidden =>
+      'Токены, пароли и cookie скрыты. Одинаковый номер означает одно и то же значение.';
+
+  @override
+  String get reportNoteTime =>
+      'Снимки и запросы сопоставлены только по времени: нет уверенности, что их отправил именно этот экран.';
 }
