@@ -153,6 +153,15 @@ mod imp {
         ask("userCaTrust", package)
     }
 
+    /// The phone's model and its Android: "Samsung SM-A266B, Android 16".
+    pub fn phone() -> Option<String> {
+        ask("phone", "")
+    }
+
+    pub fn app_version(package: &str) -> Option<String> {
+        ask("appVersion", package)
+    }
+
     /// Calls a bridge method that takes a package name and answers with a text.
     fn ask(method: &str, package: &str) -> Option<String> {
         let vm = VM.get()?;
@@ -310,7 +319,7 @@ mod imp {
 }
 
 #[cfg(target_os = "android")]
-pub use imp::{desktop_stopping, owner_app, user_ca_trust};
+pub use imp::{app_version, desktop_stopping, owner_app, phone, user_ca_trust};
 
 #[cfg(all(not(target_os = "android"), not(test)))]
 pub fn owner_app(_src: SocketAddr, _dst: SocketAddr) -> Option<AppInfo> {
@@ -356,3 +365,13 @@ pub mod test_host {
 
 #[cfg(not(target_os = "android"))]
 pub fn desktop_stopping(_generation: i64, _reason: &str) {}
+
+#[cfg(not(target_os = "android"))]
+pub fn phone() -> Option<String> {
+    None
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn app_version(_package: &str) -> Option<String> {
+    None
+}

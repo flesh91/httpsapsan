@@ -2121,7 +2121,7 @@ class ReportPicture {
   /// Why there is none; None: the picture of the step.
   final String? instead;
 
-  /// In place of the kept one: parts of it are painted over.
+  /// In place of the kept one: parts of it are painted over. Base64 from the desktop page.
   final Uint8List? painted;
 
   const ReportPicture({this.instead, this.painted});

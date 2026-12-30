@@ -140,6 +140,7 @@ Turn on desktop mode and open the address from the phone in any browser. Over Wi
 - Collections kept on the phone: a folder for each host with its routes, in the Postman format, with import and export. A whole host is saved at once: hold it in Hosts, or right-click it in the tree.
 - A tree of apps, hosts and endpoints, and mocks.
 - Security findings and their rules, the same as on the phone.
+- Steps: large pictures of the screen with the requests of each moment. A report can be made here too, and what others should not see you paint over with the mouse.
 - Holding requests is switched on and off here too, and a held request comes up as a card with its countdown.
 - Export to HAR and to a Postman collection, for all requests or only the selected ones.
 - Over USB or over Wi-Fi. Sign-in is by a code shown on the phone.

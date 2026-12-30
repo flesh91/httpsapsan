@@ -674,6 +674,45 @@
       coChangedText: 'It was changed after this tab read it. Saving puts what is in this tab in its place.',
       coFiles: 'Files are not kept in a Postman collection: choose them again before sending.',
       navFinds: 'Findings',
+      navSteps: 'Steps',
+      stepsEmptyText: 'On the phone, turn on the pictures of the screen on the overview, press Start and use the app. Each step shows the screen and the requests of that moment.',
+      stepsEmptyTitle: 'No steps yet',
+      stepN: 'Step {n}',
+      stepBefore: 'Before',
+      stepAfter: 'After',
+      stepBackgroundN: 'In the background: {n}',
+      pictureProtected: 'The app does not let this screen be filmed',
+      pictureHidden: 'The app was not on the screen',
+      pictureStopped: 'The filming had ended',
+      pictureGone: 'Deleted to free up space',
+      stepOnScreen: 'What was on the screen',
+      stepsSelectedN: 'Selected: {n}',
+      stepsSelectAll: 'Select all',
+      stepsDeleteTitle: { one: 'Delete {n} step?', other: 'Delete {n} steps?' },
+      stepsDeleteText: 'The pictures are deleted too. The requests stay in the list.',
+      report: 'Report',
+      reportReview: 'Everything on these pictures gets into the report. Paint over what others should not see, or take the picture out.',
+      reportHide: 'Hide tokens and passwords',
+      reportHideOn: 'Names, addresses and other personal data in the requests stay as they are.',
+      reportHideOff: 'Whoever opens the report will see the tokens and passwords and may get into the account.',
+      reportBodies: 'Bodies of requests and responses',
+      reportPaint: 'Paint over',
+      reportTakeOut: 'Take the picture out',
+      reportPutBack: 'Put back',
+      reportTakenOut: 'The picture was taken out',
+      reportSave: 'Save',
+      reportHidden: 'hidden',
+      reportMessages: 'Messages',
+      goBack: 'Previous',
+      goOn: 'Next',
+      reportCut: 'Only the beginning is shown, {size} in all',
+      reportNoteHidden: 'Tokens, passwords and cookies are hidden. The same number stands for the same value.',
+      reportNoteTime: 'The pictures and the requests are matched by time only: it is not certain that this very screen sent them.',
+      choose: 'Choose',
+      undo: 'Undo',
+      done: 'Done',
+      reportPaintHint: 'Draw a rectangle over what others should not see.',
+      reportTooBig: 'The report is too big. Choose fewer steps.',
       findingsOff: 'The search for findings is turned off in the settings of the app.',
       findings: 'Security findings',
       findingsNone: 'Nothing found',
@@ -1512,6 +1551,45 @@
       coChangedText: 'Його змінили після того, як ця вкладка його прочитала. Збереження поставить на його місце те, що в цій вкладці.',
       coFiles: 'Файли в колекції Postman не зберігаються: виберіть їх знову перед надсиланням.',
       navFinds: 'Знахідки',
+      navSteps: 'Кроки',
+      stepsEmptyText: 'На телефоні увімкніть знімки екрана на «Огляді», натисніть «Старт» і користуйтеся застосунком. Кожен крок покаже екран і запити того моменту.',
+      stepsEmptyTitle: 'Кроків ще немає',
+      stepN: 'Крок {n}',
+      stepBefore: 'До',
+      stepAfter: 'Після',
+      stepBackgroundN: 'У фоні: {n}',
+      pictureProtected: 'Застосунок не дозволяє знімати цей екран',
+      pictureHidden: 'Застосунку не було на екрані',
+      pictureStopped: 'Знімання вже зупинилося',
+      pictureGone: 'Видалено, щоб звільнити місце',
+      stepOnScreen: 'Що було на екрані',
+      stepsSelectedN: 'Вибрано: {n}',
+      stepsSelectAll: 'Вибрати всі',
+      stepsDeleteTitle: { one: 'Видалити {n} крок?', few: 'Видалити {n} кроки?', many: 'Видалити {n} кроків?', other: 'Видалити {n} кроку?' },
+      stepsDeleteText: 'Знімки теж видаляться. Запити лишаться у списку.',
+      report: 'Звіт',
+      reportReview: 'У звіт потрапить усе, що видно на знімках. Замалюйте те, чого не мають бачити інші, або приберіть знімок.',
+      reportHide: 'Сховати токени й паролі',
+      reportHideOn: 'Імена, адреси та інші особисті дані в запитах лишаться як є.',
+      reportHideOff: 'Хто відкриє звіт, побачить токени й паролі та зможе потрапити в акаунт.',
+      reportBodies: 'Тіла запитів і відповідей',
+      reportPaint: 'Замалювати',
+      reportTakeOut: 'Прибрати знімок',
+      reportPutBack: 'Повернути',
+      reportTakenOut: 'Знімок прибрано',
+      reportSave: 'Зберегти',
+      reportHidden: 'сховано',
+      reportMessages: 'Повідомлення',
+      goBack: 'Назад',
+      goOn: 'Далі',
+      reportCut: 'Показано лише початок, усього {size}',
+      reportNoteHidden: 'Токени, паролі та cookie сховано. Однаковий номер означає те саме значення.',
+      reportNoteTime: 'Знімки й запити зіставлено лише за часом: немає певності, що їх надіслав саме цей екран.',
+      choose: 'Вибрати',
+      undo: 'Повернути',
+      done: 'Готово',
+      reportPaintHint: 'Обведіть прямокутником те, чого не мають бачити інші.',
+      reportTooBig: 'Звіт завеликий. Виберіть менше кроків.',
       findingsOff: 'Пошук знахідок вимкнено в налаштуваннях застосунку.',
       findings: 'Знахідки безпеки',
       findingsNone: 'Нічого не знайдено',
@@ -2348,6 +2426,45 @@
       coChangedText: 'Se cambió después de que esta pestaña la leyera. Al guardar, la sustituye lo que hay en esta pestaña.',
       coFiles: 'Los archivos no se guardan en una colección de Postman: elíjalos de nuevo antes de enviar.',
       navFinds: 'Hallazgos',
+      navSteps: 'Pasos',
+      stepsEmptyText: 'En el teléfono, active las imágenes de la pantalla en el Resumen, pulse Iniciar y use la app. Cada paso muestra la pantalla y las solicitudes de ese momento.',
+      stepsEmptyTitle: 'Aún no hay pasos',
+      stepN: 'Paso {n}',
+      stepBefore: 'Antes',
+      stepAfter: 'Después',
+      stepBackgroundN: 'En segundo plano: {n}',
+      pictureProtected: 'La app no permite grabar esta pantalla',
+      pictureHidden: 'La app no estaba en la pantalla',
+      pictureStopped: 'La grabación ya había terminado',
+      pictureGone: 'Eliminada para liberar espacio',
+      stepOnScreen: 'Qué había en la pantalla',
+      stepsSelectedN: 'Seleccionados: {n}',
+      stepsSelectAll: 'Seleccionar todo',
+      stepsDeleteTitle: { one: '¿Eliminar {n} paso?', other: '¿Eliminar {n} pasos?' },
+      stepsDeleteText: 'Las imágenes también se eliminan. Las solicitudes siguen en la lista.',
+      report: 'Informe',
+      reportReview: 'Todo lo que se ve en estas imágenes irá al informe. Tape lo que otros no deban ver o quite la imagen.',
+      reportHide: 'Ocultar tokens y contraseñas',
+      reportHideOn: 'Los nombres, las direcciones y otros datos personales de las solicitudes se quedan como están.',
+      reportHideOff: 'Quien abra el informe verá los tokens y las contraseñas, y podría entrar en la cuenta.',
+      reportBodies: 'Cuerpos de solicitudes y respuestas',
+      reportPaint: 'Tapar',
+      reportTakeOut: 'Quitar la imagen',
+      reportPutBack: 'Restaurar',
+      reportTakenOut: 'Imagen quitada',
+      reportSave: 'Guardar',
+      reportHidden: 'oculto',
+      reportMessages: 'Mensajes',
+      goBack: 'Anterior',
+      goOn: 'Siguiente',
+      reportCut: 'Solo se muestra el principio, {size} en total',
+      reportNoteHidden: 'Los tokens, las contraseñas y las cookies están ocultos. El mismo número indica el mismo valor.',
+      reportNoteTime: 'Las imágenes y las solicitudes se relacionan solo por el tiempo: no es seguro que las enviara justo esta pantalla.',
+      choose: 'Elegir',
+      undo: 'Deshacer',
+      done: 'Listo',
+      reportPaintHint: 'Dibuje un rectángulo sobre lo que otros no deban ver.',
+      reportTooBig: 'El informe es demasiado grande. Elija menos pasos.',
       findingsOff: 'La búsqueda de hallazgos está desactivada en los ajustes de la app.',
       findings: 'Hallazgos de seguridad',
       findingsNone: 'No se encontró nada',
@@ -3184,6 +3301,45 @@
       coChangedText: 'Ela foi alterada depois que esta aba a leu. Ao salvar, o que está nesta aba fica no lugar dela.',
       coFiles: 'Arquivos não ficam em uma coleção do Postman: escolha-os de novo antes de enviar.',
       navFinds: 'Falhas',
+      navSteps: 'Passos',
+      stepsEmptyText: 'No celular, ative as imagens da tela na Visão geral, toque em Iniciar e use o app. Cada passo mostra a tela e as requisições daquele momento.',
+      stepsEmptyTitle: 'Nenhum passo ainda',
+      stepN: 'Passo {n}',
+      stepBefore: 'Antes',
+      stepAfter: 'Depois',
+      stepBackgroundN: 'Em segundo plano: {n}',
+      pictureProtected: 'O app não permite gravar esta tela',
+      pictureHidden: 'O app não estava na tela',
+      pictureStopped: 'A gravação da tela já tinha terminado',
+      pictureGone: 'Excluída para liberar espaço',
+      stepOnScreen: 'O que havia na tela',
+      stepsSelectedN: 'Selecionados: {n}',
+      stepsSelectAll: 'Selecionar tudo',
+      stepsDeleteTitle: { one: 'Excluir {n} passo?', other: 'Excluir {n} passos?' },
+      stepsDeleteText: 'As imagens também são excluídas. As requisições continuam na lista.',
+      report: 'Relatório',
+      reportReview: 'Tudo o que aparece nestas imagens vai para o relatório. Cubra o que outras pessoas não devem ver ou retire a imagem.',
+      reportHide: 'Ocultar tokens e senhas',
+      reportHideOn: 'Nomes, endereços e outros dados pessoais das requisições ficam como estão.',
+      reportHideOff: 'Quem abrir o relatório verá os tokens e as senhas e poderá entrar na conta.',
+      reportBodies: 'Corpos das requisições e respostas',
+      reportPaint: 'Cobrir',
+      reportTakeOut: 'Retirar a imagem',
+      reportPutBack: 'Colocar de volta',
+      reportTakenOut: 'A imagem foi retirada',
+      reportSave: 'Salvar',
+      reportHidden: 'oculto',
+      reportMessages: 'Mensagens',
+      goBack: 'Anterior',
+      goOn: 'Próximo',
+      reportCut: 'Só o início é mostrado, {size} no total',
+      reportNoteHidden: 'Tokens, senhas e cookies estão ocultos. O mesmo número indica o mesmo valor.',
+      reportNoteTime: 'As imagens e as requisições são associadas só pelo horário: não é certo que tenha sido esta tela que as enviou.',
+      choose: 'Escolher',
+      undo: 'Desfazer',
+      done: 'Concluído',
+      reportPaintHint: 'Desenhe um retângulo sobre o que outras pessoas não devem ver.',
+      reportTooBig: 'O relatório é grande demais. Escolha menos passos.',
       findingsOff: 'A busca de falhas está desativada nas configurações do app.',
       findings: 'Falhas de segurança',
       findingsNone: 'Nada encontrado',
@@ -4020,6 +4176,45 @@
       coChangedText: 'Sie wurde geändert, nachdem dieser Tab sie gelesen hat. Beim Speichern tritt der Inhalt dieses Tabs an ihre Stelle.',
       coFiles: 'Dateien werden in einer Postman-Sammlung nicht gespeichert: Wählen Sie sie vor dem Senden neu aus.',
       navFinds: 'Befunde',
+      navSteps: 'Schritte',
+      stepsEmptyText: 'Schalten Sie auf dem Telefon in der Übersicht die Bildschirmfotos ein, tippen Sie auf „Starten“ und benutzen Sie die App. Jeder Schritt zeigt den Bildschirm und die Anfragen dieses Moments.',
+      stepsEmptyTitle: 'Noch keine Schritte',
+      stepN: 'Schritt {n}',
+      stepBefore: 'Vorher',
+      stepAfter: 'Nachher',
+      stepBackgroundN: 'Im Hintergrund: {n}',
+      pictureProtected: 'Die App lässt nicht zu, dass dieser Bildschirm aufgenommen wird',
+      pictureHidden: 'Die App war nicht auf dem Bildschirm',
+      pictureStopped: 'Die Aufnahme war bereits beendet',
+      pictureGone: 'Gelöscht, um Speicherplatz freizugeben',
+      stepOnScreen: 'Was auf dem Bildschirm war',
+      stepsSelectedN: 'Ausgewählt: {n}',
+      stepsSelectAll: 'Alle auswählen',
+      stepsDeleteTitle: { one: '{n} Schritt löschen?', other: '{n} Schritte löschen?' },
+      stepsDeleteText: 'Die Bilder werden mitgelöscht. Die Anfragen bleiben in der Liste.',
+      report: 'Bericht',
+      reportReview: 'Alles auf diesen Bildern kommt in den Bericht. Übermalen Sie, was andere nicht sehen sollen, oder entfernen Sie das Bild.',
+      reportHide: 'Tokens und Passwörter verbergen',
+      reportHideOn: 'Namen, Adressen und andere persönliche Daten in den Anfragen bleiben, wie sie sind.',
+      reportHideOff: 'Wer den Bericht öffnet, sieht die Tokens und Passwörter und kann damit womöglich in das Konto gelangen.',
+      reportBodies: 'Bodys der Anfragen und Antworten',
+      reportPaint: 'Übermalen',
+      reportTakeOut: 'Bild entfernen',
+      reportPutBack: 'Zurückholen',
+      reportTakenOut: 'Das Bild wurde entfernt',
+      reportSave: 'Speichern',
+      reportHidden: 'verborgen',
+      reportMessages: 'Nachrichten',
+      goBack: 'Zurück',
+      goOn: 'Weiter',
+      reportCut: 'Nur der Anfang wird gezeigt, insgesamt {size}',
+      reportNoteHidden: 'Tokens, Passwörter und Cookies sind verborgen. Dieselbe Nummer steht für denselben Wert.',
+      reportNoteTime: 'Bilder und Anfragen sind nur über die Zeit zugeordnet: Es ist nicht sicher, dass genau dieser Bildschirm sie gesendet hat.',
+      choose: 'Auswählen',
+      undo: 'Rückgängig',
+      done: 'Fertig',
+      reportPaintHint: 'Ziehen Sie ein Rechteck über das, was andere nicht sehen sollen.',
+      reportTooBig: 'Der Bericht ist zu groß. Wählen Sie weniger Schritte aus.',
       findingsOff: 'Die Suche nach Befunden ist in den Einstellungen der App ausgeschaltet.',
       findings: 'Sicherheitsbefunde',
       findingsNone: 'Nichts gefunden',
@@ -4856,6 +5051,45 @@
       coChangedText: 'Elle a été modifiée après sa lecture par cet onglet. L’enregistrement met à sa place le contenu de cet onglet.',
       coFiles: 'Les fichiers ne sont pas conservés dans une collection Postman : choisissez-les à nouveau avant l’envoi.',
       navFinds: 'Failles',
+      navSteps: 'Étapes',
+      stepsEmptyText: 'Sur le téléphone, activez les images de l’écran dans l’Aperçu, appuyez sur Démarrer et utilisez l’appli. Chaque étape montre l’écran et les requêtes de ce moment.',
+      stepsEmptyTitle: 'Aucune étape pour l’instant',
+      stepN: 'Étape {n}',
+      stepBefore: 'Avant',
+      stepAfter: 'Après',
+      stepBackgroundN: 'En arrière-plan : {n}',
+      pictureProtected: 'L’appli ne permet pas de filmer cet écran',
+      pictureHidden: 'L’appli n’était pas à l’écran',
+      pictureStopped: 'L’enregistrement de l’écran était déjà terminé',
+      pictureGone: 'Supprimée pour libérer de l’espace',
+      stepOnScreen: 'Ce qu’il y avait à l’écran',
+      stepsSelectedN: 'Sélectionnées : {n}',
+      stepsSelectAll: 'Tout sélectionner',
+      stepsDeleteTitle: { one: 'Supprimer {n} étape ?', other: 'Supprimer {n} étapes ?' },
+      stepsDeleteText: 'Les images sont supprimées aussi. Les requêtes restent dans la liste.',
+      report: 'Rapport',
+      reportReview: 'Tout ce qui figure sur ces images ira dans le rapport. Noircissez ce que les autres ne doivent pas voir, ou retirez l’image.',
+      reportHide: 'Masquer les jetons et les mots de passe',
+      reportHideOn: 'Les noms, adresses et autres données personnelles des requêtes restent tels quels.',
+      reportHideOff: 'Quiconque ouvre le rapport verra les jetons et les mots de passe, et pourrait entrer dans le compte.',
+      reportBodies: 'Corps des requêtes et des réponses',
+      reportPaint: 'Noircir',
+      reportTakeOut: 'Retirer l’image',
+      reportPutBack: 'Remettre',
+      reportTakenOut: 'L’image a été retirée',
+      reportSave: 'Enregistrer',
+      reportHidden: 'masqué',
+      reportMessages: 'Messages',
+      goBack: 'Précédent',
+      goOn: 'Suivant',
+      reportCut: 'Seul le début est affiché, {size} au total',
+      reportNoteHidden: 'Les jetons, les mots de passe et les cookies sont masqués. Un même numéro désigne une même valeur.',
+      reportNoteTime: 'Les images et les requêtes sont associées uniquement par le temps : rien ne garantit que cet écran les ait envoyées.',
+      choose: 'Choisir',
+      undo: 'Annuler',
+      done: 'Terminé',
+      reportPaintHint: 'Tracez un rectangle sur ce que les autres ne doivent pas voir.',
+      reportTooBig: 'Le rapport est trop volumineux. Choisissez moins d’étapes.',
       findingsOff: 'La recherche de failles est désactivée dans les réglages de l\'app.',
       findings: 'Failles de sécurité',
       findingsNone: 'Rien trouvé',
@@ -5692,6 +5926,45 @@
       coChangedText: 'Bu sekme onu okuduktan sonra değiştirildi. Kaydederseniz yerini bu sekmedeki içerik alır.',
       coFiles: 'Dosyalar Postman koleksiyonunda saklanmaz: göndermeden önce yeniden seçin.',
       navFinds: 'Bulgular',
+      navSteps: 'Adımlar',
+      stepsEmptyText: 'Telefonda Genel bakış’ta ekran görüntülerini açın, Başlat’a basın ve uygulamayı kullanın. Her adım, o andaki ekranı ve istekleri gösterir.',
+      stepsEmptyTitle: 'Henüz adım yok',
+      stepN: 'Adım {n}',
+      stepBefore: 'Önce',
+      stepAfter: 'Sonra',
+      stepBackgroundN: 'Arka planda: {n}',
+      pictureProtected: 'Uygulama bu ekranın kaydedilmesine izin vermiyor',
+      pictureHidden: 'Uygulama ekranda değildi',
+      pictureStopped: 'Ekran kaydı zaten bitmişti',
+      pictureGone: 'Yer açmak için silindi',
+      stepOnScreen: 'Ekranda ne vardı',
+      stepsSelectedN: 'Seçilen: {n}',
+      stepsSelectAll: 'Tümünü seç',
+      stepsDeleteTitle: { one: '{n} adım silinsin mi?', other: '{n} adım silinsin mi?' },
+      stepsDeleteText: 'Görüntüler de silinir. İstekler listede kalır.',
+      report: 'Rapor',
+      reportReview: 'Bu görüntülerdeki her şey rapora girer. Başkalarının görmemesi gerekenlerin üzerini kapatın ya da görüntüyü çıkarın.',
+      reportHide: 'Token ve parolaları gizle',
+      reportHideOn: 'İsteklerdeki adlar, adresler ve diğer kişisel veriler olduğu gibi kalır.',
+      reportHideOff: 'Raporu açan herkes token ve parolaları görür ve hesaba girebilir.',
+      reportBodies: 'İstek ve yanıt gövdeleri',
+      reportPaint: 'Üzerini kapat',
+      reportTakeOut: 'Görüntüyü çıkar',
+      reportPutBack: 'Geri koy',
+      reportTakenOut: 'Görüntü çıkarıldı',
+      reportSave: 'Kaydet',
+      reportHidden: 'gizlendi',
+      reportMessages: 'Mesajlar',
+      goBack: 'Önceki',
+      goOn: 'Sonraki',
+      reportCut: 'Yalnızca başı gösteriliyor, toplam {size}',
+      reportNoteHidden: 'Token’lar, parolalar ve çerezler gizlendi. Aynı numara aynı değeri gösterir.',
+      reportNoteTime: 'Görüntüler ve istekler yalnızca zamana göre eşleştirildi: onları tam olarak bu ekranın gönderdiği kesin değildir.',
+      choose: 'Seç',
+      undo: 'Geri al',
+      done: 'Bitti',
+      reportPaintHint: 'Başkalarının görmemesi gereken yerin üzerine bir dikdörtgen çizin.',
+      reportTooBig: 'Rapor çok büyük. Daha az adım seçin.',
       findingsOff: 'Bulgu arama, uygulamanın ayarlarında kapalı.',
       findings: 'Güvenlik bulguları',
       findingsNone: 'Hiçbir şey bulunamadı',
@@ -6528,6 +6801,45 @@
       coChangedText: 'Permintaan itu diubah setelah tab ini membacanya. Menyimpan akan menggantinya dengan isi tab ini.',
       coFiles: 'File tidak disimpan dalam koleksi Postman: pilih lagi sebelum mengirim.',
       navFinds: 'Temuan',
+      navSteps: 'Langkah',
+      stepsEmptyText: 'Di ponsel, aktifkan gambar layar di Ringkasan, tekan Mulai, lalu gunakan aplikasinya. Setiap langkah menampilkan layar dan permintaan pada saat itu.',
+      stepsEmptyTitle: 'Belum ada langkah',
+      stepN: 'Langkah {n}',
+      stepBefore: 'Sebelum',
+      stepAfter: 'Sesudah',
+      stepBackgroundN: 'Di latar belakang: {n}',
+      pictureProtected: 'Aplikasi tidak mengizinkan layar ini direkam',
+      pictureHidden: 'Aplikasi tidak sedang tampil di layar',
+      pictureStopped: 'Perekaman layar sudah berhenti',
+      pictureGone: 'Dihapus untuk mengosongkan ruang',
+      stepOnScreen: 'Apa yang ada di layar',
+      stepsSelectedN: 'Dipilih: {n}',
+      stepsSelectAll: 'Pilih semua',
+      stepsDeleteTitle: { other: 'Hapus {n} langkah?' },
+      stepsDeleteText: 'Gambarnya ikut dihapus. Permintaan tetap ada di daftar.',
+      report: 'Laporan',
+      reportReview: 'Semua yang terlihat di gambar ini akan masuk ke laporan. Tutupi bagian yang tidak boleh dilihat orang lain, atau keluarkan gambarnya.',
+      reportHide: 'Sembunyikan token dan sandi',
+      reportHideOn: 'Nama, alamat, dan data pribadi lain dalam permintaan tetap apa adanya.',
+      reportHideOff: 'Siapa pun yang membuka laporan akan melihat token dan sandi, dan mungkin bisa masuk ke akun.',
+      reportBodies: 'Isi permintaan dan respons',
+      reportPaint: 'Tutupi',
+      reportTakeOut: 'Keluarkan gambar',
+      reportPutBack: 'Kembalikan',
+      reportTakenOut: 'Gambar dikeluarkan',
+      reportSave: 'Simpan',
+      reportHidden: 'disembunyikan',
+      reportMessages: 'Pesan',
+      goBack: 'Sebelumnya',
+      goOn: 'Berikutnya',
+      reportCut: 'Hanya bagian awal yang ditampilkan, total {size}',
+      reportNoteHidden: 'Token, sandi, dan cookie disembunyikan. Nomor yang sama berarti nilai yang sama.',
+      reportNoteTime: 'Gambar dan permintaan dicocokkan hanya berdasarkan waktu: belum tentu layar inilah yang mengirimnya.',
+      choose: 'Pilih',
+      undo: 'Urungkan',
+      done: 'Selesai',
+      reportPaintHint: 'Gambar persegi panjang di atas bagian yang tidak boleh dilihat orang lain.',
+      reportTooBig: 'Laporan terlalu besar. Pilih lebih sedikit langkah.',
       findingsOff: 'Pencarian temuan dimatikan di pengaturan aplikasi.',
       findings: 'Temuan keamanan',
       findingsNone: 'Tidak ada temuan',
@@ -7364,6 +7676,45 @@
       coChangedText: 'Zmieniono je po tym, jak ta karta je odczytała. Zapisanie wstawi na jego miejsce zawartość tej karty.',
       coFiles: 'Pliki nie są przechowywane w kolekcji Postmana: wybierz je ponownie przed wysłaniem.',
       navFinds: 'Problemy',
+      navSteps: 'Kroki',
+      stepsEmptyText: 'Na telefonie włącz zrzuty ekranu w Przeglądzie, naciśnij Start i korzystaj z aplikacji. Każdy krok pokaże ekran i żądania z tej chwili.',
+      stepsEmptyTitle: 'Nie ma jeszcze kroków',
+      stepN: 'Krok {n}',
+      stepBefore: 'Przed',
+      stepAfter: 'Po',
+      stepBackgroundN: 'W tle: {n}',
+      pictureProtected: 'Aplikacja nie pozwala nagrywać tego ekranu',
+      pictureHidden: 'Aplikacji nie było na ekranie',
+      pictureStopped: 'Nagrywanie ekranu było już zakończone',
+      pictureGone: 'Usunięto, aby zwolnić miejsce',
+      stepOnScreen: 'Co było na ekranie',
+      stepsSelectedN: 'Wybrano: {n}',
+      stepsSelectAll: 'Wybierz wszystkie',
+      stepsDeleteTitle: { one: 'Usunąć {n} krok?', few: 'Usunąć {n} kroki?', many: 'Usunąć {n} kroków?', other: 'Usunąć {n} kroku?' },
+      stepsDeleteText: 'Zrzuty też zostaną usunięte. Żądania pozostaną na liście.',
+      report: 'Raport',
+      reportReview: 'Do raportu trafi wszystko, co widać na tych zrzutach. Zamaluj to, czego inni nie powinni widzieć, albo usuń zrzut.',
+      reportHide: 'Ukryj tokeny i hasła',
+      reportHideOn: 'Imiona, adresy i inne dane osobowe w żądaniach pozostaną bez zmian.',
+      reportHideOff: 'Każdy, kto otworzy raport, zobaczy tokeny i hasła i może dostać się na konto.',
+      reportBodies: 'Treść żądań i odpowiedzi',
+      reportPaint: 'Zamaluj',
+      reportTakeOut: 'Usuń zrzut',
+      reportPutBack: 'Przywróć',
+      reportTakenOut: 'Zrzut usunięto',
+      reportSave: 'Zapisz',
+      reportHidden: 'ukryto',
+      reportMessages: 'Wiadomości',
+      goBack: 'Wstecz',
+      goOn: 'Dalej',
+      reportCut: 'Pokazano tylko początek, łącznie {size}',
+      reportNoteHidden: 'Tokeny, hasła i pliki cookie są ukryte. Ten sam numer oznacza tę samą wartość.',
+      reportNoteTime: 'Zrzuty i żądania dopasowano tylko według czasu: nie ma pewności, że wysłał je właśnie ten ekran.',
+      choose: 'Wybierz',
+      undo: 'Cofnij',
+      done: 'Gotowe',
+      reportPaintHint: 'Zaznacz prostokątem to, czego inni nie powinni widzieć.',
+      reportTooBig: 'Raport jest za duży. Wybierz mniej kroków.',
       findingsOff: 'Wyszukiwanie problemów jest wyłączone w ustawieniach aplikacji.',
       findings: 'Problemy bezpieczeństwa',
       findingsNone: 'Nic nie znaleziono',
@@ -8200,6 +8551,45 @@
       coChangedText: 'Его изменили после того, как эта вкладка его прочитала. Сохранение поставит на его место то, что в этой вкладке.',
       coFiles: 'Файлы в коллекции Postman не хранятся: выберите их снова перед отправкой.',
       navFinds: 'Находки',
+      navSteps: 'Шаги',
+      stepsEmptyText: 'На телефоне включите снимки экрана на «Обзоре», нажмите «Старт» и пользуйтесь приложением. Каждый шаг покажет экран и запросы того момента.',
+      stepsEmptyTitle: 'Шагов пока нет',
+      stepN: 'Шаг {n}',
+      stepBefore: 'До',
+      stepAfter: 'После',
+      stepBackgroundN: 'В фоне: {n}',
+      pictureProtected: 'Приложение не разрешает снимать этот экран',
+      pictureHidden: 'Приложения не было на экране',
+      pictureStopped: 'Съёмка уже остановилась',
+      pictureGone: 'Удалено, чтобы освободить место',
+      stepOnScreen: 'Что было на экране',
+      stepsSelectedN: 'Выбрано: {n}',
+      stepsSelectAll: 'Выбрать все',
+      stepsDeleteTitle: { one: 'Удалить {n} шаг?', few: 'Удалить {n} шага?', many: 'Удалить {n} шагов?', other: 'Удалить {n} шага?' },
+      stepsDeleteText: 'Снимки тоже удалятся. Запросы останутся в списке.',
+      report: 'Отчёт',
+      reportReview: 'В отчёт попадёт всё, что видно на снимках. Закрасьте то, чего не должны видеть другие, или уберите снимок.',
+      reportHide: 'Скрыть токены и пароли',
+      reportHideOn: 'Имена, адреса и другие личные данные в запросах останутся как есть.',
+      reportHideOff: 'Кто откроет отчёт, увидит токены и пароли и сможет попасть в аккаунт.',
+      reportBodies: 'Тела запросов и ответов',
+      reportPaint: 'Закрасить',
+      reportTakeOut: 'Убрать снимок',
+      reportPutBack: 'Вернуть',
+      reportTakenOut: 'Снимок убран',
+      reportSave: 'Сохранить',
+      reportHidden: 'скрыто',
+      reportMessages: 'Сообщения',
+      goBack: 'Назад',
+      goOn: 'Далее',
+      reportCut: 'Показано только начало, всего {size}',
+      reportNoteHidden: 'Токены, пароли и cookie скрыты. Одинаковый номер означает одно и то же значение.',
+      reportNoteTime: 'Снимки и запросы сопоставлены только по времени: нет уверенности, что их отправил именно этот экран.',
+      choose: 'Выбрать',
+      undo: 'Отменить',
+      done: 'Готово',
+      reportPaintHint: 'Обведите прямоугольником то, чего не должны видеть другие.',
+      reportTooBig: 'Отчёт слишком большой. Выберите меньше шагов.',
       findingsOff: 'Поиск находок выключен в настройках приложения.',
       findings: 'Находки безопасности',
       findingsNone: 'Ничего не найдено',
@@ -8672,6 +9062,7 @@
     vColls: $('v-colls'), coNew: $('co-new'), coImport: $('co-import'), coSearch: $('co-search'), coQ: $('co-q'), coList: $('co-list'), coEmpty: $('co-empty'),
     coDlg: $('co-dlg'), coTitle: $('co-title'), coForm: $('co-form'), coOk: $('co-ok'), coCancel: $('co-cancel'),
     vFinds: $('v-finds'), fiN: $('fi-n'), fiBtn: $('fi-n').parentElement, fiRules: $('fi-rules'), fiMore: $('fi-more'), fiBack: $('fi-back'), fiTitle: $('fi-title'), fiKept: $('fi-kept'), fiTabBox: $('fi-tabs'), fiTabs: Array.from(document.querySelectorAll('#fi-tabs .tab')), fiChips: $('fi-chips'), fiList: $('fi-list'), fiEmpty: $('fi-empty'), infoPane: $('info-pane'),
+    vSteps: $('v-steps'), spBtn: $('sp-btn'), spTop: $('sp-top'), spList: $('sp-list'), spEmpty: $('sp-empty'), spDlg: $('sp-dlg'), spDTitle: $('sp-d-title'), spDHint: $('sp-d-hint'), spDBtns: $('sp-d-btns'), spStage: $('sp-stage'),
     ruDlg: $('ru-dlg'), ruTitle: $('ru-title'), ruMore: $('ru-more'), ruX: $('ru-x'), ruNew: $('ru-new'), ruSort: $('ru-sort'), ruQ: $('ru-q'), ruChips: $('ru-chips'), ruList: $('ru-list'), ruEd: $('ru-ed'),
     vDrafts: $('v-drafts'), draftN: $('draft-n'), drList: $('dr-list'), drEmpty: $('dr-empty'),
     mkOnDot: $('mk-on-dot'), mkBtn: $('mk-btn'), mkDlg: $('mk-dlg'), mkTitle: $('mk-title'), mkState: $('mk-state'),
@@ -9181,6 +9572,7 @@
     if (LOOKS.includes(s.look) && s.look !== phoneLook) { phoneLook = s.look; applyTheme(); }
     coStatus(s.collectionsRevision);
     fiStatus(s.security);
+    spStatus(s.steps);
     mkStatus(!!s.mocksActive, Number.isSafeInteger(s.mocksRevision) ? s.mocksRevision : null);
     if (capturing !== st.capturing || version !== st.version) {
       st.capturing = capturing;
@@ -9227,6 +9619,7 @@
         }
         coStatus(d.collectionsRevision);
         fiStatus(d.security);
+        spStatus(d.steps);
       }
       if (ticks++ % 6 === 0) await refreshStatus();
       if (gen !== authGen) return;
@@ -9290,7 +9683,8 @@
     }
     tryReveal();
     // Its requests may have come later than the finding, or gone.
-    if (info && info.finds) renderInfoPane();
+    if (info && (info.finds || info.step != null)) renderInfoPane();
+    renderSteps();
   }
 
   // ---------- Login ----------
@@ -9330,6 +9724,7 @@
     icReset();
     mkReset();
     fiReset();
+    spReset();
     ruReset();
     clearDrafts();
     draftsRestored = true;
@@ -9868,7 +10263,7 @@
   function tabSigOf(d, tab) {
     const s = d.summary;
     if (tab === 'ws') return `w${s.id}|${(d.wsMessages || []).length}`;
-    if (tab === 'details') return `d${s.id}|${sigOf(s)}`;
+    if (tab === 'details') return `d${s.id}|${sigOf(s)}|${spSig(s.id)}`;
     if (tab === 'headers') return `h${s.id}|${s.status}|${(d.responseHeaders || []).length}`;
     // A response still arriving keeps its view: the body grows behind a "still arriving" flag.
     return `r${s.id}|${s.status}|${s.state}|${s.state === 'active' ? '' : s.responseSize}|${d.responseBodyTruncated}`;
@@ -9907,6 +10302,8 @@
     if (s.pinned) bits.push(h('span', 'pill', t('pinnedYes')));
     if (s.tag && s.tag !== 'replay') bits.push(h('span', 'pill', vis(s.tag)));
     if (s.mock) { const p = h('span', 'pill mk', mkTagText(s.mock)); p.title = mkTagTitle(s.mock); bits.push(p); }
+    const step = spLink(s.id);
+    if (step) bits.push(step);
     det.meta.replaceChildren(...bits);
 
     const sum = [];
@@ -9933,7 +10330,11 @@
       if (title) ve.title = title;
       sum.append(h('span', 'k', k), ve);
     };
-    if (d.timings && typeof d.timings === 'object') row(t('kTiming'), timingOf(d.timings));
+    if (d.timings && typeof d.timings === 'object') {
+      row(t('kTiming'), timingOf(d.timings));
+      // A line of its own: beside it the next value would have no room.
+      for (const e of [...sum.children].slice(-2)) e.classList.add('w');
+    }
     if (s.app) {
       const a = h('span', null, vis(s._appName));
       if (s.app.package && s.app.package !== s._appName) a.append(h('span', 'sub', vis(s.app.package)));
@@ -9961,6 +10362,8 @@
       row(t('kMock'), mkTraceText(tr, s.mock || mkMark(tr && tr.mark)));
     }
     out.push(sum);
+    const step = spOfFlow(s.id);
+    if (step) out.push(step);
     // Changed while held: what the app sent before the change (the request above shows what went).
     const o = d.intercept && d.intercept.originalRequest;
     if (o && typeof o === 'object') {
@@ -16864,7 +17267,10 @@
     els.infoPane.hidden = !info;
     if (!info) { els.infoPane.replaceChildren(); return; }
     const box = h('div', 'info-in');
+    els.infoPane.classList.toggle('wide', info.step != null || !!info.report);
     if (info.finds) fiInfo(box, info.finds);
+    if (info.step != null) spInfo(box, info);
+    if (info.report) spReportInfo(box, info);
     const was = els.infoPane.firstChild;
     if (was && was._info === info && was.isEqualNode(box)) return;
     box._info = info;
@@ -17009,6 +17415,605 @@
     const r = els.fiMore.getBoundingClientRect();
     openPop([{ label: t('findingsSaveFalse'), icon: 'down', onClick: fiSaveFalse }], r.right - 240, r.bottom + 4, els.fiMore);
   });
+
+  // ---------- Steps ----------
+  //
+  // What was on the phone's screen, and the requests of that moment (steps.rs): a list in the panel,
+  // one of them in the work area in place of the open tab, and the report of the picked ones. The
+  // app shows the same (app/lib/screens/steps.dart, steps_report.dart).
+
+  const SP_PAGE = 60;
+  // of: the place in the list of the step a request is in. picked: ids while steps are being picked.
+  const sp = { rev: null, list: [], of: new Map(), loaded: false, busy: false, at: 0, picked: null, shown: SP_PAGE, key: null };
+  const SP_WHY = { __proto__: null, protected: ['pictureProtected', 'lock'], hidden: ['pictureHidden', 'noeye'], stopped: ['pictureStopped', 'nopic'], gone: ['pictureGone', 'nopic'] };
+  const spName = (i) => t('stepN', { n: num(i + 1) });
+  const spTime = (s) => fmtTime(s.startedMs).slice(0, 8);
+  const spAt = (id) => sp.list.findIndex((s) => s.id === id);
+  const spSide = (s, after) => (after ? s.after : s.before);
+  const spFlows = (ids) => ids.map(flowOf).filter(Boolean);
+  const spApps = (flows) => [...new Set(flows.filter((f) => f.app).map((f) => vis(f._appName)))];
+
+  // Told by every poll: read again when they may have changed, at most once a second.
+  function spStatus(s) {
+    const none = !s || typeof s !== 'object';
+    els.spBtn.hidden = none;
+    if (!none && s.revision !== sp.rev && !sp.busy && Date.now() - sp.at > 1000) spLoad();
+  }
+  async function spLoad() {
+    const gen = authGen;
+    sp.busy = true;
+    try {
+      const d = await apiJson('/api/steps');
+      if (gen === authGen) spApply(d);
+    } catch { /* the next poll asks again */ } finally { if (gen === authGen) { sp.busy = false; sp.at = Date.now(); } }
+  }
+  function spApply(d) {
+    // Without a picture its place is of the size of the other one.
+    const side = (p, other) => { const of = [p, other].find((x) => x && x.width > 0 && x.height > 0) || { width: 9, height: 20 }; return { state: String(p && p.state), width: Number(of.width), height: Number(of.height) }; };
+    const ids = (l) => (Array.isArray(l) ? l.filter(validId) : []);
+    sp.rev = d.state.revision;
+    sp.list = (Array.isArray(d.steps) ? d.steps : []).filter((s) => s && validId(s.id))
+      .map((s) => ({ id: s.id, startedMs: s.startedMs, flows: ids(s.flows), background: ids(s.background), before: side(s.before, s.after), after: side(s.after, s.before) }));
+    sp.of = new Map(sp.list.flatMap((s, i) => [...s.flows, ...s.background].map((id) => [id, i])));
+    sp.loaded = true;
+    const here = new Set(sp.list.map((s) => s.id));
+    if (sp.picked) for (const id of [...sp.picked]) if (!here.has(id)) sp.picked.delete(id);
+    if (!sp.list.length) sp.picked = null;
+    // What was open may have been deleted, on the phone for one.
+    if (info && ((info.step != null && !here.has(info.step)) || (info.report && !info.report.some((id) => here.has(id))))) { info = null; renderWork(); }
+    renderSteps();
+    renderInfoPane();
+    // The open request may have got into a step, or its pictures have come.
+    if (det.d) renderDetail();
+  }
+  function spReset() {
+    for (const u of pics.urls.values()) URL.revokeObjectURL(u);
+    pics.urls.clear();
+    pics.asked.clear();
+    pics.queue.length = 0;
+    if (els.spDlg.open) els.spDlg.close();
+    Object.assign(sp, { rev: null, list: [], of: new Map(), loaded: false, busy: false, at: 0, picked: null, shown: SP_PAGE, key: null });
+    els.spList.replaceChildren();
+    renderSteps();
+  }
+
+  // ----- Pictures -----
+  //
+  // The token goes in a header, so a picture has no address of its own: its bytes are read and shown
+  // from a blob:, a few at a time to leave connections to the rest. A picture never changes.
+
+  const PICS_KEPT = 300, PICS_AT_ONCE = 3;
+  const pics = { urls: new Map(), asked: new Map(), queue: [], busy: 0 };
+  const picKey = (id, after) => `${id}/${after ? 'after' : 'before'}`;
+  function picUrl(key) {
+    const u = pics.urls.get(key);
+    // The last used stay the longest.
+    if (u) { pics.urls.delete(key); pics.urls.set(key, u); }
+    return u;
+  }
+  function picLoad(key) {
+    const u = picUrl(key);
+    if (u) return Promise.resolve(u);
+    if (!pics.asked.has(key)) pics.asked.set(key, new Promise((done, fail) => { pics.queue.push({ key, done, fail }); picNext(); }));
+    return pics.asked.get(key);
+  }
+  async function picNext() {
+    if (pics.busy >= PICS_AT_ONCE || !pics.queue.length) return;
+    // The one asked for last: it is what is on the screen now.
+    const { key, done, fail } = pics.queue.pop(), gen = authGen;
+    pics.busy++;
+    try {
+      const bytes = new Uint8Array(await (await api('/api/steps/' + key)).arrayBuffer()), type = imageMime(null, bytes);
+      if (gen !== authGen || !type) throw new Error('no picture');
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      pics.urls.set(key, url);
+      if (pics.urls.size > PICS_KEPT) {
+        // Not those on the page: the next drawing would ask for them again.
+        const here = new Set([...document.querySelectorAll('.sp-pic img, .sp-stage img')].map((i) => i.src));
+        for (const [k, u] of pics.urls) { if (pics.urls.size <= PICS_KEPT) break; if (k === key || here.has(u)) continue; URL.revokeObjectURL(u); pics.urls.delete(k); }
+      }
+      done(url);
+    } catch (e) { fail(e); } finally {
+      pics.busy--;
+      if (gen === authGen) pics.asked.delete(key);
+      picNext();
+    }
+  }
+  const picSeer = new IntersectionObserver((all) => {
+    for (const { target: img, isIntersecting } of all) {
+      if (!isIntersecting) continue;
+      picSeer.unobserve(img);
+      picLoad(img.dataset.pic).then((url) => { img.src = url; delete img.dataset.pic; }, (e) => {
+        if (!is401(e)) setTimeout(() => { if (img.isConnected) picSeer.observe(img); }, 5000);
+      });
+    }
+  });
+  // A picture of a step, or why there is none. small: without the words. url: another in its place.
+  // Of the height the styles give it, or of the width there is.
+  const spFig = (p) => { const fig = h('figure', 'sp-fig'); fig.style.setProperty('--r', String(p.width / p.height)); return fig; };
+  function picBox(s, after, small, url) {
+    const p = spSide(s, after), box = h('span', 'sp-pic'), name = t(after ? 'stepAfter' : 'stepBefore');
+    box.style.aspectRatio = `${p.width} / ${p.height}`;
+    if (p.state !== 'taken') {
+      box.classList.add('sp-no');
+      const why = SP_WHY[p.state], text = why ? t(why[0]) : p.state === 'awaited' ? t('loading') : '';
+      if (why) box.append(icon(why[1]));
+      if (small) box.title = text; else box.append(h('span', null, text));
+      return box;
+    }
+    const img = h('img'), key = picKey(s.id, after), src = url || picUrl(key);
+    img.alt = name;
+    img.draggable = false;
+    img.decoding = 'sync';
+    if (src) img.src = src; else { img.dataset.pic = key; picSeer.observe(img); }
+    box.append(img);
+    return box;
+  }
+
+  // ----- The list -----
+
+  function renderSteps() {
+    if (view !== 'steps') return;
+    const picked = sp.picked, all = sp.list.length, top = [];
+    // What each of them does it reads when it is clicked: the buttons stay while the list moves.
+    const add = (key, e, off) => { e.dataset.key = key; e._x = true; e.disabled = !!off; top.push(e); };
+    const title = (text) => top.push(h('span', 'pv-title', text), h('span', 'grow'));
+    if (picked) {
+      add('stop', iconBtn('close', t('close'), () => spPick(null), 'ghost'));
+      title(t('stepsSelectedN', { n: num(picked.size) }));
+      add('all', iconBtn('all', t('stepsSelectAll'), () => spPick(new Set(sp.list.map((s) => s.id))), 'ghost'), picked.size === all);
+      add('trash', iconBtn('trash', t('deleteAction'), () => spDelete([...sp.picked], true), 'ghost'), !picked.size);
+      add('those', btn(t('report'), 'sm', () => spReport([...sp.picked])), !picked.size);
+    } else {
+      title(t('navSteps'));
+      if (all) {
+        add('pick', btn(t('choose'), 'sm ghost', () => spPick(new Set())));
+        add('report', btn(t('report'), 'sm', () => spReport(sp.list.map((s) => s.id))));
+      }
+    }
+    repaint(els.spTop, top);
+    // The newest first, as in the app.
+    const kids = [];
+    for (let i = all - 1; i >= 0 && kids.length < sp.shown; i--) kids.push(spCard(sp.list[i], i));
+    if (all > sp.shown) kids.push(restBtn(all - sp.shown, 'fi-more', () => { sp.shown += SP_PAGE; renderSteps(); }));
+    repaint(els.spList, kids);
+    els.spEmpty.hidden = !!all;
+    if (!all) els.spEmpty.replaceChildren(...(sp.loaded ? [h('div', 't', t('stepsEmptyTitle')), t('stepsEmptyText')] : [t('loading')]));
+  }
+  function spPick(ids) {
+    const at = els.spTop.contains(document.activeElement);
+    sp.picked = ids;
+    renderSteps();
+    // The button that was pressed is gone.
+    const b = els.spTop.querySelector('button');
+    if (at && b && !els.spTop.contains(document.activeElement)) b.focus();
+  }
+  function spCard(s, i) {
+    const b = h('button', 'sp-card' + (!sp.picked && s.id === sp.key ? ' on' : ''));
+    b.type = 'button';
+    b.dataset.key = 's' + s.id;
+    b._x = s;
+    const two = h('span', 'sp-two'), text = h('span', 'sp-t'), one = h('span', 'fi-1');
+    two.append(picBox(s, false, true), picBox(s, true, true));
+    one.append(h('span', null, spName(i)), h('span', 'fi-n', spTime(s)));
+    const flows = spFlows(s.flows), what = [spApps(flows).join(', '), requestsN(s.flows.length)].filter(Boolean).join(' · ');
+    const says = h('span', 'fi-2');
+    says.append(h('span', null, what));
+    text.append(one, says);
+    for (const f of flows.slice(0, 2)) {
+      const r = h('span', 'fi-2');
+      r.append(spBadge(f), h('span', 'fi-u', vis(f._http ? f.path : f._hostKey)));
+      text.append(r);
+    }
+    b.append(two, text);
+    if (sp.picked) {
+      const on = h('span', 'sp-on');
+      on.append(icon('check'));
+      b.append(on);
+      b.setAttribute('aria-pressed', String(sp.picked.has(s.id)));
+    }
+    b.addEventListener('click', () => {
+      const { id } = b._x;
+      if (!sp.picked) { spOpen(id); return; }
+      if (!sp.picked.delete(id)) sp.picked.add(id);
+      renderSteps();
+    });
+    return b;
+  }
+  const spBadge = (f) => (f._http ? methodBadge(f.method.toUpperCase()) : h('span', 'badge proto', PROTO_SHORT[f.protocol] || '?'));
+  // Up and down go from step to step, and open them.
+  els.spList.addEventListener('keydown', (e) => {
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey || !e.target._x) return;
+    const to = e.key === 'ArrowDown' ? e.target.nextElementSibling : e.target.previousElementSibling;
+    e.preventDefault();
+    if (!to) return;
+    to.focus();
+    if (to._x && !sp.picked) spOpen(to._x.id);
+  });
+  // picked: those of the list, so the picking is over with them.
+  async function spDelete(ids, picked) {
+    if (!ids.length || !(await confirmDlg(() => [plural('stepsDeleteTitle', ids.length), t('stepsDeleteText'), t('deleteAction')]))) return;
+    const gen = authGen;
+    try {
+      const res = await postJson('/api/steps/delete', JSON.stringify({ ids }));
+      if (gen !== authGen || res.status === 401) return;
+      if (!res.ok) { toast(await errorOf(res), true); return; }
+      if (picked) sp.picked = null;
+      spApply(await res.json());
+    } catch { if (gen === authGen) toast(t('noConn'), true); }
+  }
+
+  // ----- One step, in the work area -----
+
+  function spOpen(id) {
+    // Deleted since the link to it was drawn.
+    if (!sp.list.some((s) => s.id === id)) return;
+    sp.key = id;
+    showInfo({ step: id, rest: false });
+    renderSteps();
+  }
+  function spInfo(box, x) {
+    const i = spAt(x.step), s = sp.list[i];
+    if (!s) return;
+    const flows = spFlows(s.flows), rest = spFlows(s.background);
+    infoHead(box, spName(i), null, [h('span', null, fmtDateTime(s.startedMs).slice(0, 19)), h('span', null, spApps(flows).join(', '))]);
+    const nav = h('span', 'sp-nav');
+    // As in the list: the newer one is over it.
+    for (const [ico, to] of [['up', i + 1], ['chev', i - 1]]) {
+      const b = iconBtn(ico, sp.list[to] ? spName(to) : t(to > i ? 'goOn' : 'goBack'), () => spOpen(sp.list[to].id), 'ghost');
+      b.dataset.key = ico;
+      b.disabled = !sp.list[to];
+      nav.append(b);
+    }
+    box.firstChild.lastChild.before(nav);
+
+    const body = h('div', 'sp-body'), shots = h('div', 'sp-shots'), reqs = h('div', 'sp-reqs');
+    for (const after of [false, true]) {
+      const fig = spFig(spSide(s, after));
+      let pic = picBox(s, after);
+      if (spSide(s, after).state === 'taken') {
+        const b = h('button', pic.className);
+        b.type = 'button';
+        b.style.aspectRatio = pic.style.aspectRatio;
+        b.dataset.key = 'pic' + after;
+        b.append(...pic.childNodes);
+        b.addEventListener('click', () => spView(s.id, after));
+        pic = b;
+      }
+      fig.append(pic, h('figcaption', null, t(after ? 'stepAfter' : 'stepBefore')));
+      shots.append(fig);
+    }
+    const listOf = (all) => { const c = h('div', 'card'); c.append(...all.map(spReq)); return c; };
+    if (flows.length) {
+      const part = h('div', 'info-s');
+      part.append(h('h3', null, requestsN(flows.length)), listOf(flows));
+      reqs.append(part);
+    }
+    if (rest.length) {
+      const part = h('div', 'info-s'), more = h('button', 'lnk', t('stepBackgroundN', { n: num(rest.length) }));
+      more.type = 'button';
+      more.dataset.key = 'rest';
+      more.setAttribute('aria-expanded', String(x.rest));
+      more.addEventListener('click', () => { x.rest = !x.rest; renderInfoPane(); });
+      part.append(more);
+      if (x.rest) part.append(listOf(rest));
+      reqs.append(part);
+    }
+    const acts = h('div', 'info-b'), rep = btn(t('report'), '', () => spReport([s.id]), 'down'), del = btn(t('deleteAction'), '', () => spDelete([s.id]), 'trash');
+    rep.dataset.key = 'report';
+    del.dataset.key = 'delete';
+    acts.append(rep, del);
+    reqs.append(acts);
+    body.append(shots, reqs);
+    box.append(body);
+  }
+  function spReq(f) {
+    if (f._http) return fiReq(f);
+    const b = h('button', 'fi-req');
+    b.type = 'button';
+    b.dataset.key = 'r' + f.id;
+    b.append(spBadge(f), h('span', 'fi-u', vis(f._hostKey)), h('span', 'c-dur', f._t));
+    b.addEventListener('click', () => openDetail(f.id));
+    return b;
+  }
+  // The way from an open request to its step.
+  function spLink(id) {
+    const i = sp.of.get(id);
+    if (i == null) return null;
+    const b = h('button', 'lnk', spName(i)), step = sp.list[i].id;
+    b.type = 'button';
+    b.title = t('stepOnScreen');
+    b.addEventListener('click', () => spOpen(step));
+    return b;
+  }
+  // The pictures of its step among the details of a request.
+  function spOfFlow(id) {
+    const i = sp.of.get(id);
+    if (i == null) return null;
+    const s = sp.list[i], b = h('button', 'sp-card');
+    b.type = 'button';
+    const two = h('span', 'sp-two'), text = h('span', 'sp-t'), one = h('span', 'fi-1');
+    two.append(picBox(s, false, true), picBox(s, true, true));
+    one.append(h('span', null, spName(i)), h('span', 'fi-n', spTime(s)));
+    text.append(one, h('span', 'fi-2', requestsN(s.flows.length)));
+    b.append(two, text);
+    b.addEventListener('click', () => spOpen(s.id));
+    return card(t('stepOnScreen'), null, flush(b));
+  }
+  const spSig = (id) => { const s = sp.list[sp.of.get(id)]; return s ? [sp.of.get(id), s.flows.length, s.before.state, s.after.state].join(':') : ''; };
+
+  // ----- A picture as large as the window, and painting over it -----
+
+  const big = { keys: null, done: null };
+  // Just closed, the dialog still has the focus on a button nobody sees.
+  const spLost = () => document.activeElement === document.body || els.spDlg.contains(document.activeElement);
+  function spDialog(title, hint, buttons, kid, paint) {
+    els.spDTitle.textContent = title;
+    els.spDHint.textContent = hint;
+    const at = els.spDBtns.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    els.spDBtns.replaceChildren(...buttons);
+    // From the last picture there is nowhere to go but out.
+    if (at) (buttons.find((b) => b.dataset.key === at && !b.disabled) || buttons[buttons.length - 1]).focus();
+    els.spStage.className = 'sp-stage' + (paint ? ' paint' : '');
+    els.spStage.replaceChildren(kid);
+    if (!els.spDlg.open) { closePop(); els.spDlg.showModal(); }
+  }
+  els.spDlg.addEventListener('close', () => {
+    const { done } = big;
+    big.keys = big.done = null;
+    els.spStage.replaceChildren();
+    if (done) done();
+  });
+
+  // From one picture to the next, over all the steps in the order of time. The list may change
+  // meanwhile, so the next one is looked for in what it is now.
+  function spView(id, after) {
+    const place = (p) => p.s.id * 2 + p.a;
+    const all = () => sp.list.flatMap((s, i) => [0, 1].filter((a) => spSide(s, a).state === 'taken').map((a) => ({ s, i, a })));
+    const near = (p, by) => (by > 0 ? all().find((x) => place(x) > place(p)) : all().filter((x) => place(x) < place(p)).pop());
+    let now = all().find((p) => p.s.id === id && p.a === Number(after));
+    if (!now) return;
+    const spShot = (p) => `${spName(p.i)} · ${t(p.a ? 'stepAfter' : 'stepBefore')}`;
+    const go = (by) => { const to = near(now, by); if (to) { now = to; show(); } };
+    const way = (by, name) => {
+      const to = near(now, by), b = iconBtn('chev', to ? spShot(to) : t(by > 0 ? 'goOn' : 'goBack'), () => go(by), 'ghost ' + name);
+      b.disabled = !to;
+      b.dataset.key = name;
+      return b;
+    };
+    const show = () => {
+      const { s, a } = now, img = h('img');
+      img.alt = spShot(now);
+      picLoad(picKey(s.id, a)).then((url) => { img.src = url; }, (e) => { if (!is401(e)) img.replaceWith(h('p', null, t('loadFailed', { e: img.alt }))); });
+      spDialog(spShot(now), spTime(s), [way(-1, 'back'), way(1, 'right'), iconBtn('close', t('close'), () => els.spDlg.close(), 'ghost')], img, false);
+      // What is behind follows, so that closing it leaves the step that was looked at last.
+      if (info && info.step != null && info.step !== s.id) spOpen(s.id);
+    };
+    show();
+    // The picture in the step behind, when the one that was pressed is no longer there.
+    big.done = () => { const b = els.infoPane.querySelector(`[data-key="pic${!!now.a}"]`); if (b && spLost()) b.focus({ preventScroll: true }); };
+    big.keys = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } };
+  }
+
+  // The rectangles [left, top, right, bottom], from 0 to 1 of the picture's sides. Left in any way it
+  // gives those there are.
+  function spPaint(title, img, covers) {
+    return new Promise((resolve) => {
+      covers = covers.slice();
+      let from = null, drawn = null;
+      const canvas = h('canvas'), g = canvas.getContext('2d'), w = canvas.width = img.naturalWidth, hh = canvas.height = img.naturalHeight;
+      const undo = iconBtn('undo', t('undo'), () => { covers.pop(); draw(); }, 'ghost');
+      const draw = () => {
+        g.drawImage(img, 0, 0);
+        // The edge tells a rectangle from a dark screen; it does not get into the report.
+        g.strokeStyle = 'rgba(255, 255, 255, .6)';
+        g.lineWidth = Math.max(1, w / 400);
+        for (const r of drawn ? [...covers, drawn] : covers) {
+          // What the one being drawn covers can still be seen.
+          g.fillStyle = r === drawn ? 'rgba(0, 0, 0, .55)' : '#000000';
+          const [x, y, x2, y2] = spPixels(r, w, hh);
+          g.fillRect(x, y, x2 - x, y2 - y);
+          g.strokeRect(x, y, x2 - x, y2 - y);
+        }
+        undo.disabled = !covers.length;
+      };
+      const at = (e) => { const b = canvas.getBoundingClientRect(), in1 = (v) => Math.min(1, Math.max(0, v)); return [in1((e.clientX - b.left) / b.width), in1((e.clientY - b.top) / b.height)]; };
+      const end = (keep) => {
+        // One that hardly moved is none.
+        if (keep && drawn && (drawn[2] - drawn[0]) * w > 4 && (drawn[3] - drawn[1]) * hh > 4) covers.push(drawn);
+        from = drawn = null;
+        draw();
+      };
+      const stage = els.spStage;
+      stage.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); stage.setPointerCapture(e.pointerId); from = at(e); };
+      stage.onpointermove = (e) => { if (!from) return; const [x, y] = at(e); drawn = [Math.min(from[0], x), Math.min(from[1], y), Math.max(from[0], x), Math.max(from[1], y)]; draw(); };
+      stage.onpointerup = () => end(true);
+      stage.onpointercancel = () => end(false);
+      big.done = () => { stage.onpointerdown = stage.onpointermove = stage.onpointerup = stage.onpointercancel = null; resolve(covers); };
+      big.keys = (e) => { if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && !undo.disabled) { e.preventDefault(); undo.click(); } };
+      draw();
+      spDialog(title, t('reportPaintHint'), [undo, btn(t('done'), 'sm primary', () => els.spDlg.close(), 'check')], canvas, true);
+    });
+  }
+  const spPixels = ([x, y, x2, y2], w, hh) => [Math.floor(x * w), Math.floor(y * hh), Math.ceil(x2 * w), Math.ceil(y2 * hh)];
+  // The picture with black pixels in place of the rectangles: nothing is left under them.
+  function spPainted(img, covers) {
+    const c = h('canvas'), g = c.getContext('2d');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    g.drawImage(img, 0, 0);
+    g.fillStyle = '#000000';
+    for (const r of covers) { const [x, y, x2, y2] = spPixels(r, c.width, c.height); g.fillRect(x, y, x2 - x, y2 - y); }
+    return new Promise((done, fail) => c.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/webp', 0.85));
+  }
+
+  // ----- The report -----
+  //
+  // The page cannot tell what is private on a picture, so all of them are looked through before it
+  // is saved: the button comes after the last one, and a picture that was not on the screen stops it.
+
+  // changed: by the picture's key, { out, covers, blob, url } of one that is not as it was taken.
+  function spReport(ids) {
+    if (!ids.length) return;
+    if (sp.picked) spPick(null);
+    showInfo({ report: ids, hide: true, bodies: true, changed: new Map(), seen: new Set(), busy: false });
+  }
+  const spChosen = (x) => { const ids = new Set(x.report); return sp.list.map((s, i) => ({ s, i })).filter(({ s }) => ids.has(s.id)); };
+  const spEye = new IntersectionObserver((all) => {
+    for (const { target, intersectionRatio } of all) {
+      const img = target.querySelector('img');
+      if (intersectionRatio < 0.5 || !img || !target._x) continue;
+      const seen = () => { target._x.seen.add(target.dataset.pk); spEye.unobserve(target); };
+      if (img.src && img.complete) seen();
+      // Looked at again once it has come.
+      else img.addEventListener('load', () => { spEye.unobserve(target); spEye.observe(target); }, { once: true });
+    }
+  }, { threshold: 0.5 });
+  function spReportInfo(box, x) {
+    const chosen = spChosen(x);
+    infoHead(box, t('report'), null, [h('span', null, chosen.length === 1 ? spName(chosen[0].i) : `${t('navSteps')}: ${num(chosen.length)}`)]);
+    const opts = h('div', 'card sp-opts');
+    for (const [k, label, says, warn] of [['hide', 'reportHide', x.hide ? 'reportHideOn' : 'reportHideOff', !x.hide], ['bodies', 'reportBodies']]) {
+      const l = h('label', 'check'), c = h('input'), one = h('div');
+      c.type = 'checkbox';
+      c.checked = x[k];
+      // A property is not seen by isEqualNode.
+      c.toggleAttribute('checked', x[k]);
+      c.dataset.key = k;
+      c.addEventListener('change', () => { x[k] = c.checked; renderInfoPane(); });
+      l.append(c, t(label));
+      one.append(l);
+      if (says) one.append(h('p', warn ? 'warn' : '', t(says)));
+      opts.append(one);
+    }
+    box.append(opts);
+    const say = h('div', 'info-s'), all = h('div', 'sp-steps');
+    say.append(h('p', null, t('reportReview')));
+    for (const { s, i } of chosen) {
+      const one = h('div', 'info-s'), head = h('h3', null, spName(i)), shots = h('div', 'sp-shots');
+      head.append(h('span', null, spTime(s)));
+      for (const after of [false, true]) shots.append(spFigure(x, s, i, after));
+      one.append(head, shots);
+      all.append(one);
+    }
+    const save = btn(t('reportSave'), 'primary', () => spSave(x), 'down'), acts = h('div', 'info-b');
+    save.dataset.key = 'save';
+    save.disabled = x.busy;
+    acts.append(save);
+    box.append(say, all, acts);
+  }
+  function spFigure(x, s, i, after) {
+    const key = picKey(s.id, after), now = x.changed.get(key), taken = spSide(s, after).state === 'taken', out = !!now && now.out;
+    const fig = spFig(spSide(s, after)), cap = h('figcaption', 'sp-cap');
+    let pic;
+    if (taken && out) {
+      pic = h('span', 'sp-pic sp-no');
+      pic.style.aspectRatio = `${spSide(s, after).width} / ${spSide(s, after).height}`;
+      pic.append(icon('nopic'), h('span', null, t('reportTakenOut')));
+    } else pic = picBox(s, after, false, now && now.url);
+    cap.append(h('span', null, t(after ? 'stepAfter' : 'stepBefore')));
+    if (taken) {
+      const add = (ico, label, name, onClick) => { const b = iconBtn(ico, t(label), onClick, 'ghost'); b.dataset.key = name + key; b.disabled = x.busy; cap.append(b); };
+      // One takes the place of the other, with the focus.
+      if (out) add('undo', 'reportPutBack', 'out', () => { now.out = false; renderInfoPane(); });
+      else {
+        add('brush', 'reportPaint', 'paint', () => spCover(x, s, i, after));
+        add('nopic', 'reportTakeOut', 'out', () => { x.changed.set(key, { covers: [], ...now, out: true }); renderInfoPane(); });
+        if (!x.seen.has(key)) { pic._x = x; pic.dataset.pk = key; spEye.observe(pic); }
+      }
+    }
+    fig.append(pic, cap);
+    return fig;
+  }
+  // The buttons rest while a picture loads or is painted over and while the file is made: a report
+  // is not saved in the middle of it. The one that was pressed has the focus again afterwards.
+  function spRest(x, on) {
+    if (on) x.at = els.infoPane.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    x.busy = on;
+    if (info !== x) return;
+    renderInfoPane();
+    const b = !on && x.at && spLost() && [...els.infoPane.querySelectorAll('[data-key]')].find((e) => e.dataset.key === x.at);
+    if (b) b.focus({ preventScroll: true });
+  }
+  async function spCover(x, s, i, after) {
+    if (x.busy) return;
+    const key = picKey(s.id, after), now = x.changed.get(key) || { covers: [], out: false }, gen = authGen;
+    let covers = null;
+    spRest(x, true);
+    try {
+      const img = new Image();
+      img.src = await picLoad(key);
+      await img.decode();
+      // Something else was opened while it was loading.
+      if (gen !== authGen || info !== x || els.spDlg.open) return;
+      covers = await spPaint(`${spName(i)} · ${t(after ? 'stepAfter' : 'stepBefore')}`, img, now.covers);
+      if (gen !== authGen) return;
+      const blob = covers.length ? await spPainted(img, covers) : null;
+      if (gen !== authGen) return;
+      if (now.url) URL.revokeObjectURL(now.url);
+      x.changed.set(key, { covers, out: false, blob, url: blob && URL.createObjectURL(blob) });
+    } catch (e) {
+      if (gen !== authGen || is401(e)) return;
+      // It goes nowhere with what was to be hidden on it.
+      if (covers) x.changed.set(key, { covers, out: true });
+      toast(t('loadFailed', { e: t('navSteps') }), true);
+    } finally {
+      if (gen === authGen) spRest(x, false);
+    }
+  }
+  async function spSave(x) {
+    if (x.busy) return;
+    const chosen = spChosen(x), gen = authGen;
+    const goes = (s, after) => spSide(s, after).state === 'taken' && !(x.changed.get(picKey(s.id, after)) || {}).out;
+    const missed = chosen.flatMap(({ s }) => [false, true].filter((a) => goes(s, a)).map((a) => picKey(s.id, a))).find((k) => !x.seen.has(k));
+    if (missed) {
+      const el = [...els.infoPane.querySelectorAll('[data-pk]')].find((e) => e.dataset.pk === missed);
+      if (el) el.scrollIntoView({ block: 'center' });
+      toast(t('reportReview'));
+      return;
+    }
+    spRest(x, true);
+    try {
+      const about = await apiJson('/api/steps/about');
+      const picture = async (s, after) => {
+        const p = spSide(s, after), now = x.changed.get(picKey(s.id, after));
+        if (!goes(s, after)) return { instead: p.state === 'taken' ? t('reportTakenOut') : SP_WHY[p.state] ? t(SP_WHY[p.state][0]) : '' };
+        return now && now.blob ? { painted: bytesB64(new Uint8Array(await now.blob.arrayBuffer())) } : {};
+      };
+      const day = (s) => fmtDateTime(s.startedMs).slice(0, 10), days = [...new Set(chosen.map(({ s }) => day(s)))];
+      const flows = chosen.flatMap(({ s }) => spFlows(s.flows)), apps = new Map(flows.filter((f) => f.app).map((f) => [String(f.app.package), String(f.app.label || f.app.package)]));
+      const versions = new Map((Array.isArray(about.apps) ? about.apps : []).map((a) => [a.package, a.version]));
+      const zone = -new Date(chosen[0].s.startedMs).getTimezoneOffset(), away = Math.abs(zone);
+      const steps = [];
+      for (const { s, i } of chosen) {
+        steps.push({ id: s.id, title: spName(i), time: days.length > 1 ? `${day(s)} ${spTime(s)}` : spTime(s), background: t('stepBackgroundN', { n: num(s.background.length) }),
+          before: await picture(s, false), after: await picture(s, true) });
+      }
+      const res = await postJson('/api/steps/report', JSON.stringify({
+        language: LANG,
+        title: apps.size ? [...apps.values()].slice(0, 3).join(', ') : t('navSteps'),
+        about: [
+          ...[...apps].map(([p, label]) => `${[label, versions.get(p)].filter(Boolean).join(' ')} · ${p}`),
+          about.phone,
+          `HttpSapsan ${st.version}`.trim(),
+          `${days.join(', ')}, UTC${zone < 0 ? '-' : '+'}${p2(Math.floor(away / 60))}:${p2(away % 60)}`,
+        ].filter(Boolean),
+        notes: [x.hide && t('reportNoteHidden'), t('reportNoteTime')].filter(Boolean),
+        steps,
+        showSecrets: !x.hide,
+        bodies: x.bodies,
+        words: { before: t('stepBefore'), after: t('stepAfter'), request: t('tabRequest'), response: t('tabResponse'), messages: t('reportMessages'), hidden: t('reportHidden'), cut: t('reportCut'),
+          notDecrypted: t('notDecrypted'), ms: t('unitMs'), s: t('unitS'), b: t('unitB'), kb: t('unitKB'), mb: t('unitMB'), point: fixed(1.5, 1)[1] },
+      }));
+      if (gen !== authGen || res.status === 401) return;
+      if (!res.ok) { toast(res.status === 413 ? t('reportTooBig') : await errorOf(res), true); return; }
+      saveBlob(await res.blob(), `httpsapsan-steps-${stamp()}.html`);
+    } catch (e) {
+      if (gen === authGen && !is401(e)) toast(e instanceof HttpError ? unavailableOr({ status: e.status }, 'sendHttp') : t('noConn'), true);
+    } finally {
+      if (gen === authGen) spRest(x, false);
+    }
+  }
 
   // ---------- Security rules ----------
   //
@@ -17558,7 +18563,7 @@
 
   // ---------- The rail and the panel ----------
 
-  const VIEWS = { traffic: 'vTraffic', held: 'held', colls: 'vColls', finds: 'vFinds', drafts: 'vDrafts' };
+  const VIEWS = { traffic: 'vTraffic', held: 'held', colls: 'vColls', finds: 'vFinds', steps: 'vSteps', drafts: 'vDrafts' };
   let view = 'traffic', part = 'list';
   function setView(v, focus) {
     view = v;
@@ -17568,6 +18573,7 @@
     else if (v === 'held') renderIc();
     else if (v === 'drafts') renderDraftList();
     else if (v === 'finds') renderFinds();
+    else if (v === 'steps') renderSteps();
     else { renderColls(); if (!co.loaded) coLoad(); }
     renderHeldCard();
     if (focus && v === 'traffic') els.scroller.focus({ preventScroll: true });
@@ -17805,6 +18811,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (!els.login.hidden || els.pmDlg.open || els.cfDlg.open || els.mkDlg.open || els.coDlg.open || els.ruDlg.open) return;
+    if (els.spDlg.open) { if (big.keys) big.keys(e); return; }
     if (e.key === 'Escape' && !els.pop.hidden) {
       const a = pop.anchor;
       closePop();
@@ -17838,7 +18845,7 @@
       return;
     }
     if (typing || els.work.contains(tg) || els.harMenu.contains(tg) || els.pop.contains(tg) || els.treePane.contains(tg) ||
-      els.vColls.contains(tg) || els.held.contains(tg) || els.vDrafts.contains(tg) || els.vFinds.contains(tg) || tg === els.splitter) return;
+      els.vColls.contains(tg) || els.held.contains(tg) || els.vDrafts.contains(tg) || els.vFinds.contains(tg) || els.vSteps.contains(tg) || tg === els.splitter) return;
     if (e.key === '/') {
       const q = view === 'colls' && co.list.length ? els.coQ : view === 'traffic' && tree.open ? els.treeQ : els.q;
       e.preventDefault();
@@ -17921,6 +18928,7 @@
     renderIc();
     renderMk();
     renderFinds();
+    renderSteps();
     renderRu();
   }
 

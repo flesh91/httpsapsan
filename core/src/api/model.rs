@@ -82,7 +82,8 @@ pub struct FlowDetail {
 
 /// A report of steps as one HTML file (report.rs). Its texts are in the language of the app and its
 /// times in the zone of the phone: the core knows neither.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReportRequest {
     /// "uk"
     pub language: String,
@@ -98,7 +99,8 @@ pub struct ReportRequest {
     pub words: ReportWords,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReportStep {
     pub id: i64,
     /// "Step 3"
@@ -110,15 +112,18 @@ pub struct ReportStep {
     pub after: ReportPicture,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReportPicture {
     /// Why there is none; None: the picture of the step.
     pub instead: Option<String>,
-    /// In place of the kept one: parts of it are painted over.
+    /// In place of the kept one: parts of it are painted over. Base64 from the desktop page.
+    #[serde(default, deserialize_with = "crate::report::base64_bytes")]
     pub painted: Option<Vec<u8>>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReportWords {
     pub before: String,
     pub after: String,

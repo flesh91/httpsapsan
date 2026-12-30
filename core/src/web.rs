@@ -806,6 +806,7 @@ fn api_get(path: &str, query: &str) -> Resp {
                     "mocksRevision": ENGINE.mocks.revision(),
                     "collectionsRevision": ENGINE.collections.revision(),
                     "security": crate::web_checks::state_json(),
+                    "steps": crate::web_steps::state_json(),
                 }),
             )
         }
@@ -835,6 +836,8 @@ fn api_get(path: &str, query: &str) -> Resp {
                     "collectionsRevision": ENGINE.collections.revision(),
                     // GET /api/findings and GET /api/rules.
                     "security": crate::web_checks::state_json(),
+                    // GET /api/steps.
+                    "steps": crate::web_steps::state_json(),
                 }),
             )
         }
@@ -879,6 +882,7 @@ fn api_get(path: &str, query: &str) -> Resp {
         // Off the threads that serve capture: a long list, rules to compile, files to write.
         ["findings", rest @ ..] => tokio::task::block_in_place(|| crate::web_checks::findings_get(rest)),
         ["rules"] => crate::web_checks::rules_get(),
+        ["steps", rest @ ..] => tokio::task::block_in_place(|| crate::web_steps::get(rest)),
         ["mocks"] => json_resp(StatusCode::OK, &mocks_json()),
         ["mocks", "export"] => {
             let mut r = respond(StatusCode::OK, "application/json; charset=utf-8", ENGINE.mocks.export());
@@ -999,6 +1003,22 @@ async fn api_post(path: String, req: Request<Incoming>) -> Resp {
                 "switch" => crate::web_checks::switch(&v),
                 _ => crate::web_checks::check(&v),
             });
+        }
+        ["steps", "delete"] => {
+            let body = match Limited::new(req.into_body(), 1 << 20).collect().await {
+                Ok(b) => b.to_bytes(),
+                Err(_) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
+            };
+            let v = serde_json::from_slice::<Value>(&body).unwrap_or_default();
+            return tokio::task::block_in_place(|| crate::web_steps::delete(&v));
+        }
+        ["steps", "report"] => {
+            // It brings the pictures that were painted over.
+            let body = match Limited::new(req.into_body(), MAX_POST_BYTES).collect().await {
+                Ok(b) => b.to_bytes(),
+                Err(_) => return empty(StatusCode::PAYLOAD_TOO_LARGE),
+            };
+            return tokio::task::block_in_place(|| crate::web_steps::report(&body));
         }
         ["mocks", "file"] => return mock_upload(req).await,
         ["mocks", "import"] => {
@@ -2790,6 +2810,112 @@ mod tests {
         ENGINE.store.finish(id);
         ENGINE.findings.check(&ENGINE.store, id);
         id
+    }
+
+    #[test]
+    fn steps_need_a_session_and_answer_by_the_spec() {
+        use crate::steps::Side;
+        let _serial = SERVER_TESTS.lock();
+        let port = free_port();
+        start(port, false, true).unwrap();
+        for (method, path) in [
+            ("GET", "/api/steps"),
+            ("GET", "/api/steps/about"),
+            ("GET", "/api/steps/1/before"),
+            ("POST", "/api/steps/delete"),
+            ("POST", "/api/steps/report"),
+        ] {
+            assert_eq!(call(port, method, path, None, "{}").0, 401, "{method} {path}");
+        }
+        let (cookie, token) = login(port);
+        let auth = Some((cookie.as_str(), token.as_str()));
+        let get = |path: &str| call(port, "GET", path, auth, "");
+        let post = |path: &str, body: Value| call(port, "POST", path, auth, &body.to_string());
+        let revision = || get("/api/changes?since=0&epoch=0").2["steps"]["revision"].as_u64().unwrap();
+
+        // A step comes with a revision for the page to read it by.
+        let before = revision();
+        ENGINE.store.film(true);
+        assert_eq!(get("/api/status").2["steps"]["on"], true);
+        let flow = checked("com.example.steps", "POST", "https://api.steps.test/login", &json!({ "access_token": "Tr0ub4dor-3x" }));
+        assert!(revision() > before);
+        // Other tests may add to the store meanwhile.
+        let step = || {
+            let list = get("/api/steps").2;
+            list["steps"].as_array().unwrap().iter().find(|s| s["flows"].as_array().unwrap().contains(&json!(flow))).cloned()
+        };
+        let made = step().unwrap();
+        let id = made["id"].as_i64().unwrap();
+        // Which of the two it is depends on what the other tests have just added.
+        assert!(["awaited", "hidden"].contains(&made["before"]["state"].as_str().unwrap()), "nothing was filmed: {made}");
+        assert_eq!(get(&format!("/api/steps/{id}/before")).0, 404, "none yet");
+        ENGINE.store.put_shot(id, Side::Before, Ok((540, 1200, b"RIFF-before".to_vec())));
+        ENGINE.store.put_shot(id, Side::After, Err(crate::steps::NoShot::Protected));
+        ENGINE.store.film(false);
+        let made = step().unwrap();
+        assert_eq!(made["before"], json!({ "state": "taken", "width": 540, "height": 1200 }));
+        assert_eq!(made["after"]["state"], "protected");
+
+        // The browser is to do nothing with a picture by itself.
+        let (status, head, _) = get(&format!("/api/steps/{id}/before"));
+        assert_eq!(status, 200);
+        assert!(head.contains("content-type: application/octet-stream") && head.contains("content-disposition: attachment"), "{head}");
+        for path in [format!("/api/steps/{id}/after"), format!("/api/steps/{id}/other"), "/api/steps/x/before".into(), "/api/steps/999999/before".into()] {
+            assert_eq!(get(&path).0, 404, "{path}");
+        }
+        let about = get("/api/steps/about").2;
+        assert!(about["apps"].as_array().unwrap().iter().any(|a| a["package"] == "com.example.steps"), "{about}");
+
+        // The report: what lets somebody in is hidden unless it is asked for, a painted picture
+        // takes the place of the kept one, one taken out does not get in.
+        let request = |show: bool, before: Value| {
+            let words = ["before", "after", "request", "response", "messages", "hidden", "cut", "notDecrypted", "ms", "s", "b", "kb", "mb", "point"];
+            json!({
+                "language": "uk", "title": "Shop <b>", "about": ["Shop 1.0"], "notes": [], "showSecrets": show, "bodies": true,
+                "steps": [{ "id": id, "title": "Step 1", "time": "10:00:00", "background": "", "before": before, "after": { "instead": "No picture" } }],
+                "words": words.iter().map(|w| (w.to_string(), json!(w))).collect::<serde_json::Map<_, _>>(),
+            })
+        };
+        let file = |r: Value| {
+            let (status, head, body) = call_raw(port, "POST", "/api/steps/report", auth, "application/json", r.to_string().as_bytes());
+            assert_eq!(status, 200, "{body}");
+            assert!(head.contains("content-type: application/octet-stream") && head.contains("content-disposition: attachment"), "{head}");
+            head
+        };
+        file(request(false, json!({})));
+        let html = |r: Value| {
+            let mut out = Vec::new();
+            crate::report::write(&ENGINE.store, &serde_json::from_value(r).unwrap(), &mut out).unwrap();
+            String::from_utf8(out).unwrap()
+        };
+        let own = base64(b"RIFF-before");
+        let hidden = html(request(false, json!({})));
+        assert!(hidden.contains(&own) && hidden.contains("Shop &lt;b&gt;") && !hidden.contains("Tr0ub4dor") && !hidden.contains("Bearer test"));
+        assert!(html(request(true, json!({}))).contains("Tr0ub4dor"));
+        let painted = base64(&[0x89, b'P', b'N', b'G', 1]);
+        let over = html(request(false, json!({ "painted": painted })));
+        assert!(over.contains(&painted) && over.contains("data:image/png") && !over.contains(&own));
+        assert!(!html(request(false, json!({ "instead": "Taken out" }))).contains(&own));
+        // The sign a hidden value begins with, in the page's own words: it does not call itself.
+        let mut sign = request(false, json!({}));
+        sign["title"] = json!("\u{E000}");
+        sign["words"]["hidden"] = json!("\u{E000}");
+        file(sign);
+        let mut short = request(false, json!({}));
+        short.as_object_mut().unwrap().remove("showSecrets");
+        for bad in [json!({}), json!([]), short, request(false, json!({ "painted": "***" }))] {
+            assert_eq!(post("/api/steps/report", bad.clone()).0, 400, "{bad}");
+        }
+
+        for bad in [json!({}), json!({ "ids": [] }), json!({ "ids": ["1"] })] {
+            assert_eq!(post("/api/steps/delete", bad).0, 400);
+        }
+        assert_eq!(post("/api/steps/delete", json!({ "ids": [id] })).0, 200);
+        assert!(step().is_none());
+        assert_eq!(get(&format!("/api/steps/{id}/before")).0, 404);
+        assert!(ENGINE.store.detail(flow).is_some(), "the request stays");
+        assert_eq!(post("/api/steps", json!({})).0, 404);
+        stop();
     }
 
     #[test]

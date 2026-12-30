@@ -79,6 +79,17 @@ object NativeBridge {
         }
     }
 
+    /** For the report of the steps made on the desktop page, as in the app; [unused]: every question has a package. */
+    @JvmStatic
+    fun phone(@Suppress("UNUSED_PARAMETER") unused: String): String = StepsReport.phone()
+
+    @JvmStatic
+    fun appVersion(pkg: String): String? = try {
+        appContext.packageManager.getPackageInfo(pkg, 0).versionName
+    } catch (e: Exception) {
+        null
+    }
+
     /** The core is about to stop desktop server [generation] by itself ("idle": an hour unused). */
     @JvmStatic
     fun desktopStopping(generation: Long, reason: String) {

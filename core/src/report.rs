@@ -84,7 +84,7 @@ impl Writer<'_> {
                 '>' => out.push_str("&gt;"),
                 '"' => out.push_str("&quot;"),
                 '\'' => out.push_str("&#39;"),
-                OPEN => out.push_str(&format!("<span class=\"x\">{} ", self.text(&self.words().hidden))),
+                OPEN => out.push_str(&format!("<span class=\"x\">{} ", self.text(&Hide::clean(&self.words().hidden)))),
                 CLOSE => out.push_str("</span>"),
                 // Those that turn the text around would show another address than there is.
                 '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' => out.push('\u{FFFD}'),
@@ -264,6 +264,13 @@ fn readable(bytes: &[u8], cut: bool) -> Option<&str> {
         Err(_) => return None,
     };
     (!text.bytes().any(|b| b < 0x20 && !matches!(b, b'\t' | b'\n' | b'\r'))).then_some(text)
+}
+
+/// A painted picture as the desktop page sends it.
+pub(crate) fn base64_bytes<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Vec<u8>>, D::Error> {
+    use serde::{de::Error, Deserialize};
+    let text = Option::<String>::deserialize(d)?;
+    text.map(|t| STANDARD.decode(t).map_err(D::Error::custom)).transpose()
 }
 
 /// The kind of a picture by its first bytes.
