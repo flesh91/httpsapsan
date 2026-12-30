@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -6,13 +8,13 @@ import '../theme.dart';
 ///
 /// A pill with a round chip on the left.
 /// * idle    - solid primary (Cyber Blue), play on a darker disc.
-/// * running - navy, with the stop square on a red disc and a pulsing live dot: red only where it
+/// * running - navy, with the stop square on a red disc and a blinking live dot: red only where it
 ///   means something.
 /// * busy    - quiet surface with a spinner, not tappable.
 ///
-/// The only looping animation is the live-dot halo. It runs only while
-/// [running] is true and [busy] is false, and it is drawn by a CustomPainter
-/// inside a RepaintBoundary.
+/// The halo of the live dot comes and goes once a second, by a timer and in one step. An animation
+/// there had the whole screen drawn anew at every frame for as long as the capture ran: half a core
+/// and more. It runs only while [running] is true and [busy] is false.
 /// The floating button's width in every state (Start, Stop, Add).
 const double _fixedWidth = 148;
 
@@ -49,8 +51,7 @@ class CaptureButton extends StatefulWidget {
   State<CaptureButton> createState() => _CaptureButtonState();
 }
 
-class _CaptureButtonState extends State<CaptureButton>
-    with SingleTickerProviderStateMixin {
+class _CaptureButtonState extends State<CaptureButton> {
   static const double _height = 52;
   static const double _border = 1.5;
   static const double _chip = 36;
@@ -58,49 +59,46 @@ class _CaptureButtonState extends State<CaptureButton>
   // A pill, as the button always was; the colours come from the design system.
   static const BorderRadius _radius = BorderRadius.all(Radius.circular(_height / 2));
 
-  late final AnimationController _pulse;
-  bool _reduceMotion = false;
+  static const Duration _blink = Duration(seconds: 1);
 
-  @override
-  void initState() {
-    super.initState();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-  }
+  /// Whether the halo of the live dot is there now.
+  final ValueNotifier<bool> _halo = ValueNotifier(false);
+  Timer? _timer;
+
+  /// Off with the system's "remove animations", and while another screen lies over this one.
+  bool _mayBlink = true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _syncPulse();
+    _mayBlink = TickerMode.valuesOf(context).enabled && !MediaQuery.disableAnimationsOf(context);
+    _syncBlink();
   }
 
   @override
   void didUpdateWidget(CaptureButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.running != widget.running || oldWidget.busy != widget.busy) {
-      _syncPulse();
+      _syncBlink();
     }
   }
 
   @override
   void dispose() {
-    _pulse.dispose();
+    _timer?.cancel();
+    _halo.dispose();
     super.dispose();
   }
 
   bool get _isLive => widget.running && !widget.busy;
 
-  void _syncPulse() {
-    if (_isLive && !_reduceMotion) {
-      if (!_pulse.isAnimating) {
-        _pulse.repeat();
-      }
-    } else if (_pulse.isAnimating || _pulse.value != 0) {
-      _pulse.stop();
-      _pulse.value = 0;
+  void _syncBlink() {
+    if (_isLive && _mayBlink) {
+      _timer ??= Timer.periodic(_blink, (_) => _halo.value = !_halo.value);
+    } else {
+      _timer?.cancel();
+      _timer = null;
+      _halo.value = false;
     }
   }
 
@@ -229,7 +227,7 @@ class _CaptureButtonState extends State<CaptureButton>
                             ? RepaintBoundary(
                                 child: CustomPaint(
                                   size: const Size.square(18),
-                                  painter: _LivePulsePainter(_pulse, (dark ? tones : AppTones.dark).danger.fg),
+                                  painter: _LiveDotPainter(_halo, (dark ? tones : AppTones.dark).danger.fg),
                                 ),
                               )
                             : null,
@@ -246,26 +244,21 @@ class _CaptureButtonState extends State<CaptureButton>
   }
 }
 
-/// Coral live dot with one expanding, fading halo per animation cycle.
-class _LivePulsePainter extends CustomPainter {
-  _LivePulsePainter(this.animation, this.color) : super(repaint: animation);
+/// Coral live dot, with a halo around it every other second.
+class _LiveDotPainter extends CustomPainter {
+  _LiveDotPainter(this.halo, this.color) : super(repaint: halo);
 
-  final Animation<double> animation;
+  final ValueNotifier<bool> halo;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Offset center = size.center(Offset.zero);
-    final double t = Curves.easeOut.transform(animation.value);
-    if (t > 0) {
-      final Paint halo = Paint()
-        ..color = color.withValues(alpha: 0.55 * (1 - t));
-      canvas.drawCircle(center, 4 + 5 * t, halo);
-    }
+    if (halo.value) canvas.drawCircle(center, 7.5, Paint()..color = color.withValues(alpha: 0.3));
     canvas.drawCircle(center, 4, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(covariant _LivePulsePainter oldDelegate) =>
-      oldDelegate.animation != animation || oldDelegate.color != color;
+  bool shouldRepaint(covariant _LiveDotPainter oldDelegate) =>
+      oldDelegate.halo != halo || oldDelegate.color != color;
 }
