@@ -128099,7 +128099,9 @@ case 14:s=15
 return A.i(q.ME(),$async$hC)
 case 15:s=16
 return A.i(q.F7(),$async$hC)
-case 16:A.bIR(new A.aoI(q),new A.aoJ(q),$.eU().gb8s(),q.gaWf(),q.gbd2(),q.gbcx(),new A.aoK(q),q.gaAZ(),q.gaYT())
+case 16:m=new A.aoI(q)
+A.bIR(m,new A.aoJ(q),$.eU().gb8s(),q.gaWf(),q.gbd2(),q.gbcx(),new A.aoK(q),q.gaAZ(),q.gaYT())
+if(q.e&&p.a.cx==null)m.$0()
 s=17
 return A.i(q.Mu(new A.aoL(q)),$async$hC)
 case 17:s=18
@@ -142310,7 +142312,7 @@ e9="status"===s
 r=!0}else{s=d9
 r=!1
 e9=!1}if(e9){e9=d8.a
-return new A.J(200,A.Y(["capturing",e9.cx!=null,"caStore","user","flows",e9.c.a,"epoch",e9.Q,"seq",e9.z,"version","1.6.1","security",e9.gij().Vl(),"look",e9.as,"interceptEnabled",e9.cy.a,"heldCount",e9.f.a,"mocksActive",e9.aa_(),"mocksRevision",e9.x,e0,e9.gew().c,"steps",d8.ga2k()],t.N,t.K))}q=d9
+return new A.J(200,A.Y(["capturing",e9.cx!=null,"caStore","user","flows",e9.c.a,"epoch",e9.Q,"seq",e9.z,"version","1.6.2","security",e9.gij().Vl(),"look",e9.as,"interceptEnabled",e9.cy.a,"heldCount",e9.f.a,"mocksActive",e9.aa_(),"mocksRevision",e9.x,e0,e9.gew().c,"steps",d8.ga2k()],t.N,t.K))}q=d9
 if(e8){if(r)e9=s
 else{s=f1[0]
 e9=s
