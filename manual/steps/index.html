@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-look="warm" data-root="../../" data-kind="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steps | HttpSapsan</title>
+<meta name="description" content="A step shows what was on the screen when the app sent its requests. It has a picture from before the requests, one from after the answers, and the requests themselves. This makes it easier to see whic">
+<meta property="og:title" content="Steps | HttpSapsan">
+<meta property="og:description" content="A step shows what was on the screen when the app sent its requests. It has a picture from before the requests, one from after the answers, and the requests themselves. This makes it easier to see whic">
+<meta property="og:image" content="https://flesh91.github.io/httpsapsan/og.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flesh91.github.io/httpsapsan/manual/steps/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The page can load its own files and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flesh91.github.io/httpsapsan/manual/steps/">
+<link rel="alternate" hreflang="en" href="https://flesh91.github.io/httpsapsan/manual/steps/">
+<link rel="alternate" hreflang="uk" href="https://flesh91.github.io/httpsapsan/uk/manual/steps/">
+<link rel="icon" type="image/png" href="../../web/favicon.png">
+<script src="../../look.js"></script>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm-brand" color-interpolation-filters="sRGB"><feColorMatrix values="1.583 -3.527 2.718 0 0 1.401 -3.211 2.585 0 0 2.298 -4.933 3.324 0 0 0 0 0 1 0"/></filter></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <button class="icon burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="../../"><img class="on-dark" src="../../web/logo-dark.png" alt="" width="210" height="150"><img class="on-light" src="../../web/logo-light.png" alt="" width="220" height="133"><span>Http<b>Sapsan</b></span></a>
+  <nav class="main" aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a><div class="sheet"><a href="../../manual/install/">Install</a><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/collections/">Collections</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/faq/">FAQ</a><a class="all" href="../../manual/">Whole manual</a></div></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/steps/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div>
+    <button class="icon" type="button" id="look" aria-label="Change the theme" title="Change the theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <a class="icon" href="https://github.com/flesh91/httpsapsan" aria-label="GitHub" title="GitHub"><svg class="full" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="find" type="button" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span><kbd id="find-key">Ctrl K</kbd></button>
+  </div>
+</div></header>
+<div class="drawer" id="drawer" hidden><nav aria-label="Menu">
+      <a href="../../#features">Features</a>
+      <a href="../../#demo">Live demo</a>
+      <div class="drop"><a href="../../manual/" class="on">Manual</a></div>
+      <a href="../../#download">Download</a>
+      <a href="../../#premium">Premium</a>
+  </nav><div class="langs" role="group" aria-label="Language"><b aria-current="true" title="English">EN</b><a href="../../uk/manual/steps/" hreflang="uk" lang="uk" data-lang="uk" title="Українська">УКР</a></div><div class="tree"><b>Manual</b><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details open><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/steps/" aria-current="page">Steps</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/rewrites/">Rewrites</a></div></details>
+<details><summary>Security<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/findings/">Security findings</a><a href="../../manual/security-rules/">Security rules</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></div></div>
+<dialog id="search" aria-label="Search"><form method="dialog"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search the manual" aria-label="Search the manual"></label><button>Close</button></form><div id="hits" data-none="Nothing found" data-hint="Type a word: certificate, mock, adb" aria-live="polite"></div></dialog>
+<div class="docs">
+<nav class="tree side" aria-label="Manual"><a href="../../manual/">Introduction</a>
+<details><summary>Getting started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/install/">Install</a><a href="../../manual/certificate/">Certificate</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/layout/">Layout</a></div></details>
+<details open><summary>Capture<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/apps/">Apps</a><a href="../../manual/traffic/">Traffic</a><a href="../../manual/request/">Request details</a><a href="../../manual/steps/" aria-current="page">Steps</a><a href="../../manual/hosts/">Hosts</a><a href="../../manual/analytics/">Analytics</a><a href="../../manual/filters/">Filters and search</a><a href="../../manual/floating-window/">Floating window</a><a href="../../manual/history/">History</a><a href="../../manual/har/">HAR export</a></div></details>
+<details><summary>Debugging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/intercept/">Intercept</a><a href="../../manual/mocks/">Mocks</a><a href="../../manual/rewrites/">Rewrites</a></div></details>
+<details><summary>Security<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/findings/">Security findings</a><a href="../../manual/security-rules/">Security rules</a></div></details>
+<details><summary>Requests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/compose/">New request</a><a href="../../manual/curl/">cURL</a><a href="../../manual/collections/">Collections</a></div></details>
+<details><summary>Desktop mode<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/desktop-page/">The desktop page</a><a href="../../manual/shortcuts/">Keyboard shortcuts</a></div></details>
+<details><summary>Decryption<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div><a href="../../manual/what-can-be-decrypted/">What can be decrypted</a><a href="../../manual/root/">Root and the system store</a><a href="../../manual/own-app/">Your own app</a><a href="../../manual/bypass/">Hosts without decryption</a></div></details>
+<a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
+<main id="main">
+  <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Capture</li><li aria-current="page">Steps</li></ol>
+  <span class="version">Version: 1.5.0</span>
+  <article>
+<h1>Steps</h1>
+<p>A step shows what was on the screen when the app sent its requests. It has a picture from before the requests, one from after the answers, and the requests themselves. This makes it easier to see which button sends what, and to show a bug to a colleague.</p>
+<div class="shots"><figure><img src="../../img/en/steps.webp" width="824" height="1720" alt="The list of steps" loading="lazy"><figcaption>The list of steps</figcaption></figure><figure><img src="../../img/en/steps-request.webp" width="824" height="1720" alt="The screen in the request details" loading="lazy"><figcaption>The screen in the request details</figcaption></figure></div>
+<h2 id="turn-it-on">Turn it on<a class="anchor" href="#turn-it-on" aria-label="Link to this section">#</a></h2>
+<ol><li>On the <code>Overview</code>, turn on <code>Pictures of the screen</code>. The first time HttpSapsan explains what it films, press <code>Continue</code>.</li><li>Press <code>Start</code>. Skip this if the capture is already running.</li><li>Android asks what to share. Choose one app, and then the one you are testing.</li><li>Use it as you normally do.</li></ol>
+<p>Android asks every time the filming starts: it does not let an app remember the answer.</p>
+<div class="shots"><figure><img src="../../img/en/steps-ask.webp" width="824" height="1720" alt="The explanation before the first filming" loading="lazy"><figcaption>The explanation before the first filming</figcaption></figure></div>
+<aside class="note tip"><b>Tips</b>
+<p>You can choose one app on Android 14 or later. Then there are no notifications and no other apps in the pictures. On Android 10 to 13 the whole screen is filmed with its notifications, and the floating window does not appear meanwhile.</p>
+</aside>
+<h2 id="find-the-steps">Find the steps<a class="anchor" href="#find-the-steps" aria-label="Link to this section">#</a></h2>
+<ul><li>The <code>Overview</code> has the card <code>Steps</code> with the latest pictures. Tap its name to open the whole list.</li><li>The <a href="../../manual/request/">request details</a> have the section <code>What was on the screen</code>. Tap the number of the step to go to it.</li></ul>
+<p>Tap a picture to see it on the full screen. Tap a request under the pictures to open its details. Requests that the app sends on a timer are listed apart, in the line <code>In the background</code>.</p>
+<aside class="note info"><b>Info</b>
+<p>The pictures and the requests are matched by time. Usually this very screen sent the request, but it is not certain: the app could have done something on its own.</p>
+</aside>
+<h2 id="when-there-is-no-picture">When there is no picture<a class="anchor" href="#when-there-is-no-picture" aria-label="Link to this section">#</a></h2>
+<ul><li><code>The app does not let this screen be filmed</code>: it is protected, as banks often do. HttpSapsan does not get around this.</li><li><code>The app was not on the screen</code>: the requests were sent while you had something else open.</li><li><code>The filming had ended</code>: Android stops it by itself, for example when the phone is locked or another app starts filming the screen. The capture goes on. To film again, turn on <code>Pictures of the screen</code> once more.</li><li><code>Deleted to free up space</code>: all the pictures together take up to 200 MB, and the oldest go first. Those of steps with pinned requests stay.</li></ul>
+<h2 id="where-the-pictures-are">Where the pictures are<a class="anchor" href="#where-the-pictures-are" aria-label="Link to this section">#</a></h2>
+<p>Only on the phone, in the private folder of HttpSapsan. They are not in the gallery and not in a backup. A step goes together with its requests: when you clear them, or after 7 days. With the <a href="../../manual/history/">history</a> off, the pictures live only while the app is running.</p>
+<h2 id="delete-steps">Delete steps<a class="anchor" href="#delete-steps" aria-label="Link to this section">#</a></h2>
+<p>Swipe a step aside to delete it. While <code>Undo</code> is shown at the bottom, you can take it back. To delete several, press and hold a step, tick the others and press the bin. The requests stay in the list.</p>
+<h2 id="share-a-report">Share a report<a class="anchor" href="#share-a-report" aria-label="Link to this section">#</a></h2>
+<p>A report puts the steps into one HTML file that opens in any browser: the pictures, with the requests and their responses beside them.</p>
+<ol><li>In the list of steps, press the <code>Report</code> icon. To take only some of the steps, pick them first.</li><li>Look through the pictures. The brush paints over what others should not see, and the icon next to it takes the picture out of the report.</li><li>Press <code>Save</code> or <code>Share</code>. A saved file is in the <code>Download/HttpSapsan</code> folder.</li></ol>
+<div class="shots"><figure><img src="../../img/en/steps-report.webp" width="824" height="1720" alt="A report with the name and the address painted over" loading="lazy"><figcaption>A report with the name and the address painted over</figcaption></figure></div>
+<p><code>Hide tokens and passwords</code> is on from the start. HttpSapsan hides tokens, passwords, cookies, keys and card numbers. The same value gets the same number, so you can still see that two requests carry the same token. Turn off <code>Bodies of requests and responses</code>, and only the addresses, statuses and headers stay in the report.</p>
+<aside class="note caution"><b>Caution</b>
+<p>Names, addresses, phone numbers and other personal data in the requests stay as they were. Everything on the pictures that you did not paint over gets into the report too. Look through the file before you send it.</p>
+</aside>
+  </article>
+  <nav class="near" aria-label="Previous and next page"><a class="prev" href="../../manual/request/"><small>Previous</small>Request details</a><a class="next" href="../../manual/hosts/"><small>Next</small>Hosts</a></nav>
+</main>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><a class="h2" href="#turn-it-on">Turn it on</a><a class="h2" href="#find-the-steps">Find the steps</a><a class="h2" href="#when-there-is-no-picture">When there is no picture</a><a class="h2" href="#where-the-pictures-are">Where the pictures are</a><a class="h2" href="#delete-steps">Delete steps</a><a class="h2" href="#share-a-report">Share a report</a></nav></aside>
+</div>
+<footer><div class="in">
+  <div class="about"><a class="brand" href="../../"><img class="on-dark" src="../../web/logo-dark.png" alt="" width="210" height="150"><img class="on-light" src="../../web/logo-light.png" alt="" width="220" height="133"><span>Http<b>Sapsan</b></span></a><p>Use HttpSapsan only with devices, apps and services you own or are allowed to test.</p></div>
+  <div><b>Manual</b><a href="../../manual/install/">Install</a><a href="../../manual/first-capture/">First capture</a><a href="../../manual/desktop/">Connect a computer</a><a href="../../manual/faq/">FAQ</a></div>
+  <div><b>Project</b><a href="https://github.com/flesh91/httpsapsan">GitHub</a><a href="https://github.com/flesh91/httpsapsan/releases">Releases</a><a href="https://github.com/flesh91/httpsapsan/issues">Report a bug</a></div>
+  <div><b>Contact</b><a href="https://t.me/httpSapsan">Telegram group</a><a href="https://donatello.to/flesh91">Support the project</a><a href="../../manual/privacy/">Privacy</a></div>
+  <p class="legal">Copyright (c) 2026 flesh91. The Community Edition is free software under GPL-3.0. The apps and data in the pictures and in the demo are made up.</p>
+</div></footer>
+</body>
+</html>
