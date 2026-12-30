@@ -69,7 +69,7 @@
 <a href="../../manual/settings/">Settings</a><a href="../../manual/limits/">Limits</a><a href="../../manual/faq/">FAQ</a><a href="../../manual/privacy/">Privacy</a><a href="../../manual/premium/">Premium</a></nav>
 <main id="main">
   <ol class="crumbs"><li><a href="../../manual/">Manual</a></li><li>Capture</li><li aria-current="page">Steps</li></ol>
-  <span class="version">Version: 1.5.0</span>
+  <span class="version">Version: 1.6.0</span>
   <article>
 <h1>Steps</h1>
 <p>A step shows what was on the screen when the app sent its requests. It has a picture from before the requests, one from after the answers, and the requests themselves. This makes it easier to see which button sends what, and to show a bug to a colleague.</p>
@@ -82,7 +82,7 @@
 <p>You can choose one app on Android 14 or later. Then there are no notifications and no other apps in the pictures. On Android 10 to 13 the whole screen is filmed with its notifications, and the floating window does not appear meanwhile.</p>
 </aside>
 <h2 id="find-the-steps">Find the steps<a class="anchor" href="#find-the-steps" aria-label="Link to this section">#</a></h2>
-<ul><li>The <code>Overview</code> has the card <code>Steps</code> with the latest pictures. Tap its name to open the whole list.</li><li>The <a href="../../manual/request/">request details</a> have the section <code>What was on the screen</code>. Tap the number of the step to go to it.</li></ul>
+<ul><li>The <code>Overview</code> has the card <code>Steps</code> with the latest pictures. Tap its name to open the whole list.</li><li>The <a href="../../manual/request/">request details</a> have the section <code>What was on the screen</code>. Tap the number of the step to go to it.</li><li>On a computer they are in the section <code>Steps</code> of the <a href="../../manual/desktop-page/#steps">desktop page</a>, with larger pictures.</li></ul>
 <p>Tap a picture to see it on the full screen. Tap a request under the pictures to open its details. Requests that the app sends on a timer are listed apart, in the line <code>In the background</code>.</p>
 <aside class="note info"><b>Info</b>
 <p>The pictures and the requests are matched by time. Usually this very screen sent the request, but it is not certain: the app could have done something on its own.</p>
@@ -90,12 +90,13 @@
 <h2 id="when-there-is-no-picture">When there is no picture<a class="anchor" href="#when-there-is-no-picture" aria-label="Link to this section">#</a></h2>
 <ul><li><code>The app does not let this screen be filmed</code>: it is protected, as banks often do. HttpSapsan does not get around this.</li><li><code>The app was not on the screen</code>: the requests were sent while you had something else open.</li><li><code>The filming had ended</code>: Android stops it by itself, for example when the phone is locked or another app starts filming the screen. The capture goes on. To film again, turn on <code>Pictures of the screen</code> once more.</li><li><code>Deleted to free up space</code>: all the pictures together take up to 200 MB, and the oldest go first. Those of steps with pinned requests stay.</li></ul>
 <h2 id="where-the-pictures-are">Where the pictures are<a class="anchor" href="#where-the-pictures-are" aria-label="Link to this section">#</a></h2>
-<p>Only on the phone, in the private folder of HttpSapsan. They are not in the gallery and not in a backup. A step goes together with its requests: when you clear them, or after 7 days. With the <a href="../../manual/history/">history</a> off, the pictures live only while the app is running.</p>
+<p>Only on the phone, in the private folder of HttpSapsan. They are not in the gallery and not in a backup. The <a href="../../manual/desktop-page/#steps">desktop page</a> shows them to a browser that is signed in, and keeps no copy on the computer. A step goes together with its requests: when you clear them, or after 7 days. With the <a href="../../manual/history/">history</a> off, the pictures live only while the app is running.</p>
 <h2 id="delete-steps">Delete steps<a class="anchor" href="#delete-steps" aria-label="Link to this section">#</a></h2>
 <p>Swipe a step aside to delete it. While <code>Undo</code> is shown at the bottom, you can take it back. To delete several, press and hold a step, tick the others and press the bin. The requests stay in the list.</p>
 <h2 id="share-a-report">Share a report<a class="anchor" href="#share-a-report" aria-label="Link to this section">#</a></h2>
 <p>A report puts the steps into one HTML file that opens in any browser: the pictures, with the requests and their responses beside them.</p>
 <ol><li>In the list of steps, press the <code>Report</code> icon. To take only some of the steps, pick them first.</li><li>Look through the pictures. The brush paints over what others should not see, and the icon next to it takes the picture out of the report.</li><li>Press <code>Save</code> or <code>Share</code>. A saved file is in the <code>Download/HttpSapsan</code> folder.</li></ol>
+<p>A report can be made <a href="../../manual/desktop-page/#steps">on a computer</a> too.</p>
 <div class="shots"><figure><img src="../../img/en/steps-report.webp" width="824" height="1720" alt="A report with the name and the address painted over" loading="lazy"><figcaption>A report with the name and the address painted over</figcaption></figure></div>
 <p><code>Hide tokens and passwords</code> is on from the start. HttpSapsan hides tokens, passwords, cookies, keys and card numbers. The same value gets the same number, so you can still see that two requests carry the same token. Turn off <code>Bodies of requests and responses</code>, and only the addresses, statuses and headers stay in the report.</p>
 <aside class="note caution"><b>Caution</b>

@@ -22,16 +22,18 @@
     const gone = () => { if (opts.signal && opts.signal.aborted) throw new DOMException('Aborted', 'AbortError'); };
     const call = await core();
     gone();
-    const ask = () => JSON.parse(call(method, url, typeof opts.body === 'string' ? opts.body : ''));
-    let a = ask();
+    const ask = async () => JSON.parse(await call(method, url, typeof opts.body === 'string' ? opts.body : ''));
+    let a = await ask();
+    gone();
     if (path === '/api/intercept/wait') {
       const since = new URLSearchParams(url.split('?')[1]).get('since');
-      for (let i = 0; i < 100 && since !== null && a.body.generation === +since; i++) { await nap(200); gone(); a = ask(); }
+      for (let i = 0; i < 100 && since !== null && a.body.generation === +since; i++) { await nap(200); gone(); a = await ask(); }
     }
     if (a.body === null || a.body === undefined) return new Response(null, { status: a.status });
     if (a.status === 200 && path.includes('/body/')) {
       return new Response(bytes(a.body.bytes), { headers: { 'content-type': 'application/octet-stream', 'x-body-content-type': a.body.type, 'x-body-decoded': '0', 'x-body-truncated': '0' } });
     }
+    if (a.status === 200 && /^\/api\/steps\/\d+\/(before|after)$/.test(path)) return new Response(bytes(a.body.bytes), { headers: { 'content-type': 'application/octet-stream' } });
     if (a.status === 200 && path.endsWith('/curl')) return new Response(a.body.text);
     return json(a.body, a.status);
   };

@@ -1880,3 +1880,66 @@ mark.cur { background: var(--mark-cur); color: var(--mark-fg); }
 .co-pick tr.off .co-where { opacity: .7; }
 .chk { display: flex; align-items: center; gap: 8px; }
 .chk input { margin: 0; accent-color: var(--primary); }
+
+/* ---------- Steps ----------
+   What was on the phone's screen before the requests and after them. */
+
+.pv-top > .btn { flex: none; }
+.sp-card { display: flex; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line-soft); background: transparent; color: var(--fg); text-align: left; }
+.sp-card:hover { background: var(--hover); }
+.sp-card.on { background: var(--open); box-shadow: inset 2px 0 0 var(--primary); }
+.sp-card:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.sp-two { flex: none; display: flex; gap: 5px; }
+.sp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.sp-t .fi-2 { gap: 6px; }
+.sp-t .fi-2 > span:only-child, .info-pane.wide .info-m > span { min-width: 0; overflow-wrap: anywhere; }
+.sp-t .badge { padding: 0 4px; font-size: 10px; line-height: 15px; }
+.sp-on { flex: none; align-self: center; display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--neu-strong); border-radius: 5px; color: transparent; }
+.sp-on svg { width: 13px; height: 13px; }
+.sp-card[aria-pressed="true"] .sp-on { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+/* A picture: as wide as its height and its own sides say, before it has come as well. */
+.sp-pic { display: block; position: relative; overflow: hidden; border-radius: var(--r-sm); background: var(--c); }
+/* Over the picture: a white screen on a white page has an edge as well. */
+.sp-pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.sp-pic img { display: block; width: 100%; height: 100%; }
+/* Not come yet: a plain place, not a broken picture. */
+.sp-pic img:not([src]), .sp-stage img:not([src]) { opacity: 0; }
+.sp-no { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 6px; color: var(--fg3); text-align: center; font-size: 12.5px; line-height: 1.4; }
+.sp-no svg { flex: none; width: 24px; height: 24px; }
+.sp-two .sp-pic { height: 88px; max-width: 60px; }
+.sp-two img { object-fit: contain; }
+.sp-two .sp-no svg { width: 16px; height: 16px; }
+
+.info-pane.wide { container-type: inline-size; }
+.info-pane.wide .info-in { max-width: 1180px; }
+.sp-nav { flex: none; display: flex; gap: 4px; }
+.sp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 28px; align-items: start; }
+.sp-shots { display: flex; gap: 16px; }
+.sp-fig { --high: min(62vh, 620px); display: flex; flex-direction: column; gap: 8px; width: calc(var(--high) * var(--r)); margin: 0; min-width: 0; color: var(--fg2); font-size: 12.5px; }
+.sp-fig .sp-pic { width: 100%; border-radius: var(--r-md); }
+.sp-fig button.sp-pic { padding: 0; border: 0; cursor: zoom-in; }
+.sp-fig button.sp-pic:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sp-cap { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+.sp-cap span { flex: 1; }
+.sp-reqs { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.sp-reqs .lnk { align-self: flex-start; }
+@container (min-width: 900px) { .sp-body { grid-template-columns: minmax(0, auto) minmax(300px, 1fr); } }
+
+.sp-opts { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+.sp-opts .check { color: var(--fg); font-weight: 600; }
+.sp-opts p { margin: 2px 0 0 21px; color: var(--fg2); font-size: 12.5px; line-height: 1.45; }
+.sp-opts p.warn { color: var(--bad-text); }
+.sp-steps { display: flex; flex-wrap: wrap; gap: 26px 40px; }
+.sp-steps .info-s { gap: 10px; min-width: 0; max-width: 100%; }
+.sp-steps h3 span { margin-left: 6px; color: var(--fg2); font: 12px var(--mono); }
+.sp-steps .sp-fig { --high: min(56vh, 440px); }
+
+.sp-dlg { width: calc(100vw - 32px); max-width: none; height: calc(100vh - 32px); max-height: none; overflow: hidden; }
+.sp-dlg[open] { display: flex; flex-direction: column; }
+.sp-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg2); font-size: 12.5px; }
+.sp-btns { flex: none; display: flex; gap: 6px; }
+.sp-stage { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 16px; background: #000000; }
+.sp-stage > * { max-width: 100%; max-height: 100%; }
+.sp-stage p { margin: 0; color: #ffffff; }
+.sp-stage.paint { cursor: crosshair; touch-action: none; user-select: none; }
+.btn.right svg { transform: rotate(-90deg); }
