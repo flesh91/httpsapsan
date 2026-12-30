@@ -360,7 +360,8 @@ class DesktopService : Service() {
         }
         val open = PendingIntent.getActivity(
             this, 4,
-            Intent(this, MainActivity::class.java).setAction(ACTION_OPEN),
+            // The screen that is there, also from under a file picker: no second one.
+            Intent(this, MainActivity::class.java).setAction(ACTION_OPEN).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val off = PendingIntent.getService(

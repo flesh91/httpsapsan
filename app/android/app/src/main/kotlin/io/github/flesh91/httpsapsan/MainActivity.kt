@@ -1,6 +1,8 @@
 package io.github.flesh91.httpsapsan
 
+import android.app.ActivityManager
 import android.app.PictureInPictureParams
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.content.pm.ApplicationInfo
@@ -13,6 +15,9 @@ import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
 import android.widget.Toast
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +28,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.lang.ref.WeakReference
 import java.net.Inet4Address
 import java.util.concurrent.Executors
 
@@ -61,12 +67,26 @@ class MainActivity : FlutterActivity() {
 
         /** The largest file [pickFile] reads: a body is held in memory whole. */
         private const val PICK_LIMIT = 50L * 1024 * 1024
+
+        /** As the icon opens it: the screen that is there comes to the front, no second one. */
+        fun openIntent(context: Context): Intent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+            .setClass(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        /** The one screen of the process, the newest; see [closeOld]. Main thread only. */
+        private var only: WeakReference<MainActivity>? = null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         NativeBridge.init(this)
+        val old = only?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+        only = WeakReference(this)
         super.onCreate(savedInstanceState)
         AppTheme.paintWindow(this)
+        old?.let(::closeOld)
+        forgetOldCards()
+        watchKeyboard()
         // Not when the activity is only recreated: that intent was handled already.
         openDesktop = savedInstanceState == null && intent?.action == DesktopService.ACTION_OPEN
         if (savedInstanceState == null) takeHold(intent)
@@ -78,7 +98,58 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(pipReceiver) }
+        if (only?.get() === this) only = null
         super.onDestroy()
+    }
+
+    /**
+     * Another HttpSapsan screen is open still. The recent apps keep the card of an earlier run
+     * (stopped by force, or updated), and a tap on it opens a second screen beside the first. The
+     * core sends requests to the newest one and the services report to it, so the older would go on
+     * showing a capture that has ended. It closes. The other way round, going back to the older
+     * one, is up to Android: it may refuse that, or open one more screen instead.
+     */
+    private fun closeOld(old: MainActivity) {
+        // With its card, unless this screen is in the same one.
+        if (old.taskId != taskId) old.finishAndRemoveTask() else old.finish()
+    }
+
+    /** Cards of earlier runs in the recent apps: a tap on one would open a second screen. */
+    private fun forgetOldCards() {
+        val tasks = runCatching { getSystemService(ActivityManager::class.java).appTasks }.getOrNull() ?: return
+        for (task in tasks) runCatching {
+            val info = task.taskInfo
+            if (info.taskId != taskId && info.numActivities == 0) task.finishAndRemoveTask()
+        }
+    }
+
+    /**
+     * While the keyboard slides, Flutter keeps the edges of the screen that Android announced at the
+     * start and applies them at the end. Back in the app after Home with the keyboard open, Android
+     * may announce them before the start: Flutter then applied those of the time before, with a
+     * keyboard that is gone. The Start button stayed away and the navigation went under the
+     * system's. It gets the latest ones right before the end here; this view hears of it first.
+     */
+    private fun watchKeyboard() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val content = findViewById<View>(android.R.id.content)
+        var latest: WindowInsets? = null
+        content.setOnApplyWindowInsetsListener { view, insets ->
+            latest = insets
+            view.onApplyWindowInsets(insets)
+        }
+        content.setWindowInsetsAnimationCallback(
+            object : WindowInsetsAnimation.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                override fun onProgress(insets: WindowInsets, running: MutableList<WindowInsetsAnimation>) = insets
+
+                override fun onEnd(animation: WindowInsetsAnimation) {
+                    if (animation.typeMask and WindowInsets.Type.ime() == 0) return
+                    latest?.let { findViewById<View>(FLUTTER_VIEW_ID)?.dispatchApplyWindowInsets(it) }
+                    // And once more after it, for a change that came while the keyboard moved.
+                    content.requestApplyInsets()
+                }
+            },
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -512,6 +583,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onPause() {
         super.onPause()
+        // A screen that closes for a newer one says nothing of where that is.
+        if (only?.get() !== this) return
         HoldNotifier.left()
         ScreenFilmService.covered = false
         // Switching to another app from the recent-apps screen gives no leave hint and no
@@ -533,7 +606,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
-        ScreenFilmService.covered = HoldNotifier.appInFront && !isInMultiWindowMode
+        if (only?.get() === this) ScreenFilmService.covered = HoldNotifier.appInFront && !isInMultiWindowMode
     }
 
     override fun onUserLeaveHint() {

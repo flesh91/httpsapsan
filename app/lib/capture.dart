@@ -916,14 +916,16 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
     await forgetSelectedHosts();
     await _initIntercept();
     await refreshMocks();
+    void captureStopped() {
+      running = false;
+      runningSince = null;
+      unawaited(_interceptOff());
+      unawaited(steps.captureStopped());
+      notifyListeners();
+    }
+
     Host.onEvents(
-      captureStopped: () {
-        running = false;
-        runningSince = null;
-        unawaited(_interceptOff());
-        unawaited(steps.captureStopped());
-        notifyListeners();
-      },
+      captureStopped: captureStopped,
       pipChanged: (v) {
         pip = v;
         // A window that opens again starts on the screen.
@@ -939,6 +941,8 @@ class CaptureController extends ChangeNotifier with WidgetsBindingObserver {
       openHold: openHoldIfAsked,
       rootChanged: rootBuild ? _rootChanged : (_) {},
     );
+    // Stopped since it was read above, with nobody to tell: Android keeps only the last event.
+    if (running && !core.isCapturing()) captureStopped();
     await _desktop(() async {
       // A server still running from before (the service kept the process alive while the UI was
       // gone) is kept, with its code and sessions; a stop made meanwhile turns the setting off.

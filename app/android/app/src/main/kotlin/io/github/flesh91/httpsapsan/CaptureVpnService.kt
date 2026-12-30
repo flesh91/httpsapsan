@@ -85,7 +85,7 @@ class CaptureVpnService : VpnService() {
         }
 
         private fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            context, 0, MainActivity.openIntent(context), PendingIntent.FLAG_IMMUTABLE,
         )
 
         /** The filming ended: the notification is of the capture alone again, if that goes on. */

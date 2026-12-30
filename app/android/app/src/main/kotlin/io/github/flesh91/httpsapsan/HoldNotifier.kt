@@ -285,7 +285,9 @@ object HoldNotifier {
     private fun open(context: Context, hid: Long, edit: Boolean): PendingIntent = PendingIntent.getActivity(
         context, code(hid, if (edit) 3 else 2),
         Intent(context, MainActivity::class.java).setAction(ACTION_OPEN).putExtra(EXTRA_HID, hid).putExtra(EXTRA_EDIT, edit)
-            .putExtra(EXTRA_TOKEN, token),
+            .putExtra(EXTRA_TOKEN, token)
+            // The screen that is there, also from under a file picker: no second one.
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
         FLAGS,
     )
 
